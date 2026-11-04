@@ -9,6 +9,7 @@ Paid "AI reads your texts" apps send your most private conversations to someone 
 - **Local-first.** Parsing, stats and charts run on your laptop. The chat never leaves unless you choose to send excerpts to an LLM.
 - **Numbers before opinions.** Every claim in the report has to come from a computed stat or a real quote.
 - **Safety by design.** Anything about consent, sexual health, gambling, control or crisis gets surfaced first and goes into a no-jokes "say it plainly" section.
+- **Bilingual.** Phrase counts and safety flags work in English and Spanish (including Mexican and Spain Spanish slang and stretched spellings like "te amooo"), and quotes can carry inline translations.
 
 [**→ Open the sample report**](examples/sample_report.html) (built from a fully fictional chat between "Maya" and "Leo")
 
@@ -76,6 +77,7 @@ readreceipts render out/stats.json examples/sample_narrative.json -o out/report.
 
 ## Roadmap
 
+- [x] Spanish phrase ledger and safety flags, translated quote bubbles, love-vs-fight comparison chart
 - [ ] iMessage (`chat.db`) and Telegram JSON importers
 - [ ] Group-chat roles (the planner, the ghost, the hype person)
 - [ ] Reply-latency distributions per person

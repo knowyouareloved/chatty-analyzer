@@ -6,36 +6,41 @@ from .parse import Message
 
 INIT_GAP_H = 4  # a message after this many silent hours "starts" a conversation
 
-AFFECTION = r"\bi love (you|u)\b|\bily\b|\bilysm\b|\bte quiero\b|\bte amo\b|\bje t'aime\b"
-APOLOGY = r"\bsorry\b|\bsry\b|\bsowwy\b|perd[oó]n|lo siento"
+AFFECTION = r"\bi love (you|u)\b|\bily\b|\bilysm\b|\bte quier[oe]+\b|\bte amo+\b|\bte adoro+\b|\bje t'aime\b"
+APOLOGY = r"\bsorry\b|\bsry\b|\bsowwy\b|perd[oó]n|lo siento|disculpa"
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿❤]")
 STOP = set("""i you the a to and it is that im u in of me my so for not but no its like just on be was what do have this ur
 with are dont at if yeah ok can all we know he she get go will i'm one too up about or how they when want why did out then
 there more as also now ill gonna your am yes okay think well lol oh even an from been really would had wait has bc him her
-them because see time ive cuz were que de la el en y es lo un una por con para pero""".split())
+them because see time ive cuz were que de la el en y es lo un una por con para pero yo tu te me se mi si no ya ahi del los al
+pues pero muy mas como esta este eso esa todo nada algo tambien porq porque esq osea asi bueno siii sii siiii nooo""".split())
 
 # Phrases worth counting per person. Each entry: label -> regex. Extend freely.
 LEXICON = {
-    "baby / babe": r"\bbab(y|e)\b|\bbby\b",
-    "proud of you": r"proud of (you|u)\b",
-    "miss you": r"miss (you|u)\b",
-    "goodnight": r"good ?night|\bgn\b",
+    "baby / babe": r"\bbab(y|e)\b|\bbby\b|\bbeb[eé]\b",
+    "mi amor / amor": r"\bamor(cito)?\b",
+    "guapa / guapo": r"\bguap[oa]\b",
+    "proud of you": r"proud of (you|u)\b|orgullos[oa] de ti",
+    "miss you": r"miss (you|u)\b|te extra[nñ]o|te echo de menos",
+    "goodnight": r"good ?night|\bgn\b|buenas noches|\bdescansa\b",
     "sorry": APOLOGY,
-    "not that deep": r"not (that|tht|so) deep",
-    "u hate me": r"(u|you) hate me",
-    "wya": r"\bwya\b|where (r|are) (u|you)\b",
+    "not that deep": r"not (that|tht|so) deep|no es para tanto|no es pa tanto",
+    "u hate me": r"(u|you) hate me|me odias",
+    "wya": r"\bwya\b|where (r|are) (u|you)\b|d[oó]nde (est[aá]s|andas)",
+    "are you mad": r"(r|are) (u|you) mad|est[aá]s enojad[oa]|te enojaste",
     "bruh": r"\bbruh\b",
-    "haha / lol": r"\b(haha+|lol|lmao|jaja+)\b",
+    "haha / lol": r"\b(haha+|lol|lmao)\b",
+    "jaja": r"\bja[ja]{2,}\b",
 }
 
 # Topics a report must look at carefully. Excerpts around these get surfaced for the writer.
 SAFETY_FLAGS = {
-    "consent": r"\b(so drunk|out of it|didn'?t want to|said no|wasn'?t ok|without asking|pressured)\b",
-    "sexual_health": r"\b(pregnan\w*|plan b|morning after|abortion|the pill|condoms?|std|sti)\b",
-    "gambling_money": r"\b(casino|gambl\w*|betting|bet \d+|roulette|blackjack|lost \d+k?|send me \d+k?)\b",
-    "substances": r"\b(blackout|too high|overdose|od'?d|so drunk)\b",
-    "control": r"\b(where were you|who were you with|delete (him|her)|block (him|her)|check(ing)? (your|ur) phone)\b",
-    "crisis": r"\b(kill myself|want to die|end it all|self ?harm|hurt myself)\b",
+    "consent": r"\b(so drunk|out of it|didn'?t want to|said no|wasn'?t ok|without asking|pressured|muy borrach[ao]|no quer[ií]a|te dije que no|sin preguntar|me presionaste)\b",
+    "sexual_health": r"\b(pregnan\w*|plan b|morning after|abortion|the pill|condoms?|std|sti|embaraz\w*|pastilla del d[ií]a siguiente|anticonceptiv\w*|cond[oó]n|cond[oó]nes|aborto|prueba de embarazo)\b",
+    "gambling_money": r"\b(casino|gambl\w*|betting|bet \d+|roulette|blackjack|lost \d+k?|send me \d+k?|apuest\w*|apost\w*|pr[eé]stame|me debes|te debo)\b",
+    "substances": r"\b(blackout|too high|overdose|od'?d|so drunk|muy borrach[ao]|pedo(te)?|cruda horrible|no me acuerdo de nada)\b",
+    "control": r"\b(where were you|who were you with|delete (him|her)|block (him|her)|check(ing)? (your|ur) phone|con qui[eé]n est(abas|[aá]s)|b[oó]rral[oa]|bloqu[eé]al[oa]|tu ubicaci[oó]n|ens[eé][nñ]ame (tu|el) (cel|tel[eé]fono)|celos[oa]?|me revisas)\b",
+    "crisis": r"\b(kill myself|want to die|end it all|self ?harm|hurt myself|me quiero morir|quiero morirme|suicid\w*|hacerme da[nñ]o|ya no quiero vivir)\b",
 }
 
 def _who_keys(msgs):

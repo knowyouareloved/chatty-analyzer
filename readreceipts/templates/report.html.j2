@@ -5,7 +5,8 @@
   {%- elif bl.type == 'note' %}<div class="note">{{ bl.text | md }}</div>
   {%- elif bl.type == 'chat' %}<div class="chat">{% if bl.date %}<div class="date">{{ bl.date }}</div>{% endif %}
     {%- set ns = namespace(last='') -%}
-    {%- for m in bl.msgs %}<div class="b {{ 'p' if m.who == 'A' else 'h' }}">{% if m.who != ns.last %}<small>{{ (names.A if m.who == 'A' else 'YOU') | upper }}</small>{% endif %}{{ m.text }}</div>{% set ns.last = m.who %}{% endfor %}</div>
+    {%- for m in bl.msgs %}<div class="b {{ 'p' if m.who == 'A' else 'h' }}">{% if m.who != ns.last %}<small>{{ (names.A if m.who == 'A' else 'YOU') | upper }}</small>{% endif %}{{ m.text }}{% if m.tr %}<span class="tr">{{ m.tr }}</span>{% endif %}</div>{% set ns.last = m.who %}{% endfor %}</div>
+  {%- elif bl.type == 'duo' %}<div class="card"><h4>{{ bl.title }}</h4>{% if bl.sub %}<div class="sub">{{ bl.sub }}</div>{% endif %}<div class="chartbox duo" data-duo='{{ bl | tojson }}'></div>{% if bl.take %}<p class="take">{{ bl.take | md }}</p>{% endif %}</div>
   {%- endif %}
 {% endfor -%}
 {%- endmacro -%}

@@ -844,6 +844,8 @@
   "baby / babe": {
    "A": 219
   },
+  "mi amor / amor": {},
+  "guapa / guapo": {},
   "proud of you": {
    "A": 69,
    "B": 1
@@ -867,13 +869,15 @@
   "wya": {
    "A": 88
   },
+  "are you mad": {},
   "bruh": {
    "B": 50
   },
   "haha / lol": {
    "A": 510,
    "B": 523
-  }
+  },
+  "jaja": {}
  },
  "top_words": {
   "A": [

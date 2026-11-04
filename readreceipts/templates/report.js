@@ -73,7 +73,26 @@ function ledger() {
     t.appendChild(tr);
   });
 }
+function duos() {
+  document.querySelectorAll('.duo').forEach((box, n) => {
+    const d = JSON.parse(box.dataset.duo), W = 980, H = 240, L = 40, R = 10, T = 14, B = 30;
+    box.id = box.id || 'duo' + n; const s = svg(box.id, W, H);
+    const labels = d.labels, max = nice(Math.max(1, ...d.a.values, ...d.b.values)), sc = (H - T - B) / max, bw = (W - L - R) / labels.length;
+    [0, max / 2, max].forEach(v => gridY(s, L, R, W, H - B - v * sc, Math.round(v * 10) / 10));
+    const ca = d.a.color || css('--paula-line') || css('--a'), cb = d.b.color || css('--alert');
+    labels.forEach((lab, i) => {
+      const x = L + i * bw, w = (bw - 14) / 2, va = d.a.values[i], vb = d.b.values[i];
+      hover(el('rect', { x: x + 7, y: H - B - va * sc, width: w, height: va * sc, fill: ca, rx: 3 }, s), `${lab} · ${d.a.name}: ${va}`);
+      hover(el('rect', { x: x + 7 + w, y: H - B - vb * sc, width: w, height: vb * sc, fill: cb, rx: 3 }, s), `${lab} · ${d.b.name}: ${vb}`);
+      el('text', { x: x + bw / 2, y: H - 12, 'text-anchor': 'middle' }, s).textContent = lab;
+    });
+    const leg = document.createElement('div'); leg.className = 'duo-leg';
+    leg.innerHTML = `<span><span class="legend-dot" style="background:${ca}"></span>${d.a.name}</span><span><span class="legend-dot" style="background:${cb}"></span>${d.b.name}</span>`;
+    if (!box.previousElementSibling || !box.previousElementSibling.classList.contains('duo-leg')) box.before(leg);
+  });
+}
 function drawAll() {
+  duos();
   calendar();
   stacked('monthly', m => g(M[m].count, 'A'), m => g(M[m].count, 'B'), 280);
   line('initiate', [{ name: 'you', color: css('--b'), vals: MONTHS.map(m => { const t = g(M[m].init, 'A') + g(M[m].init, 'B'); return t >= 3 ? Math.round(100 * g(M[m].init, 'B') / t) : null; }) }], 100, '%');
