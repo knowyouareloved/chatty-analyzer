@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "readreceipts"
+version = "0.1.0"
+description = "Turn a WhatsApp chat export into an honest, data-backed relationship report."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = ["jinja2>=3.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+readreceipts = "readreceipts.cli:main"
+
+[tool.setuptools]
+packages = ["readreceipts"]
+
+[tool.setuptools.package-data]
+readreceipts = ["templates/*"]

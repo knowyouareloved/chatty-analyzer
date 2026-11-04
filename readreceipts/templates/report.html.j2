@@ -1,0 +1,115 @@
+{%- macro blocks(bs) -%}
+{%- for bl in bs -%}
+  {%- if bl.type == 'p' %}<p>{{ bl.text | md }}</p>
+  {%- elif bl.type == 'pull' %}<p class="pull">{{ bl.text | md }}</p>
+  {%- elif bl.type == 'note' %}<div class="note">{{ bl.text | md }}</div>
+  {%- elif bl.type == 'chat' %}<div class="chat">{% if bl.date %}<div class="date">{{ bl.date }}</div>{% endif %}
+    {%- set ns = namespace(last='') -%}
+    {%- for m in bl.msgs %}<div class="b {{ 'p' if m.who == 'A' else 'h' }}">{% if m.who != ns.last %}<small>{{ (names.A if m.who == 'A' else 'YOU') | upper }}</small>{% endif %}{{ m.text }}</div>{% set ns.last = m.who %}{% endfor %}</div>
+  {%- endif %}
+{% endfor -%}
+{%- endmacro -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read Receipts · {{ names.A }} &amp; {{ names.B }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>{{ css }}</style>
+</head>
+<body>
+<div id="tip"></div>
+<header class="mast"><div class="wide">
+  <div class="top"><div class="brand"><div class="avatar">🧾</div> Read Receipts · a report by Juno</div>
+    <button class="themebtn" id="themeBtn">LIGHT / DARK</button></div>
+  <h1>{{ n.title }}</h1>
+  <p class="dek">{{ n.dek }}</p>
+  <div class="kpis">
+    <div class="kpi"><b>{{ '{:,}'.format(s.totals.messages) }}</b><span>messages read</span></div>
+    <div class="kpi"><b>{{ s.totals.days_active }}</b><span>days you texted</span></div>
+    <div class="kpi"><b>{{ share.A }} / {{ share.B }}</b><span>{{ names.A }} / you, share of voice</span></div>
+    <div class="kpi"><b>{{ '{:,}'.format(s.totals.record_day[1]) }}</b><span>messages on {{ s.totals.record_day[0] }}</span></div>
+  </div>
+</div></header>
+
+<nav class="toc"><div class="in">
+  <a href="#intro">Intro</a>{% if n.plainly %}<a href="#plainly">🚨 Plainly</a>{% endif %}<a href="#numbers">📊 Numbers</a><a href="#architecture">🏠 Architecture</a><a href="#timeline">📉 Timeline</a><a href="#dialect">🗣️ Dialect</a><a href="#now">📍 Right now</a><a href="#right">💛 Right &amp; hear</a><a href="#verdict">⚖️ Verdict</a>
+</div></nav>
+
+<section id="intro"><div class="wrap"><div class="kicker">For {{ n['for'] }}</div>{{ blocks(n.intro) }}</div></section>
+
+{% if n.plainly %}
+<section id="plainly"><div class="wrap">
+  <div class="kicker">Section 1</div><h2>🚨 First: the things to say plainly</h2>
+  {% for item in n.plainly %}<div class="alert"><div class="num">{{ item.label }}</div><h3>{{ item.headline }}</h3>{{ blocks(item.blocks) }}</div>{% endfor %}
+</div></section>
+{% endif %}
+
+<section id="numbers"><div class="wide">
+  <div class="wrap" style="padding:0"><div class="kicker">The numbers</div><h2>📊 The numbers don't flirt</h2>
+    <p><span class="legend-dot" style="background:var(--a)"></span><span class="pc">{{ names.A }}</span> &nbsp; <span class="legend-dot" style="background:var(--b)"></span><span class="hc">You ({{ names.B }})</span></p></div>
+  <div class="cal"><h4>Every day, one square</h4><div class="sub">Brighter = more messages. Hover for counts.</div><div id="calendar"></div></div>
+  <div class="card"><h4>Messages per month</h4><div class="sub">{{ names.A }} on the bottom, you on top.</div><div class="chartbox" id="monthly"></div></div>
+  <div class="grid2">
+    <div class="card"><h4>Who starts the conversation</h4><div class="sub">Your share of first messages after {{ gap }}+ silent hours.</div><div class="chartbox" id="initiate"></div></div>
+    <div class="card"><h4>Average message length</h4><div class="sub">Characters per text, monthly.</div><div class="chartbox" id="length"></div></div>
+  </div>
+  <div class="card"><h4>"I love you", per month</h4><div class="sub">Messages with an I-love-you (any language we know).</div><div class="chartbox" id="ily"></div></div>
+  <div class="grid2">
+    <div class="card"><h4>When you text</h4><div class="sub">By hour of day. {{ (s.totals.late_night_share*100)|round|int }}% between 10pm and 2am.</div><div class="chartbox" id="hours"></div></div>
+    <div class="card"><h4>The ledger</h4><div class="sub">Who says what.</div><table class="ledger" id="ledger"></table></div>
+  </div>
+</div></section>
+
+<section id="architecture"><div class="wrap">
+  <div class="kicker">Section</div><h2>🏠 The architecture of you two</h2>
+  {{ blocks(n.architecture.intro) }}
+  <div class="split">
+    <div class="persona p"><h3>{{ names.A }}</h3><div class="role">{{ n.architecture.a_role }}</div><ul>{% for x in n.architecture.a_points %}<li>{{ x | md }}</li>{% endfor %}</ul></div>
+    <div class="persona h"><h3>You</h3><div class="role">{{ n.architecture.b_role }}</div><ul>{% for x in n.architecture.b_points %}<li>{{ x | md }}</li>{% endfor %}</ul></div>
+  </div>
+  {{ blocks(n.architecture.outro) }}
+</div></section>
+
+<section id="timeline"><div class="wrap">
+  <div class="kicker">Section</div><h2>📉 The timeline</h2>
+  <div class="tl">{% for e in n.timeline %}<div class="ev {{ e.tone if e.tone in ['red','pink'] else '' }}"><div class="when">{{ e.when }}</div><h3>{{ e.headline }}</h3><p>{{ e.text | md }}</p></div>{% endfor %}</div>
+</div></section>
+
+<section id="dialect"><div class="wrap">
+  <div class="kicker">Section</div><h2>🗣️ Your private dialect (decoded)</h2>
+  <div class="dict">{% for d in n.dialect %}<div class="entry"><span class="w">{{ d.word }}</span><span class="pos">{{ d.pos }}</span><div class="stat">{{ d.stat }}</div><p>{{ d.text | md }}</p></div>{% endfor %}</div>
+</div></section>
+
+<section id="now"><div class="wrap"><div class="kicker">Section</div><h2>📍 Where you are right now</h2>{{ blocks(n.now) }}</div></section>
+
+<section id="right"><div class="wrap">
+  <div class="kicker">Section</div><h2>💛 What you're doing right (and what you need to hear)</h2>
+  <div class="twocol">
+    <div class="box good"><h4>Doing right</h4><ul>{% for x in n.right %}<li>{{ x | md }}</li>{% endfor %}</ul></div>
+    <div class="box bad"><h4>Need to hear</h4><ul>{% for x in n.hear %}<li>{{ x | md }}</li>{% endfor %}</ul></div>
+  </div>
+</div></section>
+
+<section id="verdict"><div class="wrap">
+  <div class="kicker">Section</div><h2>⚖️ The verdict</h2>
+  <table class="score"><tr><th>Subject</th><th>{{ names.A }}</th><th>You</th><th>Notes</th></tr>
+  {% for r in n.scorecard %}<tr><td>{{ r.subject }}</td><td class="grade pc">{{ r.a }}</td><td class="grade hc">{{ r.b }}</td><td class="c">{{ r.note | md }}</td></tr>{% endfor %}</table>
+  <h3>Texts worth sending</h3>{% for t in n.send %}<div class="send">{{ t }}</div>{% endfor %}
+  <h3>Texts to delete before sending</h3>{% for t in n.dont_send %}<div class="nosend">{{ t }}</div>{% endfor %}
+  <div style="margin-top:28px">{{ blocks(n.closing) }}</div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="sig"><div class="avatar">🧾</div><div>Read it twice,<br>— Juno</div></div>
+  <p>Generated by Read Receipts from {{ '{:,}'.format(s.totals.messages) }} messages, {{ s.range[0][:10] }} – {{ s.range[1][:10] }}. Counts come from pattern matching, so treat them as close, not courtroom-exact. Everything ran locally; this file contains private messages, so keep it that way.</p>
+</div></footer>
+
+<script>
+const S = {{ stats_json }};
+const NAMES = {{ names_json }};
+{{ js }}
+</script>
+</body>
+</html>

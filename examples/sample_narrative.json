@@ -1,0 +1,67 @@
+{
+  "title": "Fourteen Months, One Jacket, and 63 Rounds of \"It's Not That Deep\" 🧥",
+  "dek": "Maya wrote the paragraphs. Leo wrote \"lol.\" Then, in February, something changed.",
+  "for": "Leo",
+  "intro": [
+    {"type": "p", "text": "Leo. It started with a jacket you \"forgot\" at a party in January 2025, which we both know was a strategy, and it's still going fourteen months and 11,739 messages later. I read all of them. I have notes."},
+    {"type": "chat", "date": "10 Jan 2025", "msgs": [
+      {"who": "A", "text": "u left ur jacket at the party lol"},
+      {"who": "B", "text": "keep it, now u have to see me again"},
+      {"who": "A", "text": "smooth"}
+    ]},
+    {"type": "p", "text": "Here's the headline before the jokes: Maya has sent 59% of the texts and started 58% of your conversations. Her messages average **twice as long as yours**. And you have typed \"its not that deep\" **63 times**. She has typed it zero. Keep that number in your pocket."}
+  ],
+  "plainly": [
+    {"label": "01 · Money", "headline": "\"lost 400 on the match lol\" isn't a lol.", "blocks": [
+      {"type": "chat", "date": "22 Nov 2025", "msgs": [
+        {"who": "B", "text": "lost 400 on the match lol"},
+        {"who": "A", "text": "400?? leo thats rent money"},
+        {"who": "B", "text": "its fine ill win it back"},
+        {"who": "A", "text": "thats literally how people lose more"},
+        {"who": "B", "text": "relax"}
+      ]},
+      {"type": "p", "text": "\"I'll win it back\" is the sentence every gambling problem starts with. You share a lease. When your bet touches the rent, it's her money too, and \"relax\" isn't an answer to that. She asked you to send the rent share before betting again. Do that, every month, automatically."},
+      {"type": "note", "text": "**Practical:** most betting apps let you set deposit limits or self-exclude in settings. If \"winning it back\" keeps coming up, a free gambling support line in your country is a normal, unembarrassing next step."}
+    ]}
+  ],
+  "architecture": {
+    "intro": [{"type": "p", "text": "Every couple has a structure. Yours: Maya is the **narrator**, you're the **reaction GIF**."}],
+    "a_role": "The Narrator",
+    "a_points": ["Says \"babe\" 219 times. You: zero.", "Told you she was proud of you **69 times**.", "Writes the hard messages, in full sentences, with feelings named."],
+    "b_role": "The Reaction GIF",
+    "b_points": ["\"haha / lol\" 523 times. It's a laugh track for avoiding the point.", "Says goodnight more than she does (127 vs 68). Consistent, just tiny.", "Average text: about 5 characters. That's \"lol ok\" with a typo."],
+    "outro": [{"type": "pull", "text": "She told you she was proud of you 69 times. Until 27 February 2026, you'd never said it back once."}]
+  },
+  "timeline": [
+    {"when": "Jan 2025", "headline": "The jacket gambit", "tone": "gold", "text": "Coffee on Thursday. A perfect 50/50 in who starts conversations. You were curious about her and it shows."},
+    {"when": "14 Feb 2025", "headline": "She said it first", "tone": "pink", "text": "\"i know its early but i love you.\" You: \"wait.\" Then: \"i love you too actually.\" The *actually* is doing a lot."},
+    {"when": "3 Apr 2025", "headline": "The first \"not that deep\"", "tone": "red", "text": "She told you she felt left out with your friends and that you laughing hurt. You answered \"lol its not that deep.\" She answered \"it is to me.\" That's the pattern that runs through the rest of the chat."},
+    {"when": "Jun – Aug 2025", "headline": "Berlin, and \"we'll call every day\"", "tone": "gold", "text": "Long distance makes this the busiest stretch of the chat. It's also when your share of the texts drops from about half to about a third. By July she's sending a lone \".\" and you're saying \"dont do the dot thing.\" Early August: five days of silence, the longest in the whole chat."},
+    {"when": "1 Sep 2025", "headline": "WE GOT THE APARTMENT", "tone": "pink", "text": "Fourth floor, balcony, your terrible plant. Messages drop by a third. That's normal for living together, but it also hides things."},
+    {"when": "22 Nov 2025", "headline": "Rent money", "tone": "red", "text": "See the plainly section above."},
+    {"when": "18 Jan 2026", "headline": "\"i feel like a roommate lately\"", "tone": "red", "text": "She tells you exactly what's wrong and exactly what she wants: \"i just miss when you were curious about me.\" For the first time you don't say it's not that deep. You say \"i'll try. for real.\""},
+    {"when": "27 Feb 2026", "headline": "A man trying", "tone": "pink", "text": "\"made dinner. come home.\" Then, for the first time in fourteen months: \"proud of you for the interview today.\""}
+  ],
+  "dialect": [
+    {"word": "its not that deep", "pos": "phr.", "stat": "Maya 0 · Leo 63", "text": "Your catchphrase. Translation: \"I'd like this feeling to go away now.\" Retire it."},
+    {"word": ".", "pos": "punct., weaponized", "stat": "July 2025", "text": "A single full stop from Maya means \"I'm hurt and I've stopped explaining why.\""},
+    {"word": "u hate me", "pos": "phr.", "stat": "Maya 84 · Leo 0", "text": "Half joke, half real question. Answer the real half."},
+    {"word": "wya", "pos": "interrog.", "stat": "Maya 88", "text": "Her way of checking you're still in orbit."},
+    {"word": "bet", "pos": "interj.", "stat": "Leo", "text": "Your \"yes.\" After November, a word you might want to swap for something else."}
+  ],
+  "now": [
+    {"type": "p", "text": "The good news: the last six weeks are the best data in this chat. Your share of texts is climbing back, you're starting more conversations, and you said \"proud of you\" without being asked. That's what \"I'll try\" looks like when someone means it."},
+    {"type": "p", "text": "The catch: one good February doesn't undo fourteen months of \"lol.\" She'll be watching to see whether it lasts, and she's right to."}
+  ],
+  "right": ["You show up: \"omw\" is one of your most common texts.", "You said sorry 54 times and meant at least some of them.", "On 18 January you didn't deflect. You said \"i'll try,\" and then you actually did."],
+  "hear": ["Stop saying \"not that deep.\" If it's deep to her, it's deep.", "Your gambling touches shared money. Put the rent aside before you bet, or stop betting.", "Write one long message. You've never sent her more than a sentence."],
+  "scorecard": [
+    {"subject": "Effort", "a": "A", "b": "C+", "note": "59/41 split, and she starts most conversations."},
+    {"subject": "Emotional honesty", "a": "A-", "b": "C", "note": "She names feelings. You name memes. Improving."},
+    {"subject": "Money", "a": "B+", "b": "D", "note": "\"ill win it back\" is not a plan."},
+    {"subject": "Momentum", "a": "B", "b": "B+", "note": "February 2026 is your best month in a year."}
+  ],
+  "send": ["i know i say \"not that deep\" a lot. i'm going to stop. you're allowed to tell me when i do it", "set up the rent transfer, it goes out on the 1st now before anything else"],
+  "dont_send": ["lol", "relax"],
+  "closing": [{"type": "p", "text": "That's the report, Leo. She told you exactly what she needs: curiosity. You've started giving it to her. Keep going."}]
+}

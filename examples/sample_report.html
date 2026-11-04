@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read Receipts · Maya Ortiz &amp; Leo Brandt</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f1e7; --paper:#fffdf8; --ink:#1b1a2e; --ink2:#4a4860; --muted:#8a8699; --line:#e4dccb;
+  --night:#15172b; --gold:#c9a24a; --gold2:#e7c873;
+  --a:#d4567a; --a-soft:#f9dde5; --b:#d39a12; --b-soft:#fbeec9;
+  --alert:#b3261e; --alert-soft:#fbe6e3; --ok:#2f7a55; --ok-soft:#ddf1e6;
+  --serif:'Fraunces',Georgia,serif; --sans:'DM Sans',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101120; --paper:#181a2e; --ink:#f1ece0; --ink2:#c9c4d6; --muted:#8f8aa3; --line:#2c2e48;
+    --night:#0b0c18; --a-soft:#3a1d29; --b-soft:#3a2e10; --alert-soft:#3b1714; --ok-soft:#14301f;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101120; --paper:#181a2e; --ink:#f1ece0; --ink2:#c9c4d6; --muted:#8f8aa3; --line:#2c2e48;
+  --night:#0b0c18; --a-soft:#3a1d29; --b-soft:#3a2e10; --alert-soft:#3b1714; --ok-soft:#14301f;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px}
+.wide{max-width:1040px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--serif);line-height:1.12;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(30px,5vw,44px);font-weight:800;margin:0 0 18px}
+h3{font-size:22px;font-weight:600;margin:28px 0 10px}
+p{margin:0 0 16px}
+a{color:inherit}
+em{font-style:italic}
+strong{font-weight:700}
+
+/* masthead */
+.mast{background:var(--night);color:#f3ead4;padding:28px 0 64px;position:relative;overflow:hidden}
+.mast .top{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#a9a3bd}
+.mast .brand{display:flex;gap:10px;align-items:center}
+.avatar{width:38px;height:38px;border-radius:50%;background:#5b8de8;display:grid;place-items:center;font-size:22px}
+.mast h1{font-size:clamp(36px,6.4vw,68px);font-weight:800;margin:56px 0 18px;color:#fff6df}
+.mast h1 .rose{font-style:normal}
+.mast .dek{font-family:var(--serif);font-style:italic;font-size:clamp(18px,2.4vw,22px);color:#d8cfb8;max-width:640px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#2c2f4d;border:1px solid #2c2f4d;border-radius:14px;overflow:hidden;margin-top:40px}
+.kpi{background:#1a1d36;padding:16px 18px}
+.kpi b{display:block;font-family:var(--serif);font-size:30px;color:var(--gold2);font-weight:800;line-height:1.1}
+.kpi span{font-size:13px;color:#a9a3bd}
+.themebtn{background:transparent;border:1px solid #3a3d5c;color:#cfc8de;border-radius:999px;padding:6px 12px;font:inherit;font-size:11px;cursor:pointer;letter-spacing:.1em}
+
+/* toc */
+.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.toc .in{display:flex;gap:4px;overflow-x:auto;padding:10px 20px;max-width:1040px;margin:0 auto;scrollbar-width:none}
+.toc a{white-space:nowrap;text-decoration:none;font-size:13px;color:var(--ink2);padding:6px 11px;border-radius:999px}
+.toc a:hover{background:var(--paper);color:var(--ink)}
+
+section{padding:72px 0 24px}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.lede{font-family:var(--serif);font-size:21px;line-height:1.5;color:var(--ink)}
+
+/* chat bubbles */
+.chat{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin:20px 0;display:flex;flex-direction:column;gap:6px}
+.chat .date{align-self:center;font-family:var(--mono);font-size:11px;color:var(--muted);background:var(--bg);padding:3px 10px;border-radius:999px;margin:4px 0}
+.b{max-width:82%;padding:8px 13px;border-radius:16px;font-size:15.5px;line-height:1.45}
+.b.p{align-self:flex-start;background:var(--a-soft);border-bottom-left-radius:5px}
+.b.h{align-self:flex-end;background:var(--b-soft);border-bottom-right-radius:5px}
+.b small{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:1px;letter-spacing:.05em}
+.legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:6px}
+.pc{color:var(--a);font-weight:700}.hc{color:var(--b);font-weight:700}
+
+/* alert block */
+.alert{background:var(--alert-soft);border-left:4px solid var(--alert);border-radius:6px 14px 14px 6px;padding:22px 24px;margin:24px 0}
+.alert h3{margin-top:0;color:var(--alert)}
+.alert .num{font-family:var(--mono);font-size:12px;color:var(--alert);letter-spacing:.1em;text-transform:uppercase}
+.note{background:var(--paper);border:1px dashed var(--line);border-radius:14px;padding:16px 18px;font-size:15px;color:var(--ink2);margin:18px 0}
+
+/* cards / charts */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;margin:22px 0}
+.card h4{font-family:var(--sans);font-size:15px;font-weight:700;margin:0 0 4px}
+.card .sub{font-size:13.5px;color:var(--muted);margin-bottom:14px}
+.card .take{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--ink2);margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.chartbox{width:100%;overflow:hidden}
+.chartbox svg{width:100%;height:auto;display:block}
+.chartbox text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--ink2);margin-bottom:8px}
+
+/* calendar */
+.cal{background:var(--night);border-radius:18px;padding:20px;margin:22px 0;color:#d8cfb8}
+.cal h4{color:#f3ead4;font-family:var(--sans);margin:0 0 4px;font-size:15px}
+.cal .sub{color:#8f8aa3;font-size:13px;margin-bottom:12px}
+.cal svg{width:100%;height:auto}
+.cal text{font-family:var(--mono);font-size:9px;fill:#8f8aa3}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-family:var(--mono);font-size:12px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:20}
+
+/* ledger */
+.ledger{width:100%;border-collapse:collapse;font-size:15px}
+.ledger th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.ledger td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ledger td.n{font-family:var(--mono);text-align:right;width:62px}
+.ledger .bar{height:8px;border-radius:4px;display:flex;overflow:hidden;background:var(--line);min-width:90px}
+.ledger .bar i{display:block;height:100%}
+.ledger .what{font-weight:600}
+.ledger .why{font-size:13px;color:var(--muted);display:block;font-weight:400}
+
+/* split */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0}
+.persona{border-radius:18px;padding:22px;border:1px solid var(--line)}
+.persona.p{background:var(--a-soft)}.persona.h{background:var(--b-soft)}
+.persona h3{margin:0 0 4px}
+.persona .role{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin-bottom:12px}
+.persona ul{margin:0;padding-left:18px;font-size:15px}
+.persona li{margin-bottom:6px}
+
+/* timeline */
+.tl{position:relative;margin:28px 0;padding-left:30px}
+.tl:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--gold),var(--a),var(--alert),var(--muted))}
+.ev{position:relative;margin-bottom:30px}
+.ev:before{content:"";position:absolute;left:-28px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:3px solid var(--gold)}
+.ev.red:before{border-color:var(--alert)}
+.ev.pink:before{border-color:var(--a)}
+.ev .when{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.ev h3{margin:2px 0 8px;font-size:21px}
+.ev p{font-size:16px}
+
+/* dialect */
+.dict{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:22px 0}
+.entry{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.entry .w{font-family:var(--serif);font-size:23px;font-weight:600}
+.entry .pos{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:6px}
+.entry .stat{font-family:var(--mono);font-size:12px;color:var(--ink2);margin:4px 0 8px}
+.entry p{font-size:15px;margin:0}
+
+/* scorecard */
+.score{width:100%;border-collapse:collapse;margin:16px 0}
+.score td,.score th{padding:12px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+.score th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.grade{font-family:var(--serif);font-weight:800;font-size:24px;width:56px;text-align:center}
+.score .c{font-size:13.5px;color:var(--ink2)}
+
+.pull{font-family:var(--serif);font-size:clamp(24px,3.6vw,32px);line-height:1.3;font-weight:600;border-left:4px solid var(--gold);padding:4px 0 4px 20px;margin:30px 0}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.box{border-radius:16px;padding:18px 20px;border:1px solid var(--line);background:var(--paper)}
+.box.good{background:var(--ok-soft);border-color:transparent}
+.box.bad{background:var(--alert-soft);border-color:transparent}
+.box h4{margin:0 0 8px;font-size:15px}
+.box ul{margin:0;padding-left:18px;font-size:15px}
+.box li{margin-bottom:6px}
+.send{font-family:var(--sans);background:var(--b-soft);border-radius:16px 16px 4px 16px;padding:10px 14px;margin:8px 0 8px auto;max-width:88%;font-size:15px}
+.nosend{background:var(--alert-soft);border-radius:16px 16px 4px 16px;padding:10px 14px;margin:8px 0 8px auto;max-width:88%;font-size:15px;text-decoration:line-through;text-decoration-color:var(--alert);color:var(--ink2)}
+
+footer{margin-top:80px;background:var(--night);color:#a9a3bd;padding:40px 0;font-size:14px}
+footer .sig{display:flex;gap:14px;align-items:center;margin-bottom:18px;color:#f3ead4;font-family:var(--serif);font-size:20px}
+
+@media (max-width:720px){
+  body{font-size:16px}
+  .wrap,.wide{padding:0 16px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2,.split,.dict,.twocol{grid-template-columns:1fr}
+  .b{max-width:90%}
+  .ledger .why{display:none}
+}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<header class="mast"><div class="wide">
+  <div class="top"><div class="brand"><div class="avatar">🧾</div> Read Receipts · a report by Juno</div>
+    <button class="themebtn" id="themeBtn">LIGHT / DARK</button></div>
+  <h1>Fourteen Months, One Jacket, and 63 Rounds of &#34;It&#39;s Not That Deep&#34; 🧥</h1>
+  <p class="dek">Maya wrote the paragraphs. Leo wrote &#34;lol.&#34; Then, in February, something changed.</p>
+  <div class="kpis">
+    <div class="kpi"><b>11,739</b><span>messages read</span></div>
+    <div class="kpi"><b>411</b><span>days you texted</span></div>
+    <div class="kpi"><b>59 / 41</b><span>Maya Ortiz / you, share of voice</span></div>
+    <div class="kpi"><b>67</b><span>messages on 2025-05-24</span></div>
+  </div>
+</div></header>
+
+<nav class="toc"><div class="in">
+  <a href="#intro">Intro</a><a href="#plainly">🚨 Plainly</a><a href="#numbers">📊 Numbers</a><a href="#architecture">🏠 Architecture</a><a href="#timeline">📉 Timeline</a><a href="#dialect">🗣️ Dialect</a><a href="#now">📍 Right now</a><a href="#right">💛 Right &amp; hear</a><a href="#verdict">⚖️ Verdict</a>
+</div></nav>
+
+<section id="intro"><div class="wrap"><div class="kicker">For Leo</div><p>Leo. It started with a jacket you &quot;forgot&quot; at a party in January 2025, which we both know was a strategy, and it&#x27;s still going fourteen months and 11,739 messages later. I read all of them. I have notes.</p>
+<div class="chat"><div class="date">10 Jan 2025</div><div class="b p"><small>MAYA ORTIZ</small>u left ur jacket at the party lol</div><div class="b h"><small>YOU</small>keep it, now u have to see me again</div><div class="b p"><small>MAYA ORTIZ</small>smooth</div></div>
+<p>Here&#x27;s the headline before the jokes: Maya has sent 59% of the texts and started 58% of your conversations. Her messages average <strong>twice as long as yours</strong>. And you have typed &quot;its not that deep&quot; <strong>63 times</strong>. She has typed it zero. Keep that number in your pocket.</p>
+</div></section>
+
+
+<section id="plainly"><div class="wrap">
+  <div class="kicker">Section 1</div><h2>🚨 First: the things to say plainly</h2>
+  <div class="alert"><div class="num">01 · Money</div><h3>&#34;lost 400 on the match lol&#34; isn&#39;t a lol.</h3><div class="chat"><div class="date">22 Nov 2025</div><div class="b h"><small>YOU</small>lost 400 on the match lol</div><div class="b p"><small>MAYA ORTIZ</small>400?? leo thats rent money</div><div class="b h"><small>YOU</small>its fine ill win it back</div><div class="b p"><small>MAYA ORTIZ</small>thats literally how people lose more</div><div class="b h"><small>YOU</small>relax</div></div>
+<p>&quot;I&#x27;ll win it back&quot; is the sentence every gambling problem starts with. You share a lease. When your bet touches the rent, it&#x27;s her money too, and &quot;relax&quot; isn&#x27;t an answer to that. She asked you to send the rent share before betting again. Do that, every month, automatically.</p>
+<div class="note"><strong>Practical:</strong> most betting apps let you set deposit limits or self-exclude in settings. If &quot;winning it back&quot; keeps coming up, a free gambling support line in your country is a normal, unembarrassing next step.</div>
+</div>
+</div></section>
+
+
+<section id="numbers"><div class="wide">
+  <div class="wrap" style="padding:0"><div class="kicker">The numbers</div><h2>📊 The numbers don't flirt</h2>
+    <p><span class="legend-dot" style="background:var(--a)"></span><span class="pc">Maya Ortiz</span> &nbsp; <span class="legend-dot" style="background:var(--b)"></span><span class="hc">You (Leo Brandt)</span></p></div>
+  <div class="cal"><h4>Every day, one square</h4><div class="sub">Brighter = more messages. Hover for counts.</div><div id="calendar"></div></div>
+  <div class="card"><h4>Messages per month</h4><div class="sub">Maya Ortiz on the bottom, you on top.</div><div class="chartbox" id="monthly"></div></div>
+  <div class="grid2">
+    <div class="card"><h4>Who starts the conversation</h4><div class="sub">Your share of first messages after 4+ silent hours.</div><div class="chartbox" id="initiate"></div></div>
+    <div class="card"><h4>Average message length</h4><div class="sub">Characters per text, monthly.</div><div class="chartbox" id="length"></div></div>
+  </div>
+  <div class="card"><h4>"I love you", per month</h4><div class="sub">Messages with an I-love-you (any language we know).</div><div class="chartbox" id="ily"></div></div>
+  <div class="grid2">
+    <div class="card"><h4>When you text</h4><div class="sub">By hour of day. 11% between 10pm and 2am.</div><div class="chartbox" id="hours"></div></div>
+    <div class="card"><h4>The ledger</h4><div class="sub">Who says what.</div><table class="ledger" id="ledger"></table></div>
+  </div>
+</div></section>
+
+<section id="architecture"><div class="wrap">
+  <div class="kicker">Section</div><h2>🏠 The architecture of you two</h2>
+  <p>Every couple has a structure. Yours: Maya is the <strong>narrator</strong>, you&#x27;re the <strong>reaction GIF</strong>.</p>
+
+  <div class="split">
+    <div class="persona p"><h3>Maya Ortiz</h3><div class="role">The Narrator</div><ul><li>Says &quot;babe&quot; 219 times. You: zero.</li><li>Told you she was proud of you <strong>69 times</strong>.</li><li>Writes the hard messages, in full sentences, with feelings named.</li></ul></div>
+    <div class="persona h"><h3>You</h3><div class="role">The Reaction GIF</div><ul><li>&quot;haha / lol&quot; 523 times. It&#x27;s a laugh track for avoiding the point.</li><li>Says goodnight more than she does (127 vs 68). Consistent, just tiny.</li><li>Average text: about 5 characters. That&#x27;s &quot;lol ok&quot; with a typo.</li></ul></div>
+  </div>
+  <p class="pull">She told you she was proud of you 69 times. Until 27 February 2026, you&#x27;d never said it back once.</p>
+
+</div></section>
+
+<section id="timeline"><div class="wrap">
+  <div class="kicker">Section</div><h2>📉 The timeline</h2>
+  <div class="tl"><div class="ev "><div class="when">Jan 2025</div><h3>The jacket gambit</h3><p>Coffee on Thursday. A perfect 50/50 in who starts conversations. You were curious about her and it shows.</p></div><div class="ev pink"><div class="when">14 Feb 2025</div><h3>She said it first</h3><p>&quot;i know its early but i love you.&quot; You: &quot;wait.&quot; Then: &quot;i love you too actually.&quot; The <em>actually</em> is doing a lot.</p></div><div class="ev red"><div class="when">3 Apr 2025</div><h3>The first &#34;not that deep&#34;</h3><p>She told you she felt left out with your friends and that you laughing hurt. You answered &quot;lol its not that deep.&quot; She answered &quot;it is to me.&quot; That&#x27;s the pattern that runs through the rest of the chat.</p></div><div class="ev "><div class="when">Jun – Aug 2025</div><h3>Berlin, and &#34;we&#39;ll call every day&#34;</h3><p>Long distance makes this the busiest stretch of the chat. It&#x27;s also when your share of the texts drops from about half to about a third. By July she&#x27;s sending a lone &quot;.&quot; and you&#x27;re saying &quot;dont do the dot thing.&quot; Early August: five days of silence, the longest in the whole chat.</p></div><div class="ev pink"><div class="when">1 Sep 2025</div><h3>WE GOT THE APARTMENT</h3><p>Fourth floor, balcony, your terrible plant. Messages drop by a third. That&#x27;s normal for living together, but it also hides things.</p></div><div class="ev red"><div class="when">22 Nov 2025</div><h3>Rent money</h3><p>See the plainly section above.</p></div><div class="ev red"><div class="when">18 Jan 2026</div><h3>&#34;i feel like a roommate lately&#34;</h3><p>She tells you exactly what&#x27;s wrong and exactly what she wants: &quot;i just miss when you were curious about me.&quot; For the first time you don&#x27;t say it&#x27;s not that deep. You say &quot;i&#x27;ll try. for real.&quot;</p></div><div class="ev pink"><div class="when">27 Feb 2026</div><h3>A man trying</h3><p>&quot;made dinner. come home.&quot; Then, for the first time in fourteen months: &quot;proud of you for the interview today.&quot;</p></div></div>
+</div></section>
+
+<section id="dialect"><div class="wrap">
+  <div class="kicker">Section</div><h2>🗣️ Your private dialect (decoded)</h2>
+  <div class="dict"><div class="entry"><span class="w">its not that deep</span><span class="pos">phr.</span><div class="stat">Maya 0 · Leo 63</div><p>Your catchphrase. Translation: &quot;I&#x27;d like this feeling to go away now.&quot; Retire it.</p></div><div class="entry"><span class="w">.</span><span class="pos">punct., weaponized</span><div class="stat">July 2025</div><p>A single full stop from Maya means &quot;I&#x27;m hurt and I&#x27;ve stopped explaining why.&quot;</p></div><div class="entry"><span class="w">u hate me</span><span class="pos">phr.</span><div class="stat">Maya 84 · Leo 0</div><p>Half joke, half real question. Answer the real half.</p></div><div class="entry"><span class="w">wya</span><span class="pos">interrog.</span><div class="stat">Maya 88</div><p>Her way of checking you&#x27;re still in orbit.</p></div><div class="entry"><span class="w">bet</span><span class="pos">interj.</span><div class="stat">Leo</div><p>Your &quot;yes.&quot; After November, a word you might want to swap for something else.</p></div></div>
+</div></section>
+
+<section id="now"><div class="wrap"><div class="kicker">Section</div><h2>📍 Where you are right now</h2><p>The good news: the last six weeks are the best data in this chat. Your share of texts is climbing back, you&#x27;re starting more conversations, and you said &quot;proud of you&quot; without being asked. That&#x27;s what &quot;I&#x27;ll try&quot; looks like when someone means it.</p>
+<p>The catch: one good February doesn&#x27;t undo fourteen months of &quot;lol.&quot; She&#x27;ll be watching to see whether it lasts, and she&#x27;s right to.</p>
+</div></section>
+
+<section id="right"><div class="wrap">
+  <div class="kicker">Section</div><h2>💛 What you're doing right (and what you need to hear)</h2>
+  <div class="twocol">
+    <div class="box good"><h4>Doing right</h4><ul><li>You show up: &quot;omw&quot; is one of your most common texts.</li><li>You said sorry 54 times and meant at least some of them.</li><li>On 18 January you didn&#x27;t deflect. You said &quot;i&#x27;ll try,&quot; and then you actually did.</li></ul></div>
+    <div class="box bad"><h4>Need to hear</h4><ul><li>Stop saying &quot;not that deep.&quot; If it&#x27;s deep to her, it&#x27;s deep.</li><li>Your gambling touches shared money. Put the rent aside before you bet, or stop betting.</li><li>Write one long message. You&#x27;ve never sent her more than a sentence.</li></ul></div>
+  </div>
+</div></section>
+
+<section id="verdict"><div class="wrap">
+  <div class="kicker">Section</div><h2>⚖️ The verdict</h2>
+  <table class="score"><tr><th>Subject</th><th>Maya Ortiz</th><th>You</th><th>Notes</th></tr>
+  <tr><td>Effort</td><td class="grade pc">A</td><td class="grade hc">C+</td><td class="c">59/41 split, and she starts most conversations.</td></tr><tr><td>Emotional honesty</td><td class="grade pc">A-</td><td class="grade hc">C</td><td class="c">She names feelings. You name memes. Improving.</td></tr><tr><td>Money</td><td class="grade pc">B+</td><td class="grade hc">D</td><td class="c">&quot;ill win it back&quot; is not a plan.</td></tr><tr><td>Momentum</td><td class="grade pc">B</td><td class="grade hc">B+</td><td class="c">February 2026 is your best month in a year.</td></tr></table>
+  <h3>Texts worth sending</h3><div class="send">i know i say &#34;not that deep&#34; a lot. i&#39;m going to stop. you&#39;re allowed to tell me when i do it</div><div class="send">set up the rent transfer, it goes out on the 1st now before anything else</div>
+  <h3>Texts to delete before sending</h3><div class="nosend">lol</div><div class="nosend">relax</div>
+  <div style="margin-top:28px"><p>That&#x27;s the report, Leo. She told you exactly what she needs: curiosity. You&#x27;ve started giving it to her. Keep going.</p>
+</div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="sig"><div class="avatar">🧾</div><div>Read it twice,<br>— Juno</div></div>
+  <p>Generated by Read Receipts from 11,739 messages, 2025-01-10 – 2026-03-01. Counts come from pattern matching, so treat them as close, not courtroom-exact. Everything ran locally; this file contains private messages, so keep it that way.</p>
+</div></footer>
+
+<script>
+const S = {"people": {"A": "Maya Ortiz", "B": "Leo Brandt"}, "range": ["2025-01-10T11:11:00", "2026-03-01T23:15:00"], "totals": {"messages": 11739, "text": {"A": 6695, "B": 4696}, "initiations": {"A": 239, "B": 172}, "days_active": 411, "record_day": ["2025-05-24", 67], "longest_silence_days": 5, "longest_silence": ["2025-07-31", "2025-08-06"], "longest_streak_days": 208, "late_night_share": 0.113}, "months": ["2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03"], "monthly": {"2025-01": {"count": {"A": 239, "B": 230}, "init": {"A": 13, "B": 9}, "avg_len": {"A": 10.5, "B": 5.4}, "affection": {"A": 5, "B": 6}, "sorry": {"B": 4}}, "2025-02": {"count": {"A": 340, "B": 317}, "init": {"A": 15, "B": 13}, "avg_len": {"A": 10.6, "B": 5.3}, "affection": {"B": 13, "A": 5}, "sorry": {"B": 2}}, "2025-03": {"count": {"A": 551, "B": 530}, "init": {"A": 11, "B": 20}, "avg_len": {"A": 10.1, "B": 5.4}, "affection": {"A": 4, "B": 7}, "sorry": {"B": 5}}, "2025-04": {"count": {"B": 524, "A": 556}, "init": {"B": 13, "A": 17}, "avg_len": {"A": 10.7, "B": 5.3}, "affection": {"B": 5, "A": 8}, "sorry": {"B": 4}}, "2025-05": {"count": {"B": 482, "A": 575}, "init": {"B": 16, "A": 15}, "avg_len": {"A": 10.7, "B": 5.1}, "affection": {"A": 11, "B": 7}, "sorry": {"B": 3}}, "2025-06": {"count": {"A": 695, "B": 391}, "init": {"A": 19, "B": 11}, "avg_len": {"A": 10.3, "B": 5.2}, "affection": {"A": 10, "B": 6}, "sorry": {"B": 7}}, "2025-07": {"count": {"A": 725, "B": 368}, "init": {"A": 19, "B": 12}, "avg_len": {"A": 10.9, "B": 5.5}, "affection": {"B": 3, "A": 8}, "sorry": {"B": 8}}, "2025-08": {"count": {"B": 356, "A": 620}, "init": {"B": 9, "A": 17}, "avg_len": {"A": 10.6, "B": 5.5}, "affection": {"A": 9, "B": 4}, "sorry": {"B": 1}}, "2025-09": {"count": {"A": 422, "B": 234}, "init": {"A": 17, "B": 13}, "avg_len": {"A": 10.4, "B": 5.5}, "affection": {"B": 6, "A": 3}, "sorry": {"B": 3}}, "2025-10": {"count": {"A": 349, "B": 218}, "init": {"A": 21, "B": 10}, "avg_len": {"A": 10.0, "B": 5.0}, "affection": {"A": 6, "B": 3}, "sorry": {"B": 5}}, "2025-11": {"count": {"A": 364, "B": 253}, "init": {"A": 20, "B": 10}, "avg_len": {"A": 10.6, "B": 5.5}, "affection": {"B": 3, "A": 4}, "sorry": {"B": 1}}, "2025-12": {"count": {"B": 206, "A": 386}, "init": {"B": 10, "A": 21}, "avg_len": {"A": 10.6, "B": 5.3}, "affection": {"A": 4, "B": 4}, "sorry": {"B": 3}}, "2026-01": {"count": {"A": 438, "B": 236}, "init": {"A": 18, "B": 13}, "avg_len": {"A": 11.0, "B": 5.3}, "affection": {"B": 1, "A": 3}, "sorry": {"B": 3}}, "2026-02": {"count": {"B": 333, "A": 418}, "init": {"B": 13, "A": 15}, "avg_len": {"A": 10.6, "B": 5.2}, "affection": {"B": 7, "A": 2}, "sorry": {"B": 5}}, "2026-03": {"count": {"A": 17, "B": 18}, "init": {"A": 1}, "avg_len": {"A": 9.6, "B": 6.2}, "affection": {}, "sorry": {}}}, "hours": {"A": [0, 0, 0, 0, 0, 0, 0, 0, 0, 93, 218, 334, 442, 558, 643, 644, 591, 554, 526, 436, 478, 437, 392, 349], "B": [0, 0, 0, 0, 0, 0, 0, 0, 0, 52, 154, 245, 320, 364, 494, 404, 419, 401, 363, 326, 299, 304, 308, 243]}, "daily": {"2025-01-10": 28, "2025-01-11": 25, "2025-01-12": 13, "2025-01-13": 38, "2025-01-14": 14, "2025-01-15": 27, "2025-01-16": 30, "2025-01-17": 15, "2025-01-18": 36, "2025-01-19": 10, "2025-01-20": 27, "2025-01-21": 14, "2025-01-22": 10, "2025-01-23": 30, "2025-01-24": 13, "2025-01-25": 25, "2025-01-26": 10, "2025-01-27": 20, "2025-01-28": 35, "2025-01-29": 26, "2025-01-30": 14, "2025-01-31": 25, "2025-02-01": 16, "2025-02-02": 33, "2025-02-03": 11, "2025-02-04": 24, "2025-02-05": 16, "2025-02-06": 17, "2025-02-07": 29, "2025-02-08": 30, "2025-02-09": 27, "2025-02-10": 30, "2025-02-11": 24, "2025-02-12": 13, "2025-02-13": 37, "2025-02-14": 27, "2025-02-15": 36, "2025-02-16": 23, "2025-02-17": 16, "2025-02-18": 16, "2025-02-19": 40, "2025-02-20": 23, "2025-02-21": 28, "2025-02-22": 21, "2025-02-23": 33, "2025-02-24": 24, "2025-02-25": 11, "2025-02-26": 18, "2025-02-27": 19, "2025-02-28": 30, "2025-03-01": 32, "2025-03-02": 25, "2025-03-03": 38, "2025-03-04": 33, "2025-03-05": 36, "2025-03-06": 26, "2025-03-07": 15, "2025-03-08": 54, "2025-03-09": 37, "2025-03-10": 46, "2025-03-11": 59, "2025-03-12": 39, "2025-03-13": 46, "2025-03-14": 31, "2025-03-15": 35, "2025-03-16": 24, "2025-03-17": 36, "2025-03-18": 21, "2025-03-19": 27, "2025-03-20": 24, "2025-03-21": 32, "2025-03-22": 44, "2025-03-23": 22, "2025-03-24": 39, "2025-03-25": 47, "2025-03-26": 35, "2025-03-27": 49, "2025-03-28": 27, "2025-03-29": 61, "2025-03-30": 52, "2025-03-31": 22, "2025-04-01": 38, "2025-04-02": 33, "2025-04-03": 49, "2025-04-04": 42, "2025-04-05": 49, "2025-04-06": 49, "2025-04-07": 47, "2025-04-08": 55, "2025-04-09": 48, "2025-04-10": 31, "2025-04-11": 23, "2025-04-12": 22, "2025-04-13": 32, "2025-04-14": 55, "2025-04-15": 42, "2025-04-16": 33, "2025-04-17": 27, "2025-04-18": 51, "2025-04-19": 25, "2025-04-20": 41, "2025-04-21": 19, "2025-04-22": 30, "2025-04-23": 31, "2025-04-24": 27, "2025-04-25": 39, "2025-04-26": 37, "2025-04-27": 39, "2025-04-28": 24, "2025-04-29": 40, "2025-04-30": 38, "2025-05-01": 22, "2025-05-02": 37, "2025-05-03": 40, "2025-05-04": 28, "2025-05-05": 27, "2025-05-06": 31, "2025-05-07": 41, "2025-05-08": 44, "2025-05-09": 31, "2025-05-10": 30, "2025-05-11": 62, "2025-05-12": 29, "2025-05-13": 30, "2025-05-14": 35, "2025-05-15": 33, "2025-05-16": 50, "2025-05-17": 36, "2025-05-18": 48, "2025-05-19": 42, "2025-05-20": 24, "2025-05-21": 16, "2025-05-22": 28, "2025-05-23": 19, "2025-05-24": 67, "2025-05-25": 63, "2025-05-26": 30, "2025-05-27": 24, "2025-05-28": 34, "2025-05-29": 26, "2025-05-30": 35, "2025-05-31": 33, "2025-06-01": 37, "2025-06-02": 29, "2025-06-03": 57, "2025-06-04": 34, "2025-06-05": 23, "2025-06-06": 37, "2025-06-07": 41, "2025-06-08": 41, "2025-06-09": 33, "2025-06-10": 44, "2025-06-11": 32, "2025-06-12": 34, "2025-06-13": 40, "2025-06-14": 25, "2025-06-15": 31, "2025-06-16": 46, "2025-06-17": 33, "2025-06-18": 31, "2025-06-19": 36, "2025-06-20": 42, "2025-06-21": 22, "2025-06-22": 20, "2025-06-23": 58, "2025-06-24": 54, "2025-06-25": 41, "2025-06-26": 31, "2025-06-27": 29, "2025-06-28": 49, "2025-06-29": 35, "2025-06-30": 49, "2025-07-01": 38, "2025-07-02": 44, "2025-07-03": 31, "2025-07-04": 45, "2025-07-05": 36, "2025-07-06": 30, "2025-07-07": 24, "2025-07-08": 48, "2025-07-09": 24, "2025-07-10": 27, "2025-07-11": 46, "2025-07-12": 35, "2025-07-13": 33, "2025-07-14": 43, "2025-07-15": 37, "2025-07-16": 66, "2025-07-17": 36, "2025-07-18": 38, "2025-07-19": 47, "2025-07-20": 34, "2025-07-21": 25, "2025-07-22": 35, "2025-07-23": 26, "2025-07-24": 41, "2025-07-25": 39, "2025-07-26": 27, "2025-07-27": 43, "2025-07-28": 15, "2025-07-29": 29, "2025-07-30": 37, "2025-07-31": 40, "2025-08-06": 37, "2025-08-07": 19, "2025-08-08": 50, "2025-08-09": 54, "2025-08-10": 38, "2025-08-11": 47, "2025-08-12": 33, "2025-08-13": 37, "2025-08-14": 30, "2025-08-15": 32, "2025-08-16": 46, "2025-08-17": 43, "2025-08-18": 25, "2025-08-19": 44, "2025-08-20": 41, "2025-08-21": 49, "2025-08-22": 30, "2025-08-23": 31, "2025-08-24": 34, "2025-08-25": 47, "2025-08-26": 41, "2025-08-27": 28, "2025-08-28": 44, "2025-08-29": 57, "2025-08-30": 29, "2025-08-31": 37, "2025-09-01": 32, "2025-09-02": 24, "2025-09-03": 9, "2025-09-04": 21, "2025-09-05": 31, "2025-09-06": 30, "2025-09-07": 20, "2025-09-08": 23, "2025-09-09": 16, "2025-09-10": 9, "2025-09-11": 14, "2025-09-12": 31, "2025-09-13": 23, "2025-09-14": 23, "2025-09-15": 10, "2025-09-16": 31, "2025-09-17": 35, "2025-09-18": 21, "2025-09-19": 16, "2025-09-20": 11, "2025-09-21": 28, "2025-09-22": 30, "2025-09-23": 15, "2025-09-24": 26, "2025-09-25": 18, "2025-09-26": 31, "2025-09-27": 27, "2025-09-28": 28, "2025-09-29": 14, "2025-09-30": 27, "2025-10-01": 25, "2025-10-02": 25, "2025-10-03": 30, "2025-10-04": 13, "2025-10-05": 10, "2025-10-06": 18, "2025-10-07": 28, "2025-10-08": 30, "2025-10-09": 11, "2025-10-10": 20, "2025-10-11": 13, "2025-10-12": 15, "2025-10-13": 10, "2025-10-14": 30, "2025-10-15": 14, "2025-10-16": 10, "2025-10-17": 19, "2025-10-18": 28, "2025-10-19": 8, "2025-10-20": 11, "2025-10-21": 11, "2025-10-22": 10, "2025-10-23": 18, "2025-10-24": 15, "2025-10-25": 30, "2025-10-26": 29, "2025-10-27": 14, "2025-10-28": 22, "2025-10-29": 27, "2025-10-30": 22, "2025-10-31": 18, "2025-11-01": 16, "2025-11-02": 8, "2025-11-03": 32, "2025-11-04": 19, "2025-11-05": 31, "2025-11-06": 14, "2025-11-07": 15, "2025-11-08": 11, "2025-11-09": 31, "2025-11-10": 27, "2025-11-11": 23, "2025-11-12": 23, "2025-11-13": 15, "2025-11-14": 24, "2025-11-15": 16, "2025-11-16": 18, "2025-11-17": 15, "2025-11-18": 23, "2025-11-19": 25, "2025-11-20": 20, "2025-11-21": 28, "2025-11-22": 35, "2025-11-23": 32, "2025-11-24": 8, "2025-11-25": 18, "2025-11-26": 30, "2025-11-27": 14, "2025-11-28": 19, "2025-11-29": 29, "2025-11-30": 16, "2025-12-01": 28, "2025-12-02": 17, "2025-12-03": 15, "2025-12-04": 11, "2025-12-05": 8, "2025-12-06": 20, "2025-12-07": 22, "2025-12-08": 16, "2025-12-09": 19, "2025-12-10": 20, "2025-12-11": 18, "2025-12-12": 9, "2025-12-13": 21, "2025-12-14": 31, "2025-12-15": 15, "2025-12-16": 24, "2025-12-17": 26, "2025-12-18": 13, "2025-12-19": 25, "2025-12-20": 17, "2025-12-21": 29, "2025-12-22": 25, "2025-12-23": 21, "2025-12-24": 10, "2025-12-25": 17, "2025-12-26": 16, "2025-12-27": 33, "2025-12-28": 29, "2025-12-29": 19, "2025-12-30": 19, "2025-12-31": 29, "2026-01-01": 23, "2026-01-02": 25, "2026-01-03": 25, "2026-01-04": 14, "2026-01-05": 29, "2026-01-06": 25, "2026-01-07": 30, "2026-01-08": 32, "2026-01-09": 31, "2026-01-10": 31, "2026-01-11": 27, "2026-01-12": 24, "2026-01-13": 13, "2026-01-14": 29, "2026-01-15": 19, "2026-01-16": 20, "2026-01-17": 8, "2026-01-18": 15, "2026-01-19": 30, "2026-01-20": 26, "2026-01-21": 33, "2026-01-22": 12, "2026-01-23": 32, "2026-01-24": 10, "2026-01-25": 18, "2026-01-26": 28, "2026-01-27": 23, "2026-01-28": 11, "2026-01-29": 14, "2026-01-30": 9, "2026-01-31": 23, "2026-02-01": 27, "2026-02-02": 38, "2026-02-03": 18, "2026-02-04": 38, "2026-02-05": 22, "2026-02-06": 17, "2026-02-07": 47, "2026-02-08": 26, "2026-02-09": 32, "2026-02-10": 20, "2026-02-11": 28, "2026-02-12": 18, "2026-02-13": 18, "2026-02-14": 21, "2026-02-15": 24, "2026-02-16": 32, "2026-02-17": 24, "2026-02-18": 40, "2026-02-19": 27, "2026-02-20": 26, "2026-02-21": 22, "2026-02-22": 36, "2026-02-23": 47, "2026-02-24": 16, "2026-02-25": 25, "2026-02-26": 41, "2026-02-27": 34, "2026-02-28": 17, "2026-03-01": 36}, "kinds": {"A": {"text": 6695, "media": 195}, "B": {"text": 4696, "media": 153}}, "call_minutes": {}, "reply_median_min": {"A": 5.0, "B": 2.0}, "lexicon": {"baby / babe": {"A": 219}, "proud of you": {"A": 69, "B": 1}, "miss you": {"A": 59}, "goodnight": {"B": 127, "A": 68}, "sorry": {"B": 54}, "not that deep": {"B": 63}, "u hate me": {"A": 84}, "wya": {"A": 88}, "bruh": {"B": 50}, "haha / lol": {"A": 510, "B": 523}}, "top_words": {"A": [["making", 323], ["pasta", 323], ["class", 321], ["long", 321], ["bus", 310], ["good", 309], ["coming", 309], ["over", 308], ["forget", 304], ["keys", 304], ["tired", 303], ["look", 298], ["library", 293], ["packed", 293], ["free", 293], ["later", 293], ["eat", 288], ["hiii", 287], ["that's", 285], ["funny", 285], ["omg", 282], ["send", 280], ["pic", 279], ["yesss", 263], ["lmao", 242]], "B": [["lmk", 260], ["cant", 254], ["sounds", 243], ["good", 243], ["omw", 242], ["damn", 230], ["sure", 228], ["true", 224], ["haha", 220], ["gym", 220], ["nah", 212], ["gaming", 211], ["boys", 211], ["later", 208], ["love", 75], ["bad", 72], ["bet", 67], ["deep", 63], ["goodnight", 54], ["sorry", 54], ["bruh", 50], ["lmao", 1], ["way", 1], ["keep", 1], ["again", 1]]}, "top_emoji": {"A": [["🥺", 263], ["😭", 263], ["🙏", 257], ["❤", 252]], "B": [["😂", 254]]}, "longest_messages": {"A": [[194, "2025-04-03T16:11:15", "you laughed when i told you i felt left out with your friends and it really hurt me. i'm not asking you to fix everything, i just want you to take me seriously when i say something matters to me"], [174, "2026-01-18T12:26:22", "you barely text, you barely ask about my day. i'm not trying to start a fight, i just miss when you were curious about me. i need to know if you still want this, because i do"], [70, "2025-11-22T14:38:43", "can you send me the rent part before you bet anything else. im serious"], [53, "2025-09-01T17:21:46", "4th floor, balcony, your terrible plant is coming too"], [36, "2025-11-22T14:34:02", "thats literally how people lose more"]], "B": [[52, "2026-02-27T17:32:19", "i love you too. proud of you for the interview today"], [35, "2025-01-10T12:52:53", "keep it, now u have to see me again"], [28, "2025-07-15T23:47:14", "sorry been busy w my cousins"], [27, "2026-01-18T12:27:47", "i just suck at saying stuff"], [25, "2025-11-22T14:31:24", "lost 400 on the match lol"]]}};
+const NAMES = {"A": "Maya Ortiz", "B": "Leo Brandt"};
+// Charts for a Read Receipts report. Reads globals S (stats.json) and NAMES.
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const tip = document.getElementById('tip');
+const showTip = (e, t) => { tip.textContent = t; tip.style.opacity = 1; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 30) + 'px'; };
+const hideTip = () => { tip.style.opacity = 0; };
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function hover(node, text) { node.addEventListener('mousemove', e => showTip(e, text)); node.addEventListener('mouseleave', hideTip); }
+const MN = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+const MONTHS = S.months, M = S.monthly;
+const mlabel = (m, i) => { const [y, mm] = m.split('-'); return MN[+mm - 1] + (mm === '01' || i === 0 ? " '" + y.slice(2) : ''); };
+const g = (o, k) => (o && o[k]) || 0;
+function svg(id, w, h) { const box = document.getElementById(id); box.innerHTML = ''; return el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img' }, box); }
+function gridY(s, L, R, W, y, label) { el('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: css('--line') }, s); el('text', { x: L - 6, y: y + 3, 'text-anchor': 'end' }, s).textContent = label; }
+const nice = v => { const p = Math.pow(10, Math.floor(Math.log10(Math.max(v, 1)))); return Math.ceil(v / p) * p; };
+
+function stacked(id, getA, getB, H) {
+  const W = 980, L = 44, R = 10, T = 14, B = 30, s = svg(id, W, H);
+  const max = nice(Math.max(1, ...MONTHS.map(m => getA(m) + getB(m)))), sc = (H - T - B) / max, bw = (W - L - R) / MONTHS.length;
+  [0, .5, 1].forEach(f => gridY(s, L, R, W, H - B - f * max * sc, Math.round(f * max).toLocaleString()));
+  MONTHS.forEach((m, i) => {
+    const a = getA(m), b = getB(m), x = L + i * bw + 2, w = Math.max(bw - 4, 1);
+    const ra = el('rect', { x, y: H - B - a * sc, width: w, height: a * sc, fill: css('--a'), rx: 2 }, s);
+    const rb = el('rect', { x, y: H - B - (a + b) * sc, width: w, height: b * sc, fill: css('--b'), rx: 2 }, s);
+    [ra, rb].forEach(r => hover(r, `${m} · ${NAMES.A} ${a.toLocaleString()} · you ${b.toLocaleString()}`));
+    if (MONTHS.length < 30 || i % 2 === 0) el('text', { x: x + w / 2, y: H - 12, 'text-anchor': 'middle' }, s).textContent = mlabel(m, i);
+  });
+}
+function line(id, series, max, suffix) {
+  const W = 480, H = 240, L = 36, R = 12, T = 14, B = 30, s = svg(id, W, H), n = MONTHS.length;
+  const X = i => L + (W - L - R) * i / Math.max(n - 1, 1), Y = v => T + (H - T - B) * (1 - v / max);
+  [0, max / 2, max].forEach(v => gridY(s, L, R, W, Y(v), Math.round(v) + suffix));
+  MONTHS.forEach((m, i) => { if (i % Math.ceil(n / 8) === 0) el('text', { x: X(i), y: H - 10, 'text-anchor': 'middle' }, s).textContent = mlabel(m, i); });
+  series.forEach(se => {
+    let d = ''; se.vals.forEach((v, i) => { if (v == null) return; d += (d ? 'L' : 'M') + X(i) + ',' + Y(v); });
+    el('path', { d, fill: 'none', stroke: se.color, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, s);
+    se.vals.forEach((v, i) => { if (v == null) return; hover(el('circle', { cx: X(i), cy: Y(v), r: 3.2, fill: se.color }, s), `${MONTHS[i]} · ${se.name} ${v}${suffix}`); });
+  });
+}
+function hours() {
+  const W = 480, H = 230, L = 30, R = 8, T = 12, B = 28, s = svg('hours', W, H);
+  const tot = S.hours.A.map((v, i) => v + S.hours.B[i]), max = Math.max(1, ...tot), bw = (W - L - R) / 24, sc = (H - T - B) / max;
+  tot.forEach((v, i) => {
+    const a = S.hours.A[i], b = S.hours.B[i], x = L + i * bw + 1.5, w = bw - 3;
+    const ra = el('rect', { x, y: H - B - a * sc, width: w, height: a * sc, fill: css('--a'), rx: 1.5 }, s);
+    const rb = el('rect', { x, y: H - B - v * sc, width: w, height: b * sc, fill: css('--b'), rx: 1.5 }, s);
+    [ra, rb].forEach(r => hover(r, `${String(i).padStart(2, '0')}:00 · ${NAMES.A} ${a} · you ${b}`));
+    if (i % 3 === 0) el('text', { x: x + w / 2, y: H - 10, 'text-anchor': 'middle' }, s).textContent = String(i).padStart(2, '0');
+  });
+}
+function calendar() {
+  const box = document.getElementById('calendar'); box.innerHTML = '';
+  const first = new Date(S.range[0]), last = new Date(S.range[1]), rows = [];
+  for (let d = new Date(first.getFullYear(), first.getMonth(), 1); d <= last; d.setMonth(d.getMonth() + 1)) rows.push([d.getFullYear(), d.getMonth()]);
+  const cell = 13, gap = 3, L = 34, T = 6, W = L + 31 * (cell + gap) + 6, H = T + rows.length * (cell + gap) + 6;
+  const s = el('svg', { viewBox: `0 0 ${W} ${H}` }, box), mx = Math.max(1, ...Object.values(S.daily));
+  const ramp = ['38,40,64', '110,94,62', '150,124,74', '190,155,85', '231,200,115'];
+  rows.forEach(([y, m], r) => {
+    el('text', { x: 2, y: T + r * (cell + gap) + 10 }, s).textContent = MN[m] + (m === 0 || r === 0 ? " '" + String(y).slice(2) : '');
+    for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+      const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, v = S.daily[k] || 0;
+      const lvl = v ? Math.min(4, 1 + Math.floor(3.999 * Math.sqrt(v / mx))) : 0;
+      hover(el('rect', { x: L + (d - 1) * (cell + gap), y: T + r * (cell + gap), width: cell, height: cell, rx: 3, fill: `rgb(${ramp[lvl]})` }, s), `${k} · ${v} messages`);
+    }
+  });
+}
+function ledger() {
+  const t = document.getElementById('ledger');
+  t.innerHTML = `<tr><th>Phrase</th><th style="text-align:right">${NAMES.A}</th><th style="text-align:right">You</th><th>Split</th></tr>`;
+  Object.entries(S.lexicon).filter(([, c]) => g(c, 'A') + g(c, 'B') > 0).forEach(([w, c]) => {
+    const a = g(c, 'A'), b = g(c, 'B'), tot = a + b, tr = document.createElement('tr');
+    tr.innerHTML = `<td class="what">${w}</td><td class="n pc">${a.toLocaleString()}</td><td class="n hc">${b.toLocaleString()}</td><td><div class="bar"><i style="width:${100 * a / tot}%;background:var(--a)"></i><i style="width:${100 * b / tot}%;background:var(--b)"></i></div></td>`;
+    t.appendChild(tr);
+  });
+}
+function drawAll() {
+  calendar();
+  stacked('monthly', m => g(M[m].count, 'A'), m => g(M[m].count, 'B'), 280);
+  line('initiate', [{ name: 'you', color: css('--b'), vals: MONTHS.map(m => { const t = g(M[m].init, 'A') + g(M[m].init, 'B'); return t >= 3 ? Math.round(100 * g(M[m].init, 'B') / t) : null; }) }], 100, '%');
+  const lmax = nice(Math.max(10, ...MONTHS.flatMap(m => [g(M[m].avg_len, 'A'), g(M[m].avg_len, 'B')])));
+  line('length', [{ name: NAMES.A, color: css('--a'), vals: MONTHS.map(m => M[m].avg_len.A ?? null) }, { name: 'you', color: css('--b'), vals: MONTHS.map(m => M[m].avg_len.B ?? null) }], lmax, '');
+  stacked('ily', m => g(M[m].affection, 'A'), m => g(M[m].affection, 'B'), 220);
+  hours();
+}
+ledger(); drawAll();
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark'; drawAll();
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+
+</script>
+</body>
+</html>

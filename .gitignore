@@ -1,0 +1,14 @@
+# Never commit real conversations or reports built from them.
+*.txt
+!examples/sample_chat.txt
+*.zip
+out/
+reports/
+narrative.json
+*.html
+!examples/sample_report.html
+
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
