@@ -1,9 +1,9 @@
 ---
-name: read-receipts
+name: chatty-analyzer
 description: Analyze a two-person WhatsApp chat export the user is part of and write an honest, data-backed relationship report as a single HTML page, narrated by "Juno".
 ---
 
-# Read Receipts
+# Chatty Analyzer
 
 Turn a WhatsApp export (`.txt` or `.zip`) into a long-form relationship report: real stats, real quotes, a funny-but-fair narrator, and a mandatory "say it plainly" section for anything about safety.
 
@@ -13,8 +13,8 @@ Turn a WhatsApp export (`.txt` or `.zip`) into a long-form relationship report: 
 - If the chat suggests a participant is under 18, don't write a relationship report. Give a short, kind, non-sexual summary instead.
 
 ## Steps
-1. **Parse and measure.** If the `readreceipts` package is available, run
-   `readreceipts analyze CHAT --me "NAME" --out OUT`. Otherwise write a parser for both iOS `[dd/mm/yyyy, hh:mm:ss] Name: text` and Android `dd/mm/yy, hh:mm - Name: text` lines, join multi-line messages, and classify media, calls, deleted and system lines. Compute:
+1. **Parse and measure.** If the `chatty_analyzer` package is available, run
+   `chatty-analyzer analyze CHAT --me "NAME" --out OUT`. Otherwise write a parser for both iOS `[dd/mm/yyyy, hh:mm:ss] Name: text` and Android `dd/mm/yy, hh:mm - Name: text` lines, join multi-line messages, and classify media, calls, deleted and system lines. Compute:
    - messages, share of voice, average message length per month and per person
    - conversation starts (first message after 4+ silent hours), as a share per month and per quarter
    - "I love you" / "te amo" / "ily" per month, apologies, goodnights
@@ -37,7 +37,7 @@ Turn a WhatsApp export (`.txt` or `.zip`) into a long-form relationship report: 
    - **Where you are now.**
    - **Doing right / need to hear.**
    - **Verdict:** a scorecard, the case for and against, texts to send and texts not to send.
-4. **Render** one self-contained HTML file: inline CSS and JS, SVG charts (calendar heatmap, monthly stacked bars, initiation line, length line, affection bars, hourly bars), light/dark tokens, readable at phone width. With the package, save the narrative as JSON and run `readreceipts render OUT/stats.json narrative.json -o report.html`.
+4. **Render** one self-contained HTML file: inline CSS and JS, SVG charts (calendar heatmap, monthly stacked bars, initiation line, length line, affection bars, hourly bars), light/dark tokens, readable at phone width. With the package, save the narrative as JSON and run `chatty-analyzer render OUT/stats.json narrative.json -o report.html`.
 5. **Check.** Screenshot the page and look at it. Re-verify each number and quote against the data and fix anything that doesn't match. Never invent a count or a quote.
 
 ## Don'ts

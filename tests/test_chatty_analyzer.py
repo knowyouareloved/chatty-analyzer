@@ -1,5 +1,5 @@
 import json, pathlib, subprocess, sys
-from readreceipts import parse, stats, excerpts, render
+from chatty_analyzer import parse, stats, excerpts, render
 
 ROOT = pathlib.Path(__file__).parent.parent
 SAMPLE = ROOT / "examples" / "sample_chat.txt"
@@ -38,7 +38,7 @@ def test_render_escapes_html():
     assert "<script>alert(1)" not in out and "&lt;script&gt;" in out and "<strong>bold</strong>" in out
 
 def test_cli_end_to_end(tmp_path):
-    run = lambda *a: subprocess.run([sys.executable, "-m", "readreceipts.cli", *a], cwd=ROOT, check=True, capture_output=True)
+    run = lambda *a: subprocess.run([sys.executable, "-m", "chatty_analyzer.cli", *a], cwd=ROOT, check=True, capture_output=True)
     run("analyze", str(SAMPLE), "--me", "Leo Brandt", "--out", str(tmp_path))
     run("render", str(tmp_path / "stats.json"), str(ROOT / "examples" / "sample_narrative.json"), "-o", str(tmp_path / "r.html"))
     assert (tmp_path / "r.html").stat().st_size > 20000

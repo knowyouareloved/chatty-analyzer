@@ -1,10 +1,10 @@
-# 🧾 Read Receipts
+# 💬 Chatty Analyzer
 
 **Turn a WhatsApp chat export into an honest, data-backed relationship report.** It's funny where it can be, blunt where it has to be, and it runs entirely on your machine.
 
 ![Sample report header](docs/hero.png)
 
-Paid "AI reads your texts" apps send your most private conversations to someone else's server and hand back a vibe. Read Receipts does it differently:
+Paid "AI reads your texts" apps send your most private conversations to someone else's server and hand back a vibe. Chatty Analyzer does it differently:
 
 - **Local-first.** Parsing, stats and charts run on your laptop. The chat never leaves unless you choose to send excerpts to an LLM.
 - **Numbers before opinions.** Every claim in the report has to come from a computed stat or a real quote.
@@ -36,35 +36,35 @@ chat.txt / .zip ──► parse ──► stats.json ─────────
 pip install -e ".[dev]"
 
 # 1. Analyze (WhatsApp → chat → ⋮ → More → Export chat → Without media)
-readreceipts analyze "WhatsApp Chat - Sam.zip" --me "Your Name" --out out/
+chatty-analyzer analyze "WhatsApp Chat - Sam.zip" --me "Your Name" --out out/
 
 # 2. Give out/prompt.md + out/stats.json + out/excerpts.md to Claude (or any LLM)
 #    and save its JSON answer as out/narrative.json
 
 # 3. Render
-readreceipts render out/stats.json out/narrative.json -o out/report.html
+chatty-analyzer render out/stats.json out/narrative.json -o out/report.html
 ```
 
 Try it with the bundled fiction:
 
 ```bash
-readreceipts analyze examples/sample_chat.txt --me "Leo Brandt" --out out/
-readreceipts render out/stats.json examples/sample_narrative.json -o out/report.html
+chatty-analyzer analyze examples/sample_chat.txt --me "Leo Brandt" --out out/
+chatty-analyzer render out/stats.json examples/sample_narrative.json -o out/report.html
 ```
 
 ### As a Claude skill
 
-`skills/read-receipts/SKILL.md` packages the whole workflow so Claude can run it end to end: parse, compute, read the excerpts, write the narrative in Juno's voice, render, and check its own claims against the data.
+`skills/chatty-analyzer/SKILL.md` packages the whole workflow so Claude can run it end to end: parse, compute, read the excerpts, write the narrative in Juno's voice, render, and check its own claims against the data.
 
 ## Project layout
 
 | Path | What it does |
 |---|---|
-| `readreceipts/parse.py` | WhatsApp iOS/Android parser, message classification |
-| `readreceipts/stats.py` | All metrics, the phrase ledger, safety-flag patterns |
-| `readreceipts/excerpts.py` | Pivot detection and excerpt selection for the LLM |
-| `readreceipts/render.py` | Jinja2 renderer with a tiny, escaped markdown filter |
-| `readreceipts/templates/` | Report template, CSS and chart JS (no chart libraries) |
+| `chatty_analyzer/parse.py` | WhatsApp iOS/Android parser, message classification |
+| `chatty_analyzer/stats.py` | All metrics, the phrase ledger, safety-flag patterns |
+| `chatty_analyzer/excerpts.py` | Pivot detection and excerpt selection for the LLM |
+| `chatty_analyzer/render.py` | Jinja2 renderer with a tiny, escaped markdown filter |
+| `chatty_analyzer/templates/` | Report template, CSS and chart JS (no chart libraries) |
 | `prompts/narrator.md` | The Juno persona, safety rules and output JSON schema |
 | `examples/` | Fictional sample chat, its generator, a narrative and a rendered report |
 | `tests/` | Parser formats, stats, excerpt flags, HTML escaping, CLI end-to-end |
