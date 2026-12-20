@@ -374,3 +374,85 @@ button { cursor: pointer; }
 }
 :lang(ja) .facts > li > svg { margin-top: 0.3rem; }
 .facts--count > li { grid-template-columns: minmax(0, 1fr) auto; }
+
+/* ================================================================ 7. List row
+   .list              a group of rows on one surface, hairlines between
+   .row               leading (optional) / title + meta / trailing (optional)
+   a.row, button.row  pressable: hover, active and focus states
+   .row--danger       destructive entry point (settings: delete everything) */
+.list {
+  background: var(--surface);
+  border: var(--stroke) solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.list > li + li { border-top: var(--stroke) solid var(--line); }
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 3.5rem;
+  padding: var(--space-3) var(--space-4);
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+.row__lead {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-sunk);
+  color: var(--text-muted);
+  font-weight: var(--weight-strong);
+}
+.row__lead svg { width: 1.25rem; height: 1.25rem; }
+.row__body { flex: 1; min-width: 0; }
+.row__title {
+  display: block;
+  font-weight: var(--weight-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row__meta {
+  display: block;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--text-muted);
+}
+:lang(ja) .row__meta { line-height: 1.6; }
+.row__trail {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.row__trail svg { width: 1.25rem; height: 1.25rem; }
+a.row, button.row {
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+a.row:hover, button.row:hover { background: var(--surface-sunk); }
+a.row:active, button.row:active { background: var(--accent-soft); }
+a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
+.row--danger .row__title { color: var(--bad); }
+.row--danger .row__lead { background: var(--bad-surface); color: var(--bad); }
+/* an empty state inside the page: one line of what, one of what to do */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-12) var(--space-4);
+  text-align: center;
+}
+.empty svg { width: 4.5rem; height: auto; color: var(--text-muted); }
+.empty p { max-width: 20rem; }
