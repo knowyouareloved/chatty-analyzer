@@ -2,6 +2,7 @@
 // sexual health, money, substances, control, crisis). The English and Spanish patterns are
 // copied character for character from reference/chatty_analyzer/stats.py `SAFETY_FLAGS`.
 // They are searched in the lowercased text of text messages.
+import type { Message } from './model';
 import { pyRegex } from './pyre';
 
 export const SAFETY_FLAGS_PY: Readonly<Record<string, string>> = {
@@ -20,3 +21,37 @@ export const SAFETY_FLAG_NAMES: readonly string[] = Object.keys(SAFETY_FLAGS_PY)
 export const SAFETY_FLAGS: readonly (readonly [flag: string, pattern: RegExp])[] = Object.entries(SAFETY_FLAGS_PY).map(
   ([flag, source]) => [flag, pyRegex(source)] as const,
 );
+
+export interface SafetyFlag {
+  flag: string;
+  /** How many text messages match. */
+  count: number;
+  /** Time of the earliest and the latest matching message. */
+  firstIso: string;
+  lastIso: string;
+}
+
+/** Does this lowercased text raise the flag at the given index of SAFETY_FLAGS? */
+export function raisesFlag(index: number, lowerText: string): boolean {
+  return (SAFETY_FLAGS[index] as (typeof SAFETY_FLAGS)[number])[1].test(lowerText);
+}
+
+/** The flags a chat raises, in the reference order, flags without a match left out. Looks at
+ *  text messages from everyone in the chat (media, calls and deleted messages say nothing). */
+export function findSafetyFlags(messages: readonly Message[]): SafetyFlag[] {
+  const found: (SafetyFlag & { firstTs: number; lastTs: number })[] = SAFETY_FLAG_NAMES.map((flag) => ({
+    flag, count: 0, firstIso: '', lastIso: '', firstTs: Infinity, lastTs: -Infinity,
+  }));
+  for (const m of messages) {
+    if (m.kind !== 'text') continue;
+    const lx = m.text.toLowerCase();
+    for (let i = 0; i < found.length; i++) {
+      if (!raisesFlag(i, lx)) continue;
+      const f = found[i] as (typeof found)[number];
+      f.count++;
+      if (m.ts < f.firstTs) (f.firstTs = m.ts), (f.firstIso = m.iso);
+      if (m.ts >= f.lastTs) (f.lastTs = m.ts), (f.lastIso = m.iso);
+    }
+  }
+  return found.filter((f) => f.count > 0).map(({ flag, count, firstIso, lastIso }) => ({ flag, count, firstIso, lastIso }));
+}
