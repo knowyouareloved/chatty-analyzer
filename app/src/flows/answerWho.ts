@@ -1,0 +1,55 @@
+import { messageCount } from '../engine/compact';
+import type { Services } from '../services';
+import type { ChatRecord } from '../storage';
+
+/** Thrown when the chat was deleted (for example in another tab) before the answer arrived. */
+export class ChatGone extends Error {
+  constructor() {
+    super('The chat is no longer stored on this device.');
+    this.name = 'ChatGone';
+  }
+}
+
+/**
+ * Record who the user is in a chat and count everything again with that knowledge, so every
+ * number says "you" and "them" the right way round. If the chat's day/month order was
+ * undecided, `dateOrder` is the user's answer: when it differs from the parser's guess the
+ * chat is read again from its kept text. Either way the kept text is then removed.
+ */
+export async function answerWho(
+  services: Services,
+  chat: ChatRecord,
+  me: string,
+  dateOrder?: 'dmy' | 'mdy',
+): Promise<ChatRecord> {
+  const { storage, engine } = services;
+  let messages = await storage.getMessages(chat.id);
+  if (!messages) throw new ChatGone();
+  let next: ChatRecord = { ...chat, me, meAnswered: true };
+
+  if (!chat.dateOrderDecided && dateOrder) {
+    if (dateOrder !== chat.dateOrder) {
+      const raw = await storage.getRawText(chat.id);
+      if (raw !== undefined) {
+        const again = await engine.importChat({ kind: 'text', name: chat.fileName, text: raw }, { dateOrder });
+        messages = again.messages;
+        next = {
+          ...next,
+          source: again.source,
+          linesRead: again.linesRead,
+          linesUnparsed: again.linesUnparsed,
+          participants: again.participants,
+          messageCount: messageCount(again.messages),
+        };
+      }
+    }
+    next = { ...next, dateOrder, dateOrderDecided: true };
+  }
+
+  const { stats, flags } = await engine.analyze(messages, me);
+  next = { ...next, firstIso: stats.range[0] ?? null, lastIso: stats.range[1] ?? null };
+  // Saving without the text drops it: it was only kept to answer the date question.
+  await storage.saveChat(next, messages);
+  await storage.saveStats({ chatId: chat.id, me, stats, flags, computedAt: Date.now() });
+  return next;
+}
