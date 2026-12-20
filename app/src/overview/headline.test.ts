@@ -40,6 +40,13 @@ describe('headline numbers', () => {
     expect(h.youShare + h.themShare).toBe(100);
   });
 
+  it('rounds the share to the nearest whole percent (2 of 3 is 67%, not 66%)', () => {
+    const stats = statsFixture();
+    stats.kinds = { A: { text: 1 }, B: { text: 1, media: 1 } };
+    const h = headline(stats);
+    expect([h.youShare, h.themShare]).toEqual([67, 33]);
+  });
+
   it('reads a missing per-person entry as zero and a missing median as "cannot say"', () => {
     const stats = statsFixture();
     stats.totals.initiations = { A: 2 };
