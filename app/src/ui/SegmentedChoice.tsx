@@ -3,11 +3,15 @@ import { useId } from 'react';
 export interface SegOption<T extends string> {
   value: T;
   label: string;
+  /** The language the label is written in, when it differs from the page (language names). */
+  lang?: string;
 }
 
 interface SegmentedChoiceProps<T extends string> {
-  /** Names the group for screen readers; hidden visually unless `showLegend`. */
-  legend: string;
+  /** Names the group for screen readers (visually hidden). */
+  legend?: string;
+  /** Or: the id of a visible heading that names the group. */
+  labelledBy?: string;
   options: readonly SegOption<T>[];
   value: T;
   onChange: (value: T) => void;
@@ -15,11 +19,11 @@ interface SegmentedChoiceProps<T extends string> {
 }
 
 /** Two to four short options, one always selected. Native radios, so arrow keys just work. */
-export function SegmentedChoice<T extends string>({ legend, options, value, onChange, disabled }: SegmentedChoiceProps<T>) {
+export function SegmentedChoice<T extends string>({ legend, labelledBy, options, value, onChange, disabled }: SegmentedChoiceProps<T>) {
   const name = useId();
   return (
-    <fieldset className="seg" disabled={disabled}>
-      <legend className="visually-hidden">{legend}</legend>
+    <fieldset className="seg" disabled={disabled} aria-labelledby={labelledBy}>
+      {legend && <legend className="visually-hidden">{legend}</legend>}
       {options.map((o) => (
         <label className="seg__option" key={o.value}>
           <input
@@ -29,7 +33,7 @@ export function SegmentedChoice<T extends string>({ legend, options, value, onCh
             checked={o.value === value}
             onChange={() => onChange(o.value)}
           />
-          <span>{o.label}</span>
+          <span lang={o.lang}>{o.label}</span>
         </label>
       ))}
     </fieldset>

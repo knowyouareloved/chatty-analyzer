@@ -40,6 +40,23 @@ describe('SegmentedChoice', () => {
     expect(names.size).toBe(2);
   });
 
+  it('can be named by a visible heading and mark each label\'s own language', () => {
+    const { container } = render(
+      <SegmentedChoice
+        labelledBy="lang-heading"
+        options={[
+          { value: 'en', label: 'English', lang: 'en' },
+          { value: 'ja', label: '日本語', lang: 'ja' },
+        ]}
+        value="en"
+        onChange={() => undefined}
+      />,
+    );
+    expect(container.querySelector('fieldset')!.getAttribute('aria-labelledby')).toBe('lang-heading');
+    expect(container.querySelector('legend')).toBeNull();
+    expect(container.querySelectorAll('span[lang]')[1]!.getAttribute('lang')).toBe('ja');
+  });
+
   it('can be disabled as a whole', () => {
     const { container } = render(
       <SegmentedChoice legend="Language" options={options} value="en" onChange={() => undefined} disabled />,
