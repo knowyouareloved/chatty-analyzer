@@ -26,10 +26,12 @@ export interface Formatters {
   monthShort(ym: string): string;
   /** 'YYYY-MM' -> "2025" (chart axis, under January). */
   year(ym: string): string;
-  /** 0..23 -> "3 pm" / "15:00" / "15時". */
+  /** 0..23 -> "14:00". */
   hour(h: number): string;
-  /** 0..23 -> the shortest label that fits under a bar: "3p" / "15" / "15". */
+  /** 0..23 -> the label under a bar: "00", "06", "12", "18". */
   hourTick(h: number): string;
+  /** A count short enough for a chart axis: 600, "1.2k". */
+  compact(n: number): string;
   /** A length of time given in minutes, as a number and its unit. */
   duration(minutes: number, units: { min: string }): { value: string; unit: string };
 }
@@ -57,12 +59,10 @@ export function formatters(lang: Language): Formatters {
   const monthShort = new Intl.DateTimeFormat(dateLocale, { month: 'short', timeZone: 'UTC' });
   const year = new Intl.DateTimeFormat(dateLocale, { year: 'numeric', timeZone: 'UTC' });
 
+  // DESIGN's mockups write hours the same way in all three languages: 24-hour, "14:00".
   const hour = (h: number): string => {
     const n = ((Math.trunc(h) % 24) + 24) % 24;
-    if (lang === 'ja') return `${n}時`;
-    if (lang === 'es') return `${n}:00`;
-    const twelve = n % 12 === 0 ? 12 : n % 12;
-    return `${twelve} ${n < 12 ? 'am' : 'pm'}`;
+    return `${String(n).padStart(2, '0')}:00`;
   };
 
   return {
@@ -75,11 +75,11 @@ export function formatters(lang: Language): Formatters {
     monthShort: (ym) => monthShort.format(utcDate(`${ym}-01`)),
     year: (ym) => year.format(utcDate(`${ym}-01`)),
     hour,
-    hourTick: (h) => {
-      const n = ((Math.trunc(h) % 24) + 24) % 24;
-      if (lang !== 'en') return String(n);
-      const twelve = n % 12 === 0 ? 12 : n % 12;
-      return `${twelve}${n < 12 ? 'a' : 'p'}`;
+    hourTick: (h) => String(((Math.trunc(h) % 24) + 24) % 24).padStart(2, '0'),
+    compact: (n) => {
+      if (n < 1000) return int.format(n);
+      const k = Math.round(n / 100) / 10;
+      return `${decimal.format(k)}k`;
     },
     duration: (minutes, units) => {
       // Up to two hours, minutes read best ("95 min"); beyond that, hours from Intl.

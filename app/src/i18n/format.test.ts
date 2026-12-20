@@ -57,16 +57,24 @@ describe('date formatting', () => {
 });
 
 describe('hour formatting', () => {
-  it('reads naturally in each language', () => {
-    expect([0, 9, 12, 15, 23].map(en.hour)).toEqual(['12 am', '9 am', '12 pm', '3 pm', '11 pm']);
-    expect(es.hour(15)).toBe('15:00');
-    expect(ja.hour(15)).toBe('15時');
-    expect(ja.hour(0)).toBe('0時');
+  it('is 24-hour and the same in every language, as in the mockups', () => {
+    expect([0, 9, 14, 23].map(en.hour)).toEqual(['00:00', '09:00', '14:00', '23:00']);
+    expect(es.hour(14)).toBe('14:00');
+    expect(ja.hour(14)).toBe('14:00');
   });
 
-  it('has a short form for chart ticks', () => {
-    expect([0, 6, 12, 18].map(en.hourTick)).toEqual(['12a', '6a', '12p', '6p']);
-    expect(es.hourTick(18)).toBe('18');
+  it('has a two-digit form for chart ticks', () => {
+    expect([0, 6, 12, 18].map(en.hourTick)).toEqual(['00', '06', '12', '18']);
+  });
+});
+
+describe('axis numbers', () => {
+  it('stay whole under a thousand and shorten above', () => {
+    expect(en.compact(0)).toBe('0');
+    expect(en.compact(600)).toBe('600');
+    expect(en.compact(1200)).toBe('1.2k');
+    expect(en.compact(25000)).toBe('25k');
+    expect(es.compact(1200)).toBe('1,2k');
   });
 });
 

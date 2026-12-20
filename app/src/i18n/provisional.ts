@@ -6,7 +6,7 @@
 export const provisionalEn = {
   'import.sample': 'Try the sample chat',
   'import.sample.meta': 'A made-up chat between two fictional people.',
-  'stat.late': 'of messages sent between 10 pm and 2 am',
+  'stat.late': 'of messages sent between 22:00 and 02:00',
   'err.big.title': 'This file is too large.',
   'err.big.body': 'Export the chat again without media. Nothing was uploaded or saved.',
   'err.storage.title': 'RUMU cannot store anything in this browser.',
@@ -32,7 +32,7 @@ export type ProvisionalKey = keyof typeof provisionalEn;
 export const provisionalEs: Record<ProvisionalKey, string> = {
   'import.sample': 'Probar con el chat de ejemplo',
   'import.sample.meta': 'Un chat inventado entre dos personas ficticias.',
-  'stat.late': 'de los mensajes, enviados entre las 22:00 y las 2:00',
+  'stat.late': 'de los mensajes, enviados entre las 22:00 y las 02:00',
   'err.big.title': 'Este archivo es demasiado grande.',
   'err.big.body': 'Vuelve a exportar el chat sin archivos. No se subió ni se guardó nada.',
   'err.storage.title': 'RUMU no puede guardar nada en este navegador.',
@@ -56,7 +56,7 @@ export const provisionalEs: Record<ProvisionalKey, string> = {
 export const provisionalJa: Record<ProvisionalKey, string> = {
   'import.sample': 'サンプルのトークで試す',
   'import.sample.meta': '架空の2人による、作りもののトークです。',
-  'stat.late': '22時から2時のあいだに送られたメッセージの割合',
+  'stat.late': '22:00から02:00のあいだに送られたメッセージの割合',
   'err.big.title': 'このファイルは大きすぎます。',
   'err.big.body': 'メディアなしでトーク履歴を書き出し直してください。何もアップロード・保存されていません。',
   'err.storage.title': 'このブラウザでは、RUMUはデータを保存できません。',
