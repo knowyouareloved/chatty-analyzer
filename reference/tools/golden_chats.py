@@ -323,3 +323,41 @@ def non_bmp_combining() -> str:
         out += f"{stamp(tied, 'ios')}{people[0]}: {first}{'x' * 1999}\n"
         out += f"{stamp(tied, 'ios')}{people[1]}: {'y' * 1000}{first}{'z' * 999}\n"
     return out
+
+
+@chat("edge-cases", me="Nobody By This Name")
+def edge_cases() -> bytes:
+    """Everything awkward in one file, written as bytes: Windows and old-Mac line endings,
+    the rarer line separators inside a message, text before the first message, impossible
+    dates, iOS and Android lines mixed, timestamps in Arabic-Indic digits, a left-to-right
+    mark before the bracket, broken UTF-8 bytes, messages out of time order, two more people
+    who say little, a system notice, an empty message, and a "me" that matches nobody."""
+    rng = Rng(1212)
+    people = ("Wren", "Sol")
+    base = conversation(rng, dt.datetime(2025, 8, 1, 7), 40, people, EN, per_day=(1, 12))
+    out: list[bytes] = [b"WhatsApp Chat with Sol\r\n", b"\r\n"]
+    for i, (t, who, text) in enumerate(base):
+        style = ("ios", "android", "ios-us-dayfirst", "android-ampm")[i % 4]
+        head = f"[{t.day}/{t.month}/{t:%y}, {t.hour % 12 or 12}:{t:%M:%S} {'AM' if t.hour < 12 else 'PM'}] " if style == "ios-us-dayfirst" else stamp(t, style)
+        if i % 9 == 0:
+            head = "\u200e" + head
+        if i % 37 == 5:
+            head = head.translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))
+        ending = (b"\r\n", b"\n", b"\r")[i % 3]
+        out.append(f"{head}{who}: {text}".encode("utf-8") + ending)
+        if i % 23 == 0:
+            out.append("continued\u2028after a line separator\x0band a vertical tab\x1cand a file separator\x85and a next-line\n".encode("utf-8"))
+        if i % 31 == 7:
+            out.append(b"[31/02/2025, 10:00:00] Wren: this date does not exist\nits second line joins the message above\n")
+            out.append(b"13/13/2025, 10:00 - Sol: neither does this one\n")
+            out.append(b"[01/01/2025, 25:61:00] Sol: nor this time\n")
+        if i % 41 == 3:
+            out.append(b"[05/08/2025, 09:00:00] Wren: broken bytes \xff\xfe then \xf0\x9f\x98 a cut emoji, \xc0\x80 an overlong NUL, \xed\xa0\x80 a surrogate\n")
+        if i % 29 == 11:
+            out.append("[06/08/2025, 23:59:59] Third Person: hello both\n05/08/2025, 08:00 - Fourth: hi: with: colons\n".encode("utf-8"))
+        if i % 43 == 2:
+            out.append("07/08/2025, 12:00 - Sol changed the group description\n[07/08/2025, 12:00:01] Sol: \n[07/08/2025, 12:00:02]  Wren \u00a0: spaces around my name\n".encode("utf-8"))
+        if i == 100:
+            out.append("[01/08/2025, 00:00:01] Sol: \u200eMessages and calls are end-to-end encrypted. Tap to learn more.\n".encode("utf-8"))
+            out.append("[31/12/1999, 23:59:59] Wren: a message from last century, out of order\n".encode("utf-8"))
+    return b"".join(out)

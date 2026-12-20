@@ -126,5 +126,13 @@
   "me": "Zoë 𝒵",
   "messages": 749,
   "digest": "023485af482d0ced37dfc19ce62a1a9237f04cc8e3a4058625d90ea237d03c24"
+ },
+ {
+  "name": "edge-cases",
+  "chat": "core/tests/golden/chats/edge-cases.txt",
+  "dateOrder": "dmy",
+  "me": "Nobody By This Name",
+  "messages": 318,
+  "digest": "8113a107e3e617f1f4b9a0d6af42af6133cebda815715d6d596009e7c0aa1d9c"
  }
 ]
