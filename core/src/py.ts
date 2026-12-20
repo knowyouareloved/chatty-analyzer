@@ -79,3 +79,21 @@ export function pyFixed(x: number, nd: number): string {
 export function pyRound(x: number, nd: number): number {
   return Number(pyFixed(x, nd));
 }
+
+const DECIMAL = /^\p{Nd}$/u;
+
+/** The value 0..9 of any Unicode decimal digit (Python's `\d` matches them all and `int()`
+ *  reads them all: '٣' is 3). Decimal digits come in runs of ten starting at a zero. */
+function digitValue(cp: number): number {
+  if (cp >= 0x30 && cp <= 0x39) return cp - 0x30;
+  let zero = cp;
+  while (DECIMAL.test(String.fromCodePoint(zero - 1))) zero--;
+  return (cp - zero) % 10;
+}
+
+/** Python's `int(s)` for a string of decimal digits in any script. */
+export function pyInt(s: string): number {
+  let n = 0;
+  for (const ch of s) n = n * 10 + digitValue(ch.codePointAt(0) as number);
+  return n;
+}

@@ -93,3 +93,20 @@ describe('pyRound and pyFixed (Python round() and format(x, ".nf"))', () => {
     expect(pyFixed(3, 1)).toBe('3.0');
   });
 });
+
+import { pyInt } from '../src/py';
+
+describe('pyInt (Python int() on digits of any script)', () => {
+  it('reads ASCII digits', () => {
+    expect(pyInt('0')).toBe(0);
+    expect(pyInt('2024')).toBe(2024);
+    expect(pyInt('09')).toBe(9);
+  });
+  it('reads Arabic-Indic, Devanagari, fullwidth and mathematical digits', () => {
+    expect(pyInt('٢٠٢٤')).toBe(2024);
+    expect(pyInt('१२')).toBe(12);
+    expect(pyInt('４５')).toBe(45);
+    expect(pyInt('𝟗𝟖')).toBe(98); // U+1D7D7 U+1D7D6: five runs of ten in a row
+    expect(pyInt('1٢3')).toBe(123);
+  });
+});
