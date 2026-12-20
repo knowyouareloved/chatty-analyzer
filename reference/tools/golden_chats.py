@@ -222,3 +222,31 @@ def tiny() -> str:
     return ("[14/02/2025, 21:00:00] Ali: happy valentines ❤️\n"
             "[14/02/2025, 21:00:45] Bea: i love you\n"
             "[14/02/2025, 21:07:15] Ali: ily\n")
+
+
+FLAGGED = ["i was so drunk i dont remember", "you said no and i should have listened", "i didn't want to", "i didnt want to go",
+           "it wasn't ok", "you pressured me", "do we need plan b", "im scared im pregnant", "pregnancy test tomorrow",
+           "did you take the pill", "we need condoms", "lost 400 on the match", "send me 200 pls", "bet 50 on it", "back at the casino",
+           "stop gambling", "i had a blackout", "way too high last night", "where were you", "who were you with", "block her",
+           "delete him", "let me check your phone", "sometimes i want to die", "i might hurt myself", "estaba muy borracha",
+           "te dije que no", "no quería", "creo que estoy embarazada", "préstame 500", "me debes 2000", "andaba bien pedo",
+           "no me acuerdo de nada", "¿con quién estabas?", "enséñame tu teléfono", "eres muy celoso", "bórralo ya",
+           "me quiero morir", "ya no quiero vivir",
+           # near misses that must NOT be flagged
+           "a standard day", "lost my keys", "casinos are boring", "understood", "el torpedo", "pedorro", "celosía"]
+
+
+@chat("safety-flags", me="Mara Voss")
+def safety_flags() -> str:
+    """Seven months with every safety flag raised in English and Spanish, close together and
+    far apart (the excerpt windows overlap), plus near misses. Volume changes from month to
+    month, so the pivot section of the excerpts is exercised too."""
+    rng = Rng(1010)
+    people = ("Mara Voss", "Eli Novak")
+    msgs = []
+    start = dt.datetime(2025, 1, 1, 8)
+    for month, (per_day, percent) in enumerate(((12, 2), (30, 6), (8, 1), (25, 12), (4, 0), (20, 4), (26, 8))):
+        lines = EN * 3 + ES + FLAGGED * percent
+        msgs += conversation(rng, start + dt.timedelta(days=30 * month), 30, people, lines, per_day=(per_day // 2, per_day), skip=8,
+                             turn=35 + 5 * month)
+    return render(msgs, "ios")

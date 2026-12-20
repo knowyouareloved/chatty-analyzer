@@ -102,5 +102,13 @@
   "me": null,
   "messages": 3,
   "digest": "2343cec8fa111f6b8f006880a761177f0ff4fdf51bcf7da6e654ff362c6bae46"
+ },
+ {
+  "name": "safety-flags",
+  "chat": "core/tests/golden/chats/safety-flags.txt",
+  "dateOrder": "dmy",
+  "me": "Mara Voss",
+  "messages": 2553,
+  "digest": "134c557ff8ccdf73fea844232d7a1a1875fce7c10c8eec4fe29df1e89928f5f1"
  }
 ]
