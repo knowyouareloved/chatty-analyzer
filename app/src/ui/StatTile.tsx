@@ -22,16 +22,20 @@ interface StatTileProps {
   legend?: StatLegend;
   /** One plain sentence under the label. */
   children?: ReactNode;
+  /** A stable name and the unformatted number, as data attributes: lets the browser smoke
+   *  test compare what is shown with what the core computed, in any language. */
+  name?: string;
+  raw?: number | string | null;
 }
 
 /**
  * One number with its label. The label comes first in the DOM so a screen reader hears
  * "Messages, 11,739" while the number stays visually on top (CSS order).
  */
-export function StatTile({ value, unit, label, wide, split, legend, children }: StatTileProps) {
+export function StatTile({ value, unit, label, wide, split, legend, children, name, raw }: StatTileProps) {
   const a = split === undefined ? 0 : Math.min(100, Math.max(0, split));
   return (
-    <div className={cx('stat', wide && 'stat--wide')}>
+    <div className={cx('stat', wide && 'stat--wide')} data-stat={name} data-raw={raw === undefined ? undefined : String(raw)}>
       <dt className="stat__label">{label}</dt>
       <dd className="stat__value">
         {value}

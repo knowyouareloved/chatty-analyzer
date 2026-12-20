@@ -33,28 +33,32 @@ export function HeadlineTiles({ stats }: { stats: Stats }) {
     <StatGrid label={t('nav.overview')}>
       <StatTile
         wide
+        name="messages"
+        raw={h.messages}
         value={f.int(h.messages)}
         label={t('stat.messages')}
         split={h.youShare}
         legend={{ you: fillShare(shareYou), them: fillShare(shareThem) }}
       />
-      <StatTile value={f.int(h.daysActive)} label={t('stat.days')} />
-      <StatTile value={f.int(h.longestStreakDays)} unit={t('unit.days')} label={t('stat.streak')} />
-      <StatTile value={youReply.value} unit={youReply.unit} label={t('stat.reply.you')}>
+      <StatTile name="days" raw={h.daysActive} value={f.int(h.daysActive)} label={t('stat.days')} />
+      <StatTile name="streak" raw={h.longestStreakDays} value={f.int(h.longestStreakDays)} unit={t('unit.days')} label={t('stat.streak')} />
+      <StatTile name="reply-you" raw={h.youReplyMin} value={youReply.value} unit={youReply.unit} label={t('stat.reply.you')}>
         {h.youReplyMin === null ? t('stat.none') : undefined}
       </StatTile>
-      <StatTile value={themReply.value} unit={themReply.unit} label={t('stat.reply.them')}>
+      <StatTile name="reply-them" raw={h.themReplyMin} value={themReply.value} unit={themReply.unit} label={t('stat.reply.them')}>
         {h.themReplyMin === null ? t('stat.none') : undefined}
       </StatTile>
       <StatTile
+        name="starts"
+        raw={`${h.youStarts}/${h.themStarts}`}
         value={f.int(h.youStarts)}
         unit={`/ ${f.int(h.themStarts)}`}
         label={t('stat.starts')}
         legend={{ you: t('common.you'), them: name }}
       />
-      <StatTile value={f.int(h.longestSilenceDays)} unit={t('unit.days')} label={t('stat.silence')} />
-      <StatTile value={f.int(h.recordCount)} label={t('stat.record', { date: f.date(h.recordDay) })} />
-      <StatTile value={f.percent(h.lateNightShare)} label={t('stat.late')} />
+      <StatTile name="silence" raw={h.longestSilenceDays} value={f.int(h.longestSilenceDays)} unit={t('unit.days')} label={t('stat.silence')} />
+      <StatTile name="record" raw={`${h.recordDay}:${h.recordCount}`} value={f.int(h.recordCount)} label={t('stat.record', { date: f.date(h.recordDay) })} />
+      <StatTile name="late" raw={h.lateNightShare} value={f.percent(h.lateNightShare)} label={t('stat.late')} />
     </StatGrid>
   );
 }

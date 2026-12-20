@@ -55,6 +55,28 @@ describe('headline tiles for the sample chat', () => {
     expect(container.querySelector<HTMLElement>('.stat__split')!.style.getPropertyValue('--a')).toBe('41');
   });
 
+  it('carries each unformatted number as data, the same in every language', () => {
+    const raw = (lang: 'en' | 'ja') =>
+      Object.fromEntries(
+        Array.from(renderScreen(<HeadlineTiles stats={reference} />, { lang }).container.querySelectorAll<HTMLElement>('.stat')).map((el) => [
+          el.dataset.stat,
+          el.dataset.raw,
+        ]),
+      );
+    expect(raw('en')).toEqual({
+      messages: '11739',
+      days: '411',
+      streak: '208',
+      'reply-you': '2',
+      'reply-them': '5',
+      starts: '172/239',
+      silence: '5',
+      record: '2025-05-24:67',
+      late: '0.113',
+    });
+    expect(raw('ja')).toEqual(raw('en'));
+  });
+
   it('says it cannot tell instead of showing a made-up reply time', () => {
     const stats = statsFixture();
     stats.reply_median_min = { A: null, B: null };

@@ -66,6 +66,8 @@ export function Import() {
         },
       });
       if (!chat || cancelled()) return;
+      // Where the work actually ran ('worker' or 'in-process'), for the browser smoke test.
+      document.documentElement.dataset.engine = services.engine.mode;
       await session.refreshChats();
       navigate({ name: 'who', chatId: chat.id });
     } catch (error) {
