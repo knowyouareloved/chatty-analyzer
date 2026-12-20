@@ -24,11 +24,12 @@ RUMU stands for "rizz up, money up". It started as [Chatty Analyzer](reference/R
 - No reply suggestions and no written report. Those need a language model and arrive in sections 2 and 3.
 - No App Store build. The iOS wrap is section 5.
 - **The LINE parser has not been checked against a real export.** It is written from published descriptions of the format and tested on synthetic files.
+- A WhatsApp export from a phone set to Japanese (year-first dates) is not read yet; LINE in Japanese is.
 - Needs Safari 16.4 or later (or any current Chrome, Edge or Firefox).
 
 ## Privacy, concretely
 
-Section 1 makes no network request that carries chat content, and there is no server to send it to. This is tested rather than promised: the browser test fails if the app makes any request to another origin, or any request that is not a plain `GET` for its own files, while a chat is imported, analysed, reloaded and deleted. The chat lives in the browser's IndexedDB on your device and nowhere else.
+Section 1 makes no network request that carries chat content, and there is no server to send it to. This is tested rather than promised: the browser test fails if the app makes any request to another origin, or any request that is not a plain `GET` for its own files, while a chat is imported, analysed, reloaded and deleted. The page also carries a content security policy that lets the browser refuse any request to another origin. The chat lives in the browser's IndexedDB on your device and nowhere else.
 
 When model-written features arrive, they will send only selected excerpts, only after an explicit choice, and the app will say exactly what is sent.
 

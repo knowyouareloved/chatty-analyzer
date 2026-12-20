@@ -91,6 +91,16 @@ generates the app's tables from it, and a test fails if they drift.
 so it can be wrong"), shows counts and dates but never message text, cannot be dismissed, and
 appears above the first number.
 
+**12. The browser is told to enforce the privacy claim.**
+The built page carries a content security policy that allows only its own origin. A bug or a
+future dependency that tried to send something elsewhere would be refused by the browser, not
+only caught by a test.
+
+**13. Size is checked before unpacking.**
+A small zip can hold hundreds of megabytes. `readExport` reads the size each entry declares
+and refuses with `too-large` before unpacking, so the 64 MB limit applies to what the file
+becomes, not what it weighs.
+
 ## How it is tested
 
 | Layer | What | Where |
@@ -110,6 +120,12 @@ non-GET requests across import, reload and delete.
 - Offline reload is verified in Chromium and Firefox. Playwright's WebKit cannot reload while
   offline, so Safari's engine is not covered for that one step.
 - The core's regular expressions use look-behind: Safari 16.4 or later.
+- A WhatsApp export from a phone set to Japanese writes dates year-first
+  (`[2024/01/13 10:00:00]`) and is refused for now. LINE exports in Japanese work.
+- Spanish WhatsApp system lines (media omitted, deleted, calls) are counted as text, exactly
+  as the Python reference counts them. Fixing it means changing a reference number, so it
+  waits for a deliberate decision.
+- The monthly chart counts text messages; the headline counts every message.
 - Statistics assume two people. A group chat is refused with a clear message.
 
 ## What section 2 adds
