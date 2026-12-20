@@ -122,3 +122,6 @@
 /* Headings receive focus when a screen opens (so reading starts at the top); they are not
    controls, so they do not get the ring a button would. */
 h1[tabindex="-1"]:focus { outline: none; }
+
+/* Charts are drawn at their measured width, so the SVG keeps a fixed height. */
+.chart { height: 172px; }

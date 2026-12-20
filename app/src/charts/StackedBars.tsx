@@ -1,4 +1,5 @@
-import { FRAME, niceAxis, stackedBar, barSlot, yFor } from './scale';
+import { useEffect, useRef, useState } from 'react';
+import { barSlot, frameFor, niceAxis, stackedBar, yFor } from './scale';
 import type { Point } from './series';
 
 interface StackedBarsProps {
@@ -24,17 +25,35 @@ export function StackedBars({ series, ticks, tickLabel, axisLabel, alt, id }: St
   const { top, mid } = niceAxis(max);
   const n = series.length;
   const titleId = `${id}-alt`;
+
+  // Draw at the measured width (DESIGN: "draw at the measured width instead of scaling the
+  // SVG"). Until measured, and where ResizeObserver is missing, the mockup's 320 is used.
+  const svg = useRef<SVGSVGElement>(null);
+  const [width, setWidth] = useState(320);
+  useEffect(() => {
+    const el = svg.current;
+    if (!el || typeof ResizeObserver !== 'function') return;
+    const observer = new ResizeObserver((entries) => {
+      const w = entries[0]?.contentRect.width;
+      if (w && w > 0) setWidth(Math.round(w));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const FRAME = frameFor(width);
+
   return (
     <svg
+      ref={svg}
       className="chart"
       viewBox={`0 0 ${FRAME.width} ${FRAME.height}`}
+      height={FRAME.height}
       role="img"
       aria-labelledby={titleId}
-      preserveAspectRatio="xMidYMid meet"
     >
       <title id={titleId}>{alt}</title>
       {[0, mid, top].map((value) => {
-        const y = yFor(value, top);
+        const y = yFor(value, top, FRAME);
         return (
           <g key={value} aria-hidden="true">
             <line className="grid" x1={FRAME.left} x2={FRAME.right} y1={y} y2={y} />
@@ -45,8 +64,8 @@ export function StackedBars({ series, ticks, tickLabel, axisLabel, alt, id }: St
         );
       })}
       {series.map((p, i) => {
-        const bar = stackedBar(i, n, p.you, p.them, top);
-        const slot = barSlot(i, n);
+        const bar = stackedBar(i, n, p.you, p.them, top, FRAME);
+        const slot = barSlot(i, n, FRAME);
         return (
           <g key={p.key} aria-hidden="true" data-key={p.key}>
             {bar.you && <path className="mark-a" d={bar.you} />}

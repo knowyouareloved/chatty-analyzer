@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { barSlot, flatBar, FRAME, niceAxis, roundTopBar, stackedBar, yFor } from './scale';
+import { barSlot, flatBar, FRAME, frameFor, niceAxis, roundTopBar, stackedBar, yFor } from './scale';
 
 describe('niceAxis', () => {
   it.each([
@@ -55,6 +55,17 @@ describe('bar geometry', () => {
       expect(a.x).toBeGreaterThanOrEqual(FRAME.left);
       expect(z.x + z.width).toBeLessThanOrEqual(FRAME.right + 1e-9);
     }
+  });
+
+  it('draws at the width it is given, keeping the mockup margins, with bars that grow but never touch', () => {
+    const wide = frameFor(560);
+    expect(wide).toMatchObject({ width: 560, left: 34, right: 558, height: 172 });
+    const a = barSlot(0, 15, wide);
+    const b = barSlot(1, 15, wide);
+    expect(a.width).toBeGreaterThan(14);
+    expect(b.x - (a.x + a.width)).toBeGreaterThanOrEqual(3);
+    expect(barSlot(14, 15, wide).x + a.width).toBeLessThanOrEqual(wide.right);
+    expect(frameFor(40).width).toBe(160);
   });
 
   it('maps values to y: zero at the baseline, the axis top at the top', () => {

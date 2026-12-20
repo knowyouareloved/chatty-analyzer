@@ -20,24 +20,42 @@ export function niceAxis(max: number): { top: number; mid: number } {
   return { top: step * 2, mid: step };
 }
 
-/** The drawing area, in viewBox units. Taken from DESIGN's overview mockup. */
-export const FRAME = { width: 320, height: 172, left: 34, right: 318, top: 8, bottom: 150, labelY: 166 } as const;
+/** The drawing area in CSS pixels: the chart is drawn at the width it is given, never scaled,
+ *  so text and strokes keep their size on a phone and on a desktop alike. */
+export interface Frame {
+  width: number;
+  height: number;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  labelY: number;
+}
+
+/** DESIGN's mockup frame is 320 wide; other widths keep its margins and height. */
+export function frameFor(width = 320): Frame {
+  const w = Math.max(160, Math.round(width));
+  return { width: w, height: 172, left: 34, right: w - 2, top: 8, bottom: 150, labelY: 166 };
+}
+
+export const FRAME: Frame = frameFor(320);
 
 export interface BarRect {
   x: number;
   width: number;
 }
 
-/** Where bar `i` of `n` sits: slots of equal width, a bar at most 14 units wide centred in each. */
-export function barSlot(i: number, n: number): BarRect {
-  const slot = (FRAME.right - FRAME.left) / Math.max(n, 1);
-  const width = Math.max(1, Math.min(14, slot - 3));
-  return { x: FRAME.left + i * slot + (slot - width) / 2, width };
+/** Where bar `i` of `n` sits: slots of equal width with the bar centred in each. A bar is
+ *  14 px at the mockup's width and grows a little, never past its slot, on wider charts. */
+export function barSlot(i: number, n: number, frame: Frame = FRAME): BarRect {
+  const slot = (frame.right - frame.left) / Math.max(n, 1);
+  const width = Math.max(1, Math.min(slot - 3, Math.max(14, slot * 0.6)));
+  return { x: frame.left + i * slot + (slot - width) / 2, width };
 }
 
-export function yFor(value: number, top: number): number {
-  const span = FRAME.bottom - FRAME.top;
-  return FRAME.bottom - (Math.max(0, value) / top) * span;
+export function yFor(value: number, top: number, frame: Frame = FRAME): number {
+  const span = frame.bottom - frame.top;
+  return frame.bottom - (Math.max(0, value) / top) * span;
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -69,17 +87,17 @@ const GAP = 1.5;
  * The two paths of one stacked bar: "you" at the bottom, "them" on top. Whichever part ends
  * the stack gets the round top. A part with a value of zero is not drawn at all.
  */
-export function stackedBar(i: number, n: number, you: number, them: number, top: number): StackedBar {
-  const { x, width } = barSlot(i, n);
-  const yYou = yFor(you, top);
-  const yTotal = yFor(you + them, top);
+export function stackedBar(i: number, n: number, you: number, them: number, top: number, frame: Frame = FRAME): StackedBar {
+  const { x, width } = barSlot(i, n, frame);
+  const yYou = yFor(you, top, frame);
+  const yTotal = yFor(you + them, top, frame);
   if (you <= 0 && them <= 0) return { you: null, them: null };
-  if (them <= 0) return { you: roundTopBar(x, width, FRAME.bottom, yYou), them: null };
-  if (you <= 0) return { you: null, them: roundTopBar(x, width, FRAME.bottom, yTotal) };
+  if (them <= 0) return { you: roundTopBar(x, width, frame.bottom, yYou), them: null };
+  if (you <= 0) return { you: null, them: roundTopBar(x, width, frame.bottom, yTotal) };
   // Both: leave a hairline gap between them, taken from the upper part.
   const themBottom = Math.max(yTotal, yYou - GAP);
   return {
-    you: flatBar(x, width, FRAME.bottom, yYou),
+    you: flatBar(x, width, frame.bottom, yYou),
     them: roundTopBar(x, width, themBottom, Math.min(yTotal, themBottom)),
   };
 }
