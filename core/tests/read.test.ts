@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { ExportError, parseChat, readExport } from '../src/index';
+
+const utf8 = (s: string): Uint8Array => new TextEncoder().encode(s);
+const codeOf = (fn: () => unknown): string => {
+  try {
+    fn();
+  } catch (e) {
+    if (e instanceof ExportError) return e.code;
+    throw e;
+  }
+  return 'no error';
+};
+
+describe('readExport: .txt', () => {
+  it('reads UTF-8 text and names the file', () => {
+    const r = readExport(utf8('[09/11/2024, 20:52:13] Ana: hola ñ 😀\n'), '_chat.txt');
+    expect(r).toEqual({ text: '[09/11/2024, 20:52:13] Ana: hola ñ 😀\n', entryName: '_chat.txt' });
+  });
+  it('replaces broken bytes with U+FFFD instead of failing (Python errors="replace")', () => {
+    const bytes = new Uint8Array([...utf8('[09/11/2024, 20:52:13] Ana: a'), 0xff, ...utf8('b\n')]);
+    expect(readExport(bytes, 'chat.txt').text).toBe('[09/11/2024, 20:52:13] Ana: a\ufffdb\n');
+  });
+  it('says so when the file is empty', () => {
+    expect(codeOf(() => readExport(new Uint8Array(0), 'chat.txt'))).toBe('empty');
+  });
+  it('says so when the file is not text', () => {
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d]);
+    expect(codeOf(() => readExport(png, 'photo.png'))).toBe('not-text');
+    const utf16 = new Uint8Array([0xff, 0xfe, 0x5b, 0x00, 0x30, 0x00]);
+    expect(codeOf(() => readExport(utf16, 'chat.txt'))).toBe('not-text');
+  });
+});
+
+describe('divergence: a byte-order mark at the start of the file', () => {
+  const body = '[09/11/2024, 20:52:13] Ana: hi\n[09/11/2024, 20:53:01] Ben: hey\n';
+  const withBom = new Uint8Array([0xef, 0xbb, 0xbf, ...utf8(body)]);
+
+  it('Python keeps the mark, the first line no longer matches and the first message is lost', () => {
+    // Checked with the frozen reference: parse.parse() on these bytes returns [('Ben', 'hey')].
+    const asPythonSeesIt = '\ufeff' + body;
+    const firstLine = asPythonSeesIt.split('\n')[0] as string;
+    expect(/^\u200e?\[\d/.test(firstLine)).toBe(false);
+  });
+  it('RUMU drops the mark and keeps both messages', () => {
+    const { text } = readExport(withBom, 'chat.txt');
+    expect(text).toBe(body);
+    expect(parseChat(text).messages.map((m) => m.sender)).toEqual(['Ana', 'Ben']);
+  });
+});
