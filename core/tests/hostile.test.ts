@@ -124,4 +124,10 @@ describe('hostile text: very long lines stay fast', () => {
     expect(stats?.kinds.A?.call).toBe(2); // Ben wrote more, so Ben is A
     expect(stats?.call_minutes.A).toBe(Infinity); // an absurd number, not a hang (see divergence.test.ts)
   });
+  it('a LINE system row with a million spaces (the unsent-notice check was quadratic)', () => {
+    const text = `2024/01/05(金)\n20:52\tゆい\thi\n20:53\tひろ\tyo\n20:54\tx${' '.repeat(1_000_000)}y\n20:55\tゆい${' '.repeat(1000)} unsent a message.`;
+    let parsed = parseChat('');
+    expect(ms(() => (parsed = parseChat(text)))).toBeLessThan(2000);
+    expect(parsed.messages.map((m) => m.kind)).toEqual(['text', 'text', 'deleted']);
+  });
 });

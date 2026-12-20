@@ -152,7 +152,19 @@ export function lineCallSeconds(text: string): number | null {
 }
 
 const HEADER = /^\[LINE\]|^(?:Saved on|Saved at|保存日時)\s*[:：]/i;
-const UNSENT_BY = /^(.+?)(?:がメッセージの送信を取り消しました|\s+unsent a message\.?)$/i;
+const UNSENT_JA = 'がメッセージの送信を取り消しました';
+const UNSENT_EN = ' unsent a message';
+
+/** Who a two-field "… unsent a message." row is about, or null. Plain suffix checks: the
+ *  regex this replaces retried at every space of a long run of spaces (quadratic). */
+function unsentBy(text: string): string | null {
+  if (text.endsWith(UNSENT_JA)) return text.slice(0, -UNSENT_JA.length) || null;
+  const t = text.endsWith('.') ? text.slice(0, -1) : text;
+  if (t.length > UNSENT_EN.length && t.slice(-UNSENT_EN.length).toLowerCase() === UNSENT_EN) {
+    return t.slice(0, -UNSENT_EN.length).trimEnd() || null;
+  }
+  return null;
+}
 
 export interface LineParse {
   /** Messages in file order; two-field system rows are left out. */
@@ -262,8 +274,8 @@ export function parseLineLines(lines: readonly string[], forced?: 'dmy' | 'mdy')
     let text = r.parts.join('\n');
     if (sender === null) {
       // A system row. "Yui unsent a message." is the one kind that belongs to a person.
-      const who = UNSENT_BY.exec(text)?.[1];
-      if (who === undefined || !names.has(who)) continue;
+      const who = unsentBy(text);
+      if (who === null || !names.has(who)) continue;
       sender = who;
     } else if (r.parts.length > 1 && text.length >= 2 && text.startsWith('"') && text.endsWith('"')) {
       text = text.slice(1, -1).replaceAll('""', '"');
