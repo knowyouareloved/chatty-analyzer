@@ -20,6 +20,8 @@ type ButtonProps = CommonProps & {
   busy?: boolean;
   /** Ties the button to text that explains it (for example why it is disabled). */
   describedBy?: string;
+  /** Id of the form this button submits, when it sits outside that form. */
+  form?: string;
 };
 
 type LinkProps = CommonProps & { href: string; onClick?: MouseEventHandler<HTMLAnchorElement> };
@@ -44,7 +46,7 @@ export function Button(props: ButtonProps | LinkProps) {
       </a>
     );
   }
-  const { type = 'button', onClick, disabled, busy, describedBy, children } = props;
+  const { type = 'button', onClick, disabled, busy, describedBy, form, children } = props;
   return (
     <button
       className={classes(props)}
@@ -52,6 +54,7 @@ export function Button(props: ButtonProps | LinkProps) {
       disabled={disabled}
       aria-busy={busy || undefined}
       aria-describedby={describedBy}
+      form={form}
       onClick={busy ? undefined : onClick}
     >
       {children}

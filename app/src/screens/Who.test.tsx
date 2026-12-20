@@ -1,0 +1,93 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { importAndStore } from '../flows/importChat';
+import { CHAT_TEXT, standInCore } from '../engine/stand-in-core.test-util';
+import { renderScreen, testEngine, testServices } from '../test/app';
+import { click, settle } from '../test/render';
+import { Who } from './Who';
+
+beforeEach(() => {
+  window.history.replaceState(null, '', '#/');
+});
+
+async function imported(core = standInCore) {
+  const services = testServices({ engine: testEngine(core) });
+  const chat = (await importAndStore(services, { kind: 'text', name: 'a.txt', text: CHAT_TEXT }))!;
+  return { services, chat };
+}
+
+const submit = (c: HTMLElement) => click(c.querySelector('button[type="submit"]'));
+
+describe('which one is you', () => {
+  it('lists the two people, most active first, with their counts and nothing preselected', async () => {
+    const { services, chat } = await imported();
+    const { container } = renderScreen(<Who chat={chat} />, { services });
+    expect(container.querySelector('h1')!.textContent).toBe('Which one is you?');
+    expect(Array.from(container.querySelectorAll('.choice__title')).map((e) => e.textContent)).toEqual(['Maya Ortiz', 'Leo Brandt']);
+    expect(Array.from(container.querySelectorAll('.choice__meta')).map((e) => e.textContent)).toEqual(['2 messages', '1 messages']);
+    expect(container.querySelectorAll('input[type="radio"]:checked')).toHaveLength(0);
+    expect(container.querySelector('#dates-title')).toBeNull();
+  });
+
+  it('will not continue without a choice: says so and moves focus to the first option', async () => {
+    const { services, chat } = await imported();
+    const { container } = renderScreen(<Who chat={chat} />, { services });
+    submit(container);
+    await settle();
+    expect(container.querySelector('[role="alert"]')!.textContent).toBe('Choose one to continue.');
+    expect(document.activeElement).toBe(container.querySelector('input[type="radio"]'));
+    expect((await services.storage.getChat(chat.id))!.meAnswered).toBe(false);
+  });
+
+  it('stores the answer, recounts, remembers the chat as last opened and shows the overview', async () => {
+    const { services, chat } = await imported();
+    const view = renderScreen(<Who chat={chat} />, { services });
+    click(view.container.querySelector('input[value="Leo Brandt"]'));
+    submit(view.container);
+    await settle(8);
+    const stored = (await services.storage.getChat(chat.id))!;
+    expect(stored).toMatchObject({ me: 'Leo Brandt', meAnswered: true });
+    expect((await services.storage.getStats(chat.id))!.stats.people.B).toBe('Leo Brandt');
+    expect(view.settingsSet).toEqual([['lastChatId', chat.id]]);
+    expect(window.location.hash).toBe(`#/chat/${chat.id}`);
+  });
+
+  it('asks about the date order only when the parser could not decide, preselected to its guess', async () => {
+    const undecided = {
+      ...standInCore,
+      parseChat: (text: string, o?: { dateOrder?: 'dmy' | 'mdy' }) => ({
+        ...standInCore.parseChat(text),
+        dateOrder: o?.dateOrder ?? ('mdy' as const),
+        dateOrderDecided: o?.dateOrder !== undefined,
+      }),
+    };
+    const { services, chat } = await imported(undecided);
+    const view = renderScreen(<Who chat={chat} />, { services });
+    expect(view.container.querySelector('#dates-title')!.textContent).toBe('How are the dates written?');
+    const seg = view.container.querySelector('fieldset.seg')!;
+    expect(seg.getAttribute('aria-labelledby')).toBe('dates-title');
+    expect(seg.querySelector<HTMLInputElement>('input:checked')!.value).toBe('mdy');
+    click(seg.querySelector('input[value="dmy"]'));
+    click(view.container.querySelector('input[value="Maya Ortiz"]'));
+    submit(view.container);
+    await settle(8);
+    expect(await services.storage.getChat(chat.id)).toMatchObject({ dateOrder: 'dmy', dateOrderDecided: true, me: 'Maya Ortiz' });
+    expect(await services.storage.getRawText(chat.id)).toBeUndefined();
+  });
+
+  it('mentions lines that were left out', async () => {
+    const { services, chat } = await imported();
+    const { container } = renderScreen(<Who chat={{ ...chat, linesUnparsed: 12 }} />, { services, lang: 'ja' });
+    expect(container.querySelector('.banner')!.textContent).toBe('12行は読みとれなかったため、除外しました。');
+  });
+
+  it('says so when the chat can no longer be read, and stays on the screen', async () => {
+    const { services, chat } = await imported();
+    await services.storage.deleteChat(chat.id);
+    const view = renderScreen(<Who chat={chat} />, { services });
+    click(view.container.querySelector('input[value="Leo Brandt"]'));
+    submit(view.container);
+    await settle(8);
+    expect(view.container.querySelector('.banner--bad')!.textContent).toContain('This file could not be read.');
+    expect(window.location.hash).toBe('#/');
+  });
+});
