@@ -200,3 +200,17 @@ def media_deleted() -> str:
     rng = Rng(808)
     msgs = conversation(rng, dt.datetime(2025, 5, 1, 8), 65, ("Yuki Tanaka", "Ben Adler"), EN + MEDIA * 4, per_day=(0, 26))
     return render(msgs, "android-ampm")
+
+
+@chat("long-silences")
+def long_silences() -> str:
+    """Stretches of daily talk separated by silences of days, weeks and months, across a
+    leap day and a new year. Two silences are equally long, so the tie rule is exercised."""
+    rng = Rng(909)
+    people = ("Farah Aziz", "Owen Price")
+    msgs = []
+    start = dt.datetime(2023, 12, 20, 9)
+    for active, silent in ((14, 21), (3, 21), (30, 2), (1, 60), (45, 9), (2, 0)):
+        msgs += conversation(rng, start, active, people, EN, per_day=(1, 15), skip=0)
+        start += dt.timedelta(days=active + silent)
+    return render(msgs, "ios")

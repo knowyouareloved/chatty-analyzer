@@ -86,5 +86,13 @@
   "me": null,
   "messages": 761,
   "digest": "3e896db23a8886ca60df85345137a9cb48805c69a078cca6642f780d77ae4232"
+ },
+ {
+  "name": "long-silences",
+  "chat": "core/tests/golden/chats/long-silences.txt",
+  "dateOrder": "dmy",
+  "me": null,
+  "messages": 646,
+  "digest": "37741f4681fe9715f5c5df5cfb4726d8d9f1d183908826c8c869a8260b04b1bd"
  }
 ]
