@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { I18nProvider } from './i18n';
+import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { navigate, useRoute, type Route } from './router';
 import { Chats } from './screens/Chats';
 import { Import } from './screens/Import';
@@ -61,7 +62,7 @@ function Screens() {
   }
 }
 
-function Booted() {
+function Booted({ pwa }: { pwa: boolean }) {
   const boot = useBoot();
   if (boot.state === 'loading') return null;
   if (boot.state === 'no-storage') {
@@ -75,15 +76,22 @@ function Booted() {
     <SessionProvider session={boot.session}>
       <I18nProvider lang={boot.session.lang}>
         <Screens />
+        {pwa && <UpdatePrompt />}
       </I18nProvider>
     </SessionProvider>
   );
 }
 
-export function App({ services }: { services: Services }) {
+interface AppProps {
+  services: Services;
+  /** Register the service worker and show its prompts (production builds only). */
+  pwa?: boolean;
+}
+
+export function App({ services, pwa = false }: AppProps) {
   return (
     <ServicesProvider services={services}>
-      <Booted />
+      <Booted pwa={pwa} />
     </ServicesProvider>
   );
 }

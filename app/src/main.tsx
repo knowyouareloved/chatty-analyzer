@@ -25,6 +25,6 @@ const services: Services = {
 
 createRoot(root).render(
   <StrictMode>
-    <App services={services} />
+    <App services={services} pwa={import.meta.env.PROD} />
   </StrictMode>,
 );
