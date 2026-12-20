@@ -259,3 +259,38 @@ describe('LINE: the Japanese fixture (tests/fixtures/line-ja.txt)', () => {
     expect(s.months).toEqual(['2025-04']);
   });
 });
+
+describe('LINE: the English fixture (tests/fixtures/line-en.txt)', () => {
+  const parsed = parseChat(readExport(fixture('line-en.txt'), 'line-en.txt').text);
+  const kinds = (k: string) => parsed.messages.filter((m) => m.kind === k).length;
+
+  it('is read as a LINE export; month-first is proven by the weekday names', () => {
+    // "Sat, 03/01/2025": 1 March 2025 was a Saturday, 3 January 2025 a Friday.
+    expect(parsed).toMatchObject({ source: 'line', dateOrder: 'mdy', dateOrderDecided: true, linesUnparsed: 0, linesRead: 36 });
+    expect(parsed.messages[0]?.iso).toBe('2025-03-01T09:05:00');
+    expect(parsed.messages[parsed.messages.length - 1]?.iso).toBe('2025-03-04T22:46:00');
+  });
+  it('converts 12-hour times, including just after midnight and noon', () => {
+    const at = (text: string) => parsed.messages.find((m) => m.text === text)?.iso;
+    expect(at('haha yes')).toBe('2025-03-02T00:12:00');
+    expect(at('lunch at noon?')).toBe('2025-03-04T12:00:00');
+    expect(at('gn')).toBe('2025-03-01T23:50:00');
+  });
+  it('has two people and the right kinds', () => {
+    expect(participants(parsed.messages)).toEqual([{ name: 'Mina', count: 13 }, { name: 'Ken', count: 13 }]);
+    expect([kinds('text'), kinds('media'), kinds('call'), kinds('deleted')]).toEqual([15, 7, 3, 1]) // 25 rows with a sender + 1 unsent notice;
+  });
+  it('joins the quoted two-line message, keeps the unsent notice as deleted, drops "joined"', () => {
+    expect(parsed.messages.find((m) => m.iso === '2025-03-02T00:10:00')?.text).toBe('still awake?\nsorry, i know it is late');
+    expect(parsed.messages.find((m) => m.kind === 'deleted')).toMatchObject({ sender: 'Mina', text: 'Mina unsent a message.' });
+    expect(parsed.messages.some((m) => m.text.includes('joined'))).toBe(false);
+  });
+  it('gets English phrase counts from computeStats', () => {
+    const s = computeStats(parsed.messages, { me: 'Ken' });
+    expect(s.people).toEqual({ A: 'Mina', B: 'Ken' });
+    expect(s.lexicon['goodnight']).toEqual({ A: 1, B: 1 });
+    expect(s.lexicon['sorry']).toEqual({ B: 1, A: 1 });
+    expect(s.lexicon['not that deep']).toEqual({ B: 1 });
+    expect(s.monthly['2025-03']?.affection).toEqual({ A: 1, B: 1 });
+  });
+});
