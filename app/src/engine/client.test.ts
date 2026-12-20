@@ -58,7 +58,7 @@ describe('engine client with a working worker', () => {
     const seen: Progress[] = [];
     const result = await engine.importChat(textInput, { onProgress: (p) => seen.push(p) });
     expect(result.participants.map((p) => p.name)).toEqual(['Maya Ortiz', 'Leo Brandt']);
-    expect(seen.map((p) => p.stage)).toEqual(['reading', 'parsing', 'people']);
+    expect(seen.map((p) => p.stage)).toEqual(['reading', 'parsing', 'counting']);
     expect(engine.mode).toBe('worker');
     expect(loadLocal).not.toHaveBeenCalled();
     engine.dispose();
@@ -109,7 +109,7 @@ describe('engine client fallback', () => {
     const seen: string[] = [];
     const result = await engine.importChat(textInput, { onProgress: (p) => seen.push(p.stage) });
     expect(result.messages.ts).toHaveLength(3);
-    expect(seen).toEqual(['reading', 'parsing', 'people']);
+    expect(seen).toEqual(['reading', 'parsing', 'counting']);
   });
 
   it('runs in-process when starting the worker throws', async () => {

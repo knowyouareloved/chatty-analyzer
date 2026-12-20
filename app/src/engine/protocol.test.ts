@@ -17,8 +17,8 @@ describe('engine protocol', () => {
   });
 
   it('keeps import and analyze stages distinct and ordered', () => {
-    expect(IMPORT_STAGES).toEqual(['reading', 'parsing', 'people']);
-    expect(ANALYZE_STAGES).toEqual(['counting', 'flags']);
+    expect(IMPORT_STAGES).toEqual(['reading', 'parsing', 'counting']);
+    expect(ANALYZE_STAGES).toEqual(['counting']);
   });
 
   it('carries the error code on EngineFailure', () => {
@@ -26,5 +26,6 @@ describe('engine protocol', () => {
     expect(e).toBeInstanceOf(Error);
     expect(e.code).toBe('one-person');
     expect(e.message).toBe('only Maya wrote');
+    expect(new EngineFailure({ code: 'group', detail: '5', people: 5 }).people).toBe(5);
   });
 });

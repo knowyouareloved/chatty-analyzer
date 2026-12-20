@@ -22,8 +22,12 @@ describe('import pipeline', () => {
     expect(events.map((e) => (e.type === 'progress' ? `${e.stage} ${e.step}/${e.steps}` : e.type))).toEqual([
       'reading 1/3',
       'parsing 2/3',
-      'people 3/3',
+      'counting 3/3',
     ]);
+    expect(events.at(-1)).toMatchObject({ stage: 'counting', messages: 3 });
+    expect(result.stats.totals.messages).toBe(3);
+    expect(result.flags).toEqual([]);
+    expect(result.text).toBeUndefined();
     expect(result.participants).toEqual([
       { name: 'Maya Ortiz', count: 2 },
       { name: 'Leo Brandt', count: 1 },
@@ -65,6 +69,41 @@ describe('import pipeline', () => {
     expect(events.at(-1)).toMatchObject({ type: 'failed', error: { code: 'one-person' } });
   });
 
+  it('fails with group, and says how many, when more than two people wrote', async () => {
+    const { events, emit } = collect();
+    await handleRequest(standInCore, importText(CHAT_TEXT + '\n2025-01-11T10:00:00|Third Person|hey'), emit);
+    expect(events.at(-1)).toMatchObject({ type: 'failed', error: { code: 'group', people: 3 } });
+  });
+
+  it('fails with empty for an empty file or blank text', async () => {
+    const a = collect();
+    await handleRequest(standInCore, { type: 'import', id: 1, input: { kind: 'file', name: 'a.txt', bytes: new Uint8Array() } }, a.emit);
+    expect(a.events.at(-1)).toMatchObject({ type: 'failed', error: { code: 'empty' } });
+    const b = collect();
+    await handleRequest(standInCore, importText('  \n\n '), b.emit);
+    expect(b.events.at(-1)).toMatchObject({ type: 'failed', error: { code: 'empty' } });
+  });
+
+  it('tells a zip with no chat inside apart from a file it cannot open', async () => {
+    const core = { ...standInCore, readExport: () => { throw new Error('No .txt file in the zip'); } };
+    const { events, emit } = collect();
+    await handleRequest(core, { type: 'import', id: 1, input: { kind: 'file', name: 'photos.zip', bytes: bytesOf('PK') } }, emit);
+    expect(events.at(-1)).toMatchObject({ type: 'failed', error: { code: 'zip-without-chat' } });
+  });
+
+  it('keeps the chat text only when the date order could not be decided', async () => {
+    const undecided = { ...standInCore, parseChat: (t: string) => ({ ...standInCore.parseChat(t), dateOrderDecided: false }) };
+    const result = await runImport(undecided, importText(CHAT_TEXT), () => undefined);
+    expect(result.text).toBe(CHAT_TEXT);
+  });
+
+  it('passes a corrected date order on to the parser', async () => {
+    let seen: unknown;
+    const spy = { ...standInCore, parseChat: (t: string, o?: { dateOrder?: 'dmy' | 'mdy' }) => { seen = o; return standInCore.parseChat(t); } };
+    await runImport(spy, { ...importText(CHAT_TEXT), dateOrder: 'mdy' }, () => undefined);
+    expect(seen).toEqual({ dateOrder: 'mdy' });
+  });
+
   it('refuses input over the size limit before handing it to the core', async () => {
     const { events, emit } = collect();
     const huge = { byteLength: MAX_INPUT_BYTES + 1 } as Uint8Array;
@@ -86,7 +125,7 @@ describe('analyze pipeline', () => {
       { type: 'analyze', id: 2, messages: imported.messages, me: 'Maya Ortiz' },
       emit,
     );
-    expect(events.map((e) => (e.type === 'progress' ? e.stage : e.type))).toEqual(['counting', 'flags']);
+    expect(events.map((e) => (e.type === 'progress' ? e.stage : e.type))).toEqual(['counting']);
     expect(result.stats.people).toEqual({ A: 'Leo Brandt', B: 'Maya Ortiz' });
     expect(result.flags).toEqual([
       { flag: 'control', count: 1, firstIso: '2025-01-11T09:01:00', lastIso: '2025-01-11T09:01:00' },
@@ -111,7 +150,7 @@ describe('handleRequest', () => {
   });
 
   it('reports an unexpected core error as unknown with the detail kept', async () => {
-    const broken = { ...standInCore, computeStats: () => { throw new TypeError('x is undefined'); } };
+    const broken = { ...standInCore, findSafetyFlags: () => { throw new TypeError('x is undefined'); } };
     const imported = await runImport(standInCore, importText(CHAT_TEXT), () => undefined);
     const { events, emit } = collect();
     await handleRequest(broken, { type: 'analyze', id: 4, messages: imported.messages, me: null }, emit);

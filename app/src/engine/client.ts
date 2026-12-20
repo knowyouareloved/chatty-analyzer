@@ -42,6 +42,8 @@ export interface Progress {
   stage: Stage;
   step: number;
   steps: number;
+  /** How many messages have been read, once that is known. */
+  messages?: number;
 }
 
 export interface JobOptions {
@@ -87,7 +89,12 @@ export function createEngine(options: EngineOptions): Engine {
     const job = jobs.get(event.id);
     if (!job) return;
     if (event.type === 'progress') {
-      job.onProgress?.({ stage: event.stage, step: event.step, steps: event.steps });
+      job.onProgress?.({
+        stage: event.stage,
+        step: event.step,
+        steps: event.steps,
+        ...(event.messages === undefined ? {} : { messages: event.messages }),
+      });
       return;
     }
     jobs.delete(event.id);

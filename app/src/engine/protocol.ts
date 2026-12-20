@@ -30,10 +30,12 @@ export type EngineRequest = ImportRequest | AnalyzeRequest;
 
 /** The stages a job goes through, in order. Progress is reported per stage because the core's
  *  functions are single synchronous calls: the bar is honest about steps, not fake percent. */
-export type Stage = 'reading' | 'parsing' | 'people' | 'counting' | 'flags';
+export type Stage = 'reading' | 'parsing' | 'counting';
 
-export const IMPORT_STAGES: readonly Stage[] = ['reading', 'parsing', 'people'];
-export const ANALYZE_STAGES: readonly Stage[] = ['counting', 'flags'];
+/** PRODUCT.md 6.3: opening the file, reading the messages, counting. */
+export const IMPORT_STAGES: readonly Stage[] = ['reading', 'parsing', 'counting'];
+/** Counting again once the user has said which one they are. */
+export const ANALYZE_STAGES: readonly Stage[] = ['counting'];
 
 export interface ImportResult {
   /** The file inside a .zip that held the chat, or the file name itself. */
@@ -45,6 +47,12 @@ export interface ImportResult {
   linesUnparsed: number;
   participants: Participant[];
   messages: CompactMessages;
+  /** Stats and flags counted before we know who "me" is (the core picks the order). */
+  stats: Stats;
+  flags: SafetyFlag[];
+  /** The chat text itself, kept ONLY when the day/month order could not be decided, so the
+   *  chat can be read again once the user says which it is. */
+  text?: string;
 }
 
 export interface AnalyzeResult {
@@ -55,30 +63,37 @@ export interface AnalyzeResult {
 /** Why a job failed, as something the UI can explain in the user's language. */
 export type EngineErrorCode =
   | 'unreadable-file' // not a .zip or .txt we can open
+  | 'zip-without-chat' // a .zip that opened but holds no chat text
+  | 'empty' // nothing in the file at all
   | 'no-messages' // opened fine, but nothing in it looks like a chat export
   | 'one-person' // a chat needs two people
+  | 'group' // more than two people: RUMU reads chats between two
   | 'too-large' // more than the app accepts in one go
   | 'unknown';
 
 export interface EngineError {
   code: EngineErrorCode;
+  /** For 'group': how many people wrote in the chat. */
+  people?: number;
   /** Developer-facing detail; never shown as the main message. */
   detail: string;
 }
 
 export type EngineEvent =
   | { type: 'ready' }
-  | { type: 'progress'; id: number; stage: Stage; step: number; steps: number }
+  | { type: 'progress'; id: number; stage: Stage; step: number; steps: number; messages?: number }
   | { type: 'imported'; id: number; result: ImportResult }
   | { type: 'analyzed'; id: number; result: AnalyzeResult }
   | { type: 'failed'; id: number; error: EngineError };
 
 export class EngineFailure extends Error {
   readonly code: EngineErrorCode;
+  readonly people: number | undefined;
   constructor(error: EngineError) {
     super(error.detail);
     this.name = 'EngineFailure';
     this.code = error.code;
+    this.people = error.people;
   }
 }
 

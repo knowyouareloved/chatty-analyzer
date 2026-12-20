@@ -30,6 +30,7 @@ class Failure extends Error {
   constructor(
     readonly code: EngineErrorCode,
     detail: string,
+    readonly people?: number,
   ) {
     super(detail);
   }
@@ -40,13 +41,18 @@ function describe(error: unknown): string {
 }
 
 function toEngineError(error: unknown): EngineError {
-  if (error instanceof Failure) return { code: error.code, detail: error.message };
+  if (error instanceof Failure) {
+    return error.people === undefined
+      ? { code: error.code, detail: error.message }
+      : { code: error.code, detail: error.message, people: error.people };
+  }
   return { code: 'unknown', detail: describe(error) };
 }
 
 function stageReporter(id: number, stages: readonly Stage[], emit: Emit, pause: Pause) {
-  return async (stage: Stage): Promise<void> => {
-    emit({ type: 'progress', id, stage, step: stages.indexOf(stage) + 1, steps: stages.length });
+  return async (stage: Stage, messages?: number): Promise<void> => {
+    const step = stages.indexOf(stage) + 1;
+    emit({ type: 'progress', id, stage, step, steps: stages.length, ...(messages === undefined ? {} : { messages }) });
     await pause();
   };
 }
@@ -67,10 +73,11 @@ export async function runImport(
     if (input.bytes.byteLength > MAX_INPUT_BYTES) {
       throw new Failure('too-large', `${input.bytes.byteLength} bytes is over the ${MAX_INPUT_BYTES} limit`);
     }
+    if (input.bytes.byteLength === 0) throw new Failure('empty', '0 bytes');
     try {
       ({ text, entryName } = core.readExport(input.bytes, input.name));
     } catch (error) {
-      throw new Failure('unreadable-file', describe(error));
+      throw new Failure(classifyReadError(error, input.name), describe(error));
     }
   } else {
     if (input.text.length > MAX_INPUT_BYTES) {
@@ -79,6 +86,7 @@ export async function runImport(
     text = input.text;
     entryName = input.name;
   }
+  if (text.trim() === '') throw new Failure('empty', 'no text');
 
   await at('parsing');
   let parsed;
@@ -91,11 +99,16 @@ export async function runImport(
     throw new Failure('no-messages', `0 messages in ${parsed.linesRead} lines`);
   }
 
-  await at('people');
+  await at('counting', parsed.messages.length);
   const participants = core.participants(parsed.messages);
   if (participants.length < 2) {
     throw new Failure('one-person', `${participants.length} participant(s)`);
   }
+  if (participants.length > 2) {
+    throw new Failure('group', `${participants.length} participants`, participants.length);
+  }
+  const stats = core.computeStats(parsed.messages);
+  const flags = core.findSafetyFlags(parsed.messages);
 
   return {
     entryName,
@@ -106,7 +119,20 @@ export async function runImport(
     linesUnparsed: parsed.linesUnparsed,
     participants,
     messages: pack(parsed.messages),
+    stats,
+    flags,
+    ...(parsed.dateOrderDecided ? {} : { text }),
   };
+}
+
+/** A .zip that opened but has no chat inside is a different mistake from a file we cannot
+ *  open at all, and gets its own message. The core says which in its error text. */
+function classifyReadError(error: unknown, fileName: string): EngineErrorCode {
+  const message = error instanceof Error ? error.message.toLowerCase() : '';
+  if (fileName.toLowerCase().endsWith('.zip') && /no (chat|\.?txt|text)|not contain|without/.test(message)) {
+    return 'zip-without-chat';
+  }
+  return 'unreadable-file';
 }
 
 export async function runAnalyze(
@@ -118,10 +144,8 @@ export async function runAnalyze(
   const at = stageReporter(request.id, ANALYZE_STAGES, emit, pause);
   const messages = unpack(request.messages);
 
-  await at('counting');
+  await at('counting', messages.length);
   const stats = core.computeStats(messages, request.me ? { me: request.me } : undefined);
-
-  await at('flags');
   const flags = core.findSafetyFlags(messages);
 
   return { stats, flags };
