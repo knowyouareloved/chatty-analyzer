@@ -118,5 +118,13 @@
   "me": null,
   "messages": 176,
   "digest": "4105bcf38c856ce4d404d59ea558396e62914331c22e8552830ae53c33f64880"
+ },
+ {
+  "name": "non-bmp-combining",
+  "chat": "core/tests/golden/chats/non-bmp-combining.txt",
+  "dateOrder": "dmy",
+  "me": "Zoë 𝒵",
+  "messages": 749,
+  "digest": "023485af482d0ced37dfc19ce62a1a9237f04cc8e3a4058625d90ea237d03c24"
  }
 ]

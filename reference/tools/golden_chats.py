@@ -292,3 +292,34 @@ def rounding_ties() -> str:
     burst(dt.date(2025, 3, 2), 12, 0, 5, "A", "mar")
     burst(dt.date(2025, 3, 2), 23, 30, 1, "B", "mar")
     return render(out, "ios")
+
+
+ODD = ["𝓱𝓮𝓵𝓵𝓸", "𝒊 𝒍𝒐𝒗𝒆 𝒚𝒐𝒖", "𝕤𝕠𝕣𝕣𝕪 sorry", "cafe\u0301 man\u0303ana", "te quiero\u0301", "perdo\u0301n", "perdón", "bebe\u0301", "jajaja\u0301",
+       "ΟΔΥΣΣΕΥΣ ΣΟΦΟΣ", "İSTANBUL İLY", "STRASSE ẞ ß", "ǅ ǈ ǋ", "OK \u212a", "ＳＯＲＲＹ", "日本語のメッセージ 大好き", "مرحبا كيف حالك",
+       "שלום", "नमस्ते", "a\u0300\u0301\u0302\u0303 stacked", "👨‍👩‍👧‍👦 family 𝓯𝓪𝓶", "𓀀𓀁𓀂", "\U0001F1EF\U0001F1F5", "x\u200by zero\u200dwidth",
+       "\u202eright to left override", "tab\there", "nbsp\u00a0here", "\ufffd replacement", "𝟙𝟚𝟛 min", "٤٥ min", "ⅻ Ⅷ ½", "ﬁnally ﬂat",
+       "I LOVE YOU", "SORRY", "Te Amo", "GOODNIGHT 😴", "MIẞ YOU", "LOL lol LoL"]
+
+
+@chat("non-bmp-combining", me="Zoë 𝒵")
+def non_bmp_combining() -> str:
+    """Characters outside the Basic Multilingual Plane (one character, two UTF-16 units),
+    combining accents (two characters that look like one), case mappings that change length,
+    other scripts and invisible marks. Long messages mix them so the 280-character cut and
+    the length ordering both depend on counting code points. Two pairs of equally long
+    messages at the same second differ only by an emoji against a U+FF01/U+FFFD character:
+    they sort differently by code point (Python) and by UTF-16 unit (JavaScript)."""
+    rng = Rng(1111)
+    people = ("Zoë 𝒵", "Re\u0301mi")
+    lines = list(ODD)
+    for _ in range(40):
+        lines.append(" ".join(rng.pick(ODD) for _ in range(20 + rng.below(40))))
+    lines.append("😀" * 400)
+    lines.append("é😀" * 200)
+    msgs = conversation(rng, dt.datetime(2025, 6, 1, 8), 50, people, lines, per_day=(2, 24), skip=4)
+    out = render(msgs, "ios")
+    tied = dt.datetime(2025, 7, 25, 12, 0, 0)
+    for first in ("😀", "\uff01", "\ufffd", "😁", "\ue000"):
+        out += f"{stamp(tied, 'ios')}{people[0]}: {first}{'x' * 1999}\n"
+        out += f"{stamp(tied, 'ios')}{people[1]}: {'y' * 1000}{first}{'z' * 999}\n"
+    return out
