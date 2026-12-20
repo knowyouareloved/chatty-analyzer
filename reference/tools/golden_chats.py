@@ -214,3 +214,11 @@ def long_silences() -> str:
         msgs += conversation(rng, start, active, people, EN, per_day=(1, 15), skip=0)
         start += dt.timedelta(days=active + silent)
     return render(msgs, "ios")
+
+
+@chat("tiny")
+def tiny() -> str:
+    """Three messages on one day: no silence, no pivots, medians from a single reply."""
+    return ("[14/02/2025, 21:00:00] Ali: happy valentines ❤️\n"
+            "[14/02/2025, 21:00:45] Bea: i love you\n"
+            "[14/02/2025, 21:07:15] Ali: ily\n")

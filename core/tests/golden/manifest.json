@@ -94,5 +94,13 @@
   "me": null,
   "messages": 646,
   "digest": "37741f4681fe9715f5c5df5cfb4726d8d9f1d183908826c8c869a8260b04b1bd"
+ },
+ {
+  "name": "tiny",
+  "chat": "core/tests/golden/chats/tiny.txt",
+  "dateOrder": "dmy",
+  "me": null,
+  "messages": 3,
+  "digest": "2343cec8fa111f6b8f006880a761177f0ff4fdf51bcf7da6e654ff362c6bae46"
  }
 ]

@@ -1,0 +1,16 @@
+# Excerpts for the writer
+A = Ali, B = Bea
+
+## Safety-relevant moments (read these first, handle with care)
+
+## Pivot months (biggest swings)
+
+## Longest messages overall
+2025-02-14 21:00 A: happy valentines ❤️
+2025-02-14 21:00 B: i love you
+2025-02-14 21:07 A: ily
+
+## Where they are right now (last 300 messages)
+2025-02-14 21:00 A: happy valentines ❤️
+2025-02-14 21:00 B: i love you
+2025-02-14 21:07 A: ily
