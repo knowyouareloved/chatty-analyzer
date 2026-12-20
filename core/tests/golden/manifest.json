@@ -30,5 +30,13 @@
   "me": null,
   "messages": 1747,
   "digest": "bed5185474800d764ced474cba6ec4199e916573d16ae5cf0e89ea3183a9d04c"
+ },
+ {
+  "name": "android-ampm",
+  "chat": "core/tests/golden/chats/android-ampm.txt",
+  "dateOrder": "dmy",
+  "me": "Priya Raman",
+  "messages": 1770,
+  "digest": "eb97a714fc0d7e928d68e37817841ae86caa9c06fc63565c6485735373981542"
  }
 ]

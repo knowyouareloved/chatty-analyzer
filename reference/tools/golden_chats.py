@@ -88,3 +88,21 @@ def android_24h() -> str:
     rng = Rng(101)
     msgs = conversation(rng, dt.datetime(2024, 9, 1, 7), 120, ("Noor Haddad", "Sam Okafor"), EN)
     return render(msgs, "android")
+
+
+@chat("android-ampm", me="Priya Raman")
+def android_ampm() -> str:
+    """Android export with a 12-hour clock and two-digit years. Some lines use the narrow
+    no-break space (U+202F) before AM/PM that newer phones write, some use lower case."""
+    rng = Rng(202)
+    msgs = conversation(rng, dt.datetime(2024, 11, 20, 0), 90, ("Priya Raman", "Tom Becker"), EN, per_day=(2, 40), skip=5)
+    out = []
+    for t, who, text in msgs:
+        line = f"{stamp(t, 'android-ampm')}{who}: {text}\n"
+        style = rng.below(4)
+        if style == 1:
+            line = line.replace(" AM - ", "\u202fAM - ").replace(" PM - ", "\u202fPM - ")
+        elif style == 2:
+            line = line.replace(" AM - ", " am - ").replace(" PM - ", " pm - ")
+        out.append(line)
+    return "".join(out)
