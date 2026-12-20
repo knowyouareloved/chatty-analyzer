@@ -43,6 +43,9 @@ export function Chats() {
   const meta = (chat: ChatRecord) => {
     if (!chat.firstIso || !chat.lastIso) return t('me.count', { n: f.int(chat.messageCount) });
     if (chat.messageCount === 1) return t('chats.row.meta.one', { from: f.date(chat.firstIso) });
+    if (chat.firstIso.slice(0, 10) === chat.lastIso.slice(0, 10)) {
+      return t('chats.row.meta.day', { n: f.int(chat.messageCount), from: f.date(chat.firstIso) });
+    }
     return t('chats.row.meta', { n: f.int(chat.messageCount), from: f.date(chat.firstIso), to: f.date(chat.lastIso) });
   };
 

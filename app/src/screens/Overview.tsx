@@ -91,7 +91,11 @@ export function Overview({ chat }: { chat: ChatRecord }) {
       <div className="stack" style={{ '--gap': 'var(--space-5)' } as React.CSSProperties}>
         <div className="page-head">
           <h1>{heading}</h1>
-          <p className="mono muted">{t('overview.range', { from: f.date(stats.range[0]), to: f.date(stats.range[1]) })}</p>
+          <p className="mono muted">
+            {stats.range[0].slice(0, 10) === stats.range[1].slice(0, 10)
+              ? f.date(stats.range[0])
+              : t('overview.range', { from: f.date(stats.range[0]), to: f.date(stats.range[1]) })}
+          </p>
         </div>
         <SafetyCard flags={flags} />
         <div className="cols stack" style={{ '--gap': 'var(--space-5)' } as React.CSSProperties}>

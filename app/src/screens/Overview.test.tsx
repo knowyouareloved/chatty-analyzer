@@ -32,6 +32,18 @@ describe('overview', () => {
     expect(document.title).toBe('You and \u2068Maya Ortiz\u2069 · RUMU');
   });
 
+  it('shows one date when the whole chat happened on one day', async () => {
+    const services = testServices();
+    const chat = chatRecord('day', { me: 'Leo Brandt', meAnswered: true });
+    const stats = chartable();
+    stats.range = ['2024-01-13T10:00:00', '2024-01-13T10:01:00'];
+    await services.storage.saveChat(chat, compact());
+    await services.storage.saveStats({ chatId: 'day', me: 'Leo Brandt', stats, flags: [], computedAt: 1 });
+    const { container } = renderScreen(<Overview chat={chat} />, { services });
+    await settle();
+    expect(container.querySelector('.page-head p')!.textContent).toBe('13 Jan 2024');
+  });
+
   it('keeps the fixed order: numbers, month chart, hour chart, footnote', async () => {
     const { container } = await show();
     const order = ['.stats', '#chart-month-title', '#chart-hour-title', 'p.small.muted:last-child'].map((sel) =>

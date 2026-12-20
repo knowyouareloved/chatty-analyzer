@@ -43,7 +43,9 @@ export function SafetyCard({ flags }: { flags: readonly SafetyFlag[] }) {
           const [count, range] = splitAtSeparator(
             flag.count === 1
               ? t('safety.count.one', { from: f.date(flag.firstIso) })
-              : t('safety.count', { n: f.int(flag.count), from: f.date(flag.firstIso), to: f.date(flag.lastIso) }),
+              : flag.firstIso.slice(0, 10) === flag.lastIso.slice(0, 10)
+                ? t('safety.count.day', { n: f.int(flag.count), from: f.date(flag.firstIso) })
+                : t('safety.count', { n: f.int(flag.count), from: f.date(flag.firstIso), to: f.date(flag.lastIso) }),
           );
           return (
             <li key={flag.flag} data-flag={flag.flag}>

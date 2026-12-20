@@ -40,6 +40,12 @@ describe('SafetyCard', () => {
     expect(rows[0]!.querySelector('.nowrap')!.textContent).toBe('14 Jun 2025 – 2 Nov 2025');
   });
 
+  it('gives several messages on one day that day, not a range from a day to itself', () => {
+    const sameDay: SafetyFlag = { flag: 'control', count: 3, firstIso: '2025-06-14T09:00:00', lastIso: '2025-06-14T23:10:00' };
+    const { container } = renderScreen(<SafetyCard flags={[sameDay]} />);
+    expect(container.querySelector('.facts .small')!.textContent).toBe('3 messages · 14 Jun 2025');
+  });
+
   it('gives a single message one date instead of a range, and no "1 messages"', () => {
     const { container } = renderScreen(<SafetyCard flags={[flag('control', 1)]} />);
     expect(container.querySelector('.facts .small')!.textContent).toBe('1 message · 14 Jun 2025');

@@ -31,6 +31,16 @@ describe('chats screen, with chats', () => {
     expect(container.querySelector('.inline-note')!.textContent).toBe('Stored on this device only.');
   });
 
+  it('gives a chat that fits in one day that day, not a range from a day to itself', () => {
+    // Found in review: "2 messages · 13 Jan 2024 – 13 Jan 2024".
+    const oneDay = { messageCount: 2, firstIso: '2024-01-13T10:00:00', lastIso: '2024-01-13T10:01:00' };
+    const meta = (lang: 'en' | 'es' | 'ja') =>
+      renderScreen(<Chats />, { chats: [answered('one', oneDay)], lang }).container.querySelector('.row__meta')!.textContent;
+    expect(meta('en')).toBe('2 messages · 13 Jan 2024');
+    expect(meta('es')).toBe('2 mensajes · 13 ene 2024');
+    expect(meta('ja')).toBe('2件・2024年1月13日');
+  });
+
   it('keeps the order it is given (newest import first) and offers to add another', () => {
     const { container } = renderScreen(<Chats />, { chats: [answered('new'), answered('old')] });
     expect(Array.from(container.querySelectorAll('a.row')).map((a) => a.getAttribute('href'))).toEqual(['#/chat/new', '#/chat/old']);
