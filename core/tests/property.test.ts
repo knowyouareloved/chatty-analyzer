@@ -20,3 +20,18 @@ describe('property: parse(render(messages)) gives the messages back (WhatsApp)',
     });
   }
 });
+
+import { expectedLine, renderLine } from './helpers/gen';
+
+describe('property: parse(render(messages)) gives the messages back (LINE)', () => {
+  for (const lang of ['ja', 'en'] as const) {
+    it(`LINE ${lang}: 40 generated chats round-trip`, () => {
+      for (const seed of SEEDS) {
+        const messages = genMessages(seed, { count: 60, minutePrecision: true });
+        const parsed = parseChat(renderLine(messages, lang));
+        expect(parsed.messages, `seed ${seed}`).toEqual(expectedLine(messages));
+        expect(parsed, `seed ${seed}`).toMatchObject({ source: 'line', linesUnparsed: 0, dateOrder: lang === 'ja' ? 'ymd' : 'mdy', dateOrderDecided: true });
+      }
+    });
+  }
+});
