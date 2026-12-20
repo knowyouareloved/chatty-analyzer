@@ -77,7 +77,7 @@ export async function runImport(
     try {
       ({ text, entryName } = core.readExport(input.bytes, input.name));
     } catch (error) {
-      throw new Failure(classifyReadError(error, input.name), describe(error));
+      throw new Failure(classifyReadError(error), describe(error));
     }
   } else {
     if (input.text.length > MAX_INPUT_BYTES) {
@@ -125,14 +125,18 @@ export async function runImport(
   };
 }
 
-/** A .zip that opened but has no chat inside is a different mistake from a file we cannot
- *  open at all, and gets its own message. The core says which in its error text. */
-function classifyReadError(error: unknown, fileName: string): EngineErrorCode {
-  const message = error instanceof Error ? error.message.toLowerCase() : '';
-  if (fileName.toLowerCase().endsWith('.zip') && /no (chat|\.?txt|text)|not contain|without/.test(message)) {
-    return 'zip-without-chat';
+/** The core's ExportError carries a stable `code`; anything else is simply unreadable. */
+function classifyReadError(error: unknown): EngineErrorCode {
+  switch ((error as { code?: unknown } | null)?.code) {
+    case 'empty':
+      return 'empty';
+    case 'zip-no-text':
+      return 'zip-without-chat';
+    case 'not-text':
+      return 'no-messages';
+    default:
+      return 'unreadable-file';
   }
-  return 'unreadable-file';
 }
 
 export async function runAnalyze(

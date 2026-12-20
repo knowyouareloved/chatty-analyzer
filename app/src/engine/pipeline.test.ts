@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ExportError } from '../core';
 import { unpack } from './compact';
 import { handleRequest, runAnalyze, runImport } from './pipeline';
 import { MAX_INPUT_BYTES, type EngineEvent, type ImportRequest } from './protocol';
@@ -84,11 +85,21 @@ describe('import pipeline', () => {
     expect(b.events.at(-1)).toMatchObject({ type: 'failed', error: { code: 'empty' } });
   });
 
-  it('tells a zip with no chat inside apart from a file it cannot open', async () => {
-    const core = { ...standInCore, readExport: () => { throw new Error('No .txt file in the zip'); } };
+  it.each([
+    ['empty', 'empty'],
+    ['zip-no-text', 'zip-without-chat'],
+    ['not-text', 'no-messages'],
+    ['zip-unreadable', 'unreadable-file'],
+  ] as const)('maps the core export error %s to %s', async (coreCode, code) => {
+    const core = {
+      ...standInCore,
+      readExport: () => {
+        throw new ExportError(coreCode, 'from the core');
+      },
+    };
     const { events, emit } = collect();
-    await handleRequest(core, { type: 'import', id: 1, input: { kind: 'file', name: 'photos.zip', bytes: bytesOf('PK') } }, emit);
-    expect(events.at(-1)).toMatchObject({ type: 'failed', error: { code: 'zip-without-chat' } });
+    await handleRequest(core, { type: 'import', id: 1, input: { kind: 'file', name: 'x.zip', bytes: bytesOf('PK') } }, emit);
+    expect(events.at(-1)).toMatchObject({ type: 'failed', error: { code } });
   });
 
   it('keeps the chat text only when the date order could not be decided', async () => {
