@@ -185,3 +185,18 @@ def calls() -> str:
     lines = EN + CALLS * 3 + ["that voice call was 20 min of you eating", "3 hr 10 min on the phone lol", "call me in 5 min"]
     msgs = conversation(rng, dt.datetime(2025, 4, 2, 6), 80, ("Elena Petrova", "Hugo Martin"), lines, per_day=(0, 18))
     return render(msgs, "ios")
+
+
+MEDIA = ["<Media omitted>", "\u200eimage omitted", "\u200esticker omitted", "\u200eGIF omitted", "\u200evideo omitted", "\u200eaudio omitted",
+         "\u200edocument omitted", "\u200e<attached: 00000042-PHOTO-2025-05-01-10-00-00.jpg>", "look\n<attached: 00000043-VIDEO.mp4>",
+         "This message was deleted", "You deleted this message", "\u200eThis message was deleted.", "\u200eContact card omitted",
+         "i omitted the boring part", "who deleted this message? oh. this message was deleted", "IMAGE OMITTED"]
+
+
+@chat("media-deleted")
+def media_deleted() -> str:
+    """Photos, stickers, attachments and deleted messages from both phones, and a few text
+    messages that happen to contain the same words."""
+    rng = Rng(808)
+    msgs = conversation(rng, dt.datetime(2025, 5, 1, 8), 65, ("Yuki Tanaka", "Ben Adler"), EN + MEDIA * 4, per_day=(0, 26))
+    return render(msgs, "android-ampm")

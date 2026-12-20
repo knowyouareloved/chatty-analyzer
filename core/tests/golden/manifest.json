@@ -78,5 +78,13 @@
   "me": "Elena Petrova",
   "messages": 598,
   "digest": "22aefc62b53e953d92510effd0c6b07787554bb878dd7d440742f242a9d3ad4d"
+ },
+ {
+  "name": "media-deleted",
+  "chat": "core/tests/golden/chats/media-deleted.txt",
+  "dateOrder": "dmy",
+  "me": null,
+  "messages": 761,
+  "digest": "3e896db23a8886ca60df85345137a9cb48805c69a078cca6642f780d77ae4232"
  }
 ]
