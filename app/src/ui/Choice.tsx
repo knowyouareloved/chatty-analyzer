@@ -1,4 +1,4 @@
-import { useId, type ChangeEventHandler, type ReactNode } from 'react';
+import { useId } from 'react';
 
 export interface ChoiceOption {
   value: string;
@@ -38,24 +38,5 @@ export function ChoiceGroup({ legend, showLegend, options, value, onChange }: Ch
         </label>
       ))}
     </fieldset>
-  );
-}
-
-interface CheckProps {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  children: ReactNode;
-  /** Id of text that explains the checkbox further. */
-  describedBy?: string;
-}
-
-/** A real checkbox with its label (the age gate). */
-export function Check({ checked, onChange, children, describedBy }: CheckProps) {
-  const handle: ChangeEventHandler<HTMLInputElement> = (e) => onChange(e.currentTarget.checked);
-  return (
-    <label className="check">
-      <input type="checkbox" checked={checked} onChange={handle} aria-describedby={describedBy} />
-      <span>{children}</span>
-    </label>
   );
 }

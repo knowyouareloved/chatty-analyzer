@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { click, render } from '../test/render';
-import { Check, ChoiceGroup } from './Choice';
+import { ChoiceGroup } from './Choice';
 
 const people = [
   { value: 'Maya Ortiz', title: 'Maya Ortiz', meta: '6,890 messages' },
@@ -34,22 +34,5 @@ describe('ChoiceGroup', () => {
     );
     expect(container.querySelector<HTMLInputElement>('input[value="Maya Ortiz"]')!.checked).toBe(true);
     expect(container.querySelector('legend')?.className).toContain('label');
-  });
-});
-
-describe('Check', () => {
-  it('is a labelled native checkbox that reports its new state', () => {
-    const onChange = vi.fn();
-    const { container } = render(
-      <Check checked={false} onChange={onChange} describedBy="why">
-        I am 17 or older
-      </Check>,
-    );
-    const input = container.querySelector<HTMLInputElement>('label.check input[type="checkbox"]')!;
-    expect(input.checked).toBe(false);
-    expect(input.getAttribute('aria-describedby')).toBe('why');
-    expect(container.querySelector('label')!.textContent).toBe('I am 17 or older');
-    click(input);
-    expect(onChange).toHaveBeenCalledWith(true);
   });
 });

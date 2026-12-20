@@ -75,7 +75,3 @@ export function useRoute(): Route {
   const hash = useSyncExternalStore(subscribe, currentHash, () => '');
   return parseRoute(hash);
 }
-
-export function sameRoute(a: Route, b: Route): boolean {
-  return routeHref(a) === routeHref(b) && a.name === b.name;
-}

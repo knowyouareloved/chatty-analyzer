@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { navigate, parseRoute, routeHref, sameRoute, useRoute, type Route } from './router';
+import { navigate, parseRoute, routeHref, useRoute, type Route } from './router';
 import { render } from './test/render';
 
 describe('parseRoute', () => {
@@ -76,11 +76,5 @@ describe('navigation', () => {
     });
     expect(container.textContent).toBe('import');
     expect(window.history.length).toBe(before);
-  });
-
-  it('compares routes by where they lead', () => {
-    expect(sameRoute({ name: 'overview', chatId: 'a' }, { name: 'overview', chatId: 'a' })).toBe(true);
-    expect(sameRoute({ name: 'overview', chatId: 'a' }, { name: 'who', chatId: 'a' })).toBe(false);
-    expect(sameRoute({ name: 'home' }, { name: 'not-found' })).toBe(false);
   });
 });
