@@ -85,3 +85,47 @@ describe('Japanese: phrase ledger', () => {
     }
   });
 });
+
+import { japaneseWords, japaneseWordsByScript } from '../src/ja';
+
+describe('Japanese: word segmentation for top words', () => {
+  it('keeps content words in kanji and katakana and drops particles and endings', () => {
+    const words = japaneseWords('土曜に映画を見て、終わったらカフェに行きたい');
+    expect(words).toEqual(expect.arrayContaining(['土曜', '映画', 'カフェ']));
+    for (const w of words) expect(w).toMatch(/^[\u3400-\u9fff々〆ヶ\u30a1-\u30faー]{2,}$/);
+    for (const particle of ['に', 'を', 'て', 'たら', 'たい']) expect(words).not.toContain(particle);
+  });
+  it('drops the words that are in every chat', () => {
+    expect(japaneseWords('今日は大丈夫、明日映画いこう')).toEqual(['映画']);
+  });
+  it('normalises half-width katakana before counting', () => {
+    expect(japaneseWords('ﾗｰﾒﾝ食べたい')).toContain('ラーメン');
+  });
+  it('gives nothing for text without Japanese content words', () => {
+    expect(japaneseWords('hello world 123 😀')).toEqual([]);
+    expect(japaneseWords('おはよう')).toEqual([]);
+    expect(japaneseWords('')).toEqual([]);
+  });
+});
+
+describe('Japanese: segmentation fallback without Intl.Segmenter', () => {
+  it('takes runs of kanji and runs of katakana', () => {
+    expect(japaneseWordsByScript('土曜に映画を見て、終わったらカフェに行きたい')).toEqual(['土曜', '映画', 'カフェ']);
+    expect(japaneseWordsByScript('東京スカイツリーに行った')).toEqual(['東京', 'スカイツリー']);
+  });
+  it('applies the same stop list, the same normalisation and the same two-character minimum', () => {
+    expect(japaneseWordsByScript('今日は大丈夫、あとで映画いこう')).toEqual(['映画']);
+    expect(japaneseWordsByScript('ﾗｰﾒﾝ食べたい')).toEqual(['ラーメン']);
+    expect(japaneseWordsByScript('木を見た')).toEqual([]);
+  });
+  it('cannot split two kanji words written back to back (the dictionary can)', () => {
+    expect(japaneseWordsByScript('明日映画いこう')).toEqual(['明日映画']);
+    expect(japaneseWords('明日映画いこう')).toEqual(['映画']);
+  });
+  it('is what japaneseWords uses when told not to use the segmenter', () => {
+    expect(japaneseWords('東京スカイツリーに行った', false)).toEqual(['東京', 'スカイツリー']);
+  });
+  it('agrees with the segmenter on simple sentences', () => {
+    for (const t of ['映画の予定どうする？', 'カフェでコーヒー飲もう']) expect(japaneseWords(t)).toEqual(japaneseWordsByScript(t));
+  });
+});

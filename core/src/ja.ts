@@ -50,3 +50,48 @@ export const JA_LEXICON: readonly (readonly [label: string, pattern: RegExp])[] 
   ['笑 / www', /笑(?=$|[\s!！?？。、…笑w)）])|(?<![a-z])w{2,}(?![a-z./])|(?<=[^\x00-\x7f])w$|草(?=[\s!！。…w]*$)/],
   ['了解', /了解|りょうかい|りょ(?=$|[!！。ー〜\s])/],
 ];
+
+// ---- Word segmentation for top words ----
+//
+// Japanese is written without spaces, so "words" have to be found. Intl.Segmenter (built into
+// Node, Safari, Chrome and recent Firefox) splits text with a dictionary. From its pieces only
+// content-bearing ones are kept: at least two characters, made of kanji and/or katakana
+// (映画, 予定, カフェ, 東京). Pieces in hiragana are particles, endings and fragments.
+
+const CONTENT_WORD = /^[\u3400-\u9fff々〆ヶ\u30a1-\u30faー]{2,}$/;
+const CONTENT_RUN = /[\u3400-\u9fff々〆ヶ]{2,}|[\u30a1-\u30faー]{2,}/g;
+
+/** Words that are everywhere and say nothing about a chat. */
+export const JA_STOP: ReadonlySet<string> = new Set(['今日', '明日', '昨日', '自分', '本当', '感じ', '大丈夫', '了解', '時間', '今度', '一緒']);
+
+interface WordSegmenter {
+  segment(text: string): Iterable<{ segment: string; isWordLike?: boolean }>;
+}
+let segmenter: WordSegmenter | null | undefined;
+
+function wordSegmenter(): WordSegmenter | null {
+  if (segmenter === undefined) {
+    const ctor = typeof Intl === 'undefined' ? undefined : (Intl as { Segmenter?: new (locale: string, o: { granularity: 'word' }) => WordSegmenter }).Segmenter;
+    segmenter = ctor ? new ctor('ja', { granularity: 'word' }) : null;
+  }
+  return segmenter;
+}
+
+/** Fallback when Intl.Segmenter is missing: unbroken runs of kanji and runs of katakana.
+ *  Coarser than the dictionary (東京スカイツリー gives 東京 and スカイツリー), never wrong
+ *  about where a script changes. */
+export function japaneseWordsByScript(text: string): string[] {
+  return (normalizeJa(text).match(CONTENT_RUN) ?? []).filter((w) => !JA_STOP.has(w));
+}
+
+/** The countable Japanese words of a message, in order. `useSegmenter: false` forces the
+ *  fallback (used by tests and by runtimes without Intl.Segmenter). */
+export function japaneseWords(text: string, useSegmenter = true): string[] {
+  const seg = useSegmenter ? wordSegmenter() : null;
+  if (seg === null) return japaneseWordsByScript(text);
+  const words: string[] = [];
+  for (const piece of seg.segment(normalizeJa(text))) {
+    if (piece.isWordLike && CONTENT_WORD.test(piece.segment) && !JA_STOP.has(piece.segment)) words.push(piece.segment);
+  }
+  return words;
+}
