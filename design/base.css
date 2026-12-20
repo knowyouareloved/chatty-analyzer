@@ -587,3 +587,139 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
   font-weight: var(--weight-strong);
 }
 .steps > li[data-state="current"] svg { color: var(--accent-text); }
+
+/* ================================================================ 10. Choices
+   .seg       segmented choice, 2 to 4 short options (date order: day first / month first)
+              <fieldset class="seg"><legend class="visually-hidden">…</legend>
+                <label class="seg__option"><input type="radio" name="x" checked><span>…</span></label> …
+   .choice    one big radio row ("which one is you"); the whole row is the target
+              <label class="choice"><input type="radio" name="me"><span class="choice__body">
+                <span class="choice__title">…</span><span class="choice__meta">…</span></span></label>
+   .check     a real checkbox with its label (the age gate)
+   The native input stays in the DOM (visually hidden for .seg and .choice) so keyboard and
+   screen readers get the platform behaviour for free. */
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
+}
+.seg__option { position: relative; display: block; }
+.seg__option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.seg__option span {
+  display: grid;
+  place-items: center;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-strong);
+  text-align: center;
+  transition: background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+.seg__option input:hover + span { color: var(--text); }
+.seg__option input:checked + span {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-1), 0 0 0 var(--stroke) var(--line);
+}
+.seg__option input:focus-visible + span {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.seg__option input:disabled + span { opacity: 0.5; cursor: not-allowed; }
+
+.choice { position: relative; display: block; }
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.5rem;
+  column-gap: var(--space-3);
+  align-items: center;
+  min-height: 4rem;
+  padding: var(--space-3) var(--space-4);
+  border: var(--stroke) solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+/* the radio mark, drawn: an empty ring, then a ring with a dot */
+.choice__body::after {
+  content: "";
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-full);
+  border: var(--stroke-pen) solid var(--line-strong);
+  background: transparent;
+}
+.choice__title {
+  grid-column: 1;
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: var(--weight-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.choice__meta {
+  grid-column: 1;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--text-muted);
+}
+.choice input:hover + .choice__body { background: var(--surface-sunk); }
+.choice input:checked + .choice__body {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 var(--stroke) var(--accent);
+}
+.choice input:checked + .choice__body::after {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--accent) 0 38%, transparent 42%);
+}
+.choice input:focus-visible + .choice__body {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.check {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  min-height: var(--tap);
+  padding-block: var(--space-2);
+  cursor: pointer;
+}
+.check input {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+:lang(ja) .check input { margin-top: 0.2rem; }
