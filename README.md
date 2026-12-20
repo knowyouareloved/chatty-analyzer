@@ -60,7 +60,7 @@ npm run build
 node app/tests/smoke.mjs  # the built app in Chromium, Firefox and WebKit (needs Playwright)
 ```
 
-To check the core against Python (needs Python 3.11 or later):
+To check the core against Python (CI uses Python 3.13):
 
 ```bash
 python3 reference/tools/make_golden.py && git diff --exit-code core/tests/golden
