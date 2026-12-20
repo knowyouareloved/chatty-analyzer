@@ -171,6 +171,12 @@ describe('LINE: rows into messages', () => {
       '2024-01-05T20:52:00 Yui [text] "hello" she said', '2024-01-05T20:53:00 Hiro [text] "ok"',
     ]);
   });
+  it('does not let a one-line message with an unclosed quote swallow the rows after it', () => {
+    expect(brief('2024/01/05(金)\n20:52\tYui\t"unclosed\n20:53\tHiro\tok\n20:54\tYui\t"two\nlines"\n20:55\tHiro\tsay "x')).toEqual([
+      '2024-01-05T20:52:00 Yui [text] "unclosed', '2024-01-05T20:53:00 Hiro [text] ok', '2024-01-05T20:54:00 Yui [text] two\nlines',
+      '2024-01-05T20:55:00 Hiro [text] say "x',
+    ]);
+  });
   it('ends a message at a blank line before a new day even if its quote never closed', () => {
     expect(brief('2024/01/05(金)\n20:52\tYui\t"oops no closing quote\n\n2024/01/06(土)\n08:00\tHiro\tmorning')).toEqual([
       '2024-01-05T20:52:00 Yui [text] "oops no closing quote', '2024-01-06T08:00:00 Hiro [text] morning',

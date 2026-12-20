@@ -32,7 +32,7 @@ export function rand(seed: number): Rand {
 const WORDS = ['hey', 'ok', 'sorry', 'i love you', 'te quiero', 'jajaja', 'goodnight', 'pasta', 'mañana', 'perdón', '¿dónde estás?', 'lol',
   '😀', '🥺🥺', '❤️', '👩‍👩‍👧', '𝓱𝓲', 'cafe\u0301', 'おはよう', '大好き', 'ごめん', '映画', 'a:b', 'x: y', '1/2/24', '[ok]', '- dash', '"quoted"',
   'it\'s', 'tab\there', '\u200emark', '\u202eoverride', 'שלום', 'مرحبا', '<Media omitted>', 'image omitted', 'Voice call, 12 min',
-  'This message was deleted', '[スタンプ]', '☎ 通話時間 3:21', '12:34', '20:52 - not a header', '(09/11/2024)', '::', ' '];
+  'This message was deleted', '[スタンプ]', '☎ 通話時間 3:21', '12:34', '20:52 - not a header', '(09/11/2024)', '::', ' ', '"unclosed', 'say "x'];
 const NAMES = ['Ana', 'Ben', 'Lucía Fernández', 'さくら', 'Jo 🌸', 'Zoë 𝒵', 'O\'Neil', 'Re\u0301mi', 'X Æ A-12', '山田 太郎'];
 
 /** A sentence of random words; never empty at the ends so trimming cannot change it. */

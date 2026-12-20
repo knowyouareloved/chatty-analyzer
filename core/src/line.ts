@@ -26,6 +26,7 @@
 //     is decided from the weekday name and from numbers above 12);
 //   * times `20:52`, `8:52 PM`, `8:52PM`, `PM 8:52`, `午後8:52`, `午前 8:52`;
 //   * multi-line messages wrapped in double quotes (inner quotes doubled), blank lines inside;
+//     a one-line message that merely starts with a quotation mark is left as one line;
 //   * system rows with two fields (dropped), including "unsent a message" notices, which
 //     become a deleted message when they start with the name of someone in the chat;
 //   * placeholders for stickers, photos, videos, files, voice messages, locations, contacts,
@@ -250,7 +251,7 @@ export function parseLineLines(lines: readonly string[], forced?: 'dmy' | 'mdy')
     }
     open = { time, sender: pyStrip(row.sender), parts: [row.text] };
     rows.push(open);
-    quoteOpen = row.text.startsWith('"') && countQuotes(row.text) % 2 === 1;
+    quoteOpen = row.text.startsWith('"') && countQuotes(row.text) % 2 === 1 && closesLater(lines, i);
   }
 
   const names = new Set<string>();
@@ -270,6 +271,32 @@ export function parseLineLines(lines: readonly string[], forced?: 'dmy' | 'mdy')
     messages.push({ ts: r.time.ts, iso: r.time.iso, sender, text, kind: classifyLine(text) });
   }
   return { messages, dateOrder: order, dateOrderDecided: decided, linesUnparsed: unparsed };
+}
+
+const LOOK_AHEAD = 2000;
+
+/** A row whose text starts with a quote and has an odd number of quotes is either the first
+ *  line of a wrapped multi-line message, or one line that someone began with a quotation mark
+ *  and never closed. It is the first only if the next line with an odd number of quotes ends
+ *  with a quote (the closing one) before the day ends. Found by the property tests: without
+ *  this check a message like `"unclosed` swallowed every row after it. */
+function closesLater(lines: readonly string[], from: number): boolean {
+  const end = Math.min(lines.length, from + 1 + LOOK_AHEAD);
+  for (let j = from + 1; j < end; j++) {
+    const line = lines[j] as string;
+    if (line === '' && (j + 1 >= lines.length || parseLineDate(lines[j + 1] as string) !== null)) return false;
+    if (countQuotes(line) % 2 === 1) return endsWithClosingQuote(line);
+  }
+  return false;
+}
+
+/** Inner quotes are doubled, so a line ends the wrapped message when it ends with an odd
+ *  number of quotes: `lines"` does, and so does a quoted word followed by the closing quote
+ *  (three quotes). A first line that merely ends in a quoted word (two quotes) does not. */
+function endsWithClosingQuote(line: string): boolean {
+  let n = 0;
+  while (n < line.length && line.charCodeAt(line.length - 1 - n) === 34) n++;
+  return n % 2 === 1;
 }
 
 /** Split a row line into its time and fields; null when the line is not a row. */
