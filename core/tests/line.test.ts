@@ -63,6 +63,22 @@ describe('LINE: date lines', () => {
     expect(parseLineDate('See, 01/05/2024')).toBeNull();
     expect(parseLineDate('')).toBeNull();
   });
+  it('takes only a real weekday name after a date, not a word that starts like one', () => {
+    // Found in review: 日本橋 starts with 日 (Sunday) and "sunny" with "sun", so a message
+    // line like these opened a new day and every later message that day got the wrong date.
+    for (const text of ['2024/01/08 日本橋で', '2024/01/08 月曜の件', '2024/01/08 sunny', '2024/01/08 Monica', '2024/01/08 火事', 'Sunny, 01/08/2024', 'Marc, 01/08/2024']) {
+      expect([text, parseLineDate(text)]).toEqual([text, null]);
+    }
+    for (const text of ['2024/01/08(月)', '2024/01/08 月曜', '2024/01/08 月曜日', '2024/01/08 Mon', '2024/01/08 Mon.', '2024/01/08 MONDAY', 'Monday, 01/08/2024', 'Mon., 01/08/2024', 'mon 01/08/2024']) {
+      expect([text, parseLineDate(text)?.weekday]).toEqual([text, 1]);
+    }
+    expect(parseLineDate('2024/09/05 Thurs')?.weekday).toBe(4);
+    expect(parseLineDate('2024/09/03 Tues')?.weekday).toBe(2);
+  });
+  it('keeps the day when a message line begins with a date', () => {
+    const r = parseLineLines('2024/01/05(金)\n20:52\tゆい\t予定は\n2024/01/08 日本橋で\n20:53\tひろ\tok'.split('\n'));
+    expect(r.messages.map((m) => `${m.iso} ${m.text}`)).toEqual(['2024-01-05T20:52:00 予定は\n2024/01/08 日本橋で', '2024-01-05T20:53:00 ok']);
+  });
   it('uses the weekday to tell day-first from month-first', () => {
     // 5 January 2024 was a Friday; 1 May 2024 was a Wednesday.
     expect(possibleReadings(parseLineDate('Fri, 01/05/2024') as LineDate)).toEqual({ dayFirst: false, monthFirst: true });
@@ -102,6 +118,20 @@ describe('LINE: kinds of message', () => {
     expect(classifyLine('ゆいがメッセージの送信を取り消しました')).toBe('deleted');
     expect(classifyLine('Yui unsent a message.')).toBe('deleted');
     expect(classifyLine('You unsent a message')).toBe('deleted');
+    expect(classifyLine('unsent a message.')).toBe('deleted');
+  });
+  it('does not call a sentence that ends with the notice a deleted message', () => {
+    // Found in review: any text ending in "unsent a message." counted as deleted.
+    expect(classifyLine('i think he unsent a message.')).toBe('text');
+    expect(classifyLine('lol you unsent a message')).toBe('text');
+    expect(classifyLine('さっきなんでメッセージの送信を取り消しました？')).toBe('text');
+    expect(classifyLine('え、ゆいがメッセージの送信を取り消しましたって出てる')).toBe('text');
+    expect(classifyLine('誰かがメッセージの送信を取り消しました')).toBe('deleted'); // a name we cannot check
+  });
+  it('knows the plural placeholders too', () => {
+    for (const t of ['[Photos]', '[Videos]', '[Albums]', '[Stickers]', '[Files]', '[Notes]']) {
+      expect([t, classifyLine(t)]).toEqual([t, 'media']);
+    }
   });
   it('leaves ordinary text alone, even when it mentions the same words', () => {
     expect(classifyLine('こんにちは')).toBe('text');

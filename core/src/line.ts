@@ -68,15 +68,21 @@ export interface LineDate {
 
 const YEAR_FIRST = /^(\d{4})\s?[/.\-年]\s?(\d{1,2})\s?[/.\-月]\s?(\d{1,2})日?\s*[(（]?\s*([^\d\s()（）]{1,10})?\s*[)）]?$/;
 const YEAR_LAST = /^(?:([A-Za-z]{3,9})\.?,?\s+)?(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
-const WEEKDAYS_EN = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-const WEEKDAYS_JA = '日月火水木金土';
+// A whole weekday name and nothing else: "Fri", "Fri.", "Friday", "Tues", "Thurs"; 金, 金曜,
+// 金曜日. A word that only starts like one ("sunny", 日本橋) is ordinary message text.
+const WEEKDAYS_EN: readonly (readonly string[])[] = [
+  ['sun', 'sunday'], ['mon', 'monday'], ['tue', 'tues', 'tuesday'], ['wed', 'wednesday'],
+  ['thu', 'thur', 'thurs', 'thursday'], ['fri', 'friday'], ['sat', 'saturday'],
+];
+const WEEKDAY_JA = /^([日月火水木金土])(?:曜日?)?$/;
 
 function weekdayIndex(name: string | undefined): number | null {
   if (!name) return null;
-  const en = WEEKDAYS_EN.indexOf(name.slice(0, 3).toLowerCase());
+  const lower = name.toLowerCase().replace(/\.$/, '');
+  const en = WEEKDAYS_EN.findIndex((names) => names.includes(lower));
   if (en >= 0) return en;
-  const ja = WEEKDAYS_JA.indexOf(name[0] as string);
-  return ja >= 0 ? ja : null;
+  const ja = WEEKDAY_JA.exec(name);
+  return ja ? '日月火水木金土'.indexOf(ja[1] as string) : null;
 }
 
 /** Recognise a date line; null for anything else (rows always contain a TAB, dates never). */
@@ -127,16 +133,30 @@ const MEDIA_PLACEHOLDERS: ReadonlySet<string> = new Set([
   '[sticker]', '[スタンプ]', '[photo]', '[写真]', '[video]', '[動画]', '[file]', '[ファイル]',
   '[voice message]', '[ボイスメッセージ]', '[location]', '[位置情報]', '[contact]', '[連絡先]',
   '[album]', '[アルバム]', '[note]', '[ノート]', '[poll]', '[投票]', '[gif]', '[image]', '[画像]',
+  '[stickers]', '[photos]', '[videos]', '[files]', '[albums]', '[notes]', '[images]',
 ]);
 const CALL = /^(?:☎|\[(?:voice call|video call|音声通話|ビデオ通話)\])/i;
-const UNSENT = /(?:メッセージの送信を取り消しました|unsent a message\.?)$/i;
+// An unsent notice is the whole text: the bare notice, or a name and the notice. A sentence
+// that merely ends with the same words ("i think he unsent a message.") is a message.
+const UNSENT_NOTICE_JA = /^(?:[^\s、。，,！!？?]{1,40}が)?メッセージの送信を取り消しました。?$/;
+const UNSENT_NOTICE_EN = /^(?:(\S+(?: \S+){0,3}) )?unsent a message\.?$/i;
+// Words that begin a sentence about someone unsending, never a display name on their own.
+const NOT_A_NAME = /^(?:i|he|she|they|we|it|who|lol|and|but|so|then|why|omg|wait|someone|somebody)\b/i;
+
+function isUnsentNotice(t: string): boolean {
+  if (UNSENT_NOTICE_JA.test(t)) return true;
+  const en = UNSENT_NOTICE_EN.exec(t);
+  if (!en) return false;
+  const who = en[1];
+  return who === undefined || who.toLowerCase() === 'you' || !NOT_A_NAME.test(who);
+}
 
 /** The kind of a LINE message from its text (the analogue of the WhatsApp `classify`). */
 export function classifyLine(text: string): Kind {
   const t = text.trim();
   if (MEDIA_PLACEHOLDERS.has(t.toLowerCase())) return 'media';
   if (CALL.test(t)) return 'call';
-  if (UNSENT.test(t)) return 'deleted';
+  if (isUnsentNotice(t)) return 'deleted';
   return 'text';
 }
 
@@ -272,15 +292,17 @@ export function parseLineLines(lines: readonly string[], forced?: 'dmy' | 'mdy')
   for (const r of rows) {
     let sender = r.sender;
     let text = r.parts.join('\n');
+    let kind: Kind | undefined;
     if (sender === null) {
       // A system row. "Yui unsent a message." is the one kind that belongs to a person.
       const who = unsentBy(text);
       if (who === null || !names.has(who)) continue;
       sender = who;
+      kind = 'deleted';
     } else if (r.parts.length > 1 && text.length >= 2 && text.startsWith('"') && text.endsWith('"')) {
       text = text.slice(1, -1).replaceAll('""', '"');
     }
-    messages.push({ ts: r.time.ts, iso: r.time.iso, sender, text, kind: classifyLine(text) });
+    messages.push({ ts: r.time.ts, iso: r.time.iso, sender, text, kind: kind ?? classifyLine(text) });
   }
   return { messages, dateOrder: order, dateOrderDecided: decided, linesUnparsed: unparsed };
 }
