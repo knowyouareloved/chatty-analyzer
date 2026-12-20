@@ -800,3 +800,66 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
     margin: -0.75rem 0 0;
   }
 }
+
+/* ================================================================ 12. Sheet and dialog
+   Both are the native <dialog>, opened with showModal() so focus is trapped and Esc closes.
+   .dialog   centred; confirmations ("Delete everything?"). Never for information alone.
+   .sheet    attached to the bottom edge on a phone; choices that need more room.
+   .scrim    only for static mockups and non-modal fallbacks; showModal() gives ::backdrop. */
+.dialog,
+.sheet {
+  border: 0;
+  padding: var(--space-6) var(--space-5);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow-2);
+  max-height: calc(100dvh - var(--space-8) - var(--safe-top));
+  overflow: auto;
+}
+.dialog {
+  width: min(22.5rem, calc(100vw - 2 * var(--gutter)));
+  border-radius: var(--radius-xl);
+}
+.sheet {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: auto auto 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding-bottom: calc(var(--space-6) + var(--safe-bottom));
+}
+.dialog::backdrop,
+.sheet::backdrop,
+.scrim { background: var(--scrim); }
+.scrim { position: fixed; inset: 0; z-index: var(--z-sheet); }
+.dialog[open] { animation: dialog-in var(--dur-base) var(--ease-out); }
+.sheet[open] { animation: sheet-in var(--dur-slow) var(--ease-out); }
+@keyframes dialog-in {
+  from { opacity: 0; transform: scale(0.97); }
+}
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+}
+.dialog__title,
+.sheet__title {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking-tight);
+}
+:lang(ja) :is(.dialog__title, .sheet__title) {
+  font-size: var(--text-lg);
+  line-height: var(--leading-ja-heading);
+  letter-spacing: 0;
+}
+.dialog__body,
+.sheet__body {
+  margin-top: var(--space-3);
+  color: var(--text-muted);
+}
+.dialog__actions,
+.sheet__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
