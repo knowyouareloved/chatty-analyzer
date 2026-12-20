@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>¿Cuál eres tú? · RUMU mockup</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../base.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar"><button class="icon-btn icon-btn--back" type="button" aria-label="Atrás"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button></header>
+  <main class="page">
+    <form class="stack" style="--gap: var(--space-6)">
+      <div class="page-head">
+        <h1>¿Cuál eres tú?</h1>
+        <p class="muted">Para que RUMU sepa quién eres tú y quién es la otra persona.</p>
+      </div>
+      <fieldset class="stack" style="--gap: var(--space-3)">
+        <legend class="visually-hidden">¿Cuál eres tú?</legend>
+        <label class="choice"><input type="radio" name="me" value="A" checked><span class="choice__body"><span class="choice__title">Maya Ortiz</span><span class="choice__meta num">6890 mensajes</span></span></label>
+        <label class="choice"><input type="radio" name="me" value="B"><span class="choice__body"><span class="choice__title">Leo Brandt</span><span class="choice__meta num">4849 mensajes</span></span></label>
+      </fieldset>
+      <div class="stack" style="--gap: var(--space-3)">
+        <div class="page-head">
+          <h2 id="dates-title">¿Cómo están escritas las fechas?</h2>
+          <p class="muted small">El archivo no lo deja claro, y los números dependen de ello.</p>
+        </div>
+        <fieldset class="seg" aria-labelledby="dates-title">
+          <label class="seg__option"><input type="radio" name="dates" value="dmy" checked><span>Día primero (31/12)</span></label>
+          <label class="seg__option"><input type="radio" name="dates" value="mdy"><span>Mes primero (12/31)</span></label>
+        </fieldset>
+      </div>
+    </form>
+    <div class="page__footer">
+      <button class="btn btn--primary btn--block" type="submit">Ver los números</button>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Leyendo tu chat · RUMU mockup</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../base.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar"><span></span></header>
+  <main class="page">
+    <div class="stack" style="--gap: var(--space-6)">
+      <div class="page-head">
+        <h1 id="prog-title">Leyendo tu chat</h1>
+        <p class="mono muted">WhatsApp Chat - Leo Brandt.zip</p>
+      </div>
+      <div class="stack stack--tight">
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" aria-labelledby="prog-title" style="--value: 62"></div>
+        <p class="small muted num" aria-live="off">7280 mensajes hasta ahora</p>
+      </div>
+      <ol class="steps" aria-live="polite">
+        <li data-state="done"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Abriendo el archivo</span></li>
+        <li data-state="current"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/></svg><span>Leyendo los mensajes</span></li>
+        <li data-state="waiting"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/></svg><span>Haciendo las cuentas</span></li>
+      </ol>
+      <p class="inline-note"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg><span>Todo pasa en tu dispositivo. Los chats largos tardan unos segundos.</span></p>
+    </div>
+    <div class="page__footer">
+      <button class="btn btn--quiet btn--block" type="button">Cancelar</button>
+    </div>
+  </main>
+</div>
+</body>
+</html>
