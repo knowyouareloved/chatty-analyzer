@@ -125,3 +125,13 @@ describe('pyStrip (Python str.strip)', () => {
     expect(pyStrip('\u200eAna ')).toBe('\u200eAna');
   });
 });
+
+import { pyPercent } from '../src/py';
+
+describe("pyPercent (Python format(x, '+.0%'))", () => {
+  // Python: [format(x, '+.0%') for x in (0.12, -0.5, 0, 0.125, 0.135, 0.005, -0.004, -0.0, 2.0, 0.285)]
+  it('formats like Python, ties to even and the sign of zero kept', () => {
+    expect([0.12, -0.5, 0, 0.125, 0.135, 0.005, -0.004, -0, 2.0, 0.285].map(pyPercent))
+      .toEqual(['+12%', '-50%', '+0%', '+12%', '+14%', '+0%', '-0%', '-0%', '+200%', '+28%']);
+  });
+});

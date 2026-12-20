@@ -105,3 +105,9 @@ const PY_STRIP = /^[\t\n\v\f\r\x1c-\x1f \x85\xa0\u1680\u2000-\u200a\u2028\u2029\
 export function pyStrip(s: string): string {
   return s.replace(PY_STRIP, '');
 }
+
+/** Python's `format(x, '+.0%')`: x times 100, no decimals, always signed ("+12%", "-0%"). */
+export function pyPercent(x: number): string {
+  const digits = pyFixed(x * 100, 0);
+  return (digits.startsWith('-') ? '' : '+') + digits + '%';
+}
