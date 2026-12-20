@@ -3,6 +3,7 @@ import { HourlyChart } from '../charts/HourlyChart';
 import { MonthlyChart } from '../charts/MonthlyChart';
 import { THEM } from '../charts/series';
 import { useI18n } from '../i18n';
+import { isolate } from '../overview/chatNames';
 import { HeadlineTiles } from '../overview/HeadlineTiles';
 import { SafetyCard } from '../overview/SafetyCard';
 import { routeHref } from '../router';
@@ -86,7 +87,7 @@ export function Overview({ chat }: { chat: ChatRecord }) {
   const heading = t('overview.heading', { name });
 
   return (
-    <Page title={heading} nav="overview" wide>
+    <Page title={t('overview.heading', { name: isolate(name) })} nav="overview" wide>
       <div className="stack" style={{ '--gap': 'var(--space-5)' } as React.CSSProperties}>
         <div className="page-head">
           <h1>{heading}</h1>

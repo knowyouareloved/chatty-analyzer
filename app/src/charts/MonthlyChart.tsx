@@ -1,5 +1,6 @@
 import type { Stats } from '../core';
 import { useI18n } from '../i18n';
+import { isolate } from '../overview/chatNames';
 import { ChartCard } from './ChartCard';
 import { monthlySeries, monthTicks, peak, THEM } from './series';
 import { StackedBars } from './StackedBars';
@@ -30,7 +31,7 @@ export function MonthlyChart({ stats }: { stats: Stats }) {
         alt={t('chart.month.alt', {
           from: f.month(first),
           to: f.month(last),
-          name,
+          name: isolate(name),
           month: f.month(best.key),
           n: f.int(best.total),
         })}

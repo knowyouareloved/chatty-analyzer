@@ -1,5 +1,7 @@
 import type { Stats } from '../core';
 import { useI18n } from '../i18n';
+import { fill } from '../i18n/translate';
+import { isolate } from './chatNames';
 import { Stats as StatGrid, StatTile } from '../ui/StatTile';
 import { headline } from './headline';
 
@@ -21,8 +23,9 @@ export function HeadlineTiles({ stats }: { stats: Stats }) {
   const units = { min: t('unit.min') };
 
   const [shareYou, shareThem] = halves(t('stat.share'));
-  const fillShare = (s: string) =>
-    s.replace('{a}', String(h.youShare)).replace('{b}', String(h.themShare)).replace('{name}', name);
+  // `fill` puts values in as they are: String.replace would read "$&" in a name as a pattern.
+  const share = { a: h.youShare, b: h.themShare, name: isolate(name) };
+  const fillShare = (s: string) => fill(s, share);
 
   const reply = (minutes: number | null) =>
     minutes === null ? { value: '–', unit: undefined } : f.duration(minutes, units);

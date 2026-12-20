@@ -23,7 +23,7 @@ function tiles(lang: 'en' | 'es' | 'ja', stats: Stats = reference) {
 describe('headline tiles for the sample chat', () => {
   it('shows the reference numbers in English', () => {
     expect(tiles('en')).toEqual([
-      { label: 'messages', value: '11,739', legend: 'You 41%Maya Ortiz 59%', note: null },
+      { label: 'messages', value: '11,739', legend: 'You 41%\u2068Maya Ortiz\u2069 59%', note: null },
       { label: 'days with messages', value: '411', legend: null, note: null },
       { label: 'longest streak', value: '208days', legend: null, note: null },
       { label: 'your typical reply time', value: '2min', legend: null, note: null },
@@ -37,7 +37,7 @@ describe('headline tiles for the sample chat', () => {
 
   it('formats every number for Spanish', () => {
     const es = tiles('es');
-    expect(es[0]).toEqual({ label: 'mensajes', value: '11.739', legend: 'Tú 41 %Maya Ortiz 59 %', note: null });
+    expect(es[0]).toEqual({ label: 'mensajes', value: '11.739', legend: 'Tú 41 %\u2068Maya Ortiz\u2069 59 %', note: null });
     expect(es[2]!.value).toBe('208días');
     expect(es[7]!.label).toBe('día con más mensajes, 24 may 2025');
     expect(es[8]!.value.replace(/\s/g, ' ')).toBe('11,3 %');
@@ -45,7 +45,7 @@ describe('headline tiles for the sample chat', () => {
 
   it('formats every number for Japanese', () => {
     const ja = tiles('ja');
-    expect(ja[0]).toEqual({ label: 'メッセージ', value: '11,739', legend: 'あなた 41%Maya Ortiz 59%', note: null });
+    expect(ja[0]).toEqual({ label: 'メッセージ', value: '11,739', legend: 'あなた 41%\u2068Maya Ortiz\u2069 59%', note: null });
     expect(ja[3]).toMatchObject({ label: 'あなたのふだんの返信時間', value: '2分' });
     expect(ja[7]!.label).toBe('いちばん多かった日（2025年5月24日）');
   });
@@ -91,5 +91,19 @@ describe('headline tiles for the sample chat', () => {
     const all = tiles('en', stats);
     expect(all[3]!.value).toBe('90min');
     expect(all[4]!.value).toBe('10hr');
+  });
+});
+
+describe('headline tiles with a hostile name (found in review)', () => {
+  const shareLegend = (name: string) => tiles('en', statsFixture(name, 'Leo Brandt'))[0]!.legend;
+
+  it('prints "$&" and "$\'" in a name as they are (String.replace treated them as patterns)', () => {
+    expect(shareLegend("$& Bob $' $1")).toBe("You 33%\u2068$& Bob $' $1\u2069 67%");
+    expect(shareLegend('{a} {b} {name}')).toBe('You 33%\u2068{a} {b} {name}\u2069 67%');
+  });
+
+  it('isolates the name, so a right-to-left override in it cannot reverse the number beside it', () => {
+    // "\u202eAna 67%" was drawn as "%76 anA": a wrong number on the screen.
+    expect(shareLegend('\u202eAna')).toBe('You 33%\u2068\u202eAna\u2069 67%');
   });
 });

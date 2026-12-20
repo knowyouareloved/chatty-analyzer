@@ -29,7 +29,7 @@ describe('overview', () => {
     const { container } = await show();
     expect(container.querySelector('h1')!.textContent).toBe('You and Maya Ortiz');
     expect(container.querySelector('.page-head p')!.textContent).toBe('10 Jan 2025 – 11 Jan 2025');
-    expect(document.title).toBe('You and Maya Ortiz · RUMU');
+    expect(document.title).toBe('You and \u2068Maya Ortiz\u2069 · RUMU');
   });
 
   it('keeps the fixed order: numbers, month chart, hour chart, footnote', async () => {

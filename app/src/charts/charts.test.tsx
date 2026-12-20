@@ -37,7 +37,7 @@ describe('MonthlyChart', () => {
   it('describes the whole picture in its alt sentence', () => {
     const c = show('en', <MonthlyChart stats={stats()} />);
     expect(c.querySelector('svg title')!.textContent).toBe(
-      'Bar chart of messages per month from June 2025 to August 2025, you and Maya Ortiz. The highest is July 2025 with 1,093.',
+      'Bar chart of messages per month from June 2025 to August 2025, you and \u2068Maya Ortiz\u2069. The highest is July 2025 with 1,093.',
     );
   });
 
@@ -70,7 +70,7 @@ describe('HourlyChart', () => {
     const ticks = Array.from(c.querySelectorAll('text.axis[text-anchor="middle"]')).map((x) => x.textContent);
     expect(ticks).toEqual(['00', '06', '12', '18']);
     expect(c.querySelector('svg title')!.textContent).toBe(
-      'Bar chart of messages by hour of the day, you and Maya Ortiz. The highest is 14:00.',
+      'Bar chart of messages by hour of the day, you and \u2068Maya Ortiz\u2069. The highest is 14:00.',
     );
   });
 

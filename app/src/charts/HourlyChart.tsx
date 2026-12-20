@@ -1,5 +1,6 @@
 import type { Stats } from '../core';
 import { useI18n } from '../i18n';
+import { isolate } from '../overview/chatNames';
 import { ChartCard } from './ChartCard';
 import { HOUR_TICKS, hourlySeries, peak, THEM } from './series';
 import { StackedBars } from './StackedBars';
@@ -26,7 +27,7 @@ export function HourlyChart({ stats }: { stats: Stats }) {
         ticks={HOUR_TICKS}
         tickLabel={(key) => f.hourTick(Number(key))}
         axisLabel={f.compact}
-        alt={t('chart.hour.alt', { name, hour: hour(best.key) })}
+        alt={t('chart.hour.alt', { name: isolate(name), hour: hour(best.key) })}
       />
     </ChartCard>
   );
