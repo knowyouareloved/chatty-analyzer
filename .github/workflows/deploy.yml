@@ -1,0 +1,57 @@
+# Builds the web app and publishes it to GitHub Pages on every push to main.
+#
+# One-time setup by the repository owner: Settings -> Pages -> Build and deployment ->
+# Source: "GitHub Actions". Until that is switched on, the deploy job fails with a message
+# saying Pages is not enabled; nothing else is affected.
+#
+# The app is built with a relative base, so it works at https://<owner>.github.io/<repo>/
+# whatever the repository is called (it will be renamed from chatty-analyzer to rumu).
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer push waits for the running one instead of cancelling it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck -w app
+      - run: npm test -w app
+      - run: npm run build -w app
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/dist
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
