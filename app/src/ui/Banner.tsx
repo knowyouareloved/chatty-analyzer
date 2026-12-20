@@ -12,7 +12,7 @@ interface BannerProps {
   icon?: IconName;
 }
 
-const DEFAULT_ICON = { neutral: 'info', good: 'check', bad: 'alert' } as const;
+const DEFAULT_ICON = { neutral: 'info', good: 'check', bad: 'notice' } as const;
 
 /**
  * One line of status inside the page flow. Always a sign and words, never colour alone.

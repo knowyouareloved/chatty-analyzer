@@ -29,7 +29,7 @@ describe('Banner', () => {
     );
     const b = container.querySelector('.banner')!;
     expect(b.getAttribute('role')).toBe('alert');
-    expect(b.querySelector('svg')!.getAttribute('data-icon')).toBe('alert');
+    expect(b.querySelector('svg')!.getAttribute('data-icon')).toBe('notice');
     expect(b.querySelector('.banner__action button')!.textContent).toBe('Try again');
     expect(b.textContent).toContain('Nothing was stored or sent.');
   });

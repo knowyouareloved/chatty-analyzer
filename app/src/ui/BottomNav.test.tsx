@@ -3,7 +3,7 @@ import { render } from '../test/render';
 import { BottomNav } from './BottomNav';
 
 const items = [
-  { key: 'overview', href: '#/', label: 'Overview', icon: 'chart' },
+  { key: 'overview', href: '#/', label: 'Overview', icon: 'overview' },
   { key: 'chats', href: '#/chats', label: 'Chats', icon: 'chats' },
   { key: 'settings', href: '#/settings', label: 'Settings', icon: 'settings' },
 ] as const;
