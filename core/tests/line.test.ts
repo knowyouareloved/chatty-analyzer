@@ -223,3 +223,39 @@ describe('LINE: detection and parseChat', () => {
     expect(r.messages).toHaveLength(2);
   });
 });
+
+import { readFileSync } from 'node:fs';
+import { computeStats, participants, readExport } from '../src/index';
+
+const fixture = (name: string): Uint8Array => new Uint8Array(readFileSync(new URL(`./fixtures/${name}`, import.meta.url)));
+
+// Synthetic fixture written to the published descriptions of the format (see the note at the top).
+describe('LINE: the Japanese fixture (tests/fixtures/line-ja.txt)', () => {
+  const parsed = parseChat(readExport(fixture('line-ja.txt'), 'line-ja.txt').text);
+  const kinds = (k: string) => parsed.messages.filter((m) => m.kind === k).length;
+
+  it('is read as a LINE export with every line accounted for', () => {
+    expect(parsed).toMatchObject({ source: 'line', dateOrder: 'ymd', dateOrderDecided: true, linesUnparsed: 0 });
+    expect(parsed.linesRead).toBe(55);
+    expect(parsed.messages).toHaveLength(41); // 40 rows with a sender + 1 unsent notice
+  });
+  it('has two people and the right kinds', () => {
+    expect(participants(parsed.messages)).toEqual([{ name: 'さくら', count: 22 }, { name: 'はると', count: 19 }]);
+    expect([kinds('text'), kinds('media'), kinds('call'), kinds('deleted')]).toEqual([30, 7, 3, 1]);
+  });
+  it('joins the quoted four-line message and removes its quotes', () => {
+    const m = parsed.messages.find((x) => x.iso === '2025-04-04T21:07:00');
+    expect(m?.text).toBe('土曜がいいな\n14時の回はどう？\n\n終わったらカフェ行きたい');
+  });
+  it('turns the unsent notice into a deleted message from さくら and drops the group-call notice', () => {
+    expect(parsed.messages.find((x) => x.kind === 'deleted')).toMatchObject({ sender: 'さくら', iso: '2025-04-05T10:20:00' });
+    expect(parsed.messages.some((x) => x.text.includes('グループ通話'))).toBe(false);
+  });
+  it('feeds computeStats like any other chat', () => {
+    const s = computeStats(parsed.messages, { me: 'はると' });
+    expect(s.people).toEqual({ A: 'さくら', B: 'はると' });
+    expect(s.totals).toMatchObject({ messages: 41, days_active: 4, longest_silence_days: 1, longest_streak_days: 2 });
+    expect(s.kinds.A).toEqual({ text: 16, media: 4, deleted: 1, call: 1 });
+    expect(s.months).toEqual(['2025-04']);
+  });
+});
