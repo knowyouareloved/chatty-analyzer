@@ -1,6 +1,6 @@
 // Reply times and call lengths.
 import { pyInt, pyRound } from './py';
-import { pyRegex } from './pyre';
+import { pySource } from './pyre';
 
 /** Python's statistics.median, rounded to one decimal; null for no values. */
 export function medianMinutes(values: readonly number[]): number | null {
@@ -11,8 +11,11 @@ export function medianMinutes(values: readonly number[]): number | null {
   return pyRound(median, 1);
 }
 
-const MINUTES = pyRegex('(\\d+) min');
-const HOURS = pyRegex('(\\d+) hr');
+// Python: re.search(r"(\d+) min", text). The match always begins at the first digit of a run
+// of digits, so "not preceded by a digit" changes no result; it stops the engine from
+// retrying at every digit of a very long number, which was quadratic.
+const MINUTES = new RegExp(`(?<!\\p{Nd})${pySource('(\\d+) min')}`, 'u');
+const HOURS = new RegExp(`(?<!\\p{Nd})${pySource('(\\d+) hr')}`, 'u');
 
 /** Minutes of a call from its lowercased text: the first "N min" plus 60 x the first "N hr". */
 export function callMinutes(lowerText: string): number {

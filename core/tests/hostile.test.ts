@@ -117,4 +117,11 @@ describe('hostile text: very long lines stay fast', () => {
     expect(ms(() => (parsed = parseChat(`[09/11/2024, 20:52:13]  ${name} : hi\n${B}ok`)))).toBeLessThan(2000);
     expect(parsed.messages[0]?.sender).toBe(name);
   });
+  it('a call line with 200,000 digits (the "N min" search was quadratic)', () => {
+    const text = `${A}hi\n[09/11/2024, 20:53:01] Ben: voice call ${'7'.repeat(200_000)}\n[09/11/2024, 20:54:01] Ben: voice call, ${'1'.repeat(5000)}2 min 3 hr`;
+    let stats: ReturnType<typeof computeStats> | undefined;
+    expect(ms(() => (stats = computeStats(parseChat(text).messages)))).toBeLessThan(2000);
+    expect(stats?.kinds.A?.call).toBe(2); // Ben wrote more, so Ben is A
+    expect(stats?.call_minutes.A).toBe(Infinity); // an absurd number, not a hang (see divergence.test.ts)
+  });
 });

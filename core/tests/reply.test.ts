@@ -36,3 +36,14 @@ describe('callMinutes', () => {
     expect(callMinutes('voice call, ٤٥ min')).toBe(45);
   });
 });
+
+describe('callMinutes: same answers as re.search after the quadratic fix', () => {
+  // Python: stats' own expression on each lowercased text.
+  it('still takes the whole number and the leftmost match', () => {
+    expect(callMinutes('call 123 min')).toBe(123);
+    expect(callMinutes('x9 min y 4 min')).toBe(9);
+    expect(callMinutes('a1 hr b22 hr')).toBe(60);
+    expect(callMinutes('12min 5 min')).toBe(5);
+    expect(callMinutes('٣٤ min')).toBe(34);
+  });
+});

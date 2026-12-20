@@ -78,3 +78,15 @@ describe('divergence: characters newer than Python\'s Unicode tables', () => {
     expect(typeof isLetterHere).toBe('boolean'); // true on Unicode 16+ runtimes; Python 3.13: False
   });
 });
+
+describe('divergence: call lengths too large for a JavaScript number', () => {
+  it('Python counts 12345678901234567890 minutes exactly; JavaScript keeps about 16 significant digits', () => {
+    const s = computeStats(parseChat('[05/01/2025, 10:00:00] Ana: hi\n[05/01/2025, 10:01:00] Ben: Voice call, 12345678901234567890 min\n').messages);
+    const python = '12345678901234567890'; // str(stats["call_minutes"]["B"])
+    const ours = BigInt(s.call_minutes.B as number);
+    expect(String(ours)).not.toBe(python);
+    expect(Number(ours - BigInt(python)) / Number(python)).toBeLessThan(1e-15); // close, but not exact
+    // No real call is 2^53 minutes long (17 billion years); below that the two agree exactly.
+    expect(Number.MAX_SAFE_INTEGER).toBe(9007199254740991);
+  });
+});
