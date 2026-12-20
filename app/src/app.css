@@ -40,11 +40,13 @@
 }
 .chart-table th,
 .chart-table td {
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2);
   text-align: end;
   white-space: nowrap;
 }
-.chart-table th:first-child { text-align: start; }
+/* Four columns have to fit a phone: the first column and long names may wrap. */
+.chart-table th:first-child { text-align: start; white-space: normal; }
+.chart-table thead th { white-space: normal; overflow-wrap: anywhere; }
 .chart-table thead th {
   position: sticky;
   top: 0;
@@ -73,7 +75,15 @@
   color: var(--text-muted);
 }
 .chat-item__delete:hover { color: var(--bad); }
+.chat-item__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.chat-item__name > .row__title { min-width: 0; }
 .badge {
+  flex: none;
   padding: 0 var(--space-2);
   border: var(--stroke) solid var(--line-strong);
   border-radius: var(--radius-full);

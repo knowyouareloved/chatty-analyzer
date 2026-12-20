@@ -39,10 +39,11 @@ export function Chats() {
     }
   }
 
-  const meta = (chat: ChatRecord) =>
-    chat.firstIso && chat.lastIso
-      ? t('chats.row.meta', { n: f.int(chat.messageCount), from: f.date(chat.firstIso), to: f.date(chat.lastIso) })
-      : t('me.count', { n: f.int(chat.messageCount) });
+  const meta = (chat: ChatRecord) => {
+    if (!chat.firstIso || !chat.lastIso) return t('me.count', { n: f.int(chat.messageCount) });
+    if (chat.messageCount === 1) return t('chats.row.meta.one', { from: f.date(chat.firstIso) });
+    return t('chats.row.meta', { n: f.int(chat.messageCount), from: f.date(chat.firstIso), to: f.date(chat.lastIso) });
+  };
 
   return (
     <Page title={t('chats.title')} nav="chats">
@@ -86,14 +87,16 @@ export function Chats() {
                         {initial(title)}
                       </span>
                       <span className="row__body">
-                        <span className="row__title">{title}</span>
+                        <span className="chat-item__name">
+                          <span className="row__title">{title}</span>
+                          {chat.sample && <span className="badge">{t('chats.sample')}</span>}
+                        </span>
                         <span className="row__meta num">
                           {count}
                           <span className="nowrap">{range}</span>
                         </span>
                       </span>
                       <span className="row__trail">
-                        {chat.sample && <span className="badge">{t('chats.sample')}</span>}
                         <Icon name="chevron" />
                       </span>
                     </a>
