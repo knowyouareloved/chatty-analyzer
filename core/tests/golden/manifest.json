@@ -54,5 +54,13 @@
   "me": "Lucía Fernández",
   "messages": 1687,
   "digest": "2c9f2f33db1b9f7d1feba2335500c377a2338695f7458102e28cd1ead7c5c861"
+ },
+ {
+  "name": "emoji-heavy",
+  "chat": "core/tests/golden/chats/emoji-heavy.txt",
+  "dateOrder": "dmy",
+  "me": null,
+  "messages": 933,
+  "digest": "409adce11335a59771512c3184019a89c4d21a074d49dd68ba00e17bdeb6f330"
  }
 ]

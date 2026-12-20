@@ -131,3 +131,22 @@ def spanish() -> str:
     rng = Rng(404)
     msgs = conversation(rng, dt.datetime(2025, 1, 3, 7), 100, ("Lucía Fernández", "Andrés Muñoz"), ES, per_day=(0, 35))
     return render(msgs, "ios")
+
+
+EMO = ["😂", "😂😂😂", "🥺", "❤️", "❤", "💀", "😭😭", "🔥", "✨", "👍", "👍🏽", "🙏🏿", "🫶", "🫠", "🥹", "😍😍", "☀️", "☕", "✔️", "⭐",
+       "👩‍👩‍👧", "🏳️‍🌈", "🇪🇸", "1️⃣", "🤷‍♀️", "💅", "🎉🎉", "😤", "🫡", "➿", "♥️", "🀄", "™", "😀😃😄😁😆😅😂🤣"]
+
+
+@chat("emoji-heavy")
+def emoji_heavy() -> str:
+    """Mostly emoji: skin tones, joined families, flags, keycaps, variation selectors, and a
+    few symbols just outside the ranges the reference counts."""
+    rng = Rng(505)
+    lines = []
+    for _ in range(160):
+        parts = [rng.pick(EMO) for _ in range(1 + rng.below(4))]
+        if rng.chance(50):
+            parts.insert(rng.below(len(parts) + 1), rng.pick(EN))
+        lines.append(" ".join(parts) if rng.chance(70) else "".join(parts))
+    msgs = conversation(rng, dt.datetime(2025, 2, 1, 8), 60, ("Jo 🌸", "Kai"), lines, per_day=(3, 30), skip=5)
+    return render(msgs, "ios")
