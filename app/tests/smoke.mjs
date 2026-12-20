@@ -9,7 +9,8 @@
 //   - a reload keeps the chat,
 //   - delete everything leaves storage empty, and a second open tab starts over too,
 //   - the app opens offline once its shell is cached (Chromium and Firefox),
-//   - there are no console errors and no request to any other origin,
+//   - there are no console errors and no request to any other origin, and the page's content
+//     security policy refuses one when it is tried,
 //   - everything also works when the engine worker cannot start (in-process fallback).
 //
 // Playwright is not a dependency of the app. It is looked up at $PLAYWRIGHT_PATH, then
@@ -34,6 +35,8 @@ const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 const DIST = here('../dist');
 const SAMPLE = here('../../reference/examples/sample_chat.txt');
 const ME = 'Leo Brandt';
+/** Another origin (nothing listens there). The app must not be able to reach it. */
+const BLOCKED_PROBE = 'http://127.0.0.1:9/';
 
 function skipOrFail(message) {
   if (OPTIONAL) {
@@ -176,6 +179,7 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
   context.on('request', (request) => {
     const url = request.url();
     if (url.startsWith('data:') || url.startsWith('blob:')) return;
+    if (url.startsWith(BLOCKED_PROBE)) return; // sent on purpose below, to see it refused
     if (!url.startsWith(server.origin + '/')) foreign.push(url);
     if (request.method() !== 'GET') writes.push(`${request.method()} ${url}`);
   });
@@ -248,6 +252,21 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
       same(offline.raw, expected.raw, 'headline numbers while offline');
       await context.setOffline(false);
     }
+
+    // The page's own policy refuses a request to any other origin, and inline script.
+    const probe = await context.newPage();
+    await probe.goto(server.url);
+    const refused = await probe.evaluate(
+      (url) =>
+        new Promise((resolve) => {
+          document.addEventListener('securitypolicyviolation', (event) => resolve(event.effectiveDirective));
+          fetch(url).then(() => resolve('sent'), () => undefined);
+          setTimeout(() => resolve('no policy'), 3000);
+        }),
+      BLOCKED_PROBE + 'collect',
+    );
+    same(refused, 'connect-src', 'what the content security policy said to a request to another origin');
+    await probe.close();
 
     // A second tab is open on the chats list while the first one deletes everything.
     const otherTab = await context.newPage();

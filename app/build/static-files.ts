@@ -48,6 +48,27 @@ export const MANIFEST = {
   ],
 } as const;
 
+/**
+ * The built page's Content-Security-Policy (a <meta>, since GitHub Pages sets no headers).
+ * It turns "nothing leaves this device" from a habit of the code into a rule the browser
+ * enforces: scripts, workers, styles, images and requests from this origin only, no eval, no
+ * form posts. `style-src` allows inline styles because React writes `style` attributes (the
+ * charts' sizes and the design tokens set per element); there is no inline script anywhere.
+ * Not applied by the dev server, whose hot reload needs inline scripts.
+ */
+export const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "worker-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "connect-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join('; ');
+
 /** Files the service worker keeps for offline use: everything the build wrote except source
  *  maps and the worker script itself. */
 export function shellList(fileNames: readonly string[]): string[] {
@@ -82,8 +103,12 @@ export function staticFiles(): Plugin {
       });
     },
 
-    transformIndexHtml() {
+    transformIndexHtml(_html, ctx) {
+      const csp = ctx.server
+        ? []
+        : [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY }, injectTo: 'head-prepend' as const }];
       return [
+        ...csp,
         { tag: 'link', attrs: { rel: 'manifest', href: './manifest.webmanifest' }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'icon', type: 'image/svg+xml', href: './icons/icon.svg' }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: './icons/icon-180.png' }, injectTo: 'head' },
