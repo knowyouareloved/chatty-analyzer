@@ -101,3 +101,20 @@ describe('hostile text: random garbage never crashes the pipeline', () => {
     }
   });
 });
+
+/** Milliseconds a function takes. The limits below are loose (a slow CI machine is fine);
+ *  each of these inputs took seconds or minutes before the fix named in its test. */
+function ms(fn: () => unknown): number {
+  const t = performance.now();
+  fn();
+  return performance.now() - t;
+}
+
+describe('hostile text: very long lines stay fast', () => {
+  it('a name with a million spaces in the middle (strip() was quadratic as a regex)', () => {
+    const name = 'A' + ' '.repeat(1_000_000) + 'na';
+    let parsed = parseChat('');
+    expect(ms(() => (parsed = parseChat(`[09/11/2024, 20:52:13]  ${name} : hi\n${B}ok`)))).toBeLessThan(2000);
+    expect(parsed.messages[0]?.sender).toBe(name);
+  });
+});

@@ -98,12 +98,21 @@ export function pyInt(s: string): number {
   return n;
 }
 
-// str.isspace(): the characters Python's strip() removes (not the same set as trim()).
-const PY_STRIP = /^[\t\n\v\f\r\x1c-\x1f \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+|[\t\n\v\f\r\x1c-\x1f \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+$/g;
+/** str.isspace() for one UTF-16 unit: the characters Python's strip() removes (not the same
+ *  set as JavaScript's trim(): U+001C..1F and U+0085 are in, U+FEFF is out). */
+function isPySpace(c: number): boolean {
+  return (c >= 0x09 && c <= 0x0d) || (c >= 0x1c && c <= 0x20) || c === 0x85 || c === 0xa0 || c === 0x1680 ||
+    (c >= 0x2000 && c <= 0x200a) || c === 0x2028 || c === 0x2029 || c === 0x202f || c === 0x205f || c === 0x3000;
+}
 
-/** Python's `str.strip()`. */
+/** Python's `str.strip()`. Two index scans, not a regex: `\s+$` retried at every space of a
+ *  long run of spaces in the middle of a name took seconds on a hostile line. */
 export function pyStrip(s: string): string {
-  return s.replace(PY_STRIP, '');
+  let start = 0;
+  let end = s.length;
+  while (start < end && isPySpace(s.charCodeAt(start))) start++;
+  while (end > start && isPySpace(s.charCodeAt(end - 1))) end--;
+  return start === 0 && end === s.length ? s : s.slice(start, end);
 }
 
 /** Python's `format(x, '+.0%')`: x times 100, no decimals, always signed ("+12%", "-0%"). */
