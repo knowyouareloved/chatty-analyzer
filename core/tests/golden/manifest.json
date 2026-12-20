@@ -38,5 +38,13 @@
   "me": "Priya Raman",
   "messages": 1770,
   "digest": "eb97a714fc0d7e928d68e37817841ae86caa9c06fc63565c6485735373981542"
+ },
+ {
+  "name": "ios-month-first",
+  "chat": "core/tests/golden/chats/ios-month-first.txt",
+  "dateOrder": "mdy",
+  "me": "Dana Whitfield",
+  "messages": 919,
+  "digest": "e8e43369beb9ff20c10f7830ed6aeb514f09106343410107a2eca73ca76c0d73"
  }
 ]

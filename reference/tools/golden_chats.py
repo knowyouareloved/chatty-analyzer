@@ -106,3 +106,11 @@ def android_ampm() -> str:
             line = line.replace(" AM - ", " am - ").replace(" PM - ", " pm - ")
         out.append(line)
     return "".join(out)
+
+
+@chat("ios-month-first", dayfirst=False, me="Dana Whitfield")
+def ios_month_first() -> str:
+    """iPhone set to US English: [12/31/24, 8:52:13 PM], month first."""
+    rng = Rng(303)
+    msgs = conversation(rng, dt.datetime(2024, 12, 5, 6), 75, ("Dana Whitfield", "Marcus Lee"), EN, per_day=(1, 25))
+    return render(msgs, "ios-us")
