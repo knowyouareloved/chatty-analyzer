@@ -10,7 +10,8 @@ export interface ParseOptions {
 }
 
 export function parseChat(text: string, opts: ParseOptions = {}): ParseResult {
-  const lines = splitLines(text);
+  // Pasted text can start with a byte-order mark; readExport already drops it for files.
+  const lines = splitLines(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
   const headers = lines.map(matchHeader);
   const vote = voteDateOrder(headers);
   const dateOrder = opts.dateOrder ?? vote.order;

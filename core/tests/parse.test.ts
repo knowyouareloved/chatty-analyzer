@@ -36,3 +36,11 @@ describe('parseChat', () => {
     expect(parseChat('')).toEqual({ messages: [], source: 'whatsapp-ios', dateOrder: 'dmy', dateOrderDecided: false, linesRead: 0, linesUnparsed: 0 });
   });
 });
+
+describe('divergence: parseChat on text that starts with a byte-order mark', () => {
+  it('keeps the first message (Python would lose it, see read.test.ts)', () => {
+    const r = parseChat('\ufeff[09/11/2024, 20:52:13] Ana: hi\n[09/11/2024, 20:53:01] Ben: hey\n');
+    expect(r.messages.map((m) => m.sender)).toEqual(['Ana', 'Ben']);
+    expect(r.linesUnparsed).toBe(0);
+  });
+});
