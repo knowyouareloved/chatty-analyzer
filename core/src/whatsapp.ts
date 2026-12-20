@@ -1,0 +1,53 @@
+// WhatsApp chat exports, iOS and Android, exactly as the Python reference reads them
+// (reference/chatty_analyzer/parse.py). The two regular expressions below are the Python ones
+// written for JavaScript: `\d` there means any Unicode decimal digit and `\s` any Unicode
+// space, so both are spelled out here.
+//
+//   iOS:     [09/11/2024, 20:52:13] Name: text
+//   Android: 09/11/2024, 20:52 - Name: text      (also 9/11/24, 8:52 PM - Name: text)
+
+/** Python's `\s` for text: str.isspace(). (JavaScript's `\s` differs on U+001C..1F, U+0085, U+FEFF.) */
+export const PY_SPACE = '\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000';
+
+const stamp = (d: string): string =>
+  `(${d}{1,2})/(${d}{1,2})/(${d}{2,4}),? (${d}{1,2}):(${d}{2})(?::(${d}{2}))?[${PY_SPACE}]?([AaPp][Mm])?`;
+const tail = '([^:]+): (.*)$';
+
+const IOS = new RegExp(`^\\u200e?\\[${stamp('[0-9]')}\\] ${tail}`, 's');
+
+/** The raw pieces of a line that starts a message, before any date arithmetic. */
+export interface Header {
+  source: 'whatsapp-ios' | 'whatsapp-android';
+  /** First and second number of the date: day and month in an order not yet known. */
+  a: string;
+  b: string;
+  year: string;
+  hour: string;
+  minute: string;
+  second: string | undefined;
+  ampm: string | undefined;
+  sender: string;
+  text: string;
+}
+
+function header(source: Header['source'], m: RegExpExecArray): Header {
+  return {
+    source,
+    a: m[1] as string,
+    b: m[2] as string,
+    year: m[3] as string,
+    hour: m[4] as string,
+    minute: m[5] as string,
+    second: m[6],
+    ampm: m[7],
+    sender: m[8] as string,
+    text: m[9] as string,
+  };
+}
+
+/** Match one line against the message-start patterns; null for a continuation line. */
+export function matchHeader(line: string): Header | null {
+  const ios = IOS.exec(line);
+  if (ios) return header('whatsapp-ios', ios);
+  return null;
+}
