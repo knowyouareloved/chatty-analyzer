@@ -8,6 +8,7 @@
 //   - the numbers on the overview are the ones the core computes for the same chat,
 //   - a reload keeps the chat,
 //   - delete everything leaves storage empty,
+//   - the app opens offline once its shell is cached (Chromium and Firefox),
 //   - there are no console errors and no request to any other origin,
 //   - everything also works when the engine worker cannot start (in-process fallback).
 //
@@ -163,7 +164,7 @@ async function readOverview(page) {
 }
 
 // ---------------------------------------------------------------- one run
-async function run(browser, server, expected, viewport, { blockWorker }) {
+async function run(browser, server, expected, viewport, { blockWorker, engineName }) {
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
     locale: 'en-GB',
@@ -236,6 +237,18 @@ async function run(browser, server, expected, viewport, { blockWorker }) {
     check(stored.records > 0, 'nothing was stored on the device');
     same([stored.local, stored.session, stored.cookies], [0, 0, 0], 'localStorage, sessionStorage, cookies');
 
+    // Offline: once the shell is cached, the app opens and shows the chat with no network.
+    // (Playwright's WebKit build fails inside `reload()` while offline with a service worker,
+    // "WebKit encountered an internal error", so this step runs in Chromium and Firefox.)
+    if (engineName !== 'webkit' && !blockWorker) {
+      await page.evaluate(() => navigator.serviceWorker.ready.then(() => new Promise((r) => setTimeout(r, 500))));
+      await context.setOffline(true);
+      await page.reload();
+      const offline = await readOverview(page);
+      same(offline.raw, expected.raw, 'headline numbers while offline');
+      await context.setOffline(false);
+    }
+
     // Delete everything empties storage and starts over.
     await page.goto(server.url + '#/settings');
     await page.locator('button.row--danger').click();
@@ -283,7 +296,7 @@ try {
         const started = Date.now();
         ran++;
         try {
-          await run(browser, server, expected, viewport, { blockWorker });
+          await run(browser, server, expected, viewport, { blockWorker, engineName: name });
           console.log(`ok       ${label}  ${Date.now() - started} ms`);
         } catch (error) {
           failed++;
