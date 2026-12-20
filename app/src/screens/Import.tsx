@@ -177,7 +177,13 @@ export function Import() {
               />
             </label>
             <InlineNote>{t('import.private')}</InlineNote>
-            <Button block onClick={() => setMode('paste')}>
+            <Button
+              block
+              onClick={() => {
+                setProblem(null);
+                setMode('paste');
+              }}
+            >
               <Icon name="paste" />
               {t('import.paste.open')}
             </Button>
@@ -196,7 +202,13 @@ export function Import() {
               {t('import.paste.go')}
             </Button>
             <InlineNote>{t('import.private')}</InlineNote>
-            <Button block onClick={() => setMode('pick')}>
+            <Button
+              block
+              onClick={() => {
+                setProblem(null);
+                setMode('pick');
+              }}
+            >
               <Icon name="file" />
               {t('import.pick')}
             </Button>
