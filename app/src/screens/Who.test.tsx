@@ -23,7 +23,7 @@ describe('which one is you', () => {
     const { container } = renderScreen(<Who chat={chat} />, { services });
     expect(container.querySelector('h1')!.textContent).toBe('Which one is you?');
     expect(Array.from(container.querySelectorAll('.choice__title')).map((e) => e.textContent)).toEqual(['Maya Ortiz', 'Leo Brandt']);
-    expect(Array.from(container.querySelectorAll('.choice__meta')).map((e) => e.textContent)).toEqual(['2 messages', '1 messages']);
+    expect(Array.from(container.querySelectorAll('.choice__meta')).map((e) => e.textContent)).toEqual(['2 messages', '1 message']);
     expect(container.querySelectorAll('input[type="radio"]:checked')).toHaveLength(0);
     expect(container.querySelector('#dates-title')).toBeNull();
   });

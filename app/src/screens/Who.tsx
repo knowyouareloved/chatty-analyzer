@@ -83,7 +83,7 @@ export function Who({ chat }: { chat: ChatRecord }) {
             options={chat.participants.map((p) => ({
               value: p.name,
               title: p.name,
-              meta: t('me.count', { n: f.int(p.count) }),
+              meta: p.count === 1 ? t('me.count.one') : t('me.count', { n: f.int(p.count) }),
             }))}
             value={me}
             onChange={(value) => {

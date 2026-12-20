@@ -38,8 +38,11 @@ export function SafetyCard({ flags }: { flags: readonly SafetyFlag[] }) {
       <p>{t('safety.body')}</p>
       <ul className="facts facts--count" hidden={known.length === 0}>
         {known.map((flag) => {
+          // One message has one date, not a range from a day to the same day.
           const [count, range] = splitCount(
-            t('safety.count', { n: f.int(flag.count), from: f.date(flag.firstIso), to: f.date(flag.lastIso) }),
+            flag.count === 1
+              ? t('safety.count.one', { from: f.date(flag.firstIso) })
+              : t('safety.count', { n: f.int(flag.count), from: f.date(flag.firstIso), to: f.date(flag.lastIso) }),
           );
           return (
             <li key={flag.flag} data-flag={flag.flag}>

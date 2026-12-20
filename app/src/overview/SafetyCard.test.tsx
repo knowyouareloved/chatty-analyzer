@@ -40,6 +40,11 @@ describe('SafetyCard', () => {
     expect(rows[0]!.querySelector('.nowrap')!.textContent).toBe('14 Jun 2025 – 2 Nov 2025');
   });
 
+  it('gives a single message one date instead of a range, and no "1 messages"', () => {
+    const { container } = renderScreen(<SafetyCard flags={[flag('control', 1)]} />);
+    expect(container.querySelector('.facts .small')!.textContent).toBe('1 message · 14 Jun 2025');
+  });
+
   it('has words for all six topics in all three languages', () => {
     const all = ['consent', 'sexual_health', 'gambling_money', 'substances', 'control', 'crisis'].map((n) => flag(n));
     const labels = (lang: 'en' | 'es' | 'ja') =>
