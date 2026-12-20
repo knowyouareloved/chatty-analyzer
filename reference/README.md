@@ -1,8 +1,10 @@
-# 💬 Chatty Analyzer
+# Chatty Analyzer (the original Python tool)
+
+> This is the command-line tool RUMU grew out of. It is kept here unchanged as the reference the TypeScript core is tested against. See the [RUMU README](../README.md).
 
 **Turn a WhatsApp chat export into an honest, data-backed relationship report.** It's funny where it can be, blunt where it has to be, and it runs entirely on your machine.
 
-![Sample report header](docs/hero.png)
+![Sample report header](hero.png)
 
 Paid "AI reads your texts" apps send your most private conversations to someone else's server and hand back a vibe. Chatty Analyzer does it differently:
 
@@ -28,7 +30,7 @@ chat.txt / .zip ──► parse ──► stats.json ─────────
 4. **Write.** An LLM reads `stats.json` and `excerpts.md` under the narrator prompt and returns structured JSON, never raw HTML.
 5. **Render.** Jinja2 builds one self-contained HTML file with interactive SVG charts (calendar heatmap, monthly volume, initiation share, message length, affection, hourly rhythm), light/dark mode, and mobile layout. All LLM text is HTML-escaped.
 
-![Charts](docs/charts.png)
+![Charts](charts.png)
 
 ## Quick start
 
