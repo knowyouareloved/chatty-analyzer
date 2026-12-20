@@ -31,6 +31,7 @@ export interface ScreenOptions {
   services?: Services;
   settings?: Settings;
   chats?: readonly ChatRecord[];
+  justDeleted?: boolean;
 }
 
 export interface RenderedScreen extends Rendered {
@@ -55,6 +56,7 @@ export function renderScreen(ui: ReactElement, options: ScreenOptions = {}): Ren
     },
     refreshChats: () => services.storage.listChats(),
     reset: () => undefined,
+    justDeleted: options.justDeleted ?? false,
   };
   const view = render(
     <ServicesProvider services={services}>

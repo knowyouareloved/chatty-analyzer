@@ -14,6 +14,8 @@ export interface Session {
   refreshChats(): Promise<readonly ChatRecord[]>;
   /** Forget everything in memory after delete-everything has emptied storage. */
   reset(): void;
+  /** True right after delete-everything, so the next screen can confirm it happened. */
+  justDeleted: boolean;
 }
 
 export type Boot =
@@ -35,6 +37,7 @@ export function useBoot(): Boot {
   const { storage } = useServices();
   const [loaded, setLoaded] = useState<{ settings: Settings; chats: readonly ChatRecord[] } | null>(null);
   const [failed, setFailed] = useState(false);
+  const [justDeleted, setJustDeleted] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -53,6 +56,7 @@ export function useBoot(): Boot {
   const setSetting = useCallback<Session['setSetting']>(
     async (name, value) => {
       await storage.setSetting(name, value);
+      setJustDeleted(false);
       setLoaded((current) => {
         if (!current) return current;
         const settings = { ...current.settings };
@@ -70,7 +74,10 @@ export function useBoot(): Boot {
     return chats;
   }, [storage]);
 
-  const reset = useCallback(() => setLoaded({ settings: {}, chats: [] }), []);
+  const reset = useCallback(() => {
+    setLoaded({ settings: {}, chats: [] });
+    setJustDeleted(true);
+  }, []);
 
   const browser = useMemo(() => pickLanguage(browserLanguages()), []);
 
@@ -86,9 +93,10 @@ export function useBoot(): Boot {
         setSetting,
         refreshChats,
         reset,
+        justDeleted,
       },
     };
-  }, [failed, loaded, browser, setSetting, refreshChats, reset]);
+  }, [failed, loaded, browser, setSetting, refreshChats, reset, justDeleted]);
 }
 
 export function SessionProvider({ session, children }: { session: Session; children: ReactNode }) {
