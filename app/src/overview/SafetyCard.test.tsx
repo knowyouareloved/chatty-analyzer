@@ -76,4 +76,15 @@ describe('SafetyCard', () => {
     expect(container.textContent).not.toContain('some_new_flag');
     expect(container.querySelectorAll('.facts li')).toHaveLength(1);
   });
+
+  it('still appears when the only flag raised is one it cannot name', () => {
+    const { container } = renderScreen(<SafetyCard flags={[flag('some_new_flag')]} />);
+    expect(container.querySelector('.card--warn')).not.toBeNull();
+    expect(container.textContent).toContain('If anyone is in danger right now');
+    expect(container.textContent).not.toContain('some_new_flag');
+  });
+
+  it('ignores a flag with a count of zero', () => {
+    expect(renderScreen(<SafetyCard flags={[flag('control', 0)]} />).container.innerHTML).toBe('');
+  });
 });

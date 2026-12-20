@@ -20,10 +20,11 @@ const FLAG_LABEL: Record<string, Key> = {
  */
 export function SafetyCard({ flags }: { flags: readonly SafetyFlag[] }) {
   const { t, f } = useI18n();
-  // A flag the app has no words for is not shown as a raw identifier; the card still appears
-  // for the ones it can name. (The core's six flags all have words.)
-  const known = flags.filter((flag) => flag.count > 0 && FLAG_LABEL[flag.flag]);
-  if (known.length === 0) return null;
+  const raised = flags.filter((flag) => flag.count > 0);
+  if (raised.length === 0) return null;
+  // The core's six flags all have words. Should a newer core raise one this app cannot name,
+  // the card still appears (safety first) but no raw identifier is printed as if it were copy.
+  const known = raised.filter((flag) => FLAG_LABEL[flag.flag]);
   const crisis = known.some((flag) => flag.flag === 'crisis');
   return (
     <section className="card card--warn" aria-labelledby="safety-title" id="safety">
@@ -35,7 +36,7 @@ export function SafetyCard({ flags }: { flags: readonly SafetyFlag[] }) {
         {t('safety.title')}
       </h2>
       <p>{t('safety.body')}</p>
-      <ul className="facts facts--count">
+      <ul className="facts facts--count" hidden={known.length === 0}>
         {known.map((flag) => {
           const [count, range] = splitCount(
             t('safety.count', { n: f.int(flag.count), from: f.date(flag.firstIso), to: f.date(flag.lastIso) }),
