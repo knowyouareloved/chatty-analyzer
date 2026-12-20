@@ -11,7 +11,7 @@ export function NotFound() {
       <div className="empty">
         <h1 className="card__title">{t('notfound.title')}</h1>
         <Button variant="primary" href={routeHref({ name: 'home' })}>
-          {t('nav.overview')}
+          {t('notfound.go')}
         </Button>
       </div>
     </Page>

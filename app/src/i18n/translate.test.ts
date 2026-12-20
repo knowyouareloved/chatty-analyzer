@@ -71,7 +71,7 @@ describe('provisional strings', () => {
   });
 
   it('are merged into one table per language', () => {
-    expect(tableFor('ja')['import.sample']).toBe('サンプルのトークで試す');
+    expect(tableFor('ja')['stat.none']).toBe('メッセージが少ないため、わかりません。');
     expect(tableFor('ja')['nav.chats']).toBe('トーク');
   });
 });

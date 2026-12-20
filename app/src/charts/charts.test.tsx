@@ -30,7 +30,7 @@ describe('MonthlyChart', () => {
       'Mes con más mensajes: julio de 2025, 1093.',
     );
     expect(show('ja', <MonthlyChart stats={stats()} />).querySelector('p.small')!.textContent).toBe(
-      'いちばん多かった月:2025年7月(1,093件)',
+      'いちばん多かった月：2025年7月（1,093件）',
     );
   });
 

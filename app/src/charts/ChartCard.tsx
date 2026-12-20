@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n';
 import type { Point } from './series';
 
@@ -22,6 +22,7 @@ interface ChartCardProps {
 export function ChartCard({ id, title, themName, caption, children, table }: ChartCardProps) {
   const { t, f } = useI18n();
   const titleId = `${id}-title`;
+  const [open, setOpen] = useState(false);
   return (
     <section className="card" aria-labelledby={titleId}>
       <div className="stack stack--tight">
@@ -41,8 +42,8 @@ export function ChartCard({ id, title, themName, caption, children, table }: Cha
       </div>
       {children}
       {caption && <p className="small muted">{caption}</p>}
-      <details className="chart-table">
-        <summary>{t('chart.table.show')}</summary>
+      <details className="chart-table" onToggle={(event) => setOpen(event.currentTarget.open)}>
+        <summary>{t(open ? 'chart.table.hide' : 'chart.table.show')}</summary>
         <div className="chart-table__scroll">
           <table>
             <caption className="visually-hidden">{title}</caption>

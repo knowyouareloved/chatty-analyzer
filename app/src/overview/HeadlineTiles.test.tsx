@@ -31,7 +31,7 @@ describe('headline tiles for the sample chat', () => {
       { label: 'conversations started', value: '172/ 239', legend: 'YouMaya Ortiz', note: null },
       { label: 'longest silence', value: '5days', legend: null, note: null },
       { label: 'busiest day, 24 May 2025', value: '67', legend: null, note: null },
-      { label: 'of messages sent between 22:00 and 02:00', value: '11.3%', legend: null, note: null },
+      { label: 'of messages sent between 10 pm and 2 am', value: '11.3%', legend: null, note: null },
     ]);
   });
 
@@ -47,7 +47,7 @@ describe('headline tiles for the sample chat', () => {
     const ja = tiles('ja');
     expect(ja[0]).toEqual({ label: 'メッセージ', value: '11,739', legend: 'あなた 41%Maya Ortiz 59%', note: null });
     expect(ja[3]).toMatchObject({ label: 'あなたのふだんの返信時間', value: '2分' });
-    expect(ja[7]!.label).toBe('いちばん多かった日(2025年5月24日)');
+    expect(ja[7]!.label).toBe('いちばん多かった日（2025年5月24日）');
   });
 
   it('draws the share stroke from the same number it prints', () => {
