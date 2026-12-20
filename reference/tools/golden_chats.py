@@ -280,8 +280,8 @@ def rounding_ties() -> str:
     jan = [dt.date(2025, 1, d) for d in range(6, 16)]
     slots = [(d, h) for d in jan[:6] for h in (9, 15)] + [(d, 9) for d in jan[6:]]
     for i, (d, h) in enumerate(slots):
-        late = i == 4
-        burst(d, 22 if late else h, 30 if late else 0, 4 if i % 2 == 0 else 6, "B" if i in (3, 12) else "A", "jan")
+        late = i == 5
+        burst(d, 22 if late else h, 30 if late else 0, 4 if i % 2 == 1 else 6, "B" if i in (3, 12) else "A", "jan")
     # February: 16 bursts on 10 days (13 of 6, 3 of 4): 90 messages, B starts 8 of 16.
     feb = [dt.date(2025, 2, d) for d in range(3, 13)]
     slots = [(d, h) for d in feb[:6] for h in (9, 15)] + [(d, 9) for d in feb[6:]]
