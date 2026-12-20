@@ -32,6 +32,7 @@
 //     albums, notes and polls in English and Japanese (kind 'media');
 //   * call rows starting with ☎, with or without a duration, answered, missed or cancelled
 //     (kind 'call'), and unsent-message notices (kind 'deleted').
+import type { Kind } from './model';
 import { pyInt } from './py';
 
 /** Hour and minute of a LINE time field, or null when the field is not a time. */
@@ -117,4 +118,33 @@ export function resolveLineDate(d: LineDate, order: 'dmy' | 'mdy'): { year: numb
   const month = d.yearFirst || order === 'mdy' ? d.a : d.b;
   const day = d.yearFirst || order === 'mdy' ? d.b : d.a;
   return isRealDate(d.year, month, day) ? { year: d.year, month, day } : null;
+}
+
+// Placeholders LINE writes instead of content it cannot put in a text file.
+const MEDIA_PLACEHOLDERS: ReadonlySet<string> = new Set([
+  '[sticker]', '[スタンプ]', '[photo]', '[写真]', '[video]', '[動画]', '[file]', '[ファイル]',
+  '[voice message]', '[ボイスメッセージ]', '[location]', '[位置情報]', '[contact]', '[連絡先]',
+  '[album]', '[アルバム]', '[note]', '[ノート]', '[poll]', '[投票]', '[gif]', '[image]', '[画像]',
+]);
+const CALL = /^(?:☎|\[(?:voice call|video call|音声通話|ビデオ通話)\])/i;
+const UNSENT = /(?:メッセージの送信を取り消しました|unsent a message\.?)$/i;
+
+/** The kind of a LINE message from its text (the analogue of the WhatsApp `classify`). */
+export function classifyLine(text: string): Kind {
+  const t = text.trim();
+  if (MEDIA_PLACEHOLDERS.has(t.toLowerCase())) return 'media';
+  if (CALL.test(t)) return 'call';
+  if (UNSENT.test(t)) return 'deleted';
+  return 'text';
+}
+
+const CALL_LENGTH = /(?:(\d{1,3}):)?(\d{1,2}):(\d{2})\s*$/;
+
+/** Length of a LINE call row in seconds ("☎ Call time 3:21", "☎ 通話時間 1:02:03"), or null
+ *  for a missed or cancelled call and for anything that is not a call row. */
+export function lineCallSeconds(text: string): number | null {
+  if (!text.startsWith('☎')) return null;
+  const m = CALL_LENGTH.exec(text);
+  if (!m) return null;
+  return Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3]);
 }

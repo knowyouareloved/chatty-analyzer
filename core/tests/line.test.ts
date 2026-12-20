@@ -79,3 +79,49 @@ describe('LINE: date lines', () => {
     expect(resolveLineDate(parseLineDate('12/25/2024') as LineDate, 'dmy')).toBeNull();
   });
 });
+
+import { classifyLine, lineCallSeconds } from '../src/line';
+
+describe('LINE: kinds of message', () => {
+  it('marks placeholders for non-text content as media, in English and Japanese', () => {
+    for (const t of ['[Sticker]', '[スタンプ]', '[Photo]', '[写真]', '[Video]', '[動画]', '[File]', '[ファイル]', '[Voice message]',
+      '[ボイスメッセージ]', '[Location]', '[位置情報]', '[Contact]', '[連絡先]', '[Album]', '[アルバム]', '[Poll]', '[投票]', '[Note]', '[ノート]']) {
+      expect([t, classifyLine(t)]).toEqual([t, 'media']);
+    }
+    expect(classifyLine('[sticker]')).toBe('media');
+    expect(classifyLine(' [Photo] ')).toBe('media');
+  });
+  it('marks call rows as calls: answered, missed, cancelled', () => {
+    for (const t of ['☎ Call time 3:21', '☎ 通話時間 3:21', '☎ Missed call', '☎ 不在着信', '☎ Canceled call', '☎ 通話をキャンセルしました',
+      '☎ No answer', '☎ 応答なし', '[Voice call]', '[ビデオ通話]']) {
+      expect([t, classifyLine(t)]).toEqual([t, 'call']);
+    }
+  });
+  it('marks unsent notices as deleted', () => {
+    expect(classifyLine('メッセージの送信を取り消しました')).toBe('deleted');
+    expect(classifyLine('ゆいがメッセージの送信を取り消しました')).toBe('deleted');
+    expect(classifyLine('Yui unsent a message.')).toBe('deleted');
+    expect(classifyLine('You unsent a message')).toBe('deleted');
+  });
+  it('leaves ordinary text alone, even when it mentions the same words', () => {
+    expect(classifyLine('こんにちは')).toBe('text');
+    expect(classifyLine('[Photo] of us?')).toBe('text');
+    expect(classifyLine('写真送るね')).toBe('text');
+    expect(classifyLine('i missed your call ☎')).toBe('text');
+    expect(classifyLine('[スタンプ]かわいい')).toBe('text');
+  });
+});
+
+describe('LINE: call lengths', () => {
+  it('reads minutes:seconds and hours:minutes:seconds', () => {
+    expect(lineCallSeconds('☎ Call time 3:21')).toBe(201);
+    expect(lineCallSeconds('☎ 通話時間 0:45')).toBe(45);
+    expect(lineCallSeconds('☎ 通話時間 1:02:03')).toBe(3723);
+    expect(lineCallSeconds('☎ Call time 12:00')).toBe(720);
+  });
+  it('is null for calls without a length and for other text', () => {
+    expect(lineCallSeconds('☎ 不在着信')).toBeNull();
+    expect(lineCallSeconds('☎ Missed call')).toBeNull();
+    expect(lineCallSeconds('call me at 3:21')).toBeNull();
+  });
+});
