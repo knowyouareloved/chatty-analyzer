@@ -150,3 +150,23 @@ def emoji_heavy() -> str:
         lines.append(" ".join(parts) if rng.chance(70) else "".join(parts))
     msgs = conversation(rng, dt.datetime(2025, 2, 1, 8), 60, ("Jo 🌸", "Kai"), lines, per_day=(3, 30), skip=5)
     return render(msgs, "ios")
+
+
+@chat("multi-line")
+def multi_line() -> str:
+    """Messages that run over several lines: blank lines, indented lines, lists, a pasted
+    line that looks almost like a timestamp, and long messages past the 280-character cut."""
+    rng = Rng(606)
+    pieces = EN + ["- milk\n- eggs\n- bread", "ok so\n\nhere is the thing", "first\n  second (indented)\n\tthird (tab)",
+                   "you wrote:\n> [09/11/2024 20:52] not a real header\nand i never answered",
+                   "list:\n1. sorry\n2. i love you\n3. goodnight", "line one\nline two\nline three\nline four\nline five"]
+    lines = []
+    for _ in range(140):
+        if rng.chance(15):
+            lines.append(" ".join(rng.pick(EN) for _ in range(30 + rng.below(60))))
+        elif rng.chance(40):
+            lines.append("\n".join(rng.pick(pieces) for _ in range(2 + rng.below(4))))
+        else:
+            lines.append(rng.pick(pieces))
+    msgs = conversation(rng, dt.datetime(2025, 3, 10, 9), 70, ("Imani Clarke", "Ravi Shah"), lines, per_day=(0, 20))
+    return render(msgs, "android")

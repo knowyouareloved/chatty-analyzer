@@ -62,5 +62,13 @@
   "me": null,
   "messages": 933,
   "digest": "409adce11335a59771512c3184019a89c4d21a074d49dd68ba00e17bdeb6f330"
+ },
+ {
+  "name": "multi-line",
+  "chat": "core/tests/golden/chats/multi-line.txt",
+  "dateOrder": "dmy",
+  "me": null,
+  "messages": 642,
+  "digest": "92e41e6346740abb1f4aa612f4092b8e4b2eb711d559454605d589c1f4ea4996"
  }
 ]
