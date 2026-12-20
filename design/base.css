@@ -239,3 +239,73 @@ button { cursor: pointer; }
     align-items: start;
   }
 }
+
+/* ================================================================ 5. Button
+   .btn                 secondary: outlined, for the second choice on a screen
+   .btn--primary        one per screen: the thing we expect you to do next
+   .btn--quiet          text only: cancel, skip, "not now"
+   .btn--danger         destructive, only inside a confirm dialog or the settings danger row
+   .btn--block          full width (the default on a phone for footer actions)
+   .btn--small          inline actions inside rows and banners (still 44 px tall to the thumb)
+   States: :hover, :active, :focus-visible, :disabled / [aria-disabled="true"], [aria-busy="true"] */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  padding: var(--space-3) var(--space-5);
+  border: var(--stroke) solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-md);
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+:lang(ja) .btn { line-height: var(--leading-md); }
+.btn:hover { background: var(--surface-sunk); }
+.btn:active { transform: scale(0.98); }
+.btn svg { width: 1.25rem; height: 1.25rem; flex: none; }
+
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text-on-accent);
+}
+.btn--primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.btn--quiet {
+  border-color: transparent;
+  color: var(--accent-text);
+}
+.btn--quiet:hover { background: var(--accent-soft); }
+.btn--danger {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.btn--danger:hover { background: var(--bad-surface); }
+.btn--block { display: flex; width: 100%; }
+.btn--small {
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  background: var(--surface-sunk);
+  border-color: transparent;
+  color: var(--text-muted);
+  cursor: not-allowed;
+  transform: none;
+}
+.btn[aria-busy="true"] { cursor: progress; }
