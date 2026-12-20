@@ -17,6 +17,16 @@ const darkEnd = css.indexOf('/* @dark-end */');
 const lightVars = declarations(darkStart < 0 ? css : css.slice(0, darkStart) + css.slice(darkEnd));
 const darkVars = darkStart < 0 ? null : { ...lightVars, ...declarations(css.slice(darkStart, darkEnd)) };
 
+// the dark values are written twice (system preference, and forced with data-theme): they must agree
+let failed = 0;
+if (darkStart >= 0) {
+  const [auto, forced] = css.slice(darkStart, darkEnd).split(':root[data-theme="dark"]').map(declarations);
+  const keys = new Set([...Object.keys(auto), ...Object.keys(forced ?? {})]);
+  for (const k of keys) {
+    if (auto[k] !== forced?.[k]) { failed++; console.log(`FAIL dark blocks disagree on ${k}: ${auto[k]} / ${forced?.[k]}`); }
+  }
+}
+
 function resolve(vars, name) {
   let v = vars[name];
   for (let i = 0; v && v.startsWith('var(') && i < 10; i++) v = vars[v.slice(4, -1).trim()];
@@ -83,7 +93,6 @@ const PAIRS = [
   ['--accent', '--surface-sunk', UI, 'progress fill on its track'],
 ];
 
-let failed = 0;
 for (const [theme, vars] of [['light', lightVars], ['dark', darkVars]]) {
   if (!vars) continue;
   console.log(`\n## ${theme}`);

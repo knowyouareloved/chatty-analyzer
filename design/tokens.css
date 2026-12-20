@@ -96,3 +96,83 @@
   --chart-grid: var(--paper-200);
   --chart-axis: var(--ink-500);
 }
+
+/* ---------------------------------------------------------------- 3. Semantic colour, dark
+   Follows the system by default. data-theme="light" | "dark" on <html> forces one. */
+/* @dark-start */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--ink-900);
+    --surface: var(--ink-800);
+    --surface-sunk: var(--ink-950);
+    --surface-raised: var(--ink-700);
+    --line: var(--ink-600);
+    --line-strong: var(--ink-400);
+    --scrim: rgb(0 0 0 / 0.6);
+
+    --text: var(--ink-100);
+    --text-muted: var(--ink-300);
+    --text-on-accent: var(--ink-900);
+
+    --accent: var(--ai-300);
+    --accent-hover: var(--ai-200);
+    --accent-text: var(--ai-300);
+    --accent-soft: var(--ai-900);
+    --focus: var(--ai-300);
+
+    --warn-surface: var(--ochre-900);
+    --warn-line: var(--ochre-600);
+    --warn-text: var(--ochre-300);
+
+    --good: var(--moss-300);
+    --good-surface: var(--moss-900);
+    --bad: var(--rust-300);
+    --bad-surface: var(--rust-900);
+
+    --person-a: var(--ai-200);
+    --person-b: var(--kaki-600);
+    --person-a-text: var(--ai-300);
+    --person-b-text: var(--kaki-300);
+    --chart-grid: var(--ink-600);
+    --chart-axis: var(--ink-300);
+  }
+}
+/* the same values again for a forced dark theme; contrast.mjs fails if the two blocks drift */
+:root[data-theme="dark"] {
+  --bg: var(--ink-900);
+  --surface: var(--ink-800);
+  --surface-sunk: var(--ink-950);
+  --surface-raised: var(--ink-700);
+  --line: var(--ink-600);
+  --line-strong: var(--ink-400);
+  --scrim: rgb(0 0 0 / 0.6);
+
+  --text: var(--ink-100);
+  --text-muted: var(--ink-300);
+  --text-on-accent: var(--ink-900);
+
+  --accent: var(--ai-300);
+  --accent-hover: var(--ai-200);
+  --accent-text: var(--ai-300);
+  --accent-soft: var(--ai-900);
+  --focus: var(--ai-300);
+
+  --warn-surface: var(--ochre-900);
+  --warn-line: var(--ochre-600);
+  --warn-text: var(--ochre-300);
+
+  --good: var(--moss-300);
+  --good-surface: var(--moss-900);
+  --bad: var(--rust-300);
+  --bad-surface: var(--rust-900);
+
+  --person-a: var(--ai-200);
+  --person-b: var(--kaki-600);
+  --person-a-text: var(--ai-300);
+  --person-b-text: var(--kaki-300);
+  --chart-grid: var(--ink-600);
+  --chart-axis: var(--ink-300);
+}
+/* @dark-end */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
