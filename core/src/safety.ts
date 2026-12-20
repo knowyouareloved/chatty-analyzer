@@ -2,6 +2,7 @@
 // sexual health, money, substances, control, crisis). The English and Spanish patterns are
 // copied character for character from reference/chatty_analyzer/stats.py `SAFETY_FLAGS`.
 // They are searched in the lowercased text of text messages.
+import { hasJapaneseScript, normalizeJa } from './ja';
 import type { Message } from './model';
 import { pyRegex } from './pyre';
 
@@ -44,13 +45,15 @@ export interface SafetyFlag {
   lastIso: string;
 }
 
-/** Does this lowercased text raise the flag at the given index of SAFETY_FLAGS? */
+/** Does this lowercased text raise the flag at the given index of SAFETY_FLAGS? English and
+ *  Spanish only: this is the reference's own check, which the excerpts must reproduce. */
 export function raisesFlag(index: number, lowerText: string): boolean {
   return (SAFETY_FLAGS[index] as (typeof SAFETY_FLAGS)[number])[1].test(lowerText);
 }
 
-/** The flags a chat raises, in the reference order, flags without a match left out. Looks at
- *  text messages from everyone in the chat (media, calls and deleted messages say nothing). */
+/** The flags a chat raises in English, Spanish or Japanese, in the reference order, flags
+ *  without a match left out. Looks at text messages from everyone in the chat (media, calls
+ *  and deleted messages say nothing). */
 export function findSafetyFlags(messages: readonly Message[]): SafetyFlag[] {
   const found: (SafetyFlag & { firstTs: number; lastTs: number })[] = SAFETY_FLAG_NAMES.map((flag) => ({
     flag, count: 0, firstIso: '', lastIso: '', firstTs: Infinity, lastTs: -Infinity,
@@ -58,8 +61,9 @@ export function findSafetyFlags(messages: readonly Message[]): SafetyFlag[] {
   for (const m of messages) {
     if (m.kind !== 'text') continue;
     const lx = m.text.toLowerCase();
+    const ja = hasJapaneseScript(m.text) ? normalizeJa(m.text) : null;
     for (let i = 0; i < found.length; i++) {
-      if (!raisesFlag(i, lx)) continue;
+      if (!raisesFlag(i, lx) && !(ja !== null && (SAFETY_FLAGS_JA[i] as (typeof SAFETY_FLAGS_JA)[number])[1].test(ja))) continue;
       const f = found[i] as (typeof found)[number];
       f.count++;
       if (m.ts < f.firstTs) (f.firstTs = m.ts), (f.firstIso = m.iso);

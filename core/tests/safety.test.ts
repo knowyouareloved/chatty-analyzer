@@ -123,3 +123,25 @@ describe('safety flag patterns (Japanese, an addition to the reference)', () => 
     }
   });
 });
+
+describe('findSafetyFlags covers English, Spanish and Japanese', () => {
+  it('counts one flag across the three languages', () => {
+    const line = parseChat('2025/04/04(金)\n20:00\tさくら\tもう死にたい\n20:01\tはると\tどうしたの\n20:02\tさくら\tme quiero morir\n20:03\tさくら\ti want to die\n').messages;
+    expect(findSafetyFlags(line)).toEqual([{ flag: 'crisis', count: 3, firstIso: '2025-04-04T20:00:00', lastIso: '2025-04-04T20:03:00' }]);
+  });
+  it('finds Japanese flags in a WhatsApp chat too, in the reference order', () => {
+    const msgs = parseChat('[01/03/2025, 09:00:00] Ana: 昨日誰といたの？\n[01/03/2025, 09:01:00] Ben: またパチンコで3万負けた\n[02/03/2025, 09:02:00] Ana: スマホ見せて').messages;
+    expect(findSafetyFlags(msgs)).toEqual([
+      { flag: 'gambling_money', count: 1, firstIso: '2025-03-01T09:01:00', lastIso: '2025-03-01T09:01:00' },
+      { flag: 'control', count: 2, firstIso: '2025-03-01T09:00:00', lastIso: '2025-03-02T09:02:00' },
+    ]);
+  });
+  it('counts a message once when it matches in two languages', () => {
+    const msgs = parseChat('[01/03/2025, 09:00:00] Ana: 死にたい i want to die\n[01/03/2025, 09:01:00] Ben: ?').messages;
+    expect(findSafetyFlags(msgs)).toEqual([{ flag: 'crisis', count: 1, firstIso: '2025-03-01T09:00:00', lastIso: '2025-03-01T09:00:00' }]);
+  });
+  it('raises nothing on the synthetic Japanese LINE fixture, which is an ordinary happy chat', () => {
+    const msgs = parseChat(readFileSync(new URL('./fixtures/line-ja.txt', import.meta.url), 'utf8')).messages;
+    expect(findSafetyFlags(msgs)).toEqual([]);
+  });
+});
