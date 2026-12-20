@@ -9,7 +9,7 @@ import { Counter } from './counter';
 import { hasJapaneseScript, hasKana, JA_AFFECTION, JA_APOLOGY, JA_LEXICON, japaneseWords, normalizeJa } from './ja';
 import { lineCallSeconds } from './line';
 import type { Kind, Message } from './model';
-import { AFFECTION, APOLOGY, LEXICON } from './patterns';
+import { AFFECTION, ANY_PHRASE, APOLOGY, LEXICON } from './patterns';
 import { choosePeople } from './people';
 import { cpCompare, cpLength, cpSlice, pyRound } from './py';
 import { callMinutes, medianMinutes } from './reply';
@@ -162,10 +162,12 @@ export function computeStats(allMessages: readonly Message[], opts: StatsOptions
     bump(acc.count, k);
     (hours[k] as number[])[Number(m.iso.slice(11, 13))]!++;
     bump(acc.chars, k, len);
-    if (AFFECTION.test(lx)) bump(acc.affection, k);
-    if (APOLOGY.test(lx)) bump(acc.sorry, k);
-    for (const [label, re] of LEXICON) {
-      if (re.test(lx)) bump(lexicon[label] as PerPerson<number>, k);
+    if (ANY_PHRASE.test(lx)) {
+      if (AFFECTION.test(lx)) bump(acc.affection, k);
+      if (APOLOGY.test(lx)) bump(acc.sorry, k);
+      for (const [label, re] of LEXICON) {
+        if (re.test(lx)) bump(lexicon[label] as PerPerson<number>, k);
+      }
     }
     countWords(lx, words[k]);
     countEmoji(m.text, emoji[k]);

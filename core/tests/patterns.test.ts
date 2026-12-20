@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AFFECTION, APOLOGY } from '../src/patterns';
 
-const hits = (re: RegExp, texts: string[]): boolean[] => texts.map((t) => re.test(t.toLowerCase()));
+const hits = (re: { test(s: string): boolean }, texts: string[]): boolean[] => texts.map((t) => re.test(t.toLowerCase()));
 
 // Expected values are what Python gives: bool(re.search(stats.AFFECTION, text.lower())).
 describe('affection (English, Spanish, French)', () => {

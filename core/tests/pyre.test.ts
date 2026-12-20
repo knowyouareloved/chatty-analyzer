@@ -48,3 +48,31 @@ describe('pyRegex: Python \\b, \\w, \\d, \\s in JavaScript', () => {
     expect(() => pyRegex('x\\')).toThrow(SyntaxError);
   });
 });
+
+import { pyAnyLoose, PyPattern } from '../src/pyre';
+import { AFFECTION_PY, APOLOGY_PY, LEXICON_PY } from '../src/patterns';
+import { SAFETY_FLAGS_PY } from '../src/safety';
+import { genMessages } from './helpers/gen';
+
+describe('PyPattern: the two-step test always gives the exact answer', () => {
+  const sources = [AFFECTION_PY, APOLOGY_PY, ...Object.values(LEXICON_PY), ...Object.values(SAFETY_FLAGS_PY)];
+  const texts = [
+    'i love you', 'i love your dog', 'te amoñ', 'ñte amo', 'lily', 'ily', 'gn2', 'gn', 'babysitting', 'baby', 'jajaja', 'jaj', 'casinos', 'casino',
+    'understood', 'std', 'pedorro', 'pedo', 'lost my keys', 'lost 400', 'so drunk', 'sodrunk', 'amo\u0301r', 'perdón', 'sorryyy', 'sorry',
+    ...genMessages(77, { count: 400 }).map((m) => m.text.toLowerCase()),
+  ];
+  it('for every reference pattern on hand-picked near misses and 400 generated messages', () => {
+    for (const source of sources) {
+      const fast = new PyPattern(source);
+      const exact = pyRegex(source);
+      for (const t of texts) expect([source, t, fast.test(t)]).toEqual([source, t, exact.test(t)]);
+    }
+  });
+  it('the combined quick filter never says no when an exact pattern says yes', () => {
+    const any = pyAnyLoose(sources);
+    for (const t of texts) {
+      if (sources.some((s) => pyRegex(s).test(t))) expect([t, any.test(t)]).toEqual([t, true]);
+    }
+    expect(any.test('nothing to see here')).toBe(false);
+  });
+});

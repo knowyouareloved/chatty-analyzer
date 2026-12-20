@@ -2,15 +2,15 @@
 // character for character from reference/chatty_analyzer/stats.py. The `*_PY` strings are the
 // Python sources; a golden test compares them with the frozen reference so they cannot drift.
 // All of them are searched in the lowercased message text.
-import { pyRegex } from './pyre';
+import { pyAnyLoose, PyPattern } from './pyre';
 
 export const AFFECTION_PY = "\\bi love (you|u)\\b|\\bily\\b|\\bilysm\\b|\\bte quier[oe]+\\b|\\bte amo+\\b|\\bte adoro+\\b|\\bje t'aime\\b";
 export const APOLOGY_PY = '\\bsorry\\b|\\bsry\\b|\\bsowwy\\b|perd[oó]n|lo siento|disculpa';
 
 /** "I love you" and its relatives. */
-export const AFFECTION = pyRegex(AFFECTION_PY);
+export const AFFECTION = new PyPattern(AFFECTION_PY);
 /** Saying sorry. */
-export const APOLOGY = pyRegex(APOLOGY_PY);
+export const APOLOGY = new PyPattern(APOLOGY_PY);
 
 /** The phrase ledger: label -> Python pattern, in the reference's order (the order of the
  *  `lexicon` object in the stats). */
@@ -31,6 +31,9 @@ export const LEXICON_PY: Readonly<Record<string, string>> = {
   jaja: '\\bja[ja]{2,}\\b',
 };
 
-export const LEXICON: readonly (readonly [label: string, pattern: RegExp])[] = Object.entries(LEXICON_PY).map(
-  ([label, source]) => [label, pyRegex(source)] as const,
+export const LEXICON: readonly (readonly [label: string, pattern: PyPattern])[] = Object.entries(LEXICON_PY).map(
+  ([label, source]) => [label, new PyPattern(source)] as const,
 );
+
+/** Quick filter: false means the text has no affection, apology or ledger phrase at all. */
+export const ANY_PHRASE = pyAnyLoose([AFFECTION_PY, APOLOGY_PY, ...Object.values(LEXICON_PY)]);
