@@ -170,3 +170,18 @@ def multi_line() -> str:
             lines.append(rng.pick(pieces))
     msgs = conversation(rng, dt.datetime(2025, 3, 10, 9), 70, ("Imani Clarke", "Ravi Shah"), lines, per_day=(0, 20))
     return render(msgs, "android")
+
+
+CALLS = ["\u200eVoice call, \u200e12 min", "\u200eVoice call, \u200e1 hr 5 min", "\u200eVideo call, \u200e45 min", "\u200eVideo call, \u200e2 hr",
+         "\u200eMissed voice call", "\u200eMissed video call", "\u200eVoice call, \u200e34 sec", "\u200eVoice call, \u200eNo answer",
+         "Voice call, 3 min", "Video call, 1 hr", "Missed group call", "\u200eVideo call, \u200e1 hr 59 min", "Voice call, 120 min"]
+
+
+@chat("calls", me="Elena Petrova")
+def calls() -> str:
+    """Voice and video calls with durations in minutes and hours, missed calls, and text
+    messages that only talk about calls."""
+    rng = Rng(707)
+    lines = EN + CALLS * 3 + ["that voice call was 20 min of you eating", "3 hr 10 min on the phone lol", "call me in 5 min"]
+    msgs = conversation(rng, dt.datetime(2025, 4, 2, 6), 80, ("Elena Petrova", "Hugo Martin"), lines, per_day=(0, 18))
+    return render(msgs, "ios")
