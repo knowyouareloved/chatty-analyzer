@@ -22,3 +22,17 @@ export function countWords(lowerText: string, into: Counter): void {
     if (tok.length > 2 && !STOP.has(tok)) into.add(tok);
   }
 }
+
+// Python: re.compile("[\U0001F300-\U0001FAFF☀-➿❤]"), found per code point.
+const EMOJI = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu;
+const MAYBE_EMOJI = /[\u2600-\u27bf\ud83c-\ud83e]/;
+
+/** Add the emoji of one message (original text, not lowercased). Each code point in the
+ *  reference's ranges counts once, so a skin-tone modifier counts on its own and a variation
+ *  selector or a joiner does not count at all. */
+export function countEmoji(text: string, into: Counter): void {
+  if (!MAYBE_EMOJI.test(text)) return;
+  const found = text.match(EMOJI);
+  if (found === null) return;
+  for (const e of found) into.add(e);
+}

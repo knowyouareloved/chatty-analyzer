@@ -33,3 +33,30 @@ describe('countWords (reference top_words)', () => {
     expect(words('man\u0303ana')).toEqual([['man', 1], ['ana', 1]]);
   });
 });
+
+import { countEmoji } from '../src/words';
+
+const emoji = (...texts: string[]): [string, number][] => {
+  const c = new Counter();
+  for (const t of texts) countEmoji(t, c);
+  return c.mostCommon();
+};
+
+describe('countEmoji (reference top_emoji)', () => {
+  it('counts each emoji code point', () => {
+    expect(emoji('so tired 🥺🥺', 'ok 😂', '🥺')).toEqual([['🥺', 3], ['😂', 1]]);
+  });
+  it('counts the red heart without its variation selector', () => {
+    expect(emoji('why r u ignoring me ❤️')).toEqual([['❤', 1]]);
+  });
+  it('counts a skin tone and the parts of a joined emoji separately, as Python does', () => {
+    // Python: stats.EMOJI.findall('👍🏽 👩‍👩‍👧')
+    expect(emoji('👍🏽 👩‍👩‍👧')).toEqual([['👩', 2], ['👍', 1], ['🏽', 1], ['👧', 1]]);
+  });
+  it('ignores flags, keycaps and symbols outside the reference ranges', () => {
+    expect(emoji('🇪🇸 1️⃣ ™ ← ⭐ 🀄')).toEqual([]);
+  });
+  it('counts the older symbols in U+2600..U+27BF', () => {
+    expect(emoji('☀ ✨ ✔ ➿')).toEqual([['☀', 1], ['✨', 1], ['✔', 1], ['➿', 1]]);
+  });
+});
