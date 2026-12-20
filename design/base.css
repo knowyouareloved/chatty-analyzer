@@ -960,3 +960,69 @@ textarea.field__input {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
+
+/* ================================================================ 14. Banner
+   One line of status inside the page flow, above the content it is about.
+   .banner            neutral information ("Stored on this device only.")
+   .banner--good      something worked ("Everything was deleted.")       role="status"
+   .banner--bad       something failed and what to do about it           role="alert"
+   Always a sign and words, never colour alone. An action goes in .banner__action. */
+.banner {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+:lang(ja) .banner { line-height: 1.7; }
+.banner > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--text-muted);
+}
+:lang(ja) .banner > svg { margin-top: 0.15rem; }
+.banner__title { font-weight: var(--weight-strong); display: block; }
+.banner__action { align-self: center; margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0; }
+.banner--good { background: var(--good-surface); }
+.banner--good > svg { color: var(--good); }
+.banner--bad { background: var(--bad-surface); }
+.banner--bad > svg { color: var(--bad); }
+.banner--bad .banner__title { color: var(--bad); }
+
+/* ================================================================ 15. Charts
+   The app draws its own SVG; these classes give the marks their tokens.
+   Bars have round tops (the pen), gridlines are hairlines, text is the axis colour. */
+.chart { width: 100%; height: auto; overflow: visible; }
+.chart .mark-a { fill: var(--person-a); }
+.chart .mark-b { fill: var(--person-b); }
+.chart .mark { fill: var(--text-muted); }
+.chart .mark--peak { fill: var(--accent); }
+.chart .line-a { fill: none; stroke: var(--person-a); stroke-width: var(--stroke-pen); stroke-linecap: round; stroke-linejoin: round; }
+.chart .line-b { fill: none; stroke: var(--person-b); stroke-width: var(--stroke-pen); stroke-linecap: round; stroke-linejoin: round; }
+.chart .grid { stroke: var(--chart-grid); stroke-width: 1; }
+.chart .axis {
+  fill: var(--chart-axis);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.legend__item { display: inline-flex; align-items: center; gap: var(--space-2); }
+.legend__key {
+  width: 1rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--person-a);
+}
+.legend__key--b { background: var(--person-b); }
