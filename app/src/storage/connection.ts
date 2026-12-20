@@ -19,6 +19,8 @@ export class Connection {
   constructor(
     private readonly factory: IDBFactory,
     readonly name: string = DB_NAME,
+    /** Called when another tab deleted or upgraded the database under this one. */
+    private readonly onChangedElsewhere?: () => void,
   ) {}
 
   private open(): Promise<IDBDatabase> {
@@ -26,6 +28,7 @@ export class Connection {
       upgrade,
       onVersionChange: () => {
         this.opening = null;
+        this.onChangedElsewhere?.();
       },
     }).catch((error: unknown) => {
       this.opening = null;

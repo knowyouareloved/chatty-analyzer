@@ -7,7 +7,7 @@
 // and checks that
 //   - the numbers on the overview are the ones the core computes for the same chat,
 //   - a reload keeps the chat,
-//   - delete everything leaves storage empty,
+//   - delete everything leaves storage empty, and a second open tab starts over too,
 //   - the app opens offline once its shell is cached (Chromium and Firefox),
 //   - there are no console errors and no request to any other origin,
 //   - everything also works when the engine worker cannot start (in-process fallback).
@@ -249,6 +249,11 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
       await context.setOffline(false);
     }
 
+    // A second tab is open on the chats list while the first one deletes everything.
+    const otherTab = await context.newPage();
+    await otherTab.goto(server.url + '#/chats');
+    await otherTab.locator('.chat-item').waitFor();
+
     // Delete everything empties storage and starts over.
     await page.goto(server.url + '#/settings');
     await page.locator('button.row--danger').click();
@@ -257,6 +262,12 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     same(await page.locator('h1').textContent(), 'See what your chat actually says.', 'screen after delete everything');
     const after = await page.evaluate(storageReport);
     same(after.records, 0, 'records left after delete everything');
+    // The other tab must not go on showing what was deleted: it starts over as well.
+    await otherTab.locator('h1', { hasText: 'See what your chat actually says.' }).waitFor({ timeout: 15_000 }).catch(() => {
+      throw new Failure('a second tab still showed the chats after delete everything in the first');
+    });
+    same(await otherTab.locator('.chat-item').count(), 0, 'chats listed in the second tab after delete everything');
+    await otherTab.close();
     await page.reload();
     await page.locator('h1').waitFor();
     same(await page.locator('h1').textContent(), 'See what your chat actually says.', 'screen after delete + reload');

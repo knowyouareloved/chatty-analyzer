@@ -32,8 +32,15 @@ export interface Storage {
   close(): Promise<void>;
 }
 
-export function createStorage(factory: IDBFactory = globalThis.indexedDB): Storage {
-  const c = new Connection(factory);
+export interface StorageOptions {
+  /** Another tab deleted everything (or upgraded the database): what this tab holds in
+   *  memory is no longer what is stored. The app reloads, so a tab never goes on showing
+   *  chats that were deleted in another one. */
+  onChangedElsewhere?: () => void;
+}
+
+export function createStorage(factory: IDBFactory = globalThis.indexedDB, options: StorageOptions = {}): Storage {
+  const c = new Connection(factory, undefined, options.onChangedElsewhere);
   return {
     listChats: () => listChats(c),
     getChat: (id) => getChat(c, id),

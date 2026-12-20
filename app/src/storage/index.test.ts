@@ -27,6 +27,23 @@ describe('storage facade', () => {
     await again.close();
   });
 
+  it('tells this tab when another tab deleted everything (found in review: the other tab kept showing the chats)', async () => {
+    const factory = new IDBFactory();
+    let told = 0;
+    const here = createStorage(factory, { onChangedElsewhere: () => told++ });
+    const otherTab = createStorage(factory);
+    await here.saveChat(chatRecord('one'), compact());
+    expect(told).toBe(0);
+    await otherTab.deleteEverything();
+    expect(told).toBe(1);
+    // This tab's own delete-everything is not "elsewhere".
+    await here.saveChat(chatRecord('two'), compact());
+    await otherTab.close();
+    await here.deleteEverything();
+    expect(told).toBe(1);
+    await here.close();
+  });
+
   it('answers false, not an error, when the browser cannot promise persistence', async () => {
     const s = createStorage(new IDBFactory());
     await expect(s.requestPersistence()).resolves.toBe(false);

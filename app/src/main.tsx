@@ -13,7 +13,8 @@ const root = document.getElementById('root');
 if (!root) throw new Error('RUMU: #root is missing from index.html');
 
 const services: Services = {
-  storage: createStorage(),
+  // Deleted in another tab means gone here too: start again from what is really stored.
+  storage: createStorage(globalThis.indexedDB, { onChangedElsewhere: () => window.location.reload() }),
   engine: startEngine(),
   // The fictional sample chat is a file of the app itself (same origin, cached for offline).
   loadSample: async () => {
