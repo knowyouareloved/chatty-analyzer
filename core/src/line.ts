@@ -32,8 +32,9 @@
 //     albums, notes and polls in English and Japanese (kind 'media');
 //   * call rows starting with ☎, with or without a duration, answered, missed or cancelled
 //     (kind 'call'), and unsent-message notices (kind 'deleted').
-import type { Kind } from './model';
-import { pyInt } from './py';
+import type { DateOrder, Kind, Message } from './model';
+import { pyInt, pyStrip } from './py';
+import { wallTime, type WallTime } from './time';
 
 /** Hour and minute of a LINE time field, or null when the field is not a time. */
 export function parseLineTime(field: string): { hour: number; minute: number } | null {
@@ -147,4 +148,138 @@ export function lineCallSeconds(text: string): number | null {
   const m = CALL_LENGTH.exec(text);
   if (!m) return null;
   return Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+}
+
+const HEADER = /^\[LINE\]|^(?:Saved on|Saved at|保存日時)\s*[:：]/i;
+const UNSENT_BY = /^(.+?)(?:がメッセージの送信を取り消しました|\s+unsent a message\.?)$/i;
+
+export interface LineParse {
+  /** Messages in file order; two-field system rows are left out. */
+  messages: Message[];
+  dateOrder: DateOrder;
+  dateOrderDecided: boolean;
+  linesUnparsed: number;
+}
+
+interface Row {
+  time: WallTime;
+  /** null for a two-field system row. */
+  sender: string | null;
+  parts: string[];
+}
+
+const countQuotes = (s: string): number => s.split('"').length - 1;
+
+/** Decide how the dates of the export read. Year-first dates need no decision ('ymd').
+ *  Year-last dates vote with their weekday names and with numbers above 12; when nothing
+ *  proves it the answer is month-first (LINE's US English style) and `decided` is false. */
+export function lineDateOrder(dates: readonly LineDate[], forced?: 'dmy' | 'mdy'): { order: DateOrder; decided: boolean } {
+  const yearLast = dates.filter((d) => !d.yearFirst);
+  if (yearLast.length === 0) return { order: 'ymd', decided: true };
+  if (forced) return { order: forced, decided: true };
+  let dayFirst = 0;
+  let monthFirst = 0;
+  for (const d of yearLast) {
+    const r = possibleReadings(d);
+    if (r.dayFirst && !r.monthFirst) dayFirst++;
+    if (r.monthFirst && !r.dayFirst) monthFirst++;
+  }
+  if (dayFirst > monthFirst) return { order: 'dmy', decided: true };
+  return { order: 'mdy', decided: monthFirst > dayFirst };
+}
+
+/** Parse the lines of a LINE export. */
+export function parseLineLines(lines: readonly string[], forced?: 'dmy' | 'mdy'): LineParse {
+  const dates: LineDate[] = [];
+  for (const line of lines) {
+    const d = parseLineDate(line);
+    if (d) dates.push(d);
+  }
+  const { order, decided } = lineDateOrder(dates, forced);
+  const slashOrder = order === 'dmy' ? 'dmy' : 'mdy';
+
+  const rows: Row[] = [];
+  let day: { year: number; month: number; day: number } | null = null;
+  let open: Row | null = null; // the message that continuation lines belong to
+  let quoteOpen = false; // inside a "multi-line message" whose closing quote has not come yet
+  let unparsed = 0;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] as string;
+    const next = lines[i + 1];
+    const nextIsDate = next !== undefined && parseLineDate(next) !== null;
+    if (quoteOpen && open) {
+      // A blank line and then a new day ends a message even if its quote never closed.
+      if (!(line === '' && (nextIsDate || next === undefined))) {
+        open.parts.push(line);
+        if (countQuotes(open.parts.join('\n')) % 2 === 0) quoteOpen = false;
+        continue;
+      }
+      quoteOpen = false;
+    }
+    if (line.trim() === '') {
+      // Blank: part of a message only when more of that message follows.
+      const more = next !== undefined && next.trim() !== '' && !nextIsDate && rowOf(next) === null && !HEADER.test(next);
+      if (open && more) open.parts.push(line);
+      continue;
+    }
+    if (HEADER.test(line) && day === null) continue;
+    const date = parseLineDate(line);
+    if (date) {
+      day = resolveLineDate(date, slashOrder);
+      if (day === null) unparsed++;
+      open = null;
+      continue;
+    }
+    const row = rowOf(line);
+    if (row === null) {
+      if (open) open.parts.push(line);
+      else unparsed++;
+      continue;
+    }
+    const time = day ? wallTime(day.year, day.month, day.day, row.hour, row.minute, 0) : null;
+    if (time === null) {
+      unparsed++;
+      open = null;
+      continue;
+    }
+    if (row.sender === null) {
+      rows.push({ time, sender: null, parts: [row.text] });
+      open = null;
+      continue;
+    }
+    open = { time, sender: pyStrip(row.sender), parts: [row.text] };
+    rows.push(open);
+    quoteOpen = row.text.startsWith('"') && countQuotes(row.text) % 2 === 1;
+  }
+
+  const names = new Set<string>();
+  for (const r of rows) if (r.sender !== null) names.add(r.sender);
+  const messages: Message[] = [];
+  for (const r of rows) {
+    let sender = r.sender;
+    let text = r.parts.join('\n');
+    if (sender === null) {
+      // A system row. "Yui unsent a message." is the one kind that belongs to a person.
+      const who = UNSENT_BY.exec(text)?.[1];
+      if (who === undefined || !names.has(who)) continue;
+      sender = who;
+    } else if (r.parts.length > 1 && text.length >= 2 && text.startsWith('"') && text.endsWith('"')) {
+      text = text.slice(1, -1).replaceAll('""', '"');
+    }
+    messages.push({ ts: r.time.ts, iso: r.time.iso, sender, text, kind: classifyLine(text) });
+  }
+  return { messages, dateOrder: order, dateOrderDecided: decided, linesUnparsed: unparsed };
+}
+
+/** Split a row line into its time and fields; null when the line is not a row. */
+function rowOf(line: string): { hour: number; minute: number; sender: string | null; text: string } | null {
+  const tab = line.indexOf('\t');
+  if (tab < 0) return null;
+  const time = parseLineTime(line.slice(0, tab).trim());
+  if (time === null) return null;
+  const rest = line.slice(tab + 1);
+  const tab2 = rest.indexOf('\t');
+  if (tab2 < 0) return { ...time, sender: null, text: rest };
+  return { ...time, sender: rest.slice(0, tab2), text: rest.slice(tab2 + 1) };
 }

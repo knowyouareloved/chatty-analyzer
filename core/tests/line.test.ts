@@ -125,3 +125,72 @@ describe('LINE: call lengths', () => {
     expect(lineCallSeconds('call me at 3:21')).toBeNull();
   });
 });
+
+import { parseLineLines } from '../src/line';
+
+const line = (text: string, forced?: 'dmy' | 'mdy') => parseLineLines(text.split('\n'), forced);
+const brief = (text: string) => line(text).messages.map((m) => `${m.iso} ${m.sender} [${m.kind}] ${m.text}`);
+
+describe('LINE: rows into messages', () => {
+  it('reads a Japanese export: header, day blocks, rows', () => {
+    const r = line('[LINE] ゆいとのトーク履歴\n保存日時：2024/01/06 09:00\n\n2024/01/05(金)\n20:52\tゆい\tこんにちは\n20:53\tひろ\tやあ\n\n2024/01/06(土)\n08:00\tゆい\tおはよう\n');
+    expect(r).toMatchObject({ dateOrder: 'ymd', dateOrderDecided: true, linesUnparsed: 0 });
+    expect(brief('2024/01/05(金)\n20:52\tゆい\tこんにちは\n20:53\tひろ\tやあ\n\n2024/01/06(土)\n08:00\tゆい\tおはよう')).toEqual([
+      '2024-01-05T20:52:00 ゆい [text] こんにちは', '2024-01-05T20:53:00 ひろ [text] やあ', '2024-01-06T08:00:00 ゆい [text] おはよう',
+    ]);
+  });
+  it('reads an English export with 12-hour times, month-first proven by the weekday', () => {
+    const r = line('[LINE] Chat history with Yui\nSaved on: 01/06/2024, 09:00\n\nFri, 01/05/2024\n8:52 PM\tYui\thello\n8:53 PM\tHiro\they\n');
+    expect(r).toMatchObject({ dateOrder: 'mdy', dateOrderDecided: true, linesUnparsed: 0 });
+    expect(r.messages.map((m) => m.iso)).toEqual(['2024-01-05T20:52:00', '2024-01-05T20:53:00']);
+  });
+  it('asks when a year-last date reads both ways, and obeys an explicit order', () => {
+    const text = '01/05/2024\n20:52\tYui\thello\n20:53\tHiro\they';
+    expect(line(text)).toMatchObject({ dateOrder: 'mdy', dateOrderDecided: false });
+    expect(line(text, 'dmy').messages[0]?.iso).toBe('2024-05-01T20:52:00');
+    expect(line(text, 'dmy')).toMatchObject({ dateOrder: 'dmy', dateOrderDecided: true });
+    expect(line('2024/01/05\n20:52\tYui\thello', 'dmy')).toMatchObject({ dateOrder: 'ymd', dateOrderDecided: true });
+  });
+  it('joins a quoted multi-line message, removes the wrapping quotes and un-doubles inner ones', () => {
+    expect(brief('2024/01/05(金)\n20:52\tゆい\t"1行目\n2行目\n\n4行目 ""引用"""\n20:53\tひろ\tok')).toEqual([
+      '2024-01-05T20:52:00 ゆい [text] 1行目\n2行目\n\n4行目 "引用"', '2024-01-05T20:53:00 ひろ [text] ok',
+    ]);
+  });
+  it('keeps a row-looking line inside an open quote as part of the message', () => {
+    expect(brief('2024/01/05(金)\n20:52\tゆい\t"予定\n21:00\t映画\tスタート"\n20:53\tひろ\tok')).toEqual([
+      '2024-01-05T20:52:00 ゆい [text] 予定\n21:00\t映画\tスタート', '2024-01-05T20:53:00 ひろ [text] ok',
+    ]);
+  });
+  it('joins unquoted continuation lines too (some versions do not quote)', () => {
+    expect(brief('2024/01/05(金)\n20:52\tゆい\t買い物リスト\n・牛乳\n・たまご\n20:53\tひろ\tok')).toEqual([
+      '2024-01-05T20:52:00 ゆい [text] 買い物リスト\n・牛乳\n・たまご', '2024-01-05T20:53:00 ひろ [text] ok',
+    ]);
+  });
+  it('leaves a one-line message that merely starts with a quote alone', () => {
+    expect(brief('2024/01/05(金)\n20:52\tYui\t"hello" she said\n20:53\tHiro\t"ok"')).toEqual([
+      '2024-01-05T20:52:00 Yui [text] "hello" she said', '2024-01-05T20:53:00 Hiro [text] "ok"',
+    ]);
+  });
+  it('ends a message at a blank line before a new day even if its quote never closed', () => {
+    expect(brief('2024/01/05(金)\n20:52\tYui\t"oops no closing quote\n\n2024/01/06(土)\n08:00\tHiro\tmorning')).toEqual([
+      '2024-01-05T20:52:00 Yui [text] "oops no closing quote', '2024-01-06T08:00:00 Hiro [text] morning',
+    ]);
+  });
+  it('drops two-field system rows, but keeps an unsent notice of someone in the chat as deleted', () => {
+    expect(brief('2024/01/05(金)\n20:50\tゆいが参加しました。\n20:52\tゆい\tやあ\n20:53\tひろ\tやあ\n20:54\tゆいがメッセージの送信を取り消しました\n20:55\tYou unsent a message.')).toEqual([
+      '2024-01-05T20:52:00 ゆい [text] やあ', '2024-01-05T20:53:00 ひろ [text] やあ', '2024-01-05T20:54:00 ゆい [deleted] ゆいがメッセージの送信を取り消しました',
+    ]);
+  });
+  it('classifies stickers, photos and calls in rows', () => {
+    expect(line('2024/01/05(金)\n20:52\tゆい\t[スタンプ]\n20:53\tひろ\t[写真]\n20:54\tゆい\t☎ 通話時間 3:21\n20:58\tひろ\t☎ 不在着信\n20:59\tゆい\tメッセージの送信を取り消しました')
+      .messages.map((m) => m.kind)).toEqual(['media', 'media', 'call', 'call', 'deleted']);
+  });
+  it('counts rows before the first date, impossible dates and stray text as unparsed', () => {
+    const r = line('stray text\n20:52\tYui\tno date yet\n2023/02/30\n20:53\tYui\tno such day\n2024/01/05\n25:00\tYui\tnot a time, so a stray line\n20:54\tYui\tfine');
+    expect(r.messages.map((m) => m.text)).toEqual(['fine']);
+    expect(r.linesUnparsed).toBe(5);
+  });
+  it('trims spaces around names and keeps tabs inside the text', () => {
+    expect(brief('2024/01/05\n20:52\t ゆい \ta\tb')).toEqual(['2024-01-05T20:52:00 ゆい [text] a\tb']);
+  });
+});
