@@ -55,3 +55,27 @@ export function cpCompare(a: string, b: string): number {
   }
   return a.length === b.length ? 0 : a.length < b.length ? -1 : 1;
 }
+
+/** Python's `format(x, '.{nd}f')`: the exact binary value of x, rounded to nd decimals, with
+ *  exact ties going to the even digit. `toFixed` already uses the exact value but sends ties
+ *  upward; a tie is only possible when x is an odd multiple of 1 / 2^(nd+1) (2.25, 0.125, …),
+ *  so that one case is handled by hand. Keeps the sign of a negative zero, as Python does. */
+export function pyFixed(x: number, nd: number): string {
+  const neg = x < 0 || Object.is(x, -0);
+  const ax = Math.abs(x);
+  const scaled = ax * 2 ** (nd + 1); // exact: a power of two only changes the exponent
+  let digits: string;
+  if (Number.isInteger(scaled) && scaled % 2 === 1) {
+    const below = Math.floor(ax * 10 ** nd);
+    const n = below % 2 === 0 ? below : below + 1;
+    digits = (n / 10 ** nd).toFixed(nd);
+  } else {
+    digits = ax.toFixed(nd);
+  }
+  return (neg ? '-' : '') + digits;
+}
+
+/** Python's `round(x, nd)` for floats (round-half-even on the exact binary value). */
+export function pyRound(x: number, nd: number): number {
+  return Number(pyFixed(x, nd));
+}

@@ -56,3 +56,40 @@ describe('cpCompare (Python string ordering)', () => {
     expect(cpCompare('😀', '😁')).toBe(-1);
   });
 });
+
+import { pyFixed, pyRound } from '../src/py';
+
+describe('pyRound and pyFixed (Python round() and format(x, ".nf"))', () => {
+  // Expected values printed by Python 3: [round(x, nd) for ...]
+  it('rounds exact ties to the even digit', () => {
+    expect(pyRound(0.25, 1)).toBe(0.2);
+    expect(pyRound(0.75, 1)).toBe(0.8);
+    expect(pyRound(2.25, 1)).toBe(2.2);
+    expect(pyRound(2.75, 1)).toBe(2.8);
+    expect(pyRound(0.125, 2)).toBe(0.12);
+    expect(pyRound(0.375, 2)).toBe(0.38);
+    expect(pyRound(0.0625, 3)).toBe(0.062);
+    expect(pyRound(0.5, 0)).toBe(0);
+    expect(pyRound(1.5, 0)).toBe(2);
+    expect(pyRound(2.5, 0)).toBe(2);
+    expect((2.25).toFixed(1)).toBe('2.3'); // what JavaScript alone would say
+  });
+  it('rounds everything else by the exact binary value', () => {
+    expect(pyRound(0.15, 1)).toBe(0.1); // 0.15 is stored slightly below 0.15
+    expect(pyRound(0.35, 1)).toBe(0.3);
+    expect(pyRound(2.675, 2)).toBe(2.67);
+    expect(pyRound(1.005, 2)).toBe(1.0);
+    expect(pyRound(37.449999, 1)).toBe(37.4);
+    expect(pyRound(1 / 3, 3)).toBe(0.333);
+    expect(pyRound(12, 1)).toBe(12);
+  });
+  it('keeps the sign, including for a negative zero', () => {
+    expect(pyRound(-2.25, 1)).toBe(-2.2);
+    expect(pyRound(-0.75, 1)).toBe(-0.8);
+    expect(Object.is(pyRound(-0.04, 1), -0)).toBe(true);
+    expect(pyFixed(-0.4, 0)).toBe('-0');
+    expect(pyFixed(12.5, 0)).toBe('12');
+    expect(pyFixed(13.5, 0)).toBe('14');
+    expect(pyFixed(3, 1)).toBe('3.0');
+  });
+});
