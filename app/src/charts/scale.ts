@@ -45,11 +45,14 @@ export interface BarRect {
   width: number;
 }
 
+/** However few bars there are, one never becomes a slab. */
+const MAX_BAR = 28;
+
 /** Where bar `i` of `n` sits: slots of equal width with the bar centred in each. A bar is
  *  14 px at the mockup's width and grows a little, never past its slot, on wider charts. */
 export function barSlot(i: number, n: number, frame: Frame = FRAME): BarRect {
   const slot = (frame.right - frame.left) / Math.max(n, 1);
-  const width = Math.max(1, Math.min(slot - 3, Math.max(14, slot * 0.6)));
+  const width = Math.max(1, Math.min(slot - 3, MAX_BAR, Math.max(14, slot * 0.6)));
   return { x: frame.left + i * slot + (slot - width) / 2, width };
 }
 

@@ -68,6 +68,11 @@ describe('bar geometry', () => {
     expect(frameFor(40).width).toBe(160);
   });
 
+  it('never lets a lone bar become a slab', () => {
+    expect(barSlot(0, 1, frameFor(560)).width).toBe(28);
+    expect(barSlot(0, 1).width).toBe(28);
+  });
+
   it('maps values to y: zero at the baseline, the axis top at the top', () => {
     expect(yFor(0, 1200)).toBe(FRAME.bottom);
     expect(yFor(1200, 1200)).toBe(FRAME.top);
