@@ -198,3 +198,96 @@ transition written with the tokens is already safe. Do not write a raw duration.
 
 Focus: `outline: var(--focus-ring); outline-offset: var(--focus-offset)` on `:focus-visible`,
 for every interactive element, in both themes. Never remove an outline without replacing it.
+
+## 7. Components (`design/base.css`)
+
+Class names are flat BEM. The markup for each is in the comment above its block in
+`base.css`, and `design/mockups/` shows every one in use. States listed are all styled.
+
+| Component | Classes | States | Rules |
+| --- | --- | --- | --- |
+| Layout | `.app`, `.app--with-nav`, `.topbar`, `.page`, `.page--wide` + `.cols`, `.page__footer`, `.stack` (`--gap`), `.cluster`, `.section-head`, `.page-head` | | One column, max 34 rem. Only the overview uses `.page--wide`. Step screens put their action in `.page__footer`, which pads the bottom safe area. |
+| Button | `.btn`, `--primary`, `--quiet`, `--danger`, `--block`, `--small`; `.icon-btn` | hover, active, focus-visible, disabled / `aria-disabled`, `aria-busy` | One primary per screen. Danger only in a confirm dialog or the settings danger row. Labels are verbs. An icon button needs `aria-label`. |
+| Card | `.card`, `--sunk`, `--warn`; `.card__label`, `.card__title`, `.card__actions`; `.facts`, `.facts--count` | | One idea per card. `--sunk` is the privacy promise. `--warn` is the safety card and nothing else. |
+| List row | `.list`, `.row`, `.row--danger`; `.row__lead`, `__body`, `__title`, `__meta`, `__trail`; `.empty` | hover, active, focus-visible (when the row is an `a` or `button`) | Titles are one line and truncate; meta may wrap. A row that does nothing is a `div`, not a button. |
+| Stat tile | `.stats`, `.stat`, `.stat--wide`; `.stat__value`, `__unit`, `__label`, `__split` (`--a`), `__legend` | | One number, one plain label. The split stroke is decoration: the same shares are printed under it as text. |
+| Progress | `.progress` (`--value`), `.progress--busy`; `.steps` with `data-state` | done, current, waiting | `role="progressbar"` with `aria-valuenow`. Busy stands still under reduced motion. |
+| Segmented choice | `.seg`, `.seg__option` | checked, hover, focus-visible, disabled | 2 to 4 short options that all fit on one line at 390 px. Real radio inputs inside a `fieldset`. |
+| Radio row | `.choice`, `.choice__body`, `__title`, `__meta` | checked, hover, focus-visible | For "which one is you". Selected is shown by edge, tint and the dot (not colour alone). |
+| Checkbox | `.check` | checked, focus-visible | The native control with `accent-color`. |
+| Bottom navigation | `.nav`, `.nav__item` | `aria-current="page"`, hover, focus-visible | 3 items. Current = pen stroke + colour + the icon. Becomes a left rail from 60 rem. |
+| Dialog / sheet | `.dialog`, `.sheet`; `__title`, `__body`, `__actions`; `.scrim` | open | Native `<dialog>` with `showModal()`. In a destructive dialog the safe button comes first and takes focus. |
+| Form field | `.field`; `.field__label`, `__input`, `__hint`, `__error`; `.picker`, `.picker__title`, `__meta` | hover, focus-visible, `aria-invalid`, disabled; picker `data-over` | Every input has a visible label. Errors replace the hint and use `role="alert"`. |
+| Banner | `.banner`, `--good`, `--bad`; `.banner__title`, `__action` | | A sign and words. `role="status"` for good, `role="alert"` for bad. Says what happened and what to do. |
+| Disclosure | `.disclosure`, `.disclosure__body` | open | Help most people will not need. Native `<details>`. |
+| Charts | `.chart`, `.mark-a`, `.mark-b`, `.mark`, `.mark--peak`, `.line-a`, `.line-b`, `.grid`, `.axis`; `.legend`, `.legend__key`, `--b` | | See below. |
+| Text helpers | `.display`, `.lead`, `.small`, `.muted`, `.label`, `.mono`, `.num`, `.nowrap`, `.you`, `.them`, `.visually-hidden` | | `.you` / `.them` colour a name the same as its chart mark. |
+
+### The safety-first card
+
+`.card--warn`, always the first thing on the overview, never dismissible. It is ochre, not
+red, because it is information to take seriously and not an error; it has a ring-and-stroke
+mark, a small label, a plain title, and one row per topic with its count and dates. No
+animation, no emoji, no buttons in section 1. Do not reuse `--warn-*` for anything else, or it
+stops meaning "read this first".
+
+### Charts
+
+Both section-1 charts are stacked bars: **you at the bottom in indigo with a flat foot, them
+on top in persimmon with a round top**, a 1.5 px gap between the two, three gridlines (zero,
+half, top) with the top rounded up to a tidy number. Each chart has a title, a legend with the
+two names, a one-sentence caption that states the main fact in words, and the same sentence as
+the SVG's `<title>` so a screen reader gets it. `design/tools/build-mockups.mjs` has the
+30-line drawing function the mockups use (`bar`, `niceMax`, `stacked`) as a starting point.
+
+Draw at the size the chart is shown (set the `viewBox` width from the measured width) rather
+than scaling one drawing up: in the 1280 px mockup the axis text grows with the chart, which
+is tolerable in a mockup and not wanted in the app.
+
+## 8. Brand (`design/brand/`)
+
+| File | Use |
+| --- | --- |
+| `wordmark.svg` | The name, lower case, drawn as arches with a 21-unit round pen. Uses `currentColor`. Minimum height 16 px. |
+| `icon.svg` | App icon and favicon: full-bleed paper square, indigo `n` and persimmon `u` clasped. The platform rounds the corners. |
+| `icon-maskable.svg` | The same mark at 80 %, inside the maskable safe circle. |
+| `icon-mono.svg` | One colour on transparent, the over-and-under kept as a cut gap. `currentColor`. |
+| `png/icon-180.png` | `apple-touch-icon` |
+| `png/icon-192.png`, `png/icon-512.png` | manifest, `"purpose": "any"` |
+| `png/icon-maskable-192.png`, `png/icon-maskable-512.png` | manifest, `"purpose": "maskable"` |
+
+Re-render the PNGs with `node design/tools/render-icons.cjs` (headless browser, no image
+library). Manifest colours: `theme_color` and `background_color` `#f6f3ec`; add a dark
+`theme-color` meta of `#151412`.
+
+Do: give the mark clear space of one stroke width on every side; use the wordmark in `--text`.
+Do not: recolour the two arches, swap which one is in front, add a gradient or shadow, set the
+name in capitals inside the interface (running text says "RUMU"; the wordmark is lower case).
+
+`design/icons/` holds 17 interface icons drawn the same way: 24 px grid, 2 px round stroke,
+no fills, `currentColor`. Inline them so they take the text colour. New icons follow the same
+rules; if a meaning cannot be drawn in three or four strokes it probably wants a word instead.
+
+## 9. Mockups (`design/mockups/`)
+
+`index.html` shows every screen in a phone frame; each screen is also its own file,
+`<screen>[-<state>].<lang>.html`, for `en`, `es` and `ja`:
+
+`first-run`, `import`, `import-error`, `import-paste`, `import-how`, `progress`, `which-one`,
+`which-one-dates`, `overview`, `overview-empty`, `chats`, `chats-empty`, `settings`,
+`settings-delete`.
+
+They link only `tokens.css` and `base.css` (the contact sheet adds `frame.css` for the phone
+bezel). They are generated by `node design/tools/build-mockups.mjs` from one description per
+screen so the three languages cannot drift; the words are copies of `docs/PRODUCT.md`, which
+stays the source of truth. The numbers are the fictional sample chat in `reference/examples/`.
+
+## 10. Known limits
+
+- `word-break: auto-phrase` (phrase-aware Japanese line breaks) works in Chromium only today.
+  WebKit and Firefox break Japanese headings wherever the line ends, which is legal but less
+  pretty. If it matters before the App Store wrap, mark phrase boundaries in the Japanese
+  strings with `<wbr>` and set `word-break: keep-all` on headings.
+- System fonts mean the interface looks slightly different on each platform. That is the
+  price of loading nothing; the type scale was checked with Inter-like and Noto CJK metrics.
+- `--line` (card hairlines) is under 3:1 on purpose; see section 2.
