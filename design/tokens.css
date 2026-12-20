@@ -215,3 +215,40 @@
   --tracking-label: 0.06em;   /* small uppercase Latin labels */
   --measure: 34rem;           /* longest comfortable line of body text */
 }
+
+/* ---------------------------------------------------------------- 5. Space, size, shape */
+:root {
+  /* 4 px grid */
+  --space-1: 0.25rem;   /*  4 */
+  --space-2: 0.5rem;    /*  8 */
+  --space-3: 0.75rem;   /* 12 */
+  --space-4: 1rem;      /* 16  default gap, card padding on a phone */
+  --space-5: 1.25rem;   /* 20  page gutter at 390 px */
+  --space-6: 1.5rem;    /* 24 */
+  --space-8: 2rem;      /* 32  between sections */
+  --space-10: 2.5rem;   /* 40 */
+  --space-12: 3rem;     /* 48 */
+  --space-16: 4rem;     /* 64 */
+
+  --gutter: var(--space-5);
+  --page-max: 34rem;          /* one phone-width column, centred on wider screens */
+  --page-max-wide: 64rem;     /* the overview's two-column layout on a desktop */
+  --tap: 2.75rem;             /* 44 px: the smallest thing a thumb is asked to hit */
+  --nav-height: 3.5rem;       /* bottom navigation, before the safe-area inset */
+
+  /* the installed app draws under the notch and the home indicator */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  --radius-xs: 0.25rem;   /*  4  chart bars, tags */
+  --radius-sm: 0.5rem;    /*  8  fields, small controls */
+  --radius-md: 0.75rem;   /* 12  buttons, list rows */
+  --radius-lg: 1rem;      /* 16  cards */
+  --radius-xl: 1.5rem;    /* 24  sheets (top corners) */
+  --radius-full: 999px;   /* pills, the progress stroke */
+
+  --stroke: 1px;          /* hairlines */
+  --stroke-pen: 2px;      /* the pen: icons, chart lines, selected edges */
+}
