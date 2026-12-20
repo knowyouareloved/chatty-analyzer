@@ -15,3 +15,26 @@ describe('splitLines (Python str.splitlines)', () => {
     expect(splitLines('a\vb\fc\x1cd\x1de\x1ef\x85g\u2028h\u2029i')).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']);
   });
 });
+
+import { cpLength, cpSlice } from '../src/py';
+
+describe('cpLength and cpSlice (Python len() and s[:n])', () => {
+  it('counts code points, so one emoji is one character', () => {
+    expect(cpLength('abc')).toBe(3);
+    expect(cpLength('a😀b')).toBe(3);
+    expect('a😀b'.length).toBe(4);
+    expect(cpLength('e\u0301')).toBe(2); // a combining accent is its own code point in Python too
+    expect(cpLength('👩‍👩‍👧')).toBe(5);
+  });
+  it('counts a lone surrogate as one', () => {
+    expect(cpLength('a\ud83db')).toBe(3);
+    expect(cpLength('\udc00\ud83d')).toBe(2);
+  });
+  it('slices by code points without splitting a pair', () => {
+    expect(cpSlice('😀😀😀', 2)).toBe('😀😀');
+    expect(cpSlice('a😀b', 2)).toBe('a😀');
+    expect(cpSlice('abc', 10)).toBe('abc');
+    expect(cpSlice('abcdef', 3)).toBe('abc');
+    expect(cpSlice('😀', 0)).toBe('');
+  });
+});

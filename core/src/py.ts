@@ -9,3 +9,33 @@ export function splitLines(text: string): string[] {
   if (lines[lines.length - 1] === '') lines.pop();
   return lines;
 }
+
+const HAS_SURROGATE = /[\ud800-\udfff]/;
+
+/** Python's `len(str)`: the number of code points, not UTF-16 units. */
+export function cpLength(s: string): number {
+  if (!HAS_SURROGATE.test(s)) return s.length;
+  let n = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
+      const d = s.charCodeAt(i + 1);
+      if (d >= 0xdc00 && d <= 0xdfff) i++;
+    }
+    n++;
+  }
+  return n;
+}
+
+/** Python's `s[:n]`: the first n code points. Never cuts a surrogate pair in half. */
+export function cpSlice(s: string, n: number): string {
+  if (s.length <= n) return s;
+  if (!HAS_SURROGATE.test(s)) return s.slice(0, n);
+  let i = 0;
+  for (let count = 0; i < s.length && count < n; count++) {
+    const c = s.charCodeAt(i);
+    const d = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
+    i += c >= 0xd800 && c <= 0xdbff && d >= 0xdc00 && d <= 0xdfff ? 2 : 1;
+  }
+  return s.slice(0, i);
+}
