@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { splitAtSeparator } from '../i18n/split';
 import { useI18n } from '../i18n';
 import { chatTitle, initial } from '../overview/chatNames';
 import { routeHref } from '../router';
@@ -75,7 +76,7 @@ export function Chats() {
             <ul className="list">
               {chats.map((chat) => {
                 const title = chatTitle(chat);
-                const [count, range] = splitMeta(meta(chat));
+                const [count, range] = splitAtSeparator(meta(chat));
                 // A chat whose "which one is you" was never answered resumes at that step.
                 const href = routeHref(
                   chat.meAnswered ? { name: 'overview', chatId: chat.id } : { name: 'who', chatId: chat.id },
@@ -139,12 +140,4 @@ export function Chats() {
       </Sheet>
     </Page>
   );
-}
-
-/** "11,739 messages · 10 Jan 2025 – 1 Mar 2026": the date range stays on one line. */
-function splitMeta(text: string): [string, string] {
-  const at = Math.max(text.indexOf('· '), text.indexOf('・'));
-  if (at < 0) return [text, ''];
-  const cut = text[at] === '・' ? at + 1 : at + 2;
-  return [text.slice(0, cut), text.slice(cut)];
 }

@@ -1,4 +1,5 @@
 import type { SafetyFlag } from '../core';
+import { splitAtSeparator } from '../i18n/split';
 import { useI18n, type Key } from '../i18n';
 import { Icon } from '../ui/Icon';
 
@@ -39,7 +40,7 @@ export function SafetyCard({ flags }: { flags: readonly SafetyFlag[] }) {
       <ul className="facts facts--count" hidden={known.length === 0}>
         {known.map((flag) => {
           // One message has one date, not a range from a day to the same day.
-          const [count, range] = splitCount(
+          const [count, range] = splitAtSeparator(
             flag.count === 1
               ? t('safety.count.one', { from: f.date(flag.firstIso) })
               : t('safety.count', { n: f.int(flag.count), from: f.date(flag.firstIso), to: f.date(flag.lastIso) }),
@@ -59,12 +60,4 @@ export function SafetyCard({ flags }: { flags: readonly SafetyFlag[] }) {
       <p className="small">{t('safety.emergency')}</p>
     </section>
   );
-}
-
-/** "3 messages · 14 Jun 2025 – 2 Nov 2025": keep the date range on one line when it wraps. */
-function splitCount(text: string): [string, string] {
-  const at = Math.max(text.indexOf('· '), text.indexOf('・'));
-  if (at < 0) return [text, ''];
-  const cut = text[at] === '・' ? at + 1 : at + 2;
-  return [text.slice(0, cut), text.slice(cut)];
 }
