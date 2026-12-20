@@ -81,9 +81,13 @@ export function parseLineDate(line: string): LineDate | null {
   if (line.includes('\t')) return null;
   const text = line.trim();
   const yf = YEAR_FIRST.exec(text);
-  if (yf) return { year: Number(yf[1]), yearFirst: true, a: Number(yf[2]), b: Number(yf[3]), weekday: weekdayIndex(yf[4]) };
+  // Whatever follows the date must be a weekday name, or "2024/01/05 ok" inside a message
+  // would open a new day.
+  if (yf && (yf[4] === undefined || weekdayIndex(yf[4]) !== null)) {
+    return { year: Number(yf[1]), yearFirst: true, a: Number(yf[2]), b: Number(yf[3]), weekday: weekdayIndex(yf[4]) };
+  }
   const yl = YEAR_LAST.exec(text);
-  if (yl) return { year: Number(yl[4]), yearFirst: false, a: Number(yl[2]), b: Number(yl[3]), weekday: weekdayIndex(yl[1]) };
+  if (yl && (yl[1] === undefined || weekdayIndex(yl[1]) !== null)) return { year: Number(yl[4]), yearFirst: false, a: Number(yl[2]), b: Number(yl[3]), weekday: weekdayIndex(yl[1]) };
   return null;
 }
 

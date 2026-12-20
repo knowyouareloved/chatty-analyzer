@@ -58,6 +58,9 @@ describe('LINE: date lines', () => {
     expect(parseLineDate('see you on 2024/01/05')).toBeNull();
     expect(parseLineDate('2024/01/05 was fun, right?')).toBeNull();
     expect(parseLineDate('[LINE] Chat history with Yui')).toBeNull();
+    expect(parseLineDate('2024/01/05 ok')).toBeNull();
+    expect(parseLineDate('2024/01/05 楽しみ')).toBeNull();
+    expect(parseLineDate('See, 01/05/2024')).toBeNull();
     expect(parseLineDate('')).toBeNull();
   });
   it('uses the weekday to tell day-first from month-first', () => {
