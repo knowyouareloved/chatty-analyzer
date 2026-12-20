@@ -50,3 +50,67 @@ export function parseLineTime(field: string): { hour: number; minute: number } |
 
 // 午前/午後 or AM/PM before the time, or AM/PM after it.
 const TIME = /^(?:(午前|午後)\s?|([AaPp]\.?[Mm]\.?)\s)?(\d{1,2}):(\d{2})(?:\s?([AaPp]\.?[Mm]\.?))?$/;
+
+/** A date line that opens a day block, before deciding how its numbers read. */
+export interface LineDate {
+  year: number;
+  /** Year-first lines (2024/01/05) are month then day. Slash lines with the year last
+   *  (01/05/2024) are `a`/`b` in an order the export has to prove. */
+  yearFirst: boolean;
+  a: number;
+  b: number;
+  /** 0 = Sunday … 6 = Saturday, when the line names a weekday. */
+  weekday: number | null;
+}
+
+const YEAR_FIRST = /^(\d{4})\s?[/.\-年]\s?(\d{1,2})\s?[/.\-月]\s?(\d{1,2})日?\s*[(（]?\s*([^\d\s()（）]{1,10})?\s*[)）]?$/;
+const YEAR_LAST = /^(?:([A-Za-z]{3,9})\.?,?\s+)?(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
+const WEEKDAYS_EN = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const WEEKDAYS_JA = '日月火水木金土';
+
+function weekdayIndex(name: string | undefined): number | null {
+  if (!name) return null;
+  const en = WEEKDAYS_EN.indexOf(name.slice(0, 3).toLowerCase());
+  if (en >= 0) return en;
+  const ja = WEEKDAYS_JA.indexOf(name[0] as string);
+  return ja >= 0 ? ja : null;
+}
+
+/** Recognise a date line; null for anything else (rows always contain a TAB, dates never). */
+export function parseLineDate(line: string): LineDate | null {
+  if (line.includes('\t')) return null;
+  const text = line.trim();
+  const yf = YEAR_FIRST.exec(text);
+  if (yf) return { year: Number(yf[1]), yearFirst: true, a: Number(yf[2]), b: Number(yf[3]), weekday: weekdayIndex(yf[4]) };
+  const yl = YEAR_LAST.exec(text);
+  if (yl) return { year: Number(yl[4]), yearFirst: false, a: Number(yl[2]), b: Number(yl[3]), weekday: weekdayIndex(yl[1]) };
+  return null;
+}
+
+function isRealDate(year: number, month: number, day: number): boolean {
+  if (month < 1 || month > 12 || day < 1) return false;
+  const d = new Date(Date.UTC(2000, month - 1, day));
+  d.setUTCFullYear(year);
+  return d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
+}
+
+function weekdayOf(year: number, month: number, day: number): number {
+  const d = new Date(Date.UTC(2000, month - 1, day));
+  d.setUTCFullYear(year);
+  return d.getUTCDay();
+}
+
+/** Can this year-last date be read day-first / month-first? A reading is possible when the
+ *  date exists and, if the line names a weekday, falls on that weekday. */
+export function possibleReadings(d: LineDate): { dayFirst: boolean; monthFirst: boolean } {
+  const fits = (month: number, day: number): boolean =>
+    isRealDate(d.year, month, day) && (d.weekday === null || weekdayOf(d.year, month, day) === d.weekday);
+  return { dayFirst: fits(d.b, d.a), monthFirst: fits(d.a, d.b) };
+}
+
+/** Year, month and day of a date line under the given order; null when that date does not exist. */
+export function resolveLineDate(d: LineDate, order: 'dmy' | 'mdy'): { year: number; month: number; day: number } | null {
+  const month = d.yearFirst || order === 'mdy' ? d.a : d.b;
+  const day = d.yearFirst || order === 'mdy' ? d.b : d.a;
+  return isRealDate(d.year, month, day) ? { year: d.year, month, day } : null;
+}

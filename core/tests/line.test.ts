@@ -35,3 +35,44 @@ describe('LINE: time fields', () => {
     expect(parseLineTime('')).toBeNull();
   });
 });
+
+import { parseLineDate, possibleReadings, resolveLineDate, type LineDate } from '../src/line';
+
+describe('LINE: date lines', () => {
+  it('reads Japanese and year-first forms', () => {
+    expect(parseLineDate('2024/01/05(金)')).toEqual({ year: 2024, yearFirst: true, a: 1, b: 5, weekday: 5 });
+    expect(parseLineDate('2024/01/05(Fri)')).toEqual({ year: 2024, yearFirst: true, a: 1, b: 5, weekday: 5 });
+    expect(parseLineDate('2024/1/5')).toEqual({ year: 2024, yearFirst: true, a: 1, b: 5, weekday: null });
+    expect(parseLineDate('2024.01.05 金曜日')).toMatchObject({ yearFirst: true, a: 1, b: 5, weekday: 5 });
+    expect(parseLineDate('2024年1月5日(金)')).toMatchObject({ yearFirst: true, a: 1, b: 5, weekday: 5 });
+    expect(parseLineDate('2024/01/05（金）')).toMatchObject({ a: 1, b: 5, weekday: 5 });
+    expect(parseLineDate('2024-01-05')).toMatchObject({ yearFirst: true, a: 1, b: 5 });
+  });
+  it('reads English forms with the year last', () => {
+    expect(parseLineDate('Fri, 01/05/2024')).toEqual({ year: 2024, yearFirst: false, a: 1, b: 5, weekday: 5 });
+    expect(parseLineDate('Friday, 5/1/2024')).toEqual({ year: 2024, yearFirst: false, a: 5, b: 1, weekday: 5 });
+    expect(parseLineDate('01/05/2024')).toEqual({ year: 2024, yearFirst: false, a: 1, b: 5, weekday: null });
+  });
+  it('does not take message rows or ordinary text for dates', () => {
+    expect(parseLineDate('20:52\tYui\t2024/01/05')).toBeNull();
+    expect(parseLineDate('see you on 2024/01/05')).toBeNull();
+    expect(parseLineDate('2024/01/05 was fun, right?')).toBeNull();
+    expect(parseLineDate('[LINE] Chat history with Yui')).toBeNull();
+    expect(parseLineDate('')).toBeNull();
+  });
+  it('uses the weekday to tell day-first from month-first', () => {
+    // 5 January 2024 was a Friday; 1 May 2024 was a Wednesday.
+    expect(possibleReadings(parseLineDate('Fri, 01/05/2024') as LineDate)).toEqual({ dayFirst: false, monthFirst: true });
+    expect(possibleReadings(parseLineDate('Wed, 01/05/2024') as LineDate)).toEqual({ dayFirst: true, monthFirst: false });
+    expect(possibleReadings(parseLineDate('01/05/2024') as LineDate)).toEqual({ dayFirst: true, monthFirst: true });
+    expect(possibleReadings(parseLineDate('25/12/2024') as LineDate)).toEqual({ dayFirst: true, monthFirst: false });
+    expect(possibleReadings(parseLineDate('Mon, 01/05/2024') as LineDate)).toEqual({ dayFirst: false, monthFirst: false });
+  });
+  it('resolves a date under an order and refuses impossible dates', () => {
+    expect(resolveLineDate(parseLineDate('2024/02/29(木)') as LineDate, 'dmy')).toEqual({ year: 2024, month: 2, day: 29 });
+    expect(resolveLineDate(parseLineDate('2023/02/29') as LineDate, 'dmy')).toBeNull();
+    expect(resolveLineDate(parseLineDate('Fri, 01/05/2024') as LineDate, 'mdy')).toEqual({ year: 2024, month: 1, day: 5 });
+    expect(resolveLineDate(parseLineDate('Fri, 01/05/2024') as LineDate, 'dmy')).toEqual({ year: 2024, month: 5, day: 1 });
+    expect(resolveLineDate(parseLineDate('12/25/2024') as LineDate, 'dmy')).toBeNull();
+  });
+});
