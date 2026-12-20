@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="RUMU">
+  <!-- Two arches clasped: an n in indigo (you) and a u in persimmon (them), each passing
+       through the other. Maskable: the mark sits inside the central 80% circle, so any launcher shape is safe. -->
+  <rect width="512" height="512" fill="#f6f3ec"/>
+  <g fill="none" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" transform="translate(256 256) scale(0.8) translate(-256 -256)">
+    <path d="M136 384V250a80 80 0 0 1 160 0v134" stroke="#24327a"/>
+    <!-- the u passes over the n at the top left... -->
+    <path d="M216 138v64" stroke="#f6f3ec" stroke-width="68" stroke-linecap="butt"/>
+    <path d="M216 128v134a80 80 0 0 0 160 0V128" stroke="#d9682a"/>
+    <!-- ...and the n passes over the u at the bottom right -->
+    <path d="M296 310v64" stroke="#f6f3ec" stroke-width="68" stroke-linecap="butt"/>
+    <path d="M296 306v78" stroke="#24327a"/>
+    <path d="M296 298v12" stroke="#24327a" stroke-linecap="butt"/>
+  </g>
+</svg>
