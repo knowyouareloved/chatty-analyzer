@@ -6,6 +6,8 @@
 //   iOS:     [09/11/2024, 20:52:13] Name: text
 //   Android: 09/11/2024, 20:52 - Name: text      (also 9/11/24, 8:52 PM - Name: text)
 
+import type { Kind } from './model';
+
 /** Python's `\s` for text: str.isspace(). (JavaScript's `\s` differs on U+001C..1F, U+0085, U+FEFF.) */
 export const PY_SPACE = '\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000';
 
@@ -65,4 +67,16 @@ export function matchHeader(line: string): Header | null {
     if (android2) return header('whatsapp-android', android2);
   }
   return null;
+}
+
+
+/** The kind of a message, from its full text (Python `_classify`). The checks are substring
+ *  checks on the lowercased text with left-to-right marks removed, in this order. */
+export function classify(text: string): Kind {
+  const t = text.toLowerCase().replaceAll('\u200e', '');
+  if (t.includes('omitted') || t.includes('<attached:')) return 'media';
+  if (t.includes('voice call') || t.includes('video call') || t.includes('group call')) return 'call';
+  if (t.includes('this message was deleted') || t.includes('you deleted this message')) return 'deleted';
+  if (t.includes('end-to-end encrypted')) return 'system';
+  return 'text';
 }
