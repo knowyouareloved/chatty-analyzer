@@ -274,3 +274,24 @@
   --shadow-1: none;
   --shadow-2: 0 12px 32px rgb(0 0 0 / 0.5);
 }
+
+/* ---------------------------------------------------------------- 7. Motion and focus */
+:root {
+  --dur-fast: 120ms;    /* press, hover, colour */
+  --dur-base: 200ms;    /* things that move a little: segmented thumb, banner */
+  --dur-slow: 360ms;    /* sheets, and the pen drawing a chart line */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.5, 0, 0.2, 1);
+
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --focus-ring: var(--focus-width) solid var(--focus);
+}
+/* Reduced motion: nothing slides or draws itself; state changes still happen, instantly. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --dur-slow: 0.01ms;
+  }
+}
