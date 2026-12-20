@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { browserLanguages, pickLanguage } from './i18n';
 import { useServices } from './services';
 import type { ChatRecord, Language, Settings } from './storage';
@@ -56,13 +57,17 @@ export function useBoot(): Boot {
   const setSetting = useCallback<Session['setSetting']>(
     async (name, value) => {
       await storage.setSetting(name, value);
-      setJustDeleted(false);
-      setLoaded((current) => {
-        if (!current) return current;
-        const settings = { ...current.settings };
-        if (value === undefined) delete settings[name];
-        else settings[name] = value;
-        return { ...current, settings };
+      // Rendered before the promise resolves: a caller that navigates right after awaiting
+      // this must find the new state on the next screen, not the one from before.
+      flushSync(() => {
+        setJustDeleted(false);
+        setLoaded((current) => {
+          if (!current) return current;
+          const settings = { ...current.settings };
+          if (value === undefined) delete settings[name];
+          else settings[name] = value;
+          return { ...current, settings };
+        });
       });
     },
     [storage],
@@ -70,13 +75,15 @@ export function useBoot(): Boot {
 
   const refreshChats = useCallback<Session['refreshChats']>(async () => {
     const chats = await storage.listChats();
-    setLoaded((current) => (current ? { ...current, chats } : current));
+    flushSync(() => setLoaded((current) => (current ? { ...current, chats } : current)));
     return chats;
   }, [storage]);
 
   const reset = useCallback(() => {
-    setLoaded({ settings: {}, chats: [] });
-    setJustDeleted(true);
+    flushSync(() => {
+      setLoaded({ settings: {}, chats: [] });
+      setJustDeleted(true);
+    });
   }, []);
 
   const browser = useMemo(() => pickLanguage(browserLanguages()), []);
