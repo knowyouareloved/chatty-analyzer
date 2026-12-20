@@ -38,6 +38,8 @@ CHATS = OUT / "chats"
 CASES: list[tuple[str, object, bool, str | None]] = [
     ("sample", "reference/examples/sample_chat.txt", True, None),
     ("sample-me", "reference/examples/sample_chat.txt", True, "Leo Brandt"),
+    # Leo is already the second most active, so "me = Leo" changes nothing; this one swaps A and B.
+    ("sample-me-swapped", "reference/examples/sample_chat.txt", True, "Maya Ortiz"),
 ]
 
 

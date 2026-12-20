@@ -14,5 +14,13 @@
   "me": "Leo Brandt",
   "messages": 11739,
   "digest": "1b6b1975c5d9569942b2e6ae03df02eb1cd9e07dc4c1a1601bbcb2f25f2ebfbf"
+ },
+ {
+  "name": "sample-me-swapped",
+  "chat": "reference/examples/sample_chat.txt",
+  "dateOrder": "dmy",
+  "me": "Maya Ortiz",
+  "messages": 11739,
+  "digest": "1b6b1975c5d9569942b2e6ae03df02eb1cd9e07dc4c1a1601bbcb2f25f2ebfbf"
  }
 ]
