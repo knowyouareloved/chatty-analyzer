@@ -301,7 +301,7 @@ describe('LINE: call minutes in the stats (an addition to the reference shape)',
     // はると: 12:34 -> 12.6 min. さくら: 1:02:03 -> 62.0 min (rounded to 0.1). The missed call has no length.
     expect(ja.line_call_minutes).toEqual({ B: 12.6, A: 62 });
     expect(ja.call_minutes).toEqual({ B: 0, A: 0 });
-    expect(Object.keys(ja).at(-1)).toBe('line_call_minutes');
+    expect(Object.keys(ja).indexOf('line_call_minutes')).toBe(14); // right after the 14 reference keys
   });
   it('does not add the key to a chat without LINE calls', () => {
     const s = computeStats(parseChat('[01/03/2025, 09:00:00] Ana: hi\n[01/03/2025, 09:01:00] Ben: \u200eVoice call, \u200e12 min').messages);

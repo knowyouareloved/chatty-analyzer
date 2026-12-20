@@ -6,6 +6,7 @@
 // object here is filled in message order too ({"B": 3, "A": 2} when B wrote first that month).
 import { dayRhythm } from './calendar';
 import { Counter } from './counter';
+import { hasJapaneseScript, hasKana, JA_AFFECTION, JA_APOLOGY, JA_LEXICON, japaneseWords, normalizeJa } from './ja';
 import { lineCallSeconds } from './line';
 import type { Kind, Message } from './model';
 import { AFFECTION, APOLOGY, LEXICON } from './patterns';
@@ -56,11 +57,36 @@ export interface Stats {
    *  lengths are written as a clock time that the reference's "N min" pattern does not read.
    *  Present only when the chat has such calls, so WhatsApp results are unchanged. */
   line_call_minutes?: PerPerson<number>;
+  /** Addition, not in the Python reference: Japanese phrases and words. Present only when
+   *  the chat contains Japanese (kana) or `japanese: true` is passed. */
+  ja?: JapaneseStats;
+}
+
+export interface JapaneseStats {
+  /** Text messages with 大好き / 愛してる / 好きだよ, per person. */
+  affection: PerPerson<number>;
+  /** Text messages with ごめん / すみません / 申し訳ない, per person. */
+  sorry: PerPerson<number>;
+  /** The same two counts per month, for months that have any. */
+  monthly: Record<string, { affection: PerPerson<number>; sorry: PerPerson<number> }>;
+  /** The Japanese phrase ledger: label -> messages per person. */
+  lexicon: Record<string, PerPerson<number>>;
+  /** Up to 25 most used content words (kanji and katakana) per person. */
+  top_words: Record<Who, [string, number][]>;
+}
+
+/** The stats with RUMU's additions removed: exactly the keys the Python reference has. */
+export function referenceStats(stats: Stats): Stats {
+  const { ja: _ja, line_call_minutes: _line, ...reference } = stats;
+  return reference;
 }
 
 export interface StatsOptions {
   /** Your name exactly as it appears in the chat. You become B. */
   me?: string;
+  /** Japanese additions (`stats.ja`): true = always, false = never, unset = when the chat
+   *  contains Japanese. */
+  japanese?: boolean;
 }
 
 /** A message after this many silent hours "starts" a conversation. */
@@ -104,6 +130,10 @@ export function computeStats(allMessages: readonly Message[], opts: StatsOptions
   const longest: Record<Who, Longest[]> = { A: [], B: [] };
   const callMin: PerPerson<number> = {};
   let lineCallSec: PerPerson<number> | undefined;
+  const ja: JapaneseStats = { affection: {}, sorry: {}, monthly: {}, lexicon: {}, top_words: { A: [], B: [] } };
+  for (const [label] of JA_LEXICON) ja.lexicon[label] = {};
+  const jaWords = { A: new Counter(), B: new Counter() };
+  let jaSeen = false;
 
   let prev: Message | null = null;
   let prevWho: Who | null = null;
@@ -140,6 +170,22 @@ export function computeStats(allMessages: readonly Message[], opts: StatsOptions
     countWords(lx, words[k]);
     countEmoji(m.text, emoji[k]);
     longest[k].push([len, m.iso, cpSlice(m.text, 280)]);
+
+    if (opts.japanese !== false && hasJapaneseScript(m.text)) {
+      if (hasKana(m.text)) jaSeen = true;
+      const nj = normalizeJa(m.text);
+      const loved = JA_AFFECTION.test(nj);
+      const sorry = JA_APOLOGY.test(nj);
+      if (loved || sorry) {
+        const jm = (ja.monthly[mo] ??= { affection: {}, sorry: {} });
+        if (loved) bump(ja.affection, k), bump(jm.affection, k);
+        if (sorry) bump(ja.sorry, k), bump(jm.sorry, k);
+      }
+      for (const [label, re] of JA_LEXICON) {
+        if (re.test(nj)) bump(ja.lexicon[label] as PerPerson<number>, k);
+      }
+      for (const w of japaneseWords(m.text)) jaWords[k].add(w);
+    }
   }
 
   const months = [...monthAcc.keys()].sort(cpCompare);
@@ -199,6 +245,10 @@ export function computeStats(allMessages: readonly Message[], opts: StatsOptions
   if (lineCallSec) {
     stats.line_call_minutes = {};
     for (const k of Object.keys(lineCallSec) as Who[]) stats.line_call_minutes[k] = pyRound((lineCallSec[k] as number) / 60, 1);
+  }
+  if (opts.japanese === true || (opts.japanese !== false && jaSeen)) {
+    ja.top_words = { A: jaWords.A.mostCommon(25), B: jaWords.B.mostCommon(25) };
+    stats.ja = ja;
   }
   return stats;
 }

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildExcerpts, computeStats, parseChat, readExport, type Message } from '../src/index';
+import { buildExcerpts, computeStats, parseChat, readExport, referenceStats, type Message } from '../src/index';
 
 // Golden-file parity with the frozen Python tool. reference/tools/make_golden.py runs the
 // Python reference on every chat in the manifest and writes its stats and excerpts; here the
@@ -45,7 +45,11 @@ describe('golden parity with the Python reference', () => {
       expect(digest(parsed.messages)).toBe(c.digest);
     });
     it('computes the same stats, byte for byte', () => {
-      expect(JSON.stringify(stats)).toBe(golden(`${c.name}.stats.json`));
+      // RUMU's additions (Japanese, LINE call minutes) live in extra keys at the end and only
+      // appear for chats that have such content; everything the reference defines must match.
+      expect(JSON.stringify(referenceStats(stats))).toBe(golden(`${c.name}.stats.json`));
+      const additions = Object.keys(stats).slice(Object.keys(referenceStats(stats)).length);
+      expect(additions).toEqual(c.name === 'non-bmp-combining' ? ['ja'] : []); // that chat has a Japanese line
     });
     it('builds the same excerpts, byte for byte', () => {
       expect(buildExcerpts(parsed.messages, stats)).toBe(golden(`${c.name}.excerpts.txt`));

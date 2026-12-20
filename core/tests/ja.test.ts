@@ -129,3 +129,58 @@ describe('Japanese: segmentation fallback without Intl.Segmenter', () => {
     for (const t of ['映画の予定どうする？', 'カフェでコーヒー飲もう']) expect(japaneseWords(t)).toEqual(japaneseWordsByScript(t));
   });
 });
+
+import { readFileSync } from 'node:fs';
+import { computeStats, parseChat, referenceStats } from '../src/index';
+
+describe('Japanese: the `ja` key of the stats', () => {
+  const lineJa = parseChat(readFileSync(new URL('./fixtures/line-ja.txt', import.meta.url), 'utf8')).messages;
+
+  it('appears for a Japanese chat, after every reference key', () => {
+    const s = computeStats(lineJa, { me: 'はると' });
+    expect(Object.keys(s).slice(-2)).toEqual(['line_call_minutes', 'ja']);
+    expect(Object.keys(s.ja ?? {})).toEqual(['affection', 'sorry', 'monthly', 'lexicon', 'top_words']);
+  });
+  it('counts affection, apologies and ledger phrases per person', () => {
+    const ja = computeStats(lineJa, { me: 'はると' }).ja;
+    // B = はると: 「俺も。大好きだよ」. A = さくら: 「わたしも大好き😊」.
+    expect(ja?.affection).toEqual({ B: 1, A: 1 });
+    // さくら: 「ごめん、電車遅れてる🙏」「ごめん気づかなかった！今かけるね」
+    expect(ja?.sorry).toEqual({ A: 2 });
+    expect(ja?.monthly).toEqual({ '2025-04': { affection: { B: 1, A: 1 }, sorry: { A: 2 } } });
+    expect(ja?.lexicon['おはよう']).toEqual({ A: 2, B: 2 });
+    expect(ja?.lexicon['おやすみ']).toEqual({ A: 2, B: 1 });
+    expect(ja?.lexicon['笑 / www']).toEqual({ B: 2, A: 1 });
+    expect(ja?.lexicon['今どこ']).toEqual({ B: 1 });
+    expect(ja?.lexicon['怒ってる？']).toEqual({});
+  });
+  it('lists top words from segmentation', () => {
+    const ja = computeStats(lineJa, { me: 'はると' }).ja;
+    expect(ja?.top_words.A.map(([w]) => w)).toEqual(expect.arrayContaining(['映画', 'カフェ']));
+    expect(ja?.top_words.A[0]).toEqual(['カフェ', 2]); // さくら mentions the café twice
+    expect(ja?.top_words.B.map(([w]) => w)).toEqual(expect.arrayContaining(['映画', '予定', '電話']));
+  });
+  it('does not appear for a chat without Japanese, so reference results are unchanged', () => {
+    const msgs = parseChat('[01/03/2025, 09:00:00] Ana: te quiero\n[01/03/2025, 09:01:00] Ben: i love you').messages;
+    const s = computeStats(msgs);
+    expect('ja' in s).toBe(false);
+    expect(JSON.stringify(s)).toBe(JSON.stringify(referenceStats(s)));
+  });
+  it('can be forced on or off', () => {
+    const msgs = parseChat('[01/03/2025, 09:00:00] Ana: hi\n[01/03/2025, 09:01:00] Ben: hey').messages;
+    expect(computeStats(msgs, { japanese: true }).ja).toMatchObject({ affection: {}, sorry: {}, monthly: {}, top_words: { A: [], B: [] } });
+    expect('ja' in computeStats(lineJa, { japanese: false })).toBe(false);
+  });
+  it('is not switched on by Chinese text (kanji without kana)', () => {
+    const msgs = parseChat('[01/03/2025, 09:00:00] Ana: 你好，今天好吗\n[01/03/2025, 09:01:00] Ben: 很好').messages;
+    expect('ja' in computeStats(msgs)).toBe(false);
+  });
+  it('leaves the reference numbers of a mixed chat exactly as they were', () => {
+    const msgs = parseChat('[01/03/2025, 09:00:00] Ana: sorry ごめん\n[01/03/2025, 09:01:00] Ben: 大好き i love you').messages;
+    const withJa = computeStats(msgs);
+    const without = computeStats(msgs, { japanese: false });
+    expect(JSON.stringify(referenceStats(withJa))).toBe(JSON.stringify(without));
+    expect(withJa.ja?.affection).toEqual({ B: 1 });
+    expect(withJa.monthly['2025-03']?.affection).toEqual({ B: 1 }); // the English phrase, counted by the reference pattern
+  });
+});
