@@ -4,7 +4,7 @@
 Runs the FROZEN Python tool (reference/chatty_analyzer) on a set of chats and writes what it
 says into core/tests/golden/:
 
-  chats/<name>.txt        the synthetic chats (made by the seeded generator in golden_chats.py; fictional)
+  chats/<name>.txt|.zip   the synthetic chats (made by the seeded generator in golden_chats.py; fictional)
   <name>.stats.json       stats.compute(...) as compact JSON
   <name>.excerpts.txt     excerpts.build(...)
   manifest.json           one entry per case: chat file, date order, "me", a digest of the parse
@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "reference"))
 from chatty_analyzer import excerpts, parse, stats  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from golden_chats import GENERATED  # noqa: E402
+from golden_chats import EXTENSION, GENERATED  # noqa: E402
 
 OUT = ROOT / "core" / "tests" / "golden"
 CHATS = OUT / "chats"
@@ -80,7 +80,7 @@ def main() -> None:
     manifest = []
     for name, source, dayfirst, me in CASES:
         if callable(source):
-            rel = f"core/tests/golden/chats/{name}.txt"
+            rel = f"core/tests/golden/chats/{name}.{EXTENSION[name]}"
             data = source()
             (ROOT / rel).parent.mkdir(parents=True, exist_ok=True)
             (ROOT / rel).write_bytes(data if isinstance(data, bytes) else data.encode("utf-8"))

@@ -134,5 +134,13 @@
   "me": "Nobody By This Name",
   "messages": 318,
   "digest": "8113a107e3e617f1f4b9a0d6af42af6133cebda815715d6d596009e7c0aa1d9c"
+ },
+ {
+  "name": "zipped",
+  "chat": "core/tests/golden/chats/zipped.zip",
+  "dateOrder": "dmy",
+  "me": null,
+  "messages": 472,
+  "digest": "d43ba2eb5f2a84794c0b5ce2c4969ec45b79115c392d6277acbf4a90cdc2d1ab"
  }
 ]

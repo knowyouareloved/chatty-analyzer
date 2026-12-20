@@ -9,11 +9,13 @@ from __future__ import annotations
 import datetime as dt
 
 GENERATED: list[tuple[str, object, bool, str | None]] = []
+EXTENSION: dict[str, str] = {}
 
 
-def chat(name: str, dayfirst: bool = True, me: str | None = None):
+def chat(name: str, dayfirst: bool = True, me: str | None = None, ext: str = "txt"):
     def register(fn):
         GENERATED.append((name, fn, dayfirst, me))
+        EXTENSION[name] = ext
         return fn
     return register
 
@@ -361,3 +363,21 @@ def edge_cases() -> bytes:
             out.append("[01/08/2025, 00:00:01] Sol: \u200eMessages and calls are end-to-end encrypted. Tap to learn more.\n".encode("utf-8"))
             out.append("[31/12/1999, 23:59:59] Wren: a message from last century, out of order\n".encode("utf-8"))
     return b"".join(out)
+
+
+@chat("zipped", ext="zip")
+def zipped() -> bytes:
+    """A WhatsApp .zip export: a photo, the chat, and a second .txt that must be ignored
+    because the first .txt in the zip's own order wins. Fixed dates keep the bytes stable."""
+    import io, zipfile
+    rng = Rng(1313)
+    text = render(conversation(rng, dt.datetime(2025, 9, 1, 7), 30, ("Gia Romano", "Pat Quinn"), EN + ES), "ios")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for name, data, method in (("00000001-PHOTO-2025-09-01.jpg", b"\xff\xd8\xff\xe0 not really a photo", zipfile.ZIP_STORED),
+                                   ("_chat.txt", text.encode("utf-8"), zipfile.ZIP_DEFLATED),
+                                   ("notes.txt", b"[01/01/2025, 10:00:00] Wrong: file\n", zipfile.ZIP_STORED)):
+            info = zipfile.ZipInfo(name, date_time=(2025, 9, 30, 12, 0, 0))
+            info.compress_type = method
+            z.writestr(info, data, compresslevel=6)
+    return buf.getvalue()
