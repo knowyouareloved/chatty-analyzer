@@ -39,3 +39,19 @@ export function cpSlice(s: string, n: number): string {
   }
   return s.slice(0, i);
 }
+
+/** Python's string ordering (by code point). JavaScript's `<` orders by UTF-16 unit, which
+ *  puts an emoji before U+E000..U+FFFF; Python puts it after. Returns -1, 0 or 1. */
+export function cpCompare(a: string, b: string): number {
+  const n = Math.min(a.length, b.length);
+  for (let i = 0; i < n; i++) {
+    let x = a.charCodeAt(i);
+    let y = b.charCodeAt(i);
+    if (x === y) continue;
+    // Move surrogates above the rest of the BMP so units compare like code points.
+    if (x >= 0xd800) x += x <= 0xdfff ? 0x2000 : -0x800;
+    if (y >= 0xd800) y += y <= 0xdfff ? 0x2000 : -0x800;
+    return x < y ? -1 : 1;
+  }
+  return a.length === b.length ? 0 : a.length < b.length ? -1 : 1;
+}

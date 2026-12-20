@@ -38,3 +38,21 @@ describe('cpLength and cpSlice (Python len() and s[:n])', () => {
     expect(cpSlice('😀', 0)).toBe('');
   });
 });
+
+import { cpCompare } from '../src/py';
+
+describe('cpCompare (Python string ordering)', () => {
+  it('orders plain text like JavaScript does', () => {
+    expect(cpCompare('a', 'b')).toBe(-1);
+    expect(cpCompare('b', 'a')).toBe(1);
+    expect(cpCompare('ab', 'ab')).toBe(0);
+    expect(cpCompare('ab', 'abc')).toBe(-1);
+    expect(cpCompare('2025-01-10T11:11:00', '2025-01-10T11:12:00')).toBe(-1);
+  });
+  it('puts an emoji after U+FFFD, as Python does and JavaScript does not', () => {
+    expect('😀' < '\ufffd').toBe(true); // UTF-16 order
+    expect(cpCompare('😀', '\ufffd')).toBe(1); // code point order
+    expect(cpCompare('x\uff01', 'x😀')).toBe(-1);
+    expect(cpCompare('😀', '😁')).toBe(-1);
+  });
+});
