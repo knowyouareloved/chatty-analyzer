@@ -48,3 +48,45 @@ describe('divergence: a byte-order mark at the start of the file', () => {
     expect(parseChat(text).messages.map((m) => m.sender)).toEqual(['Ana', 'Ben']);
   });
 });
+
+import { zipSync } from 'fflate';
+
+describe('readExport: .zip', () => {
+  const chat = '[09/11/2024, 20:52:13] Ana: hi\n[09/11/2024, 20:53:01] Ben: hey\n';
+
+  it('reads the .txt inside a WhatsApp zip', () => {
+    const zip = zipSync({ 'WhatsApp Chat with Ben.txt': utf8(chat) });
+    expect(readExport(zip, 'WhatsApp Chat with Ben.zip')).toEqual({ text: chat, entryName: 'WhatsApp Chat with Ben.txt' });
+  });
+  it('takes the first .txt in the order the zip lists its entries, like Python', () => {
+    const zip = zipSync({ 'photo.jpg': new Uint8Array([1, 2, 3]), 'b.txt': utf8('first'), 'a.txt': utf8('second') });
+    expect(readExport(zip, 'export.zip')).toEqual({ text: 'first', entryName: 'b.txt' });
+  });
+  it('reads an entry stored without compression and one in a folder', () => {
+    const zip = zipSync({ 'chat/_chat.txt': [utf8(chat), { level: 0 }] });
+    expect(readExport(zip, 'x.zip').entryName).toBe('chat/_chat.txt');
+  });
+  it('recognises a zip by its first bytes when the name does not say so', () => {
+    const zip = zipSync({ '_chat.txt': utf8(chat) });
+    expect(readExport(zip, 'export').text).toBe(chat);
+    expect(readExport(zip, 'EXPORT.ZIP').text).toBe(chat);
+  });
+  it('says so when the zip has no .txt', () => {
+    const zip = zipSync({ 'photo.jpg': new Uint8Array([1, 2, 3]), 'notes.TXT': utf8('upper case is not matched by Python either') });
+    expect(codeOf(() => readExport(zip, 'export.zip'))).toBe('zip-no-text');
+  });
+  it('says so when the zip is damaged or is not a zip at all', () => {
+    const zip = zipSync({ '_chat.txt': utf8(chat) });
+    expect(codeOf(() => readExport(zip.slice(0, 20), 'export.zip'))).toBe('zip-unreadable');
+    expect(codeOf(() => readExport(utf8('hello'), 'export.zip'))).toBe('zip-unreadable');
+  });
+  it('says so when the .txt inside is empty or binary', () => {
+    expect(codeOf(() => readExport(zipSync({ '_chat.txt': new Uint8Array(0) }), 'e.zip'))).toBe('empty');
+    expect(codeOf(() => readExport(zipSync({ '_chat.txt': new Uint8Array([0, 1, 2]) }), 'e.zip'))).toBe('not-text');
+  });
+  it('unpacks only the chosen entry', () => {
+    const big = new Uint8Array(200_000).fill(65);
+    const zip = zipSync({ 'video.mp4': big, '_chat.txt': utf8(chat) });
+    expect(readExport(zip, 'e.zip').text).toBe(chat);
+  });
+});

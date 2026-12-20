@@ -1,5 +1,6 @@
 // readExport: the bytes of the file the user picked in, the chat text out. Runs on the device;
 // nothing here can reach the network.
+import { unzipSync } from 'fflate';
 export type ExportErrorCode = 'empty' | 'not-text' | 'zip-no-text' | 'zip-unreadable';
 
 /** A problem with the picked file. `code` is stable so the app can show its own words. */
@@ -42,7 +43,34 @@ function textFrom(bytes: Uint8Array, entryName: string): ExportText {
   return { text: decodeUtf8(bytes), entryName };
 }
 
-/** Read a chat export: a .txt as UTF-8 text. */
+function isZip(bytes: Uint8Array, fileName: string): boolean {
+  if (fileName.toLowerCase().endsWith('.zip')) return true;
+  // "PK\x03\x04": a zip that was renamed, or picked from a place that hides the extension.
+  return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+}
+
+/** The first entry whose name ends in ".txt", in the order the zip lists them (Python:
+ *  `next(n for n in z.namelist() if n.endswith(".txt"))`). Only that entry is unpacked. */
+function firstTextEntry(bytes: Uint8Array, fileName: string): ExportText {
+  let chosen: string | undefined;
+  let files: Record<string, Uint8Array>;
+  try {
+    files = unzipSync(bytes, {
+      filter: (entry) => {
+        if (chosen !== undefined || !entry.name.endsWith('.txt')) return false;
+        chosen = entry.name;
+        return true;
+      },
+    });
+  } catch {
+    throw new ExportError('zip-unreadable', `${fileName} could not be opened as a zip.`);
+  }
+  if (chosen === undefined) throw new ExportError('zip-no-text', `${fileName} has no .txt file inside.`);
+  return textFrom(files[chosen] as Uint8Array, chosen);
+}
+
+/** Read a chat export: a .txt as UTF-8 text, or the first .txt inside a .zip. */
 export function readExport(bytes: Uint8Array, fileName: string): ExportText {
+  if (isZip(bytes, fileName)) return firstTextEntry(bytes, fileName);
   return textFrom(bytes, fileName);
 }
