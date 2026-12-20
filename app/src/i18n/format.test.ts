@@ -92,3 +92,23 @@ describe('duration formatting', () => {
     expect(ja.duration(600, units).value).toBe('10');
   });
 });
+
+describe('dates do not move with the time zone of the device', () => {
+  // Chat times are wall-clock times: a message sent on 10 January is on 10 January for
+  // every reader. Without `timeZone: 'UTC'` a phone west of Greenwich showed 9 January.
+  it.each(['America/Los_Angeles', 'Pacific/Kiritimati', 'Asia/Tokyo'])('formats the same day in %s', (zone) => {
+    const before = process.env.TZ;
+    process.env.TZ = zone;
+    try {
+      const f = formatters('en');
+      expect(f.date('2025-01-10T00:30:00')).toBe('10 Jan 2025');
+      expect(f.date('2025-01-10T23:30:00')).toBe('10 Jan 2025');
+      expect(f.month('2025-01')).toBe('January 2025');
+      expect(f.monthShort('2025-01')).toBe('Jan');
+      expect(formatters('ja').date('2025-01-10')).toBe('2025年1月10日');
+    } finally {
+      if (before === undefined) delete process.env.TZ;
+      else process.env.TZ = before;
+    }
+  });
+});
