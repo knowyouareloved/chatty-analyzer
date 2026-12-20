@@ -124,6 +124,43 @@ describe('safety flag patterns (Japanese, an addition to the reference)', () => 
   });
 });
 
+describe('Japanese safety flags: ordinary sentences found in review', () => {
+  // Each of these raised a flag before. They are everyday sentences a native reader would
+  // never connect with the topic, so the card lost its meaning on an ordinary chat.
+  it('does not flag family, partners and friends for "control"', () => {
+    for (const t of ['彼女と会ってきた', '長男と遊んだ', '次女と遊んでた', 'オンライン見せて', 'deadline見せて']) {
+      expect([t, jaFlags(t)]).toEqual([t, []]);
+    }
+    expect(jaFlags('他の男と会ってたでしょ')).toEqual(['control']);
+    expect(jaFlags('また女と遊んでたの？')).toEqual(['control']);
+    expect(jaFlags('ライン見せて')).toEqual(['control']);
+    expect(jaFlags('line見せてよ')).toEqual(['control']);
+  });
+  it('does not flag に対して written in hiragana, or katakana words containing リスカ, for "crisis"', () => {
+    for (const t of ['わたしにたいして冷たい', '推しにたいして失礼', 'かれしにたいする態度', 'ポリスカーが来た', 'アリスカフェ行こ']) {
+      expect([t, jaFlags(t)]).toEqual([t, []]);
+    }
+    expect(jaFlags('もうしにたい')).toEqual(['crisis']);
+    expect(jaFlags('しにたいし消えたい')).toEqual(['crisis']);
+    expect(jaFlags('リスカした')).toEqual(['crisis']);
+    expect(jaFlags('またリスカ…')).toEqual(['crisis']);
+  });
+  it('does not flag "did not want to fight / bother you" for "consent"', () => {
+    for (const t of ['喧嘩したくなかった', '邪魔したくなかった', '無理したくなかっただけ', '心配させたくなかった']) {
+      expect([t, jaFlags(t)]).toEqual([t, []]);
+    }
+    expect(jaFlags('本当はしたくなかった')).toEqual(['consent']);
+    expect(jaFlags('キスしたくなかった')).toEqual(['consent']);
+  });
+  it('does not flag hair ties and rubber bands for "sexual health"', () => {
+    for (const t of ['髪ゴムつけてる', '輪ゴムなしで止めた', 'ヘアゴムつけ忘れた']) {
+      expect([t, jaFlags(t)]).toEqual([t, []]);
+    }
+    expect(jaFlags('ゴムつけてって言ったよね')).toEqual(['sexual_health']);
+    expect(jaFlags('ちゃんとゴム付けて')).toEqual(['sexual_health']);
+  });
+});
+
 describe('findSafetyFlags covers English, Spanish and Japanese', () => {
   it('counts one flag across the three languages', () => {
     const line = parseChat('2025/04/04(金)\n20:00\tさくら\tもう死にたい\n20:01\tはると\tどうしたの\n20:02\tさくら\tme quiero morir\n20:03\tさくら\ti want to die\n').messages;
