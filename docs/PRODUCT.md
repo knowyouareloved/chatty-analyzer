@@ -96,9 +96,9 @@ pressing it with the box empty shows the error under the box and moves focus to 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
 | `first.headline` | See what your chat actually says. | Mira lo que tu chat dice de verdad. | そのトーク、数字で見てみよう。 |
-| `first.lead` | RUMU reads a WhatsApp or LINE chat you export and gives you an honest read of it, numbers first. No account. | RUMU lee un chat de WhatsApp o LINE que tú exportas y te lo cuenta con honestidad, con los números por delante. Sin cuenta. | WhatsAppやLINEのトーク履歴を読みこんで、やりとりを数字で正直に見せます。アカウント登録はいりません。 |
+| `first.lead` | RUMU reads a WhatsApp or LINE chat you export and gives you an honest read of it, numbers first. No account. | RUMU lee un chat de WhatsApp o LINE que tú exportas y te lo cuenta con honestidad, con los números por delante. Sin cuenta. | WhatsAppやLINEのトーク履歴を読み込んで、やりとりを数字で正直に見せます。アカウント登録はいりません。 |
 | `promise.title` | What stays on this device | Lo que se queda en este dispositivo | この端末から出ないもの |
-| `promise.read` | Your chat is read here, on this device. It is not uploaded. | Tu chat se lee aquí, en este dispositivo. No se sube a ningún sitio. | トークはこの端末の中で読みこみます。どこにもアップロードしません。 |
+| `promise.read` | Your chat is read here, on this device. It is not uploaded. | Tu chat se lee aquí, en este dispositivo. No se sube a ningún sitio. | トークはこの端末の中で読み込みます。どこにもアップロードしません。 |
 | `promise.none` | No account, no analytics, no ads. | Sin cuenta, sin analíticas, sin anuncios. | アカウントも、アクセス解析も、広告もありません。 |
 | `promise.other` | The other person never agreed to this. So their messages stay here too. | La otra persona no dio permiso para esto. Por eso sus mensajes también se quedan aquí. | 相手はこのことに同意していません。だから相手のメッセージも、ここから出しません。 |
 | `promise.delete` | You can delete everything at any time, in Settings. | Puedes borrarlo todo cuando quieras, en Ajustes. | 設定から、いつでもすべて削除できます。 |
@@ -117,17 +117,17 @@ The picker is the main action; paste is the second; the how-to is folded away (`
 | `import.title` | Add a chat | Añade un chat | トークを追加 |
 | `import.lead` | Export a chat from WhatsApp or LINE, then choose the file here. | Exporta un chat desde WhatsApp o LINE y elige aquí el archivo. | WhatsAppかLINEでトーク履歴を書き出して、そのファイルを選んでください。 |
 | `import.pick` | Choose a file | Elegir un archivo | ファイルを選ぶ |
-| `import.pick.meta` | .zip or .txt, from WhatsApp or LINE | .zip o .txt, de WhatsApp o LINE | .zip または .txt(WhatsApp・LINE) |
+| `import.pick.meta` | .zip or .txt, from WhatsApp or LINE | .zip o .txt, de WhatsApp o LINE | .zip または .txt（WhatsApp・LINE） |
 | `import.pick.drop` | or drop it here | o suéltalo aquí | ここにドロップしてもOK |
-| `import.private` | The file is read on this device. Nothing is uploaded. | El archivo se lee en este dispositivo. No se sube nada. | ファイルはこの端末の中で読みこみます。アップロードはしません。 |
+| `import.private` | The file is read on this device. Nothing is uploaded. | El archivo se lee en este dispositivo. No se sube nada. | ファイルはこの端末の中で読み込みます。アップロードはしません。 |
 | `import.paste.open` | Paste the text instead | Pegar el texto | テキストを貼りつける |
 | `import.paste.label` | Paste the exported chat | Pega el chat exportado | 書き出したトークを貼りつけ |
 | `import.paste.hint` | Paste the whole export, starting from the first line. | Pega la exportación completa, desde la primera línea. | 最初の行から、全文を貼りつけてください。 |
-| `import.paste.go` | Read this chat | Leer este chat | このトークを読みこむ |
+| `import.paste.go` | Read this chat | Leer este chat | このトークを読み込む |
 | `import.how.title` | How to export a chat | Cómo exportar un chat | トーク履歴の書き出し方 |
-| `import.how.wa.ios` | WhatsApp on iPhone: open the chat, tap the name, Export Chat, Without Media. | WhatsApp en iPhone: abre el chat, toca el nombre, Exportar chat, Sin archivos. | WhatsApp(iPhone):トークを開く → 名前をタップ → チャットをエクスポート → メディアなし |
-| `import.how.wa.android` | WhatsApp on Android: open the chat, ⋮, More, Export chat, Without media. | WhatsApp en Android: abre el chat, ⋮, Más, Exportar chat, Sin archivos. | WhatsApp(Android):トークを開く → ⋮ → その他 → チャットをエクスポート → メディアなし |
-| `import.how.line` | LINE: open the chat, ≡, Settings, Export chat history. | LINE: abre el chat, ≡, Ajustes, Exportar historial del chat. | LINE:トークを開く → ≡ → 設定 → トーク履歴を送信 |
+| `import.how.wa.ios` | WhatsApp on iPhone: open the chat, tap the name, Export Chat, Without Media. | WhatsApp en iPhone: abre el chat, toca el nombre, Exportar chat, Sin archivos. | WhatsApp（iPhone）：トークを開く → 名前をタップ → チャットをエクスポート → メディアなし |
+| `import.how.wa.android` | WhatsApp on Android: open the chat, ⋮, More, Export chat, Without media. | WhatsApp en Android: abre el chat, ⋮, Más, Exportar chat, Sin archivos. | WhatsApp（Android）：トークを開く → ⋮ → その他 → チャットをエクスポート → メディアなし |
+| `import.how.line` | LINE: open the chat, ≡, Settings, Export chat history. | LINE: abre el chat, ≡, Ajustes, Exportar historial del chat. | LINE：トークを開く → ≡ → 設定 → トーク履歴を送信 |
 | `import.how.save` | Save the file to your phone, then come back and choose it. | Guarda el archivo en tu teléfono, vuelve aquí y elígelo. | ファイルをスマホに保存してから、ここで選んでください。 |
 
 Errors (a `.banner--bad` above the picker; the picker stays usable):
@@ -142,7 +142,7 @@ Errors (a `.banner--bad` above the picker; the picker stays usable):
 | `err.group.title` | RUMU reads chats between two people. | RUMU lee chats entre dos personas. | RUMUは2人のトーク専用です。 |
 | `err.group.body` | This one has {n} people. Group chats are not supported. | En este hay {n} personas. No funciona con chats de grupo. | このトークには{n}人います。グループトークには対応していません。 |
 | `err.solo.body` | Only one person wrote in this chat, so there is nothing to compare. | En este chat solo escribió una persona, así que no hay nada que comparar. | このトークには1人分のメッセージしかないため、比べられません。 |
-| `err.read.title` | This file could not be read. | No se pudo leer este archivo. | ファイルを読みこめませんでした。 |
+| `err.read.title` | This file could not be read. | No se pudo leer este archivo. | ファイルを読み込めませんでした。 |
 | `err.read.body` | Nothing was uploaded or saved. Try again, or export the chat once more. | No se subió ni se guardó nada. Inténtalo de nuevo o vuelve a exportar el chat. | 何もアップロード・保存されていません。もう一度試すか、トーク履歴を書き出し直してください。 |
 | `err.save.title` | This chat could not be saved on your device. | No se pudo guardar este chat en tu dispositivo. | このトークを端末に保存できませんでした。 |
 | `err.save.body` | Free up some space, or delete a chat you no longer need. | Libera espacio o borra un chat que ya no necesites. | 空き容量を増やすか、不要なトークを削除してください。 |
@@ -156,7 +156,7 @@ every count. Cancel returns to import and keeps nothing.
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
-| `progress.title` | Reading your chat | Leyendo tu chat | トークを読みこんでいます |
+| `progress.title` | Reading your chat | Leyendo tu chat | トークを読み込んでいます |
 | `progress.step.open` | Opening the file | Abriendo el archivo | ファイルを開く |
 | `progress.step.read` | Reading the messages | Leyendo los mensajes | メッセージを読む |
 | `progress.step.count` | Counting | Haciendo las cuentas | 数える |
@@ -173,15 +173,15 @@ decide the date order (`dateOrderDecided === false`), the same screen asks that 
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
-| `me.title` | Which one is you? | ¿Cuál eres tú? | あなたはどちらですか? |
+| `me.title` | Which one is you? | ¿Cuál eres tú? | あなたはどちらですか？ |
 | `me.lead` | So RUMU gets “you” and “them” the right way round. | Para que RUMU sepa quién eres tú y quién es la otra persona. | 「あなた」と「相手」を正しく表示するために使います。 |
 | `me.count` | {n} messages | {n} mensajes | {n}件 |
 | `me.error` | Choose one to continue. | Elige una opción para continuar. | どちらかを選んでください。 |
 | `me.go` | See the numbers | Ver los números | 数字を見る |
-| `dates.title` | How are the dates written? | ¿Cómo están escritas las fechas? | 日付の並びはどちらですか? |
+| `dates.title` | How are the dates written? | ¿Cómo están escritas las fechas? | 日付の並びはどちらですか？ |
 | `dates.lead` | This file does not make it clear, and the numbers depend on it. | El archivo no lo deja claro, y los números dependen de ello. | このファイルからは判別できませんでした。集計結果に関わります。 |
-| `dates.dmy` | Day first (31/12) | Día primero (31/12) | 日/月(31/12) |
-| `dates.mdy` | Month first (12/31) | Mes primero (12/31) | 月/日(12/31) |
+| `dates.dmy` | Day first (31/12) | Día primero (31/12) | 日/月（31/12） |
+| `dates.mdy` | Month first (12/31) | Mes primero (12/31) | 月/日（12/31） |
 
 ### 6.5 Overview
 
@@ -200,13 +200,13 @@ messages per month → time of day → footnote.** Heading is the pair of names 
 | `stat.reply.you` | your typical reply time | lo que sueles tardar en responder | あなたのふだんの返信時間 |
 | `stat.reply.them` | their typical reply time | lo que suele tardar en responder | 相手のふだんの返信時間 |
 | `stat.starts` | conversations started | conversaciones iniciadas | 会話を始めた回数 |
-| `stat.record` | busiest day, {date} | día con más mensajes, {date} | いちばん多かった日({date}) |
+| `stat.record` | busiest day, {date} | día con más mensajes, {date} | いちばん多かった日（{date}） |
 | `chart.month.title` | Messages per month | Mensajes por mes | 月ごとのメッセージ数 |
-| `chart.month.caption` | Busiest month: {month}, {n} messages. | Mes con más mensajes: {month}, {n}. | いちばん多かった月:{month}({n}件) |
-| `chart.month.alt` | Bar chart of messages per month from {from} to {to}, you and {name}. The highest is {month} with {n}. | Gráfico de barras de mensajes por mes, de {from} a {to}, tú y {name}. El máximo es {month}, con {n}. | {from}から{to}までの月ごとのメッセージ数の棒グラフ(あなたと{name})。最多は{month}の{n}件。 |
+| `chart.month.caption` | Busiest month: {month}, {n} messages. | Mes con más mensajes: {month}, {n}. | いちばん多かった月：{month}（{n}件） |
+| `chart.month.alt` | Bar chart of messages per month from {from} to {to}, you and {name}. The highest is {month} with {n}. | Gráfico de barras de mensajes por mes, de {from} a {to}, tú y {name}. El máximo es {month}, con {n}. | {from}から{to}までの月ごとのメッセージ数の棒グラフ（あなたと{name}）。最多は{month}の{n}件。 |
 | `chart.hour.title` | Time of day | Hora del día | 時間帯 |
 | `chart.hour.caption` | Most messages around {hour}. | La mayoría de los mensajes, hacia las {hour}. | いちばん多いのは{hour}ごろ。 |
-| `chart.hour.alt` | Bar chart of messages by hour of the day, you and {name}. The highest is {hour}. | Gráfico de barras de mensajes por hora del día, tú y {name}. El máximo es a las {hour}. | 時間帯ごとのメッセージ数の棒グラフ(あなたと{name})。最多は{hour}。 |
+| `chart.hour.alt` | Bar chart of messages by hour of the day, you and {name}. The highest is {hour}. | Gráfico de barras de mensajes por hora del día, tú y {name}. El máximo es a las {hour}. | 時間帯ごとのメッセージ数の棒グラフ（あなたと{name}）。最多は{hour}。 |
 | `overview.footnote` | These are counts from the log, not a verdict. | Son recuentos del chat, no un veredicto. | これはトークの記録を数えたものです。良し悪しの判定ではありません。 |
 | `overview.empty.title` | Nothing to show yet. | Todavía no hay nada que mostrar. | まだ表示するものがありません。 |
 | `overview.empty.body` | Add a chat to see its numbers. | Añade un chat para ver sus números. | トークを追加すると、数字が見られます。 |
@@ -246,7 +246,7 @@ Purpose: every chat stored on this device, newest import first; tap one to open 
 | `chats.empty.title` | No chats yet. | Todavía no hay chats. | まだトークがありません。 |
 | `chats.empty.body` | Add one. It stays on this device. | Añade uno. Se queda en este dispositivo. | 追加したトークは、この端末にだけ保存されます。 |
 | `chats.delete` | Delete this chat | Borrar este chat | このトークを削除 |
-| `chats.delete.title` | Delete this chat? | ¿Borrar este chat? | このトークを削除しますか? |
+| `chats.delete.title` | Delete this chat? | ¿Borrar este chat? | このトークを削除しますか？ |
 | `chats.delete.body` | The chat and its numbers will be removed from this device. This cannot be undone. | El chat y sus números se eliminarán de este dispositivo. No se puede deshacer. | トークと集計結果がこの端末から消えます。元に戻せません。 |
 | `chats.delete.yes` | Delete chat | Borrar chat | 削除する |
 | `chats.delete.no` | Keep it | Conservarlo | 残しておく |
@@ -269,7 +269,7 @@ a `.dialog`; focus starts on the keep button; the destructive button is `.btn--d
 | `settings.stored.none` | No chats on this device | Ningún chat en este dispositivo | この端末にトークはありません |
 | `settings.delete` | Delete everything | Borrar todo | すべて削除 |
 | `settings.delete.meta` | Removes every chat and every number from this device. | Elimina todos los chats y todos los números de este dispositivo. | すべてのトークと集計結果を、この端末から消します。 |
-| `settings.delete.title` | Delete everything? | ¿Borrar todo? | すべて削除しますか? |
+| `settings.delete.title` | Delete everything? | ¿Borrar todo? | すべて削除しますか？ |
 | `settings.delete.body` | Every chat and every number RUMU worked out will be removed from this device. This cannot be undone. | Se eliminarán de este dispositivo todos los chats y todos los números que RUMU calculó. No se puede deshacer. | すべてのトークと集計結果がこの端末から消えます。元に戻せません。 |
 | `settings.delete.yes` | Delete everything | Borrar todo | すべて削除 |
 | `settings.delete.no` | Keep my chats | Conservar mis chats | 残しておく |
