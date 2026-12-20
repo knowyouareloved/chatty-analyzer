@@ -14,8 +14,9 @@ export function parseChat(text: string, opts: ParseOptions = {}): ParseResult {
   // Pasted text can start with a byte-order mark; readExport already drops it for files.
   const lines = splitLines(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
   const headers = lines.map(matchHeader);
-  // WhatsApp first: a file with WhatsApp message lines is never treated as LINE.
-  if (!headers.some((h) => h !== null) && looksLikeLine(lines)) {
+  let whatsAppLines = 0;
+  for (const h of headers) if (h !== null) whatsAppLines++;
+  if (looksLikeLine(lines, whatsAppLines)) {
     const line = parseLineLines(lines, opts.dateOrder);
     return {
       messages: line.messages,

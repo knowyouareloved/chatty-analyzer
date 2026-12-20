@@ -311,15 +311,31 @@ function rowOf(line: string): { hour: number; minute: number; sender: string | n
   return { ...time, sender: rest.slice(0, tab2), text: rest.slice(tab2 + 1) };
 }
 
-/** Is this text a LINE export? Yes when it opens with the "[LINE]" header line, or when it
- *  has a date line directly followed by a TAB-separated row (pasted text without the header). */
-export function looksLikeLine(lines: readonly string[]): boolean {
+/** How much a text looks like a LINE export: `header` when it opens with the "[LINE]" line,
+ *  and the number of TAB-separated rows that sit under a date line (pasted text without the
+ *  header still has those). */
+export function lineEvidence(lines: readonly string[]): { header: boolean; rows: number } {
+  let header = false;
+  let rows = 0;
+  let underDate = false;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] as string;
-    if (i < 5 && line.startsWith('[LINE]')) return true;
-    if (line.includes('\t') || line.trim() === '') continue;
-    const next = lines[i + 1];
-    if (next !== undefined && parseLineDate(line) !== null && rowOf(next) !== null) return true;
+    if (i < 5 && line.startsWith('[LINE]')) header = true;
+    if (line.includes('\t')) {
+      if (underDate && rowOf(line) !== null) rows++;
+    } else if (!underDate && parseLineDate(line) !== null) {
+      underDate = true;
+    }
   }
-  return false;
+  return { header, rows };
+}
+
+/** Is this text a LINE export, given how many WhatsApp message lines it has? The "[LINE]"
+ *  header settles it (unless no row follows and WhatsApp lines do). Without one, whichever format explains more lines wins, so a WhatsApp
+ *  chat that quotes a LINE row stays WhatsApp and a LINE chat that quotes a WhatsApp line
+ *  stays LINE. */
+export function looksLikeLine(lines: readonly string[], whatsAppLines = 0): boolean {
+  const { header, rows } = lineEvidence(lines);
+  if (header) return rows > 0 || whatsAppLines === 0;
+  return rows > whatsAppLines;
 }

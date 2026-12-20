@@ -210,6 +210,9 @@ describe('LINE: detection and parseChat', () => {
     expect(looksLikeLine(['', '[LINE] ゆいとのトーク履歴'])).toBe(true);
     expect(looksLikeLine(['2024/01/05(金)', '20:52\tゆい\tこんにちは'])).toBe(true);
     expect(looksLikeLine(['2024/01/05(金)', 'not a row'])).toBe(false);
+    expect(looksLikeLine(['20:52\tゆい\tno date line above'])).toBe(false);
+    expect(looksLikeLine(['2024/01/05(金)', '20:52\tゆい\tこんにちは'], 1)).toBe(false); // one WhatsApp line explains as much
+    expect(looksLikeLine(['2024/01/05(金)', '20:52\tゆい\tこんにちは', '20:53\tひろ\tやあ'], 1)).toBe(true);
     expect(looksLikeLine(['hello', 'world'])).toBe(false);
     expect(looksLikeLine([])).toBe(false);
   });
