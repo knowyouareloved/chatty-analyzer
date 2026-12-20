@@ -6,7 +6,7 @@
 // object here is filled in message order too ({"B": 3, "A": 2} when B wrote first that month).
 import { dayRhythm } from './calendar';
 import { Counter } from './counter';
-import { hasJapaneseScript, hasKana, JA_AFFECTION, JA_APOLOGY, JA_LEXICON, japaneseWords, normalizeJa } from './ja';
+import { hasJapaneseScript, hasKana, JA_AFFECTION, JA_APOLOGY, JA_LEXICON, japaneseWordsOfAll, normalizeJa } from './ja';
 import { lineCallSeconds } from './line';
 import type { Kind, Message } from './model';
 import { AFFECTION, ANY_PHRASE, APOLOGY, LEXICON } from './patterns';
@@ -132,7 +132,7 @@ export function computeStats(allMessages: readonly Message[], opts: StatsOptions
   let lineCallSec: PerPerson<number> | undefined;
   const ja: JapaneseStats = { affection: {}, sorry: {}, monthly: {}, lexicon: {}, top_words: { A: [], B: [] } };
   for (const [label] of JA_LEXICON) ja.lexicon[label] = {};
-  const jaWords = { A: new Counter(), B: new Counter() };
+  const jaTexts: Record<Who, string[]> = { A: [], B: [] };
   let jaSeen = false;
 
   let prev: Message | null = null;
@@ -186,7 +186,7 @@ export function computeStats(allMessages: readonly Message[], opts: StatsOptions
       for (const [label, re] of JA_LEXICON) {
         if (re.test(nj)) bump(ja.lexicon[label] as PerPerson<number>, k);
       }
-      for (const w of japaneseWords(m.text)) jaWords[k].add(w);
+      jaTexts[k].push(m.text);
     }
   }
 
@@ -249,7 +249,11 @@ export function computeStats(allMessages: readonly Message[], opts: StatsOptions
     for (const k of Object.keys(lineCallSec) as Who[]) stats.line_call_minutes[k] = pyRound((lineCallSec[k] as number) / 60, 1);
   }
   if (opts.japanese === true || (opts.japanese !== false && jaSeen)) {
-    ja.top_words = { A: jaWords.A.mostCommon(25), B: jaWords.B.mostCommon(25) };
+    for (const k of ['A', 'B'] as const) {
+      const words = new Counter();
+      for (const w of japaneseWordsOfAll(jaTexts[k])) words.add(w);
+      ja.top_words[k] = words.mostCommon(25);
+    }
     stats.ja = ja;
   }
   return stats;

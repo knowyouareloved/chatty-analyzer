@@ -95,3 +95,10 @@ export function japaneseWords(text: string, useSegmenter = true): string[] {
   }
   return words;
 }
+
+/** The countable words of many messages at once, in order. Same words as calling
+ *  japaneseWords on each message, but the segmenter is started once instead of once per
+ *  message, which is several times faster on a long chat (a line break always ends a word). */
+export function japaneseWordsOfAll(texts: readonly string[], useSegmenter = true): string[] {
+  return japaneseWords(texts.join('\n'), useSegmenter);
+}

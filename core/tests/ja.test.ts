@@ -184,3 +184,18 @@ describe('Japanese: the `ja` key of the stats', () => {
     expect(withJa.monthly['2025-03']?.affection).toEqual({ B: 1 }); // the English phrase, counted by the reference pattern
   });
 });
+
+import { japaneseWordsOfAll } from '../src/ja';
+
+describe('Japanese: segmenting a whole chat at once', () => {
+  it('gives the same words in the same order as message by message', () => {
+    const texts = parseChat(readFileSync(new URL('./fixtures/line-ja.txt', import.meta.url), 'utf8')).messages.map((m) => m.text);
+    expect(japaneseWordsOfAll(texts)).toEqual(texts.flatMap((t) => japaneseWords(t)));
+    expect(japaneseWordsOfAll(texts, false)).toEqual(texts.flatMap((t) => japaneseWords(t, false)));
+    expect(japaneseWordsOfAll([])).toEqual([]);
+  });
+  it('never joins a word across two messages', () => {
+    expect(japaneseWordsOfAll(['東京', 'タワー'])).toEqual(['東京', 'タワー']);
+    expect(japaneseWordsOfAll(['映', '画'])).toEqual([]);
+  });
+});
