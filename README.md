@@ -1,84 +1,88 @@
-# RUMU
+# 💬 Chatty Analyzer
 
-**A private texting coach that knows your actual chat.** Export a WhatsApp or LINE conversation, open it in RUMU, and get an honest read of it, numbers first. The chat is read on your own device and is never uploaded.
+**Turn a WhatsApp chat export into an honest, data-backed relationship report.** It's funny where it can be, blunt where it has to be, and it runs entirely on your machine.
 
-<p>
-  <img src="docs/screens/first-run.png" alt="RUMU's first screen: what stays on this device, and the age confirmation" width="260">
-  <img src="docs/screens/overview.png" alt="The overview of the sample chat: a safety card first, then 11,739 messages split 41% and 59%" width="260">
-  <img src="docs/screens/overview-dark.png" alt="The same overview in dark mode" width="260">
-</p>
+![Sample report header](docs/hero.png)
 
-RUMU stands for "rizz up, money up". It started as [Chatty Analyzer](reference/README.md), a Python command-line tool, and is being rebuilt as an app in five sections. **This is section 1: the foundation.** The reply helper and the written report come next (see [Roadmap](#roadmap)).
+Paid "AI reads your texts" apps send your most private conversations to someone else's server and hand back a vibe. Chatty Analyzer does it differently:
 
-## What works today
+- **Local-first.** Parsing, stats and charts run on your laptop. The chat never leaves unless you choose to send excerpts to an LLM.
+- **Numbers before opinions.** Every claim in the report has to come from a computed stat or a real quote.
+- **Safety by design.** Anything about consent, sexual health, gambling, control or crisis gets surfaced first and goes into a no-jokes "say it plainly" section.
+- **Bilingual.** Phrase counts and safety flags work in English and Spanish (including Mexican and Spain Spanish slang and stretched spellings like "te amooo"), and quotes can carry inline translations.
 
-- **Import** a WhatsApp export (iOS or Android, `.txt` or `.zip`) or a LINE export, by file, drag and drop, or paste. A sample chat is built in.
-- **Overview**: share of voice, days active, longest streak and silence, typical reply time for each person, who starts conversations, busiest day, late-night share, and two charts (per month, per hour), each with a table alternative.
-- **Safety first**: if the chat mentions consent, control, self-harm, gambling or drugs, a plain card appears above every number. It never jokes and never quotes messages.
-- **English, Spanish and Japanese**, in the interface and in what the analysis recognises.
-- **Installable and offline**: add it to a phone's home screen; it works with no connection.
-- **Delete everything** in one step. Storage is then empty.
+[**→ Open the sample report**](examples/sample_report.html) (built from a fully fictional chat between "Maya" and "Leo")
 
-## What is not here yet
-
-- No reply suggestions and no written report. Those need a language model and arrive in sections 2 and 3.
-- No App Store build. The iOS wrap is section 5.
-- **The LINE parser has not been checked against a real export.** It is written from published descriptions of the format and tested on synthetic files.
-- A WhatsApp export from a phone set to Japanese (year-first dates) is not read yet; LINE in Japanese is.
-- Needs Safari 16.4 or later (or any current Chrome, Edge or Firefox).
-
-## Privacy, concretely
-
-Section 1 makes no network request that carries chat content, and there is no server to send it to. This is tested rather than promised: the browser test fails if the app makes any request to another origin, or any request that is not a plain `GET` for its own files, while a chat is imported, analysed, reloaded and deleted. The page also carries a content security policy that lets the browser refuse any request to another origin. The chat lives in the browser's IndexedDB on your device and nowhere else.
-
-When model-written features arrive, they will send only selected excerpts, only after an explicit choice, and the app will say exactly what is sent.
-
-## How it is built
+## How it works
 
 ```
-core/        @rumu/core  TypeScript, no DOM. Parsing, statistics, safety flags, excerpts.
-app/         @rumu/app   React 18 + Vite. Screens, storage, worker, service worker.
-design/      Tokens, base styles, brand marks, icons, mockups.
-docs/        PRODUCT.md (every word the app says, in three languages),
-             DESIGN-SYSTEM.md, ARCHITECTURE.md.
-reference/   The original Python tool, frozen. The core must give the same numbers.
+chat.txt / .zip ──► parse ──► stats.json ──────────────┐
+                        └──► excerpts.md ──► LLM ──► narrative.json ──► render ──► report.html
+                                (pivots, safety flags,     (Juno persona,
+                                 long messages, recent)     prompts/narrator.md)
 ```
 
-The part worth reading first is how the port is verified. The Python tool generates golden files for 18 chats; the TypeScript core must reproduce its statistics and excerpts **byte for byte**, and CI regenerates the files with Python to make sure nobody edited them by hand. Getting there meant reproducing Python's rounding, string length, sort order and regular-expression behaviour where JavaScript differs. Every known difference is a named test. Details: [core/README.md](core/README.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+1. **Parse.** Handles iOS (`[dd/mm/yyyy, hh:mm:ss] Name: …`) and Android (`dd/mm/yy, h:mm PM - Name: …`) exports, multi-line messages, media, calls and deleted messages.
+2. **Measure.** Share of voice, who starts conversations (first message after 4h of silence), message length over time, "I love you" frequency in several languages, hour-of-day rhythm, streaks, silences, and a per-person phrase ledger.
+3. **Select.** A 100k-message chat doesn't fit in a context window, so `excerpts.py` picks what a human analyst would read: safety-flagged moments, the months with the biggest swings, the longest messages, and the most recent 300 messages.
+4. **Write.** An LLM reads `stats.json` and `excerpts.md` under the narrator prompt and returns structured JSON, never raw HTML.
+5. **Render.** Jinja2 builds one self-contained HTML file with interactive SVG charts (calendar heatmap, monthly volume, initiation share, message length, affection, hourly rhythm), light/dark mode, and mobile layout. All LLM text is HTML-escaped.
 
-The app uses no UI kit, chart library, state library or router: the charts are hand-drawn SVG, the router is one small file, and the service worker is hand-written so that what it caches is easy to audit.
+![Charts](docs/charts.png)
 
-## Run it
-
-Needs Node 22 or later.
+## Quick start
 
 ```bash
-npm install
-npm run dev -w app        # the app at http://localhost:5173
-npm test                  # core and app unit tests
-npm run typecheck
-npm run build
-node app/tests/smoke.mjs  # the built app in Chromium, Firefox and WebKit (needs Playwright)
+pip install -e ".[dev]"
+
+# 1. Analyze (WhatsApp → chat → ⋮ → More → Export chat → Without media)
+chatty-analyzer analyze "WhatsApp Chat - Sam.zip" --me "Your Name" --out out/
+
+# 2. Give out/prompt.md + out/stats.json + out/excerpts.md to Claude (or any LLM)
+#    and save its JSON answer as out/narrative.json
+
+# 3. Render
+chatty-analyzer render out/stats.json out/narrative.json -o out/report.html
 ```
 
-To check the core against Python (CI uses Python 3.13):
+Try it with the bundled fiction:
 
 ```bash
-python3 reference/tools/make_golden.py && git diff --exit-code core/tests/golden
+chatty-analyzer analyze examples/sample_chat.txt --me "Leo Brandt" --out out/
+chatty-analyzer render out/stats.json examples/sample_narrative.json -o out/report.html
 ```
+
+### As a Claude skill
+
+`skills/chatty-analyzer/SKILL.md` packages the whole workflow so Claude can run it end to end: parse, compute, read the excerpts, write the narrative in Juno's voice, render, and check its own claims against the data.
+
+## Project layout
+
+| Path | What it does |
+|---|---|
+| `chatty_analyzer/parse.py` | WhatsApp iOS/Android parser, message classification |
+| `chatty_analyzer/stats.py` | All metrics, the phrase ledger, safety-flag patterns |
+| `chatty_analyzer/excerpts.py` | Pivot detection and excerpt selection for the LLM |
+| `chatty_analyzer/render.py` | Jinja2 renderer with a tiny, escaped markdown filter |
+| `chatty_analyzer/templates/` | Report template, CSS and chart JS (no chart libraries) |
+| `prompts/narrator.md` | The Juno persona, safety rules and output JSON schema |
+| `examples/` | Fictional sample chat, its generator, a narrative and a rendered report |
+| `tests/` | Parser formats, stats, excerpt flags, HTML escaping, CLI end-to-end |
+
+## Ethics
+
+- Only analyze conversations **you're part of**, and remember the other person never agreed to be analyzed. Keep reports private.
+- `.gitignore` blocks `*.txt`, `*.zip` and `*.html` (except the fictional examples) so a real chat can't be committed by accident.
+- The report is a mirror, not a diagnosis. If something in it is about safety, talk to someone you trust or a professional.
 
 ## Roadmap
 
-1. **Foundation** (this): the core, the app shell, import, overview, safety, offline.
-2. **The report in the app**, with a model-written narrative checked against the numbers.
-3. **The reply helper**: paste what they sent, get three replies in your own voice.
-4. **Product**: more chat sources, onboarding, history.
-5. **Shipping**: the iOS app.
+- [x] Spanish phrase ledger and safety flags, translated quote bubbles, love-vs-fight comparison chart
+- [ ] iMessage (`chat.db`) and Telegram JSON importers
+- [ ] Group-chat roles (the planner, the ghost, the hype person)
+- [ ] Reply-latency distributions per person
+- [ ] One-command mode that calls the Anthropic API directly
 
-## Notes
+## License
 
-- All chats in this repository are synthetic. Maya Ortiz and Leo Brandt do not exist.
-- RUMU is for adults (17+). It matches words; it does not judge people, and it is not a substitute for professional help.
-- Built by Hiroyuki Sen with Claude as a pair programmer; commits carry the co-author trailer.
-
-MIT licence.
+MIT
