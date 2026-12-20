@@ -5,3 +5,4 @@ export { readExport, ExportError, type ExportErrorCode, type ExportText } from '
 export { participants, NotTwoPeopleError, type Participant } from './people';
 export { computeStats, INIT_GAP_H, type Stats, type StatsOptions, type MonthStats, type Who, type PerPerson } from './stats';
 export { findSafetyFlags, SAFETY_FLAG_NAMES, type SafetyFlag } from './safety';
+export { buildExcerpts, pivots, type ExcerptOptions, type Pivot } from './excerpts';

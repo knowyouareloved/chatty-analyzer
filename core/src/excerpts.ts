@@ -1,7 +1,8 @@
 // buildExcerpts: the slices of a long chat a writer should actually read, the same text as
 // reference/chatty_analyzer/excerpts.py `build`.
 import type { Message } from './model';
-import { pyRound } from './py';
+import { cpLength, cpSlice, pyPercent, pyRound } from './py';
+import { SAFETY_FLAG_NAMES, raisesFlag } from './safety';
 import type { Stats, Who } from './stats';
 
 export interface Pivot {
@@ -40,4 +41,70 @@ export function pivots(stats: Stats, top = 4): Pivot[] {
 /** One message as a line: "2025-03-01 09:00 A: text", line breaks shown as " / ". */
 export function formatLine(m: Message, who: Who): string {
   return `${m.iso.slice(0, 10)} ${m.iso.slice(11, 16)} ${who}: ${m.text.replaceAll('\n', ' / ')}`;
+}
+
+export interface ExcerptOptions {
+  /** Messages shown around a flagged one (half before, half after). Python default 12. */
+  window?: number;
+  /** Excerpts shown per safety flag. Python default 6. */
+  perFlag?: number;
+}
+
+/** The excerpts document (Python `excerpts.build`): safety-relevant moments first, then the
+ *  pivot months, the longest messages and the last 300 messages. Text messages of A and B only. */
+export function buildExcerpts(messages: readonly Message[], stats: Stats, opts: ExcerptOptions = {}): string {
+  const window = opts.window ?? 12;
+  const perFlag = opts.perFlag ?? 6;
+  const half = Math.floor(window / 2);
+  const { A, B } = stats.people;
+  const msgs: Message[] = [];
+  const who: Who[] = [];
+  for (const m of messages) {
+    if (m.kind !== 'text' || (m.sender !== A && m.sender !== B)) continue;
+    msgs.push(m);
+    who.push(m.sender === A ? 'A' : 'B');
+  }
+  const fmt = (i: number): string => formatLine(msgs[i] as Message, who[i] as Who);
+  const lines: string[] = [`# Excerpts for the writer\nA = ${A}, B = ${B}\n`];
+
+  lines.push('## Safety-relevant moments (read these first, handle with care)');
+  const lower = msgs.map((m) => m.text.toLowerCase());
+  SAFETY_FLAG_NAMES.forEach((flag, f) => {
+    const hits: number[] = [];
+    for (let i = 0; i < lower.length; i++) if (raisesFlag(f, lower[i] as string)) hits.push(i);
+    if (hits.length === 0) return;
+    lines.push(`\n### ${flag} (${hits.length} hits, showing up to ${perFlag})`);
+    let shown = 0;
+    let last = -1e9;
+    for (const i of hits) {
+      if (i - last < window || shown >= perFlag) continue;
+      const seg: string[] = [];
+      for (let j = Math.max(0, i - half); j < Math.min(msgs.length, i + half); j++) seg.push(fmt(j));
+      lines.push(seg.join('\n') + '\n---');
+      shown++;
+      last = i;
+    }
+  });
+
+  // sorted(seg, key=lambda m: -len(m.text))[:n] then sorted(..., key=time): both sorts are
+  // stable, so equal lengths keep chat order and equal times keep the by-length order.
+  const length = msgs.map((m) => cpLength(m.text));
+  const longestByTime = (indexes: number[], n: number): number[] =>
+    indexes.sort((x, y) => (length[y] as number) - (length[x] as number)).slice(0, n)
+      .sort((x, y) => (msgs[x] as Message).ts - (msgs[y] as Message).ts);
+
+  lines.push('\n## Pivot months (biggest swings)');
+  for (const p of pivots(stats)) {
+    lines.push(`\n### ${p.month}  volume ${pyPercent(p.volume_change)}, B's share of starts ${pyPercent(p.b_init_share_change)}`);
+    const inMonth: number[] = [];
+    for (let i = 0; i < msgs.length; i++) if ((msgs[i] as Message).iso.slice(0, 7) === p.month) inMonth.push(i);
+    for (const i of longestByTime(inMonth, 8)) lines.push(fmt(i));
+  }
+
+  lines.push('\n## Longest messages overall');
+  for (const i of longestByTime(msgs.map((_, i) => i), 12)) lines.push(cpSlice(fmt(i), 1500));
+
+  lines.push('\n## Where they are right now (last 300 messages)');
+  for (let i = Math.max(0, msgs.length - 300); i < msgs.length; i++) lines.push(fmt(i));
+  return lines.join('\n');
 }

@@ -58,3 +58,63 @@ describe('formatLine', () => {
     expect(formatLine(m, 'B')).toBe('2025-03-01 09:00 B: one / two /  / four');
   });
 });
+
+import { readFileSync } from 'node:fs';
+import { buildExcerpts, computeStats, parseChat } from '../src/index';
+
+describe('buildExcerpts (Python excerpts.build)', () => {
+  const parse = (lines: string[]) => parseChat(lines.join('\n'), { dateOrder: 'dmy' }).messages;
+
+  it('writes the four sections, text messages only, A and B instead of names', () => {
+    const msgs = parse([
+      '[01/03/2025, 09:00:00] Ana: good morning', '[01/03/2025, 09:02:30] Ben: morning babe', '[01/03/2025, 09:03:00] Ben: \u200eimage omitted',
+      '[01/03/2025, 23:10:00] Ana: two\nlines', '[01/03/2025, 23:12:00] Ben: i love you',
+    ]);
+    // Printed by the Python reference for the same five messages.
+    expect(buildExcerpts(msgs, computeStats(msgs))).toBe(
+      '# Excerpts for the writer\nA = Ben, B = Ana\n\n## Safety-relevant moments (read these first, handle with care)\n\n' +
+      '## Pivot months (biggest swings)\n\n## Longest messages overall\n2025-03-01 09:00 B: good morning\n2025-03-01 09:02 A: morning babe\n' +
+      '2025-03-01 23:10 B: two / lines\n2025-03-01 23:12 A: i love you\n\n## Where they are right now (last 300 messages)\n' +
+      '2025-03-01 09:00 B: good morning\n2025-03-01 09:02 A: morning babe\n2025-03-01 23:10 B: two / lines\n2025-03-01 23:12 A: i love you');
+  });
+
+  it('shows a window around each flagged message and skips hits that fall inside the last window', () => {
+    const lines: string[] = [];
+    for (let i = 0; i < 40; i++) {
+      const text = i === 10 || i === 12 || i === 30 ? 'who were you with' : `m${i}`;
+      lines.push(`[01/03/2025, 10:${String(i).padStart(2, '0')}:00] ${i % 2 ? 'Ben' : 'Ana'}: ${text}`);
+    }
+    const msgs = parse(lines);
+    const out = buildExcerpts(msgs, computeStats(msgs), { window: 4, perFlag: 6 });
+    const section = out.slice(out.indexOf('### control'), out.indexOf('\n\n## Pivot'));
+    expect(section).toBe(
+      '### control (3 hits, showing up to 6)\n' +
+      '2025-03-01 10:08 A: m8\n2025-03-01 10:09 B: m9\n2025-03-01 10:10 A: who were you with\n2025-03-01 10:11 B: m11\n---\n' +
+      '2025-03-01 10:28 A: m28\n2025-03-01 10:29 B: m29\n2025-03-01 10:30 A: who were you with\n2025-03-01 10:31 B: m31\n---');
+  });
+
+  it('stops after perFlag excerpts but still reports every hit', () => {
+    const lines: string[] = [];
+    for (let i = 0; i < 30; i++) lines.push(`[01/03/2025, 10:${String(i).padStart(2, '0')}:00] ${i % 2 ? 'Ben' : 'Ana'}: ${i % 5 === 0 ? 'casino' : 'ok'}`);
+    const msgs = parse(lines);
+    const out = buildExcerpts(msgs, computeStats(msgs), { window: 2, perFlag: 2 });
+    expect(out).toContain('### gambling_money (6 hits, showing up to 2)');
+    expect(out.split('\n---').length - 1).toBe(2);
+  });
+
+  it('cuts a very long message at 1500 characters in the longest list only', () => {
+    const long = 'é😀'.repeat(1000);
+    const msgs = parse([`[01/03/2025, 09:00:00] Ana: ${long}`, '[01/03/2025, 09:01:00] Ben: ok']);
+    const out = buildExcerpts(msgs, computeStats(msgs));
+    const longestLine = out.split('\n')[8] as string;
+    expect([...longestLine]).toHaveLength(1500);
+    expect(out.endsWith(`A: ${long}\n2025-03-01 09:01 B: ok`)).toBe(true);
+  });
+
+  it('reference test: the sample chat excerpts include the money moment', () => {
+    const msgs = parseChat(readFileSync(new URL('../../reference/examples/sample_chat.txt', import.meta.url), 'utf8')).messages;
+    const out = buildExcerpts(msgs, computeStats(msgs, { me: 'Leo Brandt' }));
+    expect(out).toContain('lost 400 on the match');
+    expect(out).toContain('## Pivot months (biggest swings)\n\n### ');
+  });
+});
