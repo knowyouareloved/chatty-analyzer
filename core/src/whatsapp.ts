@@ -6,8 +6,8 @@
 //   iOS:     [09/11/2024, 20:52:13] Name: text
 //   Android: 09/11/2024, 20:52 - Name: text      (also 9/11/24, 8:52 PM - Name: text)
 
-import type { Kind } from './model';
-import { pyInt } from './py';
+import type { Kind, Message } from './model';
+import { pyInt, pyStrip } from './py';
 import { wallTime, type WallTime } from './time';
 
 /** Python's `\s` for text: str.isspace(). (JavaScript's `\s` differs on U+001C..1F, U+0085, U+FEFF.) */
@@ -95,4 +95,53 @@ export function headerTime(h: Header, dayFirst: boolean): WallTime | null {
   let hour = pyInt(h.hour);
   if (h.ampm !== undefined) hour = (hour % 12) + (h.ampm.toLowerCase() === 'pm' ? 12 : 0);
   return wallTime(year, month, day, hour, pyInt(h.minute), h.second === undefined ? 0 : pyInt(h.second));
+}
+
+export interface WhatsAppParse {
+  /** Every kind except 'system', in file order. */
+  messages: Message[];
+  source: 'whatsapp-ios' | 'whatsapp-android';
+  /** Lines that ended up in no message: text before the first message and impossible dates. */
+  linesUnparsed: number;
+}
+
+/** Python `parse()`: a line that starts a message opens one, any other line continues the
+ *  message before it, a line with an impossible date is dropped, system messages are removed. */
+export function parseWhatsAppLines(lines: readonly string[], dayFirst: boolean, headers?: readonly (Header | null)[]): WhatsAppParse {
+  const times: WallTime[] = [];
+  const senders: string[] = [];
+  const texts: string[][] = [];
+  let unparsed = 0;
+  let ios = 0;
+  let android = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] as string;
+    const h = headers ? (headers[i] as Header | null) : matchHeader(line);
+    if (h === null) {
+      const open = texts[texts.length - 1];
+      if (open) open.push(line);
+      else unparsed++;
+      continue;
+    }
+    const t = headerTime(h, dayFirst);
+    if (t === null) {
+      unparsed++;
+      continue;
+    }
+    if (h.source === 'whatsapp-ios') ios++;
+    else android++;
+    times.push(t);
+    senders.push(pyStrip(h.sender));
+    texts.push([h.text]);
+  }
+  const messages: Message[] = [];
+  for (let i = 0; i < times.length; i++) {
+    const parts = texts[i] as string[];
+    const text = parts.length === 1 ? (parts[0] as string) : parts.join('\n');
+    const kind = classify(text);
+    if (kind === 'system') continue;
+    const t = times[i] as WallTime;
+    messages.push({ ts: t.ts, iso: t.iso, sender: senders[i] as string, text, kind });
+  }
+  return { messages, source: android > ios ? 'whatsapp-android' : 'whatsapp-ios', linesUnparsed: unparsed };
 }
