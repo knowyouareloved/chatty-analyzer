@@ -176,3 +176,42 @@
 /* @dark-end */
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
+
+/* ---------------------------------------------------------------- 4. Type
+   System fonts only: nothing is downloaded, so nothing leaves the device and Japanese
+   renders with the font the phone already ships (Hiragino Sans, Noto Sans CJK JP, Yu Gothic). */
+:root {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP",
+    "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  /* Japanese first, so kana and kanji never fall back to a Chinese glyph set */
+  --font-ja: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP",
+    "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, -apple-system, sans-serif;
+  /* dates, counters and file names: the "frame counter" voice */
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "Noto Sans Mono",
+    monospace;
+
+  /* size / line height, in rem so the user's text-size setting is respected */
+  --text-xs: 0.75rem;    --leading-xs: 1rem;       /* 12 / 16  captions, axis labels */
+  --text-sm: 0.875rem;   --leading-sm: 1.25rem;    /* 14 / 20  secondary text, meta */
+  --text-md: 1rem;       --leading-md: 1.5rem;     /* 16 / 24  body (never smaller for body) */
+  --text-lg: 1.125rem;   --leading-lg: 1.625rem;   /* 18 / 26  lead paragraph, row titles */
+  --text-xl: 1.375rem;   --leading-xl: 1.75rem;    /* 22 / 28  card and section headings */
+  --text-2xl: 1.75rem;   --leading-2xl: 2.125rem;  /* 28 / 34  screen headings */
+  --text-3xl: 2.25rem;   --leading-3xl: 2.5rem;    /* 36 / 40  first-run headline */
+  --text-stat: 2.5rem;   --leading-stat: 2.75rem;  /* 40 / 44  the big number in a stat tile */
+
+  /* Japanese needs more air between lines; :lang(ja) switches these in base.css */
+  --leading-ja-body: 1.8;
+  --leading-ja-heading: 1.4;
+
+  /* two weights carry everything; 700 only for the big numbers.
+     (500 is avoided: several Japanese system fonts have no medium and fake nothing.) */
+  --weight-regular: 400;
+  --weight-strong: 600;
+  --weight-heavy: 700;
+
+  --tracking-tight: -0.02em;  /* Latin headings and big numbers */
+  --tracking-label: 0.06em;   /* small uppercase Latin labels */
+  --measure: 34rem;           /* longest comfortable line of body text */
+}
