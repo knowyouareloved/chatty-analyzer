@@ -723,3 +723,80 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
   accent-color: var(--accent);
 }
 :lang(ja) .check input { margin-top: 0.2rem; }
+
+/* ================================================================ 11. Bottom navigation
+   <nav class="nav" aria-label="…"><a class="nav__item" aria-current="page" href="…">
+     <svg …/><span>Overview</span></a> …</nav>
+   Fixed to the bottom on a phone, above the home indicator. The current item gets a short
+   pen stroke over it, plus colour and weight (three signals, not colour alone).
+   From 60rem it becomes a rail on the left; give .app the class .app--with-nav either way. */
+.nav {
+  position: fixed;
+  z-index: var(--z-nav);
+  inset-inline: 0;
+  bottom: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding-bottom: var(--safe-bottom);
+  padding-inline: max(var(--space-2), var(--safe-left)) max(var(--space-2), var(--safe-right));
+  background: var(--surface);
+  border-top: var(--stroke) solid var(--line);
+}
+.nav__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-height: var(--nav-height);
+  padding: var(--space-2) var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+:lang(ja) .nav__item { line-height: var(--leading-xs); }
+.nav__item svg { width: 1.5rem; height: 1.5rem; }
+.nav__item:hover { color: var(--text); }
+.nav__item:focus-visible { outline-offset: calc(var(--focus-width) * -2); border-radius: var(--radius-sm); }
+.nav__item[aria-current="page"] { color: var(--accent-text); }
+.nav__item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 1.5rem;
+  height: var(--stroke-pen);
+  margin-left: -0.75rem;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+}
+@media (min-width: 60rem) {
+  .app--with-nav {
+    padding-bottom: 0;
+    padding-inline-start: calc(5.5rem + var(--safe-left));
+  }
+  .nav {
+    inset-inline: 0 auto;
+    top: 0;
+    width: calc(5.5rem + var(--safe-left));
+    grid-auto-flow: row;
+    grid-auto-rows: min-content;
+    align-content: start;
+    gap: var(--space-2);
+    padding: calc(var(--space-16) + var(--safe-top)) var(--space-2) var(--space-4);
+    border-top: 0;
+    border-inline-end: var(--stroke) solid var(--line);
+  }
+  .nav__item[aria-current="page"]::before {
+    top: 50%;
+    left: calc(var(--space-2) * -1);
+    width: var(--stroke-pen);
+    height: 1.5rem;
+    margin: -0.75rem 0 0;
+  }
+}
