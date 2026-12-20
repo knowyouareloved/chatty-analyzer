@@ -2,3 +2,4 @@
 export type { Kind, Message, ChatSource, DateOrder, ParseResult } from './model';
 export { parseChat, type ParseOptions } from './parse';
 export { readExport, ExportError, type ExportErrorCode, type ExportText } from './read';
+export { participants, NotTwoPeopleError, type Participant } from './people';
