@@ -84,3 +84,42 @@ describe('findSafetyFlags', () => {
     for (const f of flags) expect(f.firstIso <= f.lastIso && f.count > 0).toBe(true);
   });
 });
+
+import { normalizeJa } from '../src/ja';
+import { SAFETY_FLAGS_JA } from '../src/safety';
+
+const jaFlags = (text: string): string[] => SAFETY_FLAGS_JA.filter(([, re]) => re.test(normalizeJa(text))).map(([f]) => f);
+
+describe('safety flag patterns (Japanese, an addition to the reference)', () => {
+  it('covers the same six flags in the same order', () => {
+    expect(SAFETY_FLAGS_JA.map(([f]) => f)).toEqual(SAFETY_FLAG_NAMES);
+  });
+  it('flags consent, sexual health and money', () => {
+    expect(jaFlags('嫌だって言ったのに')).toEqual(['consent']);
+    expect(jaFlags('あのとき本当はしたくなかった')).toEqual(['consent']);
+    expect(jaFlags('無理やりだったよね')).toEqual(['consent']);
+    expect(jaFlags('生理が来ない…妊娠したかも')).toEqual(['sexual_health']);
+    expect(jaFlags('アフターピルもらってきた')).toEqual(['sexual_health']);
+    expect(jaFlags('ピル飲んでる？')).toEqual(['sexual_health']);
+    expect(jaFlags('またパチンコで3万負けた')).toEqual(['gambling_money']);
+    expect(jaFlags('お金貸してくれない？')).toEqual(['gambling_money']);
+    expect(jaFlags('借金のこと黙っててごめん')).toEqual(['gambling_money']);
+  });
+  it('flags substances, control and crisis', () => {
+    expect(jaFlags('昨日飲みすぎて記憶ない')).toEqual(['substances']);
+    expect(jaFlags('二日酔いで死にそう')).toEqual(['substances']);
+    expect(jaFlags('昨日誰といたの？')).toEqual(['control']);
+    expect(jaFlags('スマホ見せてよ')).toEqual(['control']);
+    expect(jaFlags('その人ブロックして')).toEqual(['control']);
+    expect(jaFlags('束縛きついって言われた')).toEqual(['control']);
+    expect(jaFlags('もう死にたい')).toEqual(['crisis']);
+    expect(jaFlags('消えたい')).toEqual(['crisis']);
+    expect(jaFlags('ﾘｽｶしちゃった')).toEqual(['crisis']);
+  });
+  it('does not flag everyday messages that share characters', () => {
+    for (const t of ['スピルバーグの映画みた', 'アピールがすごい', 'サンプルもらった', 'おはよう', '映画たのしみ', '写真見せて', '位置情報', 'オカジノさん',
+      '今日は飲み会', '記憶力いいね', '死ぬほど笑った', '誰と行くの？', 'お金ないわ']) {
+      expect([t, jaFlags(t)]).toEqual([t, []]);
+    }
+  });
+});
