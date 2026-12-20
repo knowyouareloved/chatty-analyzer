@@ -90,3 +90,16 @@ describe('readExport: .zip', () => {
     expect(readExport(zip, 'e.zip').text).toBe(chat);
   });
 });
+
+describe('divergence: a zip made on a Mac lists a hidden "._chat.txt" twin', () => {
+  const chat = '[09/11/2024, 20:52:13] Ana: hi\n[09/11/2024, 20:53:01] Ben: hey\n';
+  const zip = zipSync({ '__MACOSX/._chat.txt': new Uint8Array([0, 5, 22, 7, 0, 2, 0, 0]), 'chat.txt': utf8(chat) });
+
+  it('Python takes the first name ending in .txt, which here is the binary twin', () => {
+    const firstTxt = Object.keys({ '__MACOSX/._chat.txt': 0, 'chat.txt': 0 }).find((n) => n.endsWith('.txt'));
+    expect(firstTxt).toBe('__MACOSX/._chat.txt');
+  });
+  it('RUMU skips the twin and reads the chat', () => {
+    expect(readExport(zip, 'chat.zip')).toEqual({ text: chat, entryName: 'chat.txt' });
+  });
+});

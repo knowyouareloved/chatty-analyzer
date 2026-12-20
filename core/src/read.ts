@@ -49,6 +49,12 @@ function isZip(bytes: Uint8Array, fileName: string): boolean {
   return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
 }
 
+/** macOS adds a hidden "__MACOSX/._name" twin for each file when it makes a zip. It ends in
+ *  .txt too, but it is binary metadata, never the chat. */
+function isResourceFork(name: string): boolean {
+  return name.startsWith('__MACOSX/') || (name.split('/').pop() as string).startsWith('._');
+}
+
 /** The first entry whose name ends in ".txt", in the order the zip lists them (Python:
  *  `next(n for n in z.namelist() if n.endswith(".txt"))`). Only that entry is unpacked. */
 function firstTextEntry(bytes: Uint8Array, fileName: string): ExportText {
@@ -57,7 +63,7 @@ function firstTextEntry(bytes: Uint8Array, fileName: string): ExportText {
   try {
     files = unzipSync(bytes, {
       filter: (entry) => {
-        if (chosen !== undefined || !entry.name.endsWith('.txt')) return false;
+        if (chosen !== undefined || !entry.name.endsWith('.txt') || isResourceFork(entry.name)) return false;
         chosen = entry.name;
         return true;
       },
