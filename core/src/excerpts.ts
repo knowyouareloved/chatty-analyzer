@@ -2,7 +2,7 @@
 // reference/chatty_analyzer/excerpts.py `build`.
 import type { Message } from './model';
 import { cpLength, cpSlice, pyPercent, pyRound } from './py';
-import { SAFETY_FLAG_NAMES, raisesFlag } from './safety';
+import { ANY_FLAG, SAFETY_FLAG_NAMES, raisesFlag } from './safety';
 import type { Stats, Who } from './stats';
 
 export interface Pivot {
@@ -68,10 +68,15 @@ export function buildExcerpts(messages: readonly Message[], stats: Stats, opts: 
   const lines: string[] = [`# Excerpts for the writer\nA = ${A}, B = ${B}\n`];
 
   lines.push('## Safety-relevant moments (read these first, handle with care)');
-  const lower = msgs.map((m) => m.text.toLowerCase());
+  // Lowercase once, and keep only messages that could raise any flag (most cannot).
+  const candidates: [index: number, lower: string][] = [];
+  for (let i = 0; i < msgs.length; i++) {
+    const lower = (msgs[i] as Message).text.toLowerCase();
+    if (ANY_FLAG.test(lower)) candidates.push([i, lower]);
+  }
   SAFETY_FLAG_NAMES.forEach((flag, f) => {
     const hits: number[] = [];
-    for (let i = 0; i < lower.length; i++) if (raisesFlag(f, lower[i] as string)) hits.push(i);
+    for (const [i, lower] of candidates) if (raisesFlag(f, lower)) hits.push(i);
     if (hits.length === 0) return;
     lines.push(`\n### ${flag} (${hits.length} hits, showing up to ${perFlag})`);
     let shown = 0;

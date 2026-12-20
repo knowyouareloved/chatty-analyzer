@@ -4,7 +4,7 @@
 // They are searched in the lowercased text of text messages.
 import { hasJapaneseScript, normalizeJa } from './ja';
 import type { Message } from './model';
-import { pyRegex } from './pyre';
+import { pyAnyLoose, PyPattern } from './pyre';
 
 export const SAFETY_FLAGS_PY: Readonly<Record<string, string>> = {
   consent: "\\b(so drunk|out of it|didn'?t want to|said no|wasn'?t ok|without asking|pressured|muy borrach[ao]|no quer[ií]a|te dije que no|sin preguntar|me presionaste)\\b",
@@ -19,9 +19,12 @@ export const SAFETY_FLAGS_PY: Readonly<Record<string, string>> = {
 export const SAFETY_FLAG_NAMES: readonly string[] = Object.keys(SAFETY_FLAGS_PY);
 
 /** flag -> the reference pattern (English and Spanish), as the excerpts use it. */
-export const SAFETY_FLAGS: readonly (readonly [flag: string, pattern: RegExp])[] = Object.entries(SAFETY_FLAGS_PY).map(
-  ([flag, source]) => [flag, pyRegex(source)] as const,
+export const SAFETY_FLAGS: readonly (readonly [flag: string, pattern: PyPattern])[] = Object.entries(SAFETY_FLAGS_PY).map(
+  ([flag, source]) => [flag, new PyPattern(source)] as const,
 );
+
+/** Quick filter: false means the lowercased text raises none of the reference flags. */
+export const ANY_FLAG = pyAnyLoose(Object.values(SAFETY_FLAGS_PY));
 
 /** The same six flags for Japanese. An ADDITION to the reference: used by findSafetyFlags,
  *  not by the reference-parity excerpts. Matched on NFKC-normalised, lowercased text. Japanese
@@ -61,9 +64,11 @@ export function findSafetyFlags(messages: readonly Message[]): SafetyFlag[] {
   for (const m of messages) {
     if (m.kind !== 'text') continue;
     const lx = m.text.toLowerCase();
+    const maybe = ANY_FLAG.test(lx);
     const ja = hasJapaneseScript(m.text) ? normalizeJa(m.text) : null;
+    if (!maybe && ja === null) continue;
     for (let i = 0; i < found.length; i++) {
-      if (!raisesFlag(i, lx) && !(ja !== null && (SAFETY_FLAGS_JA[i] as (typeof SAFETY_FLAGS_JA)[number])[1].test(ja))) continue;
+      if (!(maybe && raisesFlag(i, lx)) && !(ja !== null && (SAFETY_FLAGS_JA[i] as (typeof SAFETY_FLAGS_JA)[number])[1].test(ja))) continue;
       const f = found[i] as (typeof found)[number];
       f.count++;
       if (m.ts < f.firstTs) (f.firstTs = m.ts), (f.firstIso = m.iso);
