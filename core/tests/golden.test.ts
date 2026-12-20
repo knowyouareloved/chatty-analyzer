@@ -56,3 +56,30 @@ describe('golden parity with the Python reference', () => {
     });
   });
 });
+
+import { AFFECTION_PY, APOLOGY_PY, LEXICON_PY } from '../src/patterns';
+import { SAFETY_FLAGS_PY } from '../src/safety';
+import { INIT_GAP_H } from '../src/index';
+import { STOP } from '../src/words';
+
+describe('the phrase patterns are the reference patterns', () => {
+  const py = JSON.parse(golden('patterns.json')) as {
+    AFFECTION: string; APOLOGY: string; LEXICON: Record<string, string>; SAFETY_FLAGS: Record<string, string>;
+    STOP: string[]; EMOJI: string; INIT_GAP_H: number;
+  };
+  it('affection and apology', () => {
+    expect(AFFECTION_PY).toBe(py.AFFECTION);
+    expect(APOLOGY_PY).toBe(py.APOLOGY);
+  });
+  it('the phrase ledger, labels in the same order', () => {
+    expect(JSON.stringify(LEXICON_PY)).toBe(JSON.stringify(py.LEXICON));
+  });
+  it('the safety flags, in the same order', () => {
+    expect(JSON.stringify(SAFETY_FLAGS_PY)).toBe(JSON.stringify(py.SAFETY_FLAGS));
+  });
+  it('the stop words, the emoji ranges and the conversation gap', () => {
+    expect([...STOP].sort()).toEqual([...py.STOP].sort());
+    expect(py.EMOJI).toBe('[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2764]');
+    expect(INIT_GAP_H).toBe(py.INIT_GAP_H);
+  });
+});
