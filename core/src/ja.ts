@@ -32,3 +32,21 @@ export const JA_AFFECTION = /愛して(?:る|ます|います)|あいしてる|�
 
 /** ごめん (and ごめんね, ごめんなさい), すみません, 申し訳ない, 許して. */
 export const JA_APOLOGY = /ごめん|ゴメン|すみません|すいません|申し訳|許して/;
+
+/** The Japanese phrase ledger: label -> pattern, in the order the stats list them. */
+export const JA_LEXICON: readonly (readonly [label: string, pattern: RegExp])[] = [
+  ['おはよう', /おはよ/],
+  ['おやすみ', /おやすみ/],
+  ['ありがとう', /ありがと|あざす|あざっす/],
+  ['ごめん', JA_APOLOGY],
+  ['会いたい', /会いたい|逢いたい|あいたい/],
+  ['かわいい', /かわいい|可愛い|カワイイ/],
+  ['おつかれ', /おつかれ|お疲れ/],
+  ['今どこ', /今どこ|いまどこ|どこにいる/],
+  ['怒ってる？', /怒ってる|おこってる|怒ってない/],
+  ['さみしい', /寂しい|淋しい|さみしい|さびしい/],
+  // 笑 as a laugh mark (not 笑顔, 笑う), a run of w (not www.example.com), one w after Japanese
+  // at the end of the message, and 草 at the end of the message (not 草むしり).
+  ['笑 / www', /笑(?=$|[\s!！?？。、…笑w)）])|(?<![a-z])w{2,}(?![a-z./])|(?<=[^\x00-\x7f])w$|草(?=[\s!！。…w]*$)/],
+  ['了解', /了解|りょうかい|りょ(?=$|[!！。ー〜\s])/],
+];
