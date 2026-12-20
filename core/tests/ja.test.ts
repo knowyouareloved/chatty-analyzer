@@ -33,3 +33,18 @@ describe('Japanese: affection', () => {
     }
   });
 });
+
+import { JA_APOLOGY } from '../src/ja';
+
+describe('Japanese: apologies', () => {
+  it('finds casual and polite apologies', () => {
+    for (const t of ['ごめん', 'ごめんね', 'ごめんなさい', 'ゴメン！', 'ｺﾞﾒﾝ', 'すみません', 'すいませんでした', '申し訳ない', '申し訳ありません', '許して🙏', 'ごめん、電車遅れてる']) {
+      expect([t, hit(JA_APOLOGY, t)]).toEqual([t, true]);
+    }
+  });
+  it('does not count other words', () => {
+    for (const t of ['おはよう', '運が悪かった', '住みません', 'ゴマ', 'sorry']) {
+      expect([t, hit(JA_APOLOGY, t)]).toEqual([t, false]);
+    }
+  });
+});

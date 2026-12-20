@@ -29,3 +29,6 @@ export function normalizeJa(text: string): string {
 /** 大好き / 愛してる / 好きだよ. Not 大好きな…, which describes a favourite thing, and not a
  *  bare 好き, which is as often about food as about a person. */
 export const JA_AFFECTION = /愛して(?:る|ます|います)|あいしてる|大好き(?!な)|だいすき(?!な)|好きだよ|すきだよ|好きやで/;
+
+/** ごめん (and ごめんね, ごめんなさい), すみません, 申し訳ない, 許して. */
+export const JA_APOLOGY = /ごめん|ゴメン|すみません|すいません|申し訳|許して/;
