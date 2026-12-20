@@ -43,7 +43,7 @@ describe('Japanese: apologies', () => {
     }
   });
   it('does not count other words', () => {
-    for (const t of ['おはよう', '運が悪かった', '住みません', 'ゴマ', 'sorry']) {
+    for (const t of ['おはよう', '運が悪かった', '住みません', 'ゴマ', 'sorry', 'ごめんください', 'ごめんくださーい']) {
       expect([t, hit(JA_APOLOGY, t)]).toEqual([t, false]);
     }
   });
@@ -78,6 +78,17 @@ describe('Japanese: phrase ledger', () => {
     for (const t of ['うまそう笑', 'それな（笑）', '笑笑', 'なにこれwww', 'なにこれｗｗｗ', 'まじかw', '草', 'それは草ww', 'ウケる笑。']) {
       expect([t, jaLabels(t)]).toEqual([t, ['笑 / www']]);
     }
+  });
+  it('does not label look-alikes found in review', () => {
+    // ごめんください is "hello, anyone home?"; 起こってる in hiragana is "happening"; 話しあいたい
+    // is "want to talk it over" (合う), not "want to see you" (会う).
+    for (const t of ['ごめんください', '何がおこってるの', '事故がおこってる', '話しあいたい', '知りあいたい', '助けあいたいね']) {
+      expect([t, jaLabels(t)]).toEqual([t, []]);
+    }
+    expect(jaLabels('なんでおこってるの')).toEqual(['怒ってる？']);
+    expect(jaLabels('はやくあいたい')).toEqual(['会いたい']);
+    expect(jaLabels('きみにあいたい')).toEqual(['会いたい']);
+    expect(jaLabels('あいたいな')).toEqual(['会いたい']);
   });
   it('does not mistake other words for laughter or phrases', () => {
     for (const t of ['笑顔がすてき', '笑うしかない', '可笑しい話', '草むしりした', '草原に行きたい', 'www.example.com 見て', 'wow', 'awww', '料理した', '旅行いこう']) {

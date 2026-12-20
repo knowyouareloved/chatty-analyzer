@@ -30,8 +30,9 @@ export function normalizeJa(text: string): string {
  *  bare 好き, which is as often about food as about a person. */
 export const JA_AFFECTION = /愛して(?:る|ます|います)|あいしてる|大好き(?!な)|だいすき(?!な)|好きだよ|すきだよ|好きやで/;
 
-/** ごめん (and ごめんね, ごめんなさい), すみません, 申し訳ない, 許して. */
-export const JA_APOLOGY = /ごめん|ゴメン|すみません|すいません|申し訳|許して/;
+/** ごめん (and ごめんね, ごめんなさい), すみません, 申し訳ない, 許して. Not ごめんください,
+ *  which is what you call out at someone's door. */
+export const JA_APOLOGY = /ごめん(?!くださ)|ゴメン|すみません|すいません|申し訳|許して/;
 
 /** The Japanese phrase ledger: label -> pattern, in the order the stats list them. */
 export const JA_LEXICON: readonly (readonly [label: string, pattern: RegExp])[] = [
@@ -39,11 +40,11 @@ export const JA_LEXICON: readonly (readonly [label: string, pattern: RegExp])[] 
   ['おやすみ', /おやすみ/],
   ['ありがとう', /ありがと|あざす|あざっす/],
   ['ごめん', JA_APOLOGY],
-  ['会いたい', /会いたい|逢いたい|あいたい/],
+  ['会いたい', /会いたい|逢いたい|(?<![しりきちいみけえ])あいたい/],
   ['かわいい', /かわいい|可愛い|カワイイ/],
   ['おつかれ', /おつかれ|お疲れ/],
   ['今どこ', /今どこ|いまどこ|どこにいる/],
-  ['怒ってる？', /怒ってる|おこってる|怒ってない/],
+  ['怒ってる？', /怒ってる|(?<![がは])おこってる|怒ってない/],
   ['さみしい', /寂しい|淋しい|さみしい|さびしい/],
   // 笑 as a laugh mark (not 笑顔, 笑う), a run of w (not www.example.com), one w after Japanese
   // at the end of the message, and 草 at the end of the message (not 草むしり).
