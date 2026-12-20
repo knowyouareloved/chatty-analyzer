@@ -25,3 +25,23 @@ describe('matchHeader: iOS lines', () => {
     expect(matchHeader('[009/11/2024, 20:52:13] Ana: hi')).toBeNull();
   });
 });
+
+describe('matchHeader: Android lines', () => {
+  it('reads a dashed line without seconds', () => {
+    expect(matchHeader('09/11/2024, 20:52 - Ana: hi')).toEqual({
+      source: 'whatsapp-android', a: '09', b: '11', year: '2024', hour: '20', minute: '52', second: undefined,
+      ampm: undefined, sender: 'Ana', text: 'hi',
+    });
+  });
+  it('reads short dates and seconds', () => {
+    expect(matchHeader('9/11/24, 8:52:07 - Ben: ok')).toMatchObject({ a: '9', b: '11', year: '24', hour: '8', second: '07', sender: 'Ben' });
+  });
+  it('leaves Android system lines (no "Name: ") unmatched, as Python does', () => {
+    expect(matchHeader('09/11/2024, 20:52 - Messages and calls are end-to-end encrypted.')).toBeNull();
+    expect(matchHeader('09/11/2024, 20:52 - Ana changed the subject')).toBeNull();
+  });
+  it('needs the exact " - " separator', () => {
+    expect(matchHeader('09/11/2024, 20:52 – Ana: hi')).toBeNull();
+    expect(matchHeader('09/11/2024, 20:52 -Ana: hi')).toBeNull();
+  });
+});

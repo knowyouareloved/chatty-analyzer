@@ -14,6 +14,7 @@ const stamp = (d: string): string =>
 const tail = '([^:]+): (.*)$';
 
 const IOS = new RegExp(`^\\u200e?\\[${stamp('[0-9]')}\\] ${tail}`, 's');
+const ANDROID = new RegExp(`^\\u200e?${stamp('[0-9]')} - ${tail}`, 's');
 
 /** The raw pieces of a line that starts a message, before any date arithmetic. */
 export interface Header {
@@ -49,5 +50,7 @@ function header(source: Header['source'], m: RegExpExecArray): Header {
 export function matchHeader(line: string): Header | null {
   const ios = IOS.exec(line);
   if (ios) return header('whatsapp-ios', ios);
+  const android = ANDROID.exec(line);
+  if (android) return header('whatsapp-android', android);
   return null;
 }
