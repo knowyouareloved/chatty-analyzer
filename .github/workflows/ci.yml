@@ -1,0 +1,30 @@
+# CI for the core (stream CORE owns this file; the app's jobs live in app.yml and deploy.yml).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, rumu-section-1]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Core (type check and tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck -w core
+      - name: Tests (unit, golden parity, property, hostile input)
+        run: npm test -w core
