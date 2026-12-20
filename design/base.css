@@ -157,3 +157,85 @@ button { cursor: pointer; }
   white-space: nowrap;
   border: 0;
 }
+
+/* ================================================================ 4. Layout
+   .app            the whole screen; pads for the notch and leaves room for the bottom navigation
+   .topbar         wordmark or screen title, optional action on the right
+   .page           one centred column; .page--wide for the overview on a desktop
+   .stack          vertical rhythm; --gap sets the distance
+   .page__footer   the action area at the end of a step (first run, import, which one is you) */
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+.app--with-nav {
+  padding-bottom: calc(var(--nav-height) + var(--safe-bottom));
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--space-2) var(--gutter);
+}
+.topbar__title {
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  font-weight: var(--weight-strong);
+  letter-spacing: 0;
+}
+.topbar__mark { height: 1.25rem; width: auto; color: var(--text); }
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--space-4) var(--gutter) var(--space-8);
+}
+.page__footer {
+  margin-top: auto;
+  padding-top: var(--space-6);
+  padding-bottom: var(--safe-bottom);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap, var(--space-4));
+}
+.stack--tight { --gap: var(--space-2); }
+.stack--loose { --gap: var(--space-8); }
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap, var(--space-3));
+}
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+@media (min-width: 60rem) {
+  .topbar, .page--wide { max-width: var(--page-max-wide); }
+  .page--wide .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+}
