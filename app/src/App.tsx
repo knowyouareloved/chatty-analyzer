@@ -75,8 +75,8 @@ function Booted({ pwa }: { pwa: boolean }) {
   return (
     <SessionProvider session={boot.session}>
       <I18nProvider lang={boot.session.lang}>
-        <Screens />
         {pwa && <UpdatePrompt />}
+        <Screens />
       </I18nProvider>
     </SessionProvider>
   );

@@ -95,28 +95,18 @@
 .progress-file { overflow-wrap: anywhere; }
 .progress-count { min-height: var(--leading-sm); }
 
-/* The update prompt floats above the navigation. */
+/* The update / works-offline notice sits in the page flow above the top bar, so it never
+   covers a button (a floating one hid the footer action on first run). */
 .update {
-  position: fixed;
-  z-index: var(--z-banner);
-  inset-inline: 0;
-  bottom: calc(var(--nav-height) + var(--safe-bottom) + var(--space-3));
-  display: flex;
-  justify-content: center;
-  padding-inline: var(--gutter);
-  pointer-events: none;
-}
-.update > .banner {
-  pointer-events: auto;
   width: 100%;
   max-width: var(--page-max);
-  background: var(--surface-raised);
-  border: var(--stroke) solid var(--line-strong);
-  box-shadow: var(--shadow-2);
-  align-items: center;
+  margin-inline: auto;
+  padding: calc(var(--space-3) + var(--safe-top)) var(--gutter) 0;
 }
+.update > .banner { align-items: center; }
+.update + .app { padding-top: 0; }
 @media (min-width: 60rem) {
-  .update { bottom: var(--space-6); }
+  .update:has(+ .app--with-nav) { padding-inline-start: calc(5.5rem + var(--gutter)); max-width: none; }
 }
 
 /* Headings receive focus when a screen opens (so reading starts at the top); they are not
