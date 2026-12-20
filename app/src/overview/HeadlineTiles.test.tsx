@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { Stats } from '../core';
+import { statsFixture } from '../storage/fixtures.test-util';
+import { renderScreen } from '../test/app';
+import { HeadlineTiles } from './HeadlineTiles';
+
+const reference = JSON.parse(
+  readFileSync(resolve(process.cwd(), '../reference/examples/sample_stats.json'), 'utf8'),
+) as Stats;
+
+function tiles(lang: 'en' | 'es' | 'ja', stats: Stats = reference) {
+  const { container } = renderScreen(<HeadlineTiles stats={stats} />, { lang });
+  return Array.from(container.querySelectorAll('.stat')).map((tile) => ({
+    label: tile.querySelector('dt')!.textContent,
+    value: tile.querySelector('.stat__value')!.textContent,
+    legend: tile.querySelector('.stat__legend')?.textContent ?? null,
+    note: tile.querySelector('.stat__note')?.textContent ?? null,
+  }));
+}
+
+describe('headline tiles for the sample chat', () => {
+  it('shows the reference numbers in English', () => {
+    expect(tiles('en')).toEqual([
+      { label: 'messages', value: '11,739', legend: 'You 41%Maya Ortiz 59%', note: null },
+      { label: 'days with messages', value: '411', legend: null, note: null },
+      { label: 'longest streak', value: '208days', legend: null, note: null },
+      { label: 'your typical reply time', value: '2min', legend: null, note: null },
+      { label: 'their typical reply time', value: '5min', legend: null, note: null },
+      { label: 'conversations started', value: '172/ 239', legend: 'YouMaya Ortiz', note: null },
+      { label: 'longest silence', value: '5days', legend: null, note: null },
+      { label: 'busiest day, 24 May 2025', value: '67', legend: null, note: null },
+      { label: 'of messages sent between 22:00 and 02:00', value: '11.3%', legend: null, note: null },
+    ]);
+  });
+
+  it('formats every number for Spanish', () => {
+    const es = tiles('es');
+    expect(es[0]).toEqual({ label: 'mensajes', value: '11.739', legend: 'Tú 41 %Maya Ortiz 59 %', note: null });
+    expect(es[2]!.value).toBe('208días');
+    expect(es[7]!.label).toBe('día con más mensajes, 24 may 2025');
+    expect(es[8]!.value.replace(/\s/g, ' ')).toBe('11,3 %');
+  });
+
+  it('formats every number for Japanese', () => {
+    const ja = tiles('ja');
+    expect(ja[0]).toEqual({ label: 'メッセージ', value: '11,739', legend: 'あなた 41%Maya Ortiz 59%', note: null });
+    expect(ja[3]).toMatchObject({ label: 'あなたのふだんの返信時間', value: '2分' });
+    expect(ja[7]!.label).toBe('いちばん多かった日(2025年5月24日)');
+  });
+
+  it('draws the share stroke from the same number it prints', () => {
+    const { container } = renderScreen(<HeadlineTiles stats={reference} />);
+    expect(container.querySelector<HTMLElement>('.stat__split')!.style.getPropertyValue('--a')).toBe('41');
+  });
+
+  it('says it cannot tell instead of showing a made-up reply time', () => {
+    const stats = statsFixture();
+    stats.reply_median_min = { A: null, B: null };
+    const all = tiles('en', stats);
+    expect(all[3]).toMatchObject({ value: '–', note: 'Not enough messages to say.' });
+    expect(all[4]).toMatchObject({ value: '–', note: 'Not enough messages to say.' });
+  });
+
+  it('switches a long median to hours', () => {
+    const stats = statsFixture();
+    stats.reply_median_min = { A: 600, B: 90 };
+    const all = tiles('en', stats);
+    expect(all[3]!.value).toBe('90min');
+    expect(all[4]!.value).toBe('10hr');
+  });
+});

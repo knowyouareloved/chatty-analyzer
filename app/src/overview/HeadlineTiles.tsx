@@ -1,0 +1,60 @@
+import type { Stats } from '../core';
+import { useI18n } from '../i18n';
+import { Stats as StatGrid, StatTile } from '../ui/StatTile';
+import { headline } from './headline';
+
+/** "You 41% · Maya 59%" as its two halves, cut at the separator before the name. */
+function halves(template: string): [string, string] {
+  const at = template.indexOf('{name}');
+  if (at < 0) return [template, ''];
+  return [template.slice(0, at).replace(/[\s·・]+$/u, ''), template.slice(at)];
+}
+
+/**
+ * The headline numbers (PRODUCT.md 6.5), each formatted for the language. "Typical" reply
+ * time is the median; an average is never shown under that label.
+ */
+export function HeadlineTiles({ stats }: { stats: Stats }) {
+  const { t, f } = useI18n();
+  const h = headline(stats);
+  const name = h.themName;
+  const units = { min: t('unit.min') };
+
+  const [shareYou, shareThem] = halves(t('stat.share'));
+  const fillShare = (s: string) =>
+    s.replace('{a}', String(h.youShare)).replace('{b}', String(h.themShare)).replace('{name}', name);
+
+  const reply = (minutes: number | null) =>
+    minutes === null ? { value: '–', unit: undefined } : f.duration(minutes, units);
+  const youReply = reply(h.youReplyMin);
+  const themReply = reply(h.themReplyMin);
+
+  return (
+    <StatGrid label={t('nav.overview')}>
+      <StatTile
+        wide
+        value={f.int(h.messages)}
+        label={t('stat.messages')}
+        split={h.youShare}
+        legend={{ you: fillShare(shareYou), them: fillShare(shareThem) }}
+      />
+      <StatTile value={f.int(h.daysActive)} label={t('stat.days')} />
+      <StatTile value={f.int(h.longestStreakDays)} unit={t('unit.days')} label={t('stat.streak')} />
+      <StatTile value={youReply.value} unit={youReply.unit} label={t('stat.reply.you')}>
+        {h.youReplyMin === null ? t('stat.none') : undefined}
+      </StatTile>
+      <StatTile value={themReply.value} unit={themReply.unit} label={t('stat.reply.them')}>
+        {h.themReplyMin === null ? t('stat.none') : undefined}
+      </StatTile>
+      <StatTile
+        value={f.int(h.youStarts)}
+        unit={`/ ${f.int(h.themStarts)}`}
+        label={t('stat.starts')}
+        legend={{ you: t('common.you'), them: name }}
+      />
+      <StatTile value={f.int(h.longestSilenceDays)} unit={t('unit.days')} label={t('stat.silence')} />
+      <StatTile value={f.int(h.recordCount)} label={t('stat.record', { date: f.date(h.recordDay) })} />
+      <StatTile value={f.percent(h.lateNightShare)} label={t('stat.late')} />
+    </StatGrid>
+  );
+}
