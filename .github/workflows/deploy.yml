@@ -36,7 +36,8 @@ jobs:
       - run: npm run typecheck -w app
       - run: npm test -w app
       - run: npm run build -w app
-      - uses: actions/configure-pages@v5
+      # No actions/configure-pages step: it asks the Pages API for the site's base path, which
+      # needs `pages` permission, and the app does not need the answer (relative base).
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app/dist
