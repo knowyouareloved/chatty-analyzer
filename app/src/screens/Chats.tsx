@@ -1,0 +1,147 @@
+import { useState } from 'react';
+import { useI18n } from '../i18n';
+import { chatTitle, initial } from '../overview/chatNames';
+import { routeHref } from '../router';
+import { useServices } from '../services';
+import { useSession } from '../session';
+import { Page } from '../shell/Page';
+import { InlineNote } from '../shell/Promise';
+import type { ChatRecord } from '../storage';
+import { Banner } from '../ui/Banner';
+import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
+import { Sheet } from '../ui/Sheet';
+
+/** Every chat stored on this device, newest import first (PRODUCT.md 6.6). */
+export function Chats() {
+  const { t, f } = useI18n();
+  const { storage } = useServices();
+  const session = useSession();
+  const [doomed, setDoomed] = useState<ChatRecord | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const chats = session.chats;
+
+  async function confirmDelete() {
+    if (!doomed) return;
+    setDeleting(true);
+    setFailed(false);
+    try {
+      await storage.deleteChat(doomed.id);
+      if (session.settings.lastChatId === doomed.id) await session.setSetting('lastChatId', undefined);
+      await session.refreshChats();
+      setDoomed(null);
+    } catch {
+      setFailed(true);
+      setDoomed(null);
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  const meta = (chat: ChatRecord) =>
+    chat.firstIso && chat.lastIso
+      ? t('chats.row.meta', { n: f.int(chat.messageCount), from: f.date(chat.firstIso), to: f.date(chat.lastIso) })
+      : t('me.count', { n: f.int(chat.messageCount) });
+
+  return (
+    <Page title={t('chats.title')} nav="chats">
+      <div className="stack" style={{ '--gap': 'var(--space-5)' } as React.CSSProperties}>
+        <div className="page-head__row">
+          <h1>{t('chats.title')}</h1>
+          {chats.length > 0 && (
+            <Button small href={routeHref({ name: 'import' })}>
+              <Icon name="plus" />
+              {t('chats.add')}
+            </Button>
+          )}
+        </div>
+
+        {failed && <Banner tone="bad" title={t('settings.delete.fail')} />}
+
+        {chats.length === 0 ? (
+          <div className="empty">
+            <Icon name="chats" />
+            <h2 className="card__title">{t('chats.empty.title')}</h2>
+            <p className="muted">{t('chats.empty.body')}</p>
+            <Button variant="primary" href={routeHref({ name: 'import' })}>
+              <Icon name="plus" />
+              {t('chats.add')}
+            </Button>
+          </div>
+        ) : (
+          <>
+            <ul className="list">
+              {chats.map((chat) => {
+                const title = chatTitle(chat);
+                const [count, range] = splitMeta(meta(chat));
+                // A chat whose "which one is you" was never answered resumes at that step.
+                const href = routeHref(
+                  chat.meAnswered ? { name: 'overview', chatId: chat.id } : { name: 'who', chatId: chat.id },
+                );
+                return (
+                  <li key={chat.id} className="chat-item">
+                    <a className="row" href={href}>
+                      <span className="row__lead" aria-hidden="true">
+                        {initial(title)}
+                      </span>
+                      <span className="row__body">
+                        <span className="row__title">{title}</span>
+                        <span className="row__meta num">
+                          {count}
+                          <span className="nowrap">{range}</span>
+                        </span>
+                      </span>
+                      <span className="row__trail">
+                        {chat.sample && <span className="badge">{t('chats.sample')}</span>}
+                        <Icon name="chevron" />
+                      </span>
+                    </a>
+                    <button
+                      className="icon-btn chat-item__delete"
+                      type="button"
+                      aria-label={`${t('chats.delete')}: ${title}`}
+                      aria-haspopup="dialog"
+                      onClick={() => setDoomed(chat)}
+                    >
+                      <Icon name="trash" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <InlineNote>{t('chats.local')}</InlineNote>
+          </>
+        )}
+      </div>
+
+      <Sheet
+        open={doomed !== null}
+        variant="dialog"
+        title={t('chats.delete.title')}
+        busy={deleting}
+        onClose={() => setDoomed(null)}
+        actions={
+          <>
+            <Button block onClick={() => setDoomed(null)} disabled={deleting} autoFocus>
+              {t('chats.delete.no')}
+            </Button>
+            <Button variant="danger" block onClick={() => void confirmDelete()} busy={deleting}>
+              {t('chats.delete.yes')}
+            </Button>
+          </>
+        }
+      >
+        <p>{t('chats.delete.body')}</p>
+      </Sheet>
+    </Page>
+  );
+}
+
+/** "11,739 messages · 10 Jan 2025 – 1 Mar 2026": the date range stays on one line. */
+function splitMeta(text: string): [string, string] {
+  const at = Math.max(text.indexOf('· '), text.indexOf('・'));
+  if (at < 0) return [text, ''];
+  const cut = text[at] === '・' ? at + 1 : at + 2;
+  return [text.slice(0, cut), text.slice(cut)];
+}

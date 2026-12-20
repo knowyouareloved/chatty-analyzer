@@ -22,6 +22,8 @@ type ButtonProps = CommonProps & {
   describedBy?: string;
   /** Id of the form this button submits, when it sits outside that form. */
   form?: string;
+  /** Take focus when a dialog opens (the safe choice in a confirmation). */
+  autoFocus?: boolean;
 };
 
 type LinkProps = CommonProps & { href: string; onClick?: MouseEventHandler<HTMLAnchorElement> };
@@ -46,7 +48,7 @@ export function Button(props: ButtonProps | LinkProps) {
       </a>
     );
   }
-  const { type = 'button', onClick, disabled, busy, describedBy, form, children } = props;
+  const { type = 'button', onClick, disabled, busy, describedBy, form, autoFocus, children } = props;
   return (
     <button
       className={classes(props)}
@@ -55,6 +57,8 @@ export function Button(props: ButtonProps | LinkProps) {
       aria-busy={busy || undefined}
       aria-describedby={describedBy}
       form={form}
+      // The native attribute, not React's autoFocus prop: <dialog>.showModal() looks for it.
+      {...(autoFocus ? { autofocus: '' } : {})}
       onClick={busy ? undefined : onClick}
     >
       {children}
