@@ -250,3 +250,45 @@ def safety_flags() -> str:
         msgs += conversation(rng, start + dt.timedelta(days=30 * month), 30, people, lines, per_day=(per_day // 2, per_day), skip=8,
                              turn=35 + 5 * month)
     return render(msgs, "ios")
+
+
+@chat("rounding-ties")
+def rounding_ties() -> str:
+    """Built by hand so that numbers land exactly halfway between two roundings, where
+    Python goes to the even digit and JavaScript's toFixed goes up:
+      * B always replies after 15 s (median 0.25 min -> 0.2), A after 45 s (0.75 -> 0.8);
+      * in January A's messages average 2.25 characters (-> 2.2) and B's 2.75 (-> 2.8);
+      * 11 of 176 text messages are late at night: 0.0625 -> 0.062;
+      * February has 12.5 % more messages than January (-> 0.12, "+12%") and B's share of
+        conversation starts moves from 1/8 to 1/2 (0.375 -> 0.38, "+38%")."""
+    out = []
+    counts = {}
+
+    def burst(day: dt.date, hour: int, minute: int, size: int, starter: str, month_key: str):
+        t = dt.datetime(day.year, day.month, day.day, hour, minute)
+        who = starter
+        for i in range(size):
+            if i:
+                who = "B" if who == "A" else "A"
+                t += dt.timedelta(seconds=15 if who == "B" else 45)
+            n = counts.get((month_key, who), 0)
+            counts[(month_key, who)] = n + 1
+            length = ((2, 2, 2, 3) if who == "A" else (3, 3, 3, 2))[n % 4]
+            out.append((t, "Ada" if who == "A" else "Bo", "ok!"[:length] if length == 3 else "ok"))
+
+    # January: 16 bursts on 10 days (8 of 4 messages, 8 of 6): 80 messages, B starts 2 of 16.
+    jan = [dt.date(2025, 1, d) for d in range(6, 16)]
+    slots = [(d, h) for d in jan[:6] for h in (9, 15)] + [(d, 9) for d in jan[6:]]
+    for i, (d, h) in enumerate(slots):
+        late = i == 4
+        burst(d, 22 if late else h, 30 if late else 0, 4 if i % 2 == 0 else 6, "B" if i in (3, 12) else "A", "jan")
+    # February: 16 bursts on 10 days (13 of 6, 3 of 4): 90 messages, B starts 8 of 16.
+    feb = [dt.date(2025, 2, d) for d in range(3, 13)]
+    slots = [(d, h) for d in feb[:6] for h in (9, 15)] + [(d, 9) for d in feb[6:]]
+    for i, (d, h) in enumerate(slots):
+        late = i == 7
+        burst(d, 22 if late else h, 30 if late else 0, 4 if i in (0, 5, 10) else 6, "B" if i % 2 else "A", "feb")
+    # March: one day, 5 messages at noon and 1 late at night.
+    burst(dt.date(2025, 3, 2), 12, 0, 5, "A", "mar")
+    burst(dt.date(2025, 3, 2), 23, 30, 1, "B", "mar")
+    return render(out, "ios")
