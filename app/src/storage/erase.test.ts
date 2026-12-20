@@ -5,7 +5,8 @@ import { Connection } from './connection';
 import { deleteChat, deleteEverything } from './erase';
 import { chatRecord, compact, statsFixture } from './fixtures.test-util';
 import { getMessages } from './messages';
-import { DB_NAME } from './schema';
+import { requestToPromise } from './idb';
+import { ALL_STORES, DB_NAME } from './schema';
 import { getSettings, setSetting } from './settings';
 import { getStats, saveStats } from './stats';
 
@@ -81,6 +82,14 @@ describe('deleting everything', () => {
     });
     const result = await deleteEverything(c);
     expect(result.cleared).toBe(true);
+    // Looked at through the stubborn tab's own connection, BEFORE it lets go: the database
+    // still exists there, and every store in it is empty, the messages first of all. (Once
+    // that tab closes, the database is removed anyway, which would hide a store left full.)
+    const left: Record<string, number> = {};
+    for (const name of ALL_STORES) {
+      left[name] = await requestToPromise(stubborn.transaction(name, 'readonly').objectStore(name).count());
+    }
+    expect(left).toEqual({ chats: 0, messages: 0, stats: 0, settings: 0 });
     stubborn.close();
     expect(await listChats(c)).toEqual([]);
     expect(await getSettings(c)).toEqual({});
