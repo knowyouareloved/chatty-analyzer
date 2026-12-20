@@ -1,0 +1,200 @@
+# RUMU design system
+
+Plain CSS, no kit, no web fonts, nothing loaded from another host.
+
+| File | What it is |
+| --- | --- |
+| `design/tokens.css` | Custom properties: colour (light and dark), type, space, shape, elevation, motion, focus |
+| `design/base.css` | Element resets and the section-1 component classes |
+| `design/brand/` | Wordmark and app icon, drawn by hand in SVG; PNG renders of the icon |
+| `design/mockups/` | Static HTML of every section-1 screen, built only from the two CSS files |
+| `design/tools/contrast.mjs` | `node design/tools/contrast.mjs` measures every pair below and fails under the minimum |
+
+Load order in the app: `tokens.css`, then `base.css`, then anything of the app's own.
+
+## 1. The idea: one pen
+
+Every "rizz" app in the store shouts: neon gradients, flames, slot-machine scores. RUMU is the
+quiet one you would trust with a real conversation, closer to a camera or a notes app.
+
+The one ownable idea is **the pen stroke**: a single line of even weight with round ends.
+
+- Lower-case **rumu** is four letters made of one shape, the arch (`r` is half of one, `u` is
+  one upside down, `m` is two). The wordmark is drawn as arches with one pen.
+- The icon is **two arches clasped**: an `n` in indigo and a `u` in persimmon, each passing
+  through the other. Two people, a message and its reply.
+- The same pen draws the rest: chart bars have round tops, progress is a stroke being drawn,
+  icons are 2 px lines, the selected tab is underlined by a short stroke.
+
+Two colours carry meaning and never swap: **indigo (藍, ai) is you**, **persimmon (柿, kaki) is
+them**. Everything else is warm paper and ink. In Japanese the name reads ルム, one long vowel
+away from ルーム, "room": a private room for one conversation.
+
+Rules that keep it calm:
+
+1. One accent (indigo). Persimmon appears only as "them" in charts and legends.
+2. No gradients, no glows, no emoji in interface copy, no scores out of 100, no confetti.
+3. Numbers are the heroes: big, tabular, with a plain-words label underneath.
+4. Flat. A card is a surface with a hairline. Only sheets and dialogs cast a shadow.
+5. Nothing moves unless the user did something, and nothing moves at all under reduced motion.
+
+## 2. Colour
+
+Components use the **semantic** names only. The raw palette (`--paper-*`, `--ink-*`, `--ai-*`,
+`--kaki-*`, `--ochre-*`, `--moss-*`, `--rust-*`) exists so the semantic layer has something to
+point at; a component that names a raw colour is a bug.
+
+| Token | Use | Light | Dark |
+| --- | --- | --- | --- |
+| `--bg` | the page | `#f6f3ec` | `#151412` |
+| `--surface` | cards, fields, list groups | `#fffdf8` | `#1e1d1a` |
+| `--surface-sunk` | wells, progress track, pressed row | `#ece8de` | `#0f0e0d` |
+| `--surface-raised` | sheets and dialogs | `#fffdf8` | `#292724` |
+| `--line` | hairlines and card edges (decorative) | `#dcd6c8` | `#3a3833` |
+| `--line-strong` | field and control edges | `#8a8475` | `#7d786c` |
+| `--text` | all body text and headings | `#151412` | `#efebe2` |
+| `--text-muted` | secondary text, captions, axis labels | `#5c5850` | `#a9a396` |
+| `--accent` / `--accent-hover` | primary button, selected, progress | `#2f3f96` / `#24327a` | `#aab5f3` / `#c5ccf7` |
+| `--text-on-accent` | label on an accent fill | `#fffdf8` | `#151412` |
+| `--accent-text` | links, accent-coloured text | `#2f3f96` | `#aab5f3` |
+| `--accent-soft` | selected row, quiet hover | `#e4e7f5` | `#1d2242` |
+| `--focus` | focus ring | `#2f3f96` | `#aab5f3` |
+| `--warn-surface` / `--warn-line` / `--warn-text` | the safety card, nothing else | `#f4ead0` / `#9a7208` / `#5f4500` | `#2b2412` / `#9a7208` / `#e6c570` |
+| `--good` / `--good-surface` | a good sign, with a word | `#2a6642` / `#e0eee3` | `#8bcaa0` / `#172a1e` |
+| `--bad` / `--bad-surface` | errors, destructive actions | `#a12f28` / `#f8e3df` | `#f29a90` / `#351a17` |
+| `--person-a` / `--person-a-text` | you: chart marks / labels | `#24327a` / `#24327a` | `#c5ccf7` / `#aab5f3` |
+| `--person-b` / `--person-b-text` | them: chart marks / labels | `#d9682a` / `#a3410f` | `#c4521c` / `#f0935c` |
+| `--chart-grid` / `--chart-axis` | gridlines / axis text | `#dcd6c8` / `#5c5850` | `#3a3833` / `#a9a396` |
+
+Theme follows the system. `data-theme="light"` or `data-theme="dark"` on `<html>` forces one
+(for a settings switch later; section 1 just follows the system).
+
+### Measured contrast
+
+WCAG 2 ratios from `design/tools/contrast.mjs`. Text pairs must reach 4.5:1, edges and marks 3:1.
+
+| Foreground on background | What | Light | Dark |
+| --- | --- | ---: | ---: |
+| `--text` on `--bg` | body text on the page | 16.61 | 15.47 |
+| `--text` on `--surface` | body text on a card | 18.11 | 14.17 |
+| `--text` on `--surface-sunk` | body text in a well | 15.05 | 16.21 |
+| `--text` on `--accent-soft` | text on a selected row | 14.95 | 12.98 |
+| `--text-muted` on `--bg` | muted text on the page | 6.39 | 7.33 |
+| `--text-muted` on `--surface` | muted text on a card | 6.96 | 6.72 |
+| `--text-muted` on `--surface-sunk` | muted text in a well | 5.79 | 7.68 |
+| `--text-on-accent` on `--accent` | primary button label | 9.09 | 9.30 |
+| `--text-on-accent` on `--accent-hover` | the same, hovered | 11.40 | 11.71 |
+| `--accent-text` on `--bg` | link on the page | 8.34 | 9.30 |
+| `--accent-text` on `--surface` | link on a card | 9.09 | 8.52 |
+| `--accent-text` on `--accent-soft` | accent text on a selected row | 7.50 | 7.81 |
+| `--text` on `--warn-surface` | safety card body | 15.36 | 12.94 |
+| `--warn-text` on `--warn-surface` | safety card label | 7.50 | 9.23 |
+| `--good` on `--surface` | good text on a card | 6.71 | 8.87 |
+| `--good` on `--good-surface` | good text on its tint | 5.69 | 7.97 |
+| `--bad` on `--surface` | error text on a card | 7.00 | 7.87 |
+| `--bad` on `--bg` | error text on the page | 6.42 | 8.59 |
+| `--bad` on `--bad-surface` | error text on its tint | 5.77 | 7.47 |
+| `--text` on `--good-surface` | body text on good tint | 15.35 | 12.73 |
+| `--text` on `--bad-surface` | body text on bad tint | 14.94 | 13.46 |
+| `--person-a-text` on `--surface` | "you" label on a card | 11.40 | 8.52 |
+| `--person-b-text` on `--surface` | "them" label on a card | 6.22 | 7.25 |
+| `--person-a-text` on `--bg` | "you" label on the page | 10.46 | 9.30 |
+| `--person-b-text` on `--bg` | "them" label on the page | 5.71 | 7.92 |
+| `--chart-axis` on `--surface` | chart axis labels | 6.96 | 6.72 |
+| `--person-a` on `--surface` | "you" mark (min 3) | 11.40 | 10.72 |
+| `--person-b` on `--surface` | "them" mark (min 3) | 3.46 | 3.67 |
+| `--line-strong` on `--surface` | field edge (min 3) | 3.66 | 3.83 |
+| `--line-strong` on `--bg` | field edge on the page (min 3) | 3.36 | 4.19 |
+| `--focus` on `--bg` | focus ring (min 3) | 8.34 | 9.30 |
+| `--focus` on `--surface` | focus ring on a card (min 3) | 9.09 | 8.52 |
+| `--warn-line` on `--warn-surface` | safety card edge (min 3) | 3.66 | 3.51 |
+| `--accent` on `--surface-sunk` | progress fill on its track (min 3) | 7.55 | 9.75 |
+
+`--line` is decorative (it separates things that are already separated by space) and is not
+held to 3:1. Anything that must be seen to be used takes `--line-strong`.
+
+### You and them, for colour-blind readers
+
+Indigo and persimmon sit on opposite sides of the blue/orange axis, which all three common
+kinds of colour-blindness keep, and they also differ in lightness, so the pair survives in
+greyscale. Luminance contrast between `--person-a` and `--person-b`, simulated (Machado et al.
+2009, full severity):
+
+| | Normal | Protanopia | Deuteranopia | Tritanopia |
+| --- | ---: | ---: | ---: | ---: |
+| Light | 3.29 | 2.45 | 3.77 | 3.06 |
+| Dark | 2.92 | 3.79 | 2.53 | 2.97 |
+
+The script fails under 2:1. Colour is still never the only signal: every chart has a legend
+with names, "you" is always drawn first (bottom of a stack, left of a pair), and the stat tiles
+print the numbers.
+
+## 3. Type
+
+System fonts only. Three stacks:
+
+- `--font-sans`: the platform's interface font for Latin, then Japanese fallbacks.
+- `--font-ja`: used when the text is `:lang(ja)`. Japanese fonts come first so kana and kanji
+  never fall back to a Chinese glyph set, then the system font for Latin and digits.
+- `--font-mono`: dates, counters and file names only (the "frame counter" voice).
+
+| Token | Size / line | Use |
+| --- | --- | --- |
+| `--text-xs` | 12 / 16 | captions, axis labels |
+| `--text-sm` | 14 / 20 | secondary text, meta |
+| `--text-md` | 16 / 24 | body. Body text is never smaller |
+| `--text-lg` | 18 / 26 | lead paragraph, row titles |
+| `--text-xl` | 22 / 28 | card and section headings |
+| `--text-2xl` | 28 / 34 | screen headings |
+| `--text-3xl` | 36 / 40 | first-run headline |
+| `--text-stat` | 40 / 44 | the big number in a stat tile |
+
+Weights: `--weight-regular` 400, `--weight-strong` 600, `--weight-heavy` 700 (big numbers
+only). 500 is not used: several Japanese system fonts have no medium weight.
+
+Japanese rules (applied by `base.css` under `:lang(ja)`, so set `lang` on `<html>`):
+
+- Line height 1.8 for body and 1.4 for headings (`--leading-ja-body`, `--leading-ja-heading`).
+- No negative tracking, no uppercase labels, no italics.
+- `line-break: strict` and `word-break: auto-phrase` so lines break between phrases where the
+  browser supports it, and never before a small kana or a closing bracket.
+- Headings are one size smaller than the Latin step: full-width glyphs look larger.
+- Digits stay in the Latin system font with `font-variant-numeric: tabular-nums`.
+
+Numbers anywhere in a table, tile or chart use tabular figures so columns do not jitter.
+
+## 4. Space, size, shape
+
+A 4 px grid: `--space-1` (4) to `--space-16` (64). The page gutter is `--gutter` (20 px) and
+content sits in one column of at most `--page-max` (34 rem), centred on wider screens; only
+the overview widens to `--page-max-wide` (64 rem) and goes two-column.
+
+- `--tap` (44 px) is the smallest target. Buttons, rows, tabs and segmented options all meet it.
+- `--safe-top/right/bottom/left` wrap `env(safe-area-inset-*)`. The app header pads the top
+  inset, the bottom navigation pads the bottom inset. Needs `viewport-fit=cover` in the
+  viewport meta tag.
+- Radii: `--radius-xs` 4 (chart bars), `-sm` 8 (fields), `-md` 12 (buttons, rows), `-lg` 16
+  (cards), `-xl` 24 (sheet top corners), `-full` (pills, progress).
+- `--stroke` 1 px for hairlines, `--stroke-pen` 2 px for icons, chart lines and selected edges.
+
+## 5. Elevation
+
+`--shadow-0` none (cards), `--shadow-1` a pressable card in light, `--shadow-2` sheets and
+dialogs. In the dark theme depth comes from `--surface-raised` being lighter, not from shadow.
+Layers: `--z-nav` 10, `--z-sheet` 20, `--z-banner` 30.
+
+## 6. Motion and focus
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--dur-fast` | 120 ms | press, hover, colour |
+| `--dur-base` | 200 ms | segmented thumb, banner |
+| `--dur-slow` | 360 ms | sheet, the pen drawing a chart |
+| `--ease-out` | `cubic-bezier(0.2, 0.7, 0.2, 1)` | things arriving |
+| `--ease-in-out` | `cubic-bezier(0.5, 0, 0.2, 1)` | things moving between two places |
+
+Under `prefers-reduced-motion: reduce` all three durations collapse to 0.01 ms, so every
+transition written with the tokens is already safe. Do not write a raw duration.
+
+Focus: `outline: var(--focus-ring); outline-offset: var(--focus-offset)` on `:focus-visible`,
+for every interactive element, in both themes. Never remove an outline without replacing it.
