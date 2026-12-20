@@ -368,16 +368,18 @@ def edge_cases() -> bytes:
 @chat("zipped", ext="zip")
 def zipped() -> bytes:
     """A WhatsApp .zip export: a photo, the chat, and a second .txt that must be ignored
-    because the first .txt in the zip's own order wins. Fixed dates keep the bytes stable."""
+    because the first .txt in the zip's own order wins. Entries are stored without compression
+    and carry a fixed date, so the file is byte-identical whichever zlib Python was built with
+    (reading compressed entries is covered by core/tests/read.test.ts)."""
     import io, zipfile
     rng = Rng(1313)
     text = render(conversation(rng, dt.datetime(2025, 9, 1, 7), 30, ("Gia Romano", "Pat Quinn"), EN + ES), "ios")
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         for name, data, method in (("00000001-PHOTO-2025-09-01.jpg", b"\xff\xd8\xff\xe0 not really a photo", zipfile.ZIP_STORED),
-                                   ("_chat.txt", text.encode("utf-8"), zipfile.ZIP_DEFLATED),
+                                   ("_chat.txt", text.encode("utf-8"), zipfile.ZIP_STORED),
                                    ("notes.txt", b"[01/01/2025, 10:00:00] Wrong: file\n", zipfile.ZIP_STORED)):
             info = zipfile.ZipInfo(name, date_time=(2025, 9, 30, 12, 0, 0))
             info.compress_type = method
-            z.writestr(info, data, compresslevel=6)
+            z.writestr(info, data)
     return buf.getvalue()
