@@ -10,13 +10,15 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "copy": "node scripts/copy-table.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "@types/react": "^18.3.33",
     "@types/react-dom": "^18.3.7",
     "fake-indexeddb": "^6.2.9",
