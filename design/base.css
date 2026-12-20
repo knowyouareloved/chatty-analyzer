@@ -529,3 +529,61 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
   line-height: var(--leading-sm);
   font-variant-numeric: tabular-nums;
 }
+
+/* ================================================================ 9. Progress
+   A pen stroke being drawn. Markup:
+     <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+          aria-valuenow="62" aria-labelledby="..." style="--value: 62"></div>
+   .progress--busy   length unknown (reading a zip): no --value, a short stroke travels.
+                     Under reduced motion it stands still at one third. */
+.progress {
+  position: relative;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-sunk);
+  overflow: hidden;
+}
+.progress::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(var(--value, 0) * 1%);
+  min-width: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  transition: width var(--dur-base) var(--ease-out);
+}
+.progress--busy::before {
+  width: 33%;
+  animation: progress-travel 1.4s var(--ease-in-out) infinite;
+}
+@keyframes progress-travel {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+[dir="rtl"] .progress--busy::before { animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) {
+  .progress--busy::before { animation: none; }
+}
+/* the steps under the stroke while a chat is imported: done / current / waiting */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.steps > li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  color: var(--text-muted);
+}
+.steps > li svg { width: 1.25rem; height: 1.25rem; }
+.steps > li[data-state="done"] { color: var(--text); }
+.steps > li[data-state="done"] svg { color: var(--good); }
+.steps > li[data-state="current"] {
+  color: var(--text);
+  font-weight: var(--weight-strong);
+}
+.steps > li[data-state="current"] svg { color: var(--accent-text); }
