@@ -82,3 +82,18 @@ describe('the pipeline with the real core, on the sample chat', () => {
     expect(events.at(-1)).toMatchObject({ type: 'failed', error: { code: 'no-messages' } });
   });
 });
+
+describe('the pipeline with the real core, on a zip that unpacks past the limit', () => {
+  // Found in review: the 64 MB limit looked only at the picked file, so a zip under 1 MB
+  // with hundreds of MB of text inside was unpacked and read in full.
+  it('refuses it as too large', async () => {
+    const { zipSync } = await import('fflate');
+    const { MAX_INPUT_BYTES } = await import('./protocol');
+    const big = new Uint8Array(MAX_INPUT_BYTES + 1).fill(97); // one byte over, all "a"
+    const zip = zipSync({ '_chat.txt': big });
+    expect(zip.byteLength).toBeLessThan(1_000_000);
+    await expect(
+      runImport(realCore, { type: 'import', id: 1, input: { kind: 'file', name: 'chat.zip', bytes: zip } }, () => undefined),
+    ).rejects.toMatchObject({ code: 'too-large' });
+  });
+});

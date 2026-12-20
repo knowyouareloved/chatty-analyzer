@@ -75,7 +75,8 @@ export async function runImport(
     }
     if (input.bytes.byteLength === 0) throw new Failure('empty', '0 bytes');
     try {
-      ({ text, entryName } = core.readExport(input.bytes, input.name));
+      // The limit also covers what a zip unpacks to, which can be far more than the file weighs.
+      ({ text, entryName } = core.readExport(input.bytes, input.name, { maxTextBytes: MAX_INPUT_BYTES }));
     } catch (error) {
       throw new Failure(classifyReadError(error), describe(error));
     }
@@ -134,6 +135,8 @@ function classifyReadError(error: unknown): EngineErrorCode {
       return 'zip-without-chat';
     case 'not-text':
       return 'no-messages';
+    case 'too-large':
+      return 'too-large';
     default:
       return 'unreadable-file';
   }
