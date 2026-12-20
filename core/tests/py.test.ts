@@ -110,3 +110,18 @@ describe('pyInt (Python int() on digits of any script)', () => {
     expect(pyInt('1٢3')).toBe(123);
   });
 });
+
+import { pyStrip } from '../src/py';
+
+describe('pyStrip (Python str.strip)', () => {
+  it('removes Unicode spaces at both ends only', () => {
+    expect(pyStrip('  Ana María \u00a0')).toBe('Ana María');
+    expect(pyStrip('\u3000山田\u202f')).toBe('山田');
+    expect(pyStrip('\x1fAna\x1f')).toBe('Ana');
+  });
+  it('keeps what Python keeps: U+FEFF and U+200E are not spaces', () => {
+    expect(pyStrip('\ufeffAna')).toBe('\ufeffAna');
+    expect('\ufeffAna'.trim()).toBe('Ana'); // JavaScript's trim() would remove it
+    expect(pyStrip('\u200eAna ')).toBe('\u200eAna');
+  });
+});

@@ -97,3 +97,11 @@ export function pyInt(s: string): number {
   for (const ch of s) n = n * 10 + digitValue(ch.codePointAt(0) as number);
   return n;
 }
+
+// str.isspace(): the characters Python's strip() removes (not the same set as trim()).
+const PY_STRIP = /^[\t\n\v\f\r\x1c-\x1f \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+|[\t\n\v\f\r\x1c-\x1f \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+$/g;
+
+/** Python's `str.strip()`. */
+export function pyStrip(s: string): string {
+  return s.replace(PY_STRIP, '');
+}

@@ -77,3 +77,37 @@ describe('matchHeader: digits of other scripts (Python \\d)', () => {
     expect(matchHeader('日本語のメッセージ')).toBeNull();
   });
 });
+
+import { headerTime, type Header } from '../src/whatsapp';
+
+const head = (line: string): Header => matchHeader(line) as Header;
+
+describe('headerTime', () => {
+  it('reads day-first by default and month-first when told', () => {
+    expect(headerTime(head('[09/11/2024, 20:52:13] Ana: hi'), true)?.iso).toBe('2024-11-09T20:52:13');
+    expect(headerTime(head('[09/11/2024, 20:52:13] Ana: hi'), false)?.iso).toBe('2024-09-11T20:52:13');
+  });
+  it('turns two-digit years into 20xx and takes longer years as written', () => {
+    expect(headerTime(head('9/11/24, 8:52 - Ana: hi'), true)?.iso).toBe('2024-11-09T08:52:00');
+    expect(headerTime(head('9/11/1999, 8:52 - Ana: hi'), true)?.iso).toBe('1999-11-09T08:52:00');
+    expect(headerTime(head('9/11/202, 8:52 - Ana: hi'), true)?.iso).toBe('0202-11-09T08:52:00');
+  });
+  it('converts AM/PM the way Python does (h % 12, plus 12 for PM)', () => {
+    expect(headerTime(head('9/11/24, 8:52 PM - Ana: hi'), true)?.iso).toBe('2024-11-09T20:52:00');
+    expect(headerTime(head('9/11/24, 12:05 AM - Ana: hi'), true)?.iso).toBe('2024-11-09T00:05:00');
+    expect(headerTime(head('9/11/24, 12:05 PM - Ana: hi'), true)?.iso).toBe('2024-11-09T12:05:00');
+    expect(headerTime(head('9/11/24, 13:05 pm - Ana: hi'), true)?.iso).toBe('2024-11-09T13:05:00');
+    expect(headerTime(head('9/11/24, 0:05 am - Ana: hi'), true)?.iso).toBe('2024-11-09T00:05:00');
+  });
+  it('gives null for dates and times that do not exist', () => {
+    expect(headerTime(head('[31/02/2024, 10:00:00] Ana: hi'), true)).toBeNull();
+    expect(headerTime(head('[12/31/2024, 10:00:00] Ana: hi'), true)).toBeNull();
+    expect(headerTime(head('[12/31/2024, 10:00:00] Ana: hi'), false)?.iso).toBe('2024-12-31T10:00:00');
+    expect(headerTime(head('[01/01/2024, 25:00:00] Ana: hi'), true)).toBeNull();
+    expect(headerTime(head('[01/01/2024, 10:61:00] Ana: hi'), true)).toBeNull();
+    expect(headerTime(head('[01/01/000, 10:00:00] Ana: hi'), true)).toBeNull();
+  });
+  it('reads digits of other scripts', () => {
+    expect(headerTime(head('[٠٩/١١/٢٠٢٤, ٢٠:٥٢:١٣] Ana: hi'), true)?.iso).toBe('2024-11-09T20:52:13');
+  });
+});

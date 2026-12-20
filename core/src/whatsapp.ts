@@ -7,6 +7,8 @@
 //   Android: 09/11/2024, 20:52 - Name: text      (also 9/11/24, 8:52 PM - Name: text)
 
 import type { Kind } from './model';
+import { pyInt } from './py';
+import { wallTime, type WallTime } from './time';
 
 /** Python's `\s` for text: str.isspace(). (JavaScript's `\s` differs on U+001C..1F, U+0085, U+FEFF.) */
 export const PY_SPACE = '\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000';
@@ -79,4 +81,18 @@ export function classify(text: string): Kind {
   if (t.includes('this message was deleted') || t.includes('you deleted this message')) return 'deleted';
   if (t.includes('end-to-end encrypted')) return 'system';
   return 'text';
+}
+
+/** The time a header line states, reading its date day-first or month-first. Null when the
+ *  date or time does not exist (Python raises ValueError there and the line is skipped). */
+export function headerTime(h: Header, dayFirst: boolean): WallTime | null {
+  const a = pyInt(h.a);
+  const b = pyInt(h.b);
+  const day = dayFirst ? a : b;
+  const month = dayFirst ? b : a;
+  // A two-digit year is 20xx. Three and four digits are taken as written, as in Python.
+  const year = pyInt(h.year) + ([...h.year].length === 2 ? 2000 : 0);
+  let hour = pyInt(h.hour);
+  if (h.ampm !== undefined) hour = (hour % 12) + (h.ampm.toLowerCase() === 'pm' ? 12 : 0);
+  return wallTime(year, month, day, hour, pyInt(h.minute), h.second === undefined ? 0 : pyInt(h.second));
 }
