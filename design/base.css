@@ -92,22 +92,30 @@ button { cursor: pointer; }
   line-height: var(--leading-ja-body);
   letter-spacing: 0;
   line-break: strict;
-  word-break: normal;
   overflow-wrap: anywhere;
   font-style: normal;
 }
+/* Short strings break between phrases where the browser can (Chromium today; WebKit and Firefox
+   fall back to the normal rule). Plain paragraphs keep the normal rule on purpose: phrase
+   breaks leave a long paragraph with a very ragged right edge. */
 @supports (word-break: auto-phrase) {
-  :lang(ja) { word-break: auto-phrase; }
+  :lang(ja) :is(h1, h2, h3, h4, .display, .btn, .card__title, .row__title, .choice__title,
+      .picker__title, .stat__label, .dialog__title, .sheet__title, .banner__title, .nav__item,
+      .lead, .facts, .inline-note, .row__meta, .empty, .dialog__body, .sheet__body, .banner,
+      .field__hint, .field__error, .check, .disclosure__body) {
+    word-break: auto-phrase;
+  }
 }
-:lang(ja) :is(h1, h2, h3, h4) {
+:lang(ja) :where(h1, h2, h3, h4) {
   line-height: var(--leading-ja-heading);
   letter-spacing: 0;
   font-feature-settings: "palt";
 }
-/* full-width glyphs look a step larger than Latin at the same size */
-:lang(ja) h1 { font-size: var(--text-xl); }
-:lang(ja) h2 { font-size: var(--text-lg); }
-:lang(ja) h3 { font-size: var(--text-md); }
+/* full-width glyphs look a step larger than Latin at the same size.
+   :where() keeps these as weak as a class, so .label, .card__title and friends still win. */
+:lang(ja) :where(h1) { font-size: var(--text-xl); }
+:lang(ja) :where(h2) { font-size: var(--text-lg); }
+:lang(ja) :where(h3) { font-size: var(--text-md); }
 
 /* ================================================================ 3. Text helpers */
 .muted { color: var(--text-muted); }
@@ -144,6 +152,7 @@ button { cursor: pointer; }
   font-variant-numeric: tabular-nums;
 }
 .num { font-variant-numeric: tabular-nums; }
+.nowrap { white-space: nowrap; }
 .you { color: var(--person-a-text); }
 .them { color: var(--person-b-text); }
 .visually-hidden {
@@ -226,10 +235,12 @@ button { cursor: pointer; }
 }
 .section-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-1) var(--space-3);
 }
+.section-head > .legend { flex: none; flex-wrap: nowrap; }
 @media (min-width: 60rem) {
   .topbar, .page--wide { max-width: var(--page-max-wide); }
   .page--wide .cols {
@@ -325,6 +336,7 @@ button { cursor: pointer; }
   flex-direction: column;
   gap: var(--space-3);
 }
+.card > p { max-width: var(--measure); }
 .card--sunk {
   background: var(--surface-sunk);
   border-color: transparent;
@@ -373,7 +385,12 @@ button { cursor: pointer; }
   color: var(--text-muted);
 }
 :lang(ja) .facts > li > svg { margin-top: 0.3rem; }
-.facts--count > li { grid-template-columns: minmax(0, 1fr) auto; }
+/* topic over its count and dates: stacked, so long topic names and long dates both fit */
+.facts--count > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
 
 /* ================================================================ 7. List row
    .list              a group of rows on one surface, hairlines between
@@ -454,7 +471,7 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
   padding: var(--space-12) var(--space-4);
   text-align: center;
 }
-.empty svg { width: 4.5rem; height: auto; color: var(--text-muted); }
+.empty > svg { width: 4.5rem; height: auto; color: var(--text-muted); }
 .empty p { max-width: 20rem; }
 
 /* ================================================================ 8. Stat tile
@@ -1018,7 +1035,7 @@ textarea.field__input {
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
 }
-.legend__item { display: inline-flex; align-items: center; gap: var(--space-2); }
+.legend__item { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
 .legend__key {
   width: 1rem;
   height: 0.5rem;
@@ -1026,3 +1043,83 @@ textarea.field__input {
   background: var(--person-a);
 }
 .legend__key--b { background: var(--person-b); }
+
+/* ================================================================ 16. Small parts
+   .icon-btn       a 44 px square button holding one icon (back, close). Needs aria-label.
+   .page-head      screen heading with one line of meta under it
+   .disclosure     <details> for help that most people will not need (how to export)
+   .inline-note    an icon and one quiet line (the "read on this device" reassurance) */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.icon-btn:hover { background: var(--surface-sunk); }
+.icon-btn svg { width: 1.5rem; height: 1.5rem; }
+.icon-btn--back { margin-inline-start: calc(var(--space-3) * -1); }
+.icon-btn--back svg { transform: scaleX(-1); }
+[dir="rtl"] .icon-btn--back svg { transform: none; }
+.page-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.page-head__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.disclosure {
+  border-top: var(--stroke) solid var(--line);
+  border-bottom: var(--stroke) solid var(--line);
+}
+.disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  padding-block: var(--space-3);
+  font-weight: var(--weight-strong);
+  cursor: pointer;
+  list-style: none;
+}
+.disclosure > summary::-webkit-details-marker { display: none; }
+.disclosure > summary svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--text-muted);
+  transform: rotate(90deg);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.disclosure[open] > summary svg { transform: rotate(-90deg); }
+.disclosure__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+:lang(ja) .disclosure__body { line-height: 1.7; }
+.inline-note {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: start;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+:lang(ja) .inline-note { line-height: 1.7; }
+.inline-note svg { width: 1.25rem; height: 1.25rem; }
+:lang(ja) .inline-note svg { margin-top: 0.15rem; }
