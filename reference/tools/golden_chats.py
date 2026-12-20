@@ -1,0 +1,90 @@
+"""Synthetic chats for the golden files: a seeded generator, no real people, no real messages.
+
+Each function decorated with @chat returns the text (or bytes) of one export. make_golden.py
+writes it to core/tests/golden/chats/<name>.txt and runs the frozen Python tool on it.
+The random numbers come from the small generator below (not from `random`), so the files are
+the same on every Python version.
+"""
+from __future__ import annotations
+import datetime as dt
+
+GENERATED: list[tuple[str, object, bool, str | None]] = []
+
+
+def chat(name: str, dayfirst: bool = True, me: str | None = None):
+    def register(fn):
+        GENERATED.append((name, fn, dayfirst, me))
+        return fn
+    return register
+
+
+class Rng:
+    """A 64-bit linear congruential generator (Knuth's MMIX constants)."""
+    MASK = (1 << 64) - 1
+
+    def __init__(self, seed: int):
+        self.state = seed & self.MASK
+
+    def next(self) -> int:
+        self.state = (self.state * 6364136223846793005 + 1442695040888963407) & self.MASK
+        return self.state >> 33
+
+    def below(self, n: int) -> int:
+        return self.next() % n
+
+    def pick(self, seq):
+        return seq[self.below(len(seq))]
+
+    def chance(self, percent: int) -> bool:
+        return self.below(100) < percent
+
+
+def conversation(rng: Rng, start: dt.datetime, days: int, people, lines, per_day=(0, 30), skip=10, turn=55):
+    """(time, sender, text) for `days` days: each day is one or more bursts of messages."""
+    out = []
+    for d in range(days):
+        if rng.chance(skip):
+            continue
+        t = start + dt.timedelta(days=d, hours=rng.below(5), minutes=rng.below(60), seconds=rng.below(60))
+        who = rng.below(2)
+        for _ in range(per_day[0] + rng.below(per_day[1] - per_day[0] + 1)):
+            t += dt.timedelta(seconds=1 + rng.below(rng.pick((20, 40, 60, 90, 150, 300, 600, 1800, 7200, 20000))))
+            if rng.chance(turn):
+                who = 1 - who
+            out.append((t, people[who], rng.pick(lines)))
+    return out
+
+
+def stamp(t: dt.datetime, style: str) -> str:
+    h12 = t.hour % 12 or 12
+    ap = "AM" if t.hour < 12 else "PM"
+    if style == "ios":            # [09/11/2024, 20:52:13] Name: text
+        return f"[{t:%d/%m/%Y, %H:%M:%S}] "
+    if style == "ios-us":         # [11/9/24, 8:52:13 PM] Name: text
+        return f"[{t.month}/{t.day}/{t:%y}, {h12}:{t:%M:%S} {ap}] "
+    if style == "android":        # 09/11/2024, 20:52 - Name: text
+        return f"{t:%d/%m/%Y, %H:%M} - "
+    if style == "android-ampm":   # 9/11/24, 8:52 PM - Name: text
+        return f"{t.day}/{t.month}/{t:%y}, {h12}:{t:%M} {ap} - "
+    raise ValueError(style)
+
+
+def render(msgs, style: str) -> str:
+    return "".join(f"{stamp(t, style)}{who}: {text}\n" for t, who, text in msgs)
+
+
+EN = ["hey", "hi", "u up?", "lol", "ok", "sounds good", "making pasta", "im so tired", "what are you doing later",
+      "good morning", "goodnight", "gn", "miss you", "miss u already", "i love you", "ily", "sorry", "sry my phone died",
+      "its not that deep", "bruh", "haha", "hahaa ok", "wya", "where are you", "are you mad", "r u mad", "proud of you",
+      "can we talk tonight", "call me when you can", "did you eat", "the train is late again", "that movie was so good",
+      "i think you hate me", "u hate me", "no i dont", "baby", "babe come over", "thinking about the weekend",
+      "work was awful today", "i'm done with this week", "tell me about your day", "what do you want for dinner",
+      "yeah", "maybe", "idk", "fine", "whatever you want", "ok but seriously", "LOL", "wait what", "omg", "same"]
+
+
+@chat("android-24h")
+def android_24h() -> str:
+    """Android export, 24-hour clock, four-digit years: 09/11/2024, 20:52 - Name: text."""
+    rng = Rng(101)
+    msgs = conversation(rng, dt.datetime(2024, 9, 1, 7), 120, ("Noor Haddad", "Sam Okafor"), EN)
+    return render(msgs, "android")

@@ -4,7 +4,7 @@
 Runs the FROZEN Python tool (reference/chatty_analyzer) on a set of chats and writes what it
 says into core/tests/golden/:
 
-  chats/<name>.txt        the synthetic chats (made here by a seeded generator; fictional)
+  chats/<name>.txt        the synthetic chats (made by the seeded generator in golden_chats.py; fictional)
   <name>.stats.json       stats.compute(...) as compact JSON
   <name>.excerpts.txt     excerpts.build(...)
   manifest.json           one entry per case: chat file, date order, "me", a digest of the parse
@@ -17,7 +17,7 @@ committed files differ.
     python3 reference/tools/make_golden.py
 
 Only the standard library is used, and the random numbers come from a small generator
-defined here, so the output does not depend on the Python version.
+defined in golden_chats.py, so the output does not depend on the Python version.
 
 One normalisation, named in core/tests/divergence.test.ts: Python's json writes a float that
 is a whole number as "13.0"; JavaScript has one number type and writes "13". Whole floats are
@@ -30,6 +30,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "reference"))
 from chatty_analyzer import excerpts, parse, stats  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from golden_chats import GENERATED  # noqa: E402
 
 OUT = ROOT / "core" / "tests" / "golden"
 CHATS = OUT / "chats"
@@ -40,6 +42,7 @@ CASES: list[tuple[str, object, bool, str | None]] = [
     ("sample-me", "reference/examples/sample_chat.txt", True, "Leo Brandt"),
     # Leo is already the second most active, so "me = Leo" changes nothing; this one swaps A and B.
     ("sample-me-swapped", "reference/examples/sample_chat.txt", True, "Maya Ortiz"),
+    *GENERATED,
 ]
 
 

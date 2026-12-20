@@ -22,5 +22,13 @@
   "me": "Maya Ortiz",
   "messages": 11739,
   "digest": "1b6b1975c5d9569942b2e6ae03df02eb1cd9e07dc4c1a1601bbcb2f25f2ebfbf"
+ },
+ {
+  "name": "android-24h",
+  "chat": "core/tests/golden/chats/android-24h.txt",
+  "dateOrder": "dmy",
+  "me": null,
+  "messages": 1747,
+  "digest": "bed5185474800d764ced474cba6ec4199e916573d16ae5cf0e89ea3183a9d04c"
  }
 ]
