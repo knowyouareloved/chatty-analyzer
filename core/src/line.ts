@@ -212,7 +212,7 @@ export function parseLineLines(lines: readonly string[], forced?: 'dmy' | 'mdy')
       // A blank line and then a new day ends a message even if its quote never closed.
       if (!(line === '' && (nextIsDate || next === undefined))) {
         open.parts.push(line);
-        if (countQuotes(open.parts.join('\n')) % 2 === 0) quoteOpen = false;
+        if (countQuotes(line) % 2 === 1) quoteOpen = false; // an odd number of quotes closes it
         continue;
       }
       quoteOpen = false;
@@ -282,4 +282,17 @@ function rowOf(line: string): { hour: number; minute: number; sender: string | n
   const tab2 = rest.indexOf('\t');
   if (tab2 < 0) return { ...time, sender: null, text: rest };
   return { ...time, sender: rest.slice(0, tab2), text: rest.slice(tab2 + 1) };
+}
+
+/** Is this text a LINE export? Yes when it opens with the "[LINE]" header line, or when it
+ *  has a date line directly followed by a TAB-separated row (pasted text without the header). */
+export function looksLikeLine(lines: readonly string[]): boolean {
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] as string;
+    if (i < 5 && line.startsWith('[LINE]')) return true;
+    if (line.includes('\t') || line.trim() === '') continue;
+    const next = lines[i + 1];
+    if (next !== undefined && parseLineDate(line) !== null && rowOf(next) !== null) return true;
+  }
+  return false;
 }

@@ -194,3 +194,32 @@ describe('LINE: rows into messages', () => {
     expect(brief('2024/01/05\n20:52\t ゆい \ta\tb')).toEqual(['2024-01-05T20:52:00 ゆい [text] a\tb']);
   });
 });
+
+import { parseChat } from '../src/index';
+import { looksLikeLine } from '../src/line';
+
+describe('LINE: detection and parseChat', () => {
+  it('recognises the header, or a date line followed by a row', () => {
+    expect(looksLikeLine(['[LINE] Chat history with Yui', 'Saved on: 01/06/2024, 09:00'])).toBe(true);
+    expect(looksLikeLine(['', '[LINE] ゆいとのトーク履歴'])).toBe(true);
+    expect(looksLikeLine(['2024/01/05(金)', '20:52\tゆい\tこんにちは'])).toBe(true);
+    expect(looksLikeLine(['2024/01/05(金)', 'not a row'])).toBe(false);
+    expect(looksLikeLine(['hello', 'world'])).toBe(false);
+    expect(looksLikeLine([])).toBe(false);
+  });
+  it('parseChat returns source "line" and year-first order for a Japanese export', () => {
+    const r = parseChat('[LINE] ゆいとのトーク履歴\r\n保存日時：2024/01/06 09:00\r\n\r\n2024/01/05(金)\r\n20:52\tゆい\tこんにちは\r\n20:53\tひろ\tやあ\r\n');
+    expect(r).toMatchObject({ source: 'line', dateOrder: 'ymd', dateOrderDecided: true, linesRead: 6, linesUnparsed: 0 });
+    expect(r.messages.map((m) => m.sender)).toEqual(['ゆい', 'ひろ']);
+  });
+  it('parseChat passes an explicit date order on to year-last LINE dates', () => {
+    const text = '[LINE] Chat history with Yui\n\n01/05/2024\n20:52\tYui\thello\n';
+    expect(parseChat(text)).toMatchObject({ source: 'line', dateOrder: 'mdy', dateOrderDecided: false });
+    expect(parseChat(text, { dateOrder: 'dmy' }).messages[0]?.iso).toBe('2024-05-01T20:52:00');
+  });
+  it('a WhatsApp chat that quotes LINE-looking text stays WhatsApp', () => {
+    const r = parseChat('[09/11/2024, 20:52:13] Ana: look\n2024/01/05(金)\n20:52\tゆい\tこんにちは\n[09/11/2024, 20:53:01] Ben: ok\n');
+    expect(r.source).toBe('whatsapp-ios');
+    expect(r.messages).toHaveLength(2);
+  });
+});
