@@ -4,7 +4,7 @@ import { ServicesProvider } from './services';
 import { useBoot, type Session } from './session';
 import { chatRecord, compact } from './storage/fixtures.test-util';
 import { testServices } from './test/app';
-import { render, settle } from './test/render';
+import { render, settle, until } from './test/render';
 
 /** Renders the booted session's state as text and hands the session to the test. */
 function Probe({ grab }: { grab: (s: Session) => void }) {
@@ -24,6 +24,8 @@ async function boot() {
     </ServicesProvider>,
   );
   expect(view.container.textContent).toBe('loading');
+  // Boot opens the database, which takes as long as it takes: wait for it, not for a count.
+  await until(() => view.container.textContent !== 'loading', 'the session to boot');
   await settle();
   return { services, view, session: () => session };
 }

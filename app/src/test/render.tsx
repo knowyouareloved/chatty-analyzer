@@ -46,13 +46,34 @@ export function press(el: Element | null, key: string): void {
   });
 }
 
-/** Let pending promises and effects settle inside act(). */
+const tick = () =>
+  act(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+  });
+
+/** Let pending promises and effects settle inside act().
+ *
+ *  A fixed number of turns is a guess about how long storage takes, and the guess was wrong on
+ *  a slow machine. So this waits until the page has stopped changing: at least `times` turns,
+ *  then on until the document has been the same for `times` turns in a row. */
 export async function settle(times = 3): Promise<void> {
-  for (let i = 0; i < times; i++) {
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 0));
-    });
+  let last = document.body.innerHTML;
+  let quiet = 0;
+  for (let i = 0; i < 500 && quiet < times; i++) {
+    await tick();
+    const now = document.body.innerHTML;
+    quiet = now === last ? quiet + 1 : 0;
+    last = now;
   }
+}
+
+/** Wait for something specific instead of for quiet. Fails with `what` if it never comes. */
+export async function until(check: () => boolean, what: string): Promise<void> {
+  for (let i = 0; i < 2000; i++) {
+    if (check()) return;
+    await tick();
+  }
+  throw new Error(`until(): still waiting for ${what}`);
 }
 
 afterEach(() => {
