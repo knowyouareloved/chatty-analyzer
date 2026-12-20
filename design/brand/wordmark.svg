@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 406 124" role="img" aria-label="rumu">
+  <!-- rumu, drawn with one pen: every letter is the same arch (r is half of one, u is one
+       upside down, m is two). Colour comes from the page: set `color` on the <svg> or its parent. -->
+  <g fill="none" stroke="currentColor" stroke-width="21" stroke-linecap="round" stroke-linejoin="round" transform="translate(12 12)">
+    <path d="M0 100V32A32 32 0 0 1 32 0"/>
+    <path d="M70 0v68a32 32 0 0 0 64 0V0"/>
+    <path d="M176 100V28a28 28 0 0 1 56 0v72M232 28a28 28 0 0 1 56 0v72"/>
+    <path d="M318 0v68a32 32 0 0 0 64 0V0"/>
+  </g>
+</svg>

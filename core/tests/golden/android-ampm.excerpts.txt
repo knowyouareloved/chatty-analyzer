@@ -1,0 +1,352 @@
+# Excerpts for the writer
+A = Tom Becker, B = Priya Raman
+
+## Safety-relevant moments (read these first, handle with care)
+
+## Pivot months (biggest swings)
+
+### 2024-12  volume +124%, B's share of starts +22%
+2024-12-02 06:43 A: what do you want for dinner
+2024-12-02 10:00 B: what do you want for dinner
+2024-12-03 16:27 B: what do you want for dinner
+2024-12-10 01:53 A: what do you want for dinner
+2024-12-26 03:58 B: what do you want for dinner
+2024-12-28 01:08 A: what do you want for dinner
+2024-12-28 08:04 A: what do you want for dinner
+2024-12-29 08:00 B: what do you want for dinner
+
+### 2025-02  volume -68%, B's share of starts -7%
+2025-02-03 06:53 B: what are you doing later
+2025-02-03 07:23 A: thinking about the weekend
+2025-02-08 06:05 B: thinking about the weekend
+2025-02-08 07:55 B: what do you want for dinner
+2025-02-12 03:16 A: thinking about the weekend
+2025-02-12 04:16 B: what do you want for dinner
+2025-02-12 04:21 A: thinking about the weekend
+2025-02-13 03:56 B: what do you want for dinner
+
+### 2025-01  volume +8%, B's share of starts +1%
+2025-01-03 03:17 A: what do you want for dinner
+2025-01-03 09:09 B: what do you want for dinner
+2025-01-04 02:45 B: what do you want for dinner
+2025-01-06 09:18 B: what do you want for dinner
+2025-01-06 10:34 B: what do you want for dinner
+2025-01-07 10:51 B: what do you want for dinner
+2025-01-10 06:34 A: what do you want for dinner
+2025-01-13 01:38 A: what do you want for dinner
+
+## Longest messages overall
+2024-11-22 06:10 A: what do you want for dinner
+2024-11-24 11:55 B: what do you want for dinner
+2024-11-25 03:04 A: what do you want for dinner
+2024-11-26 17:16 B: what do you want for dinner
+2024-11-27 03:23 A: what do you want for dinner
+2024-11-27 08:30 B: what do you want for dinner
+2024-11-28 02:18 B: what do you want for dinner
+2024-11-28 04:58 A: what do you want for dinner
+2024-12-02 06:43 A: what do you want for dinner
+2024-12-02 10:00 B: what do you want for dinner
+2024-12-03 16:27 B: what do you want for dinner
+2024-12-10 01:53 A: what do you want for dinner
+
+## Where they are right now (last 300 messages)
+2025-01-28 18:22 B: hahaa ok
+2025-01-28 18:22 A: no i dont
+2025-01-28 18:27 A: sorry
+2025-01-28 18:29 A: that movie was so good
+2025-01-28 18:30 A: whatever you want
+2025-01-28 18:31 A: making pasta
+2025-01-28 18:32 B: sounds good
+2025-01-29 03:39 A: making pasta
+2025-01-29 03:51 A: babe come over
+2025-01-29 04:05 A: ily
+2025-01-29 04:05 A: i'm done with this week
+2025-01-29 05:47 B: call me when you can
+2025-01-29 05:49 A: proud of you
+2025-01-29 05:49 B: making pasta
+2025-01-29 05:51 B: wait what
+2025-01-29 05:51 A: wya
+2025-01-29 05:52 B: that movie was so good
+2025-01-29 05:52 A: idk
+2025-01-29 05:53 A: ok
+2025-01-29 05:53 B: babe come over
+2025-01-29 05:55 A: ok
+2025-01-29 05:55 B: where are you
+2025-01-29 06:28 A: baby
+2025-01-29 06:35 B: u up?
+2025-01-29 06:35 A: miss u already
+2025-01-29 06:35 B: hahaa ok
+2025-01-29 06:36 A: work was awful today
+2025-01-29 06:50 A: miss u already
+2025-01-29 07:17 B: tell me about your day
+2025-01-29 07:26 A: bruh
+2025-01-29 07:26 A: u up?
+2025-01-29 07:27 A: hey
+2025-01-29 07:29 A: fine
+2025-01-29 07:30 B: sorry
+2025-01-29 07:30 B: i think you hate me
+2025-01-30 00:15 A: maybe
+2025-01-30 00:16 B: call me when you can
+2025-01-30 00:16 A: idk
+2025-01-30 00:18 B: fine
+2025-01-30 02:13 A: ok
+2025-01-30 02:20 B: wait what
+2025-01-30 02:23 A: whatever you want
+2025-01-30 02:23 B: are you mad
+2025-01-30 02:24 B: call me when you can
+2025-01-30 02:25 A: goodnight
+2025-01-30 02:34 B: yeah
+2025-01-30 02:54 B: what are you doing later
+2025-01-30 02:55 A: what do you want for dinner
+2025-01-30 02:56 A: sorry
+2025-01-30 04:37 B: u hate me
+2025-01-30 04:37 B: maybe
+2025-01-30 04:39 A: i'm done with this week
+2025-01-30 04:47 A: that movie was so good
+2025-01-30 05:31 B: what do you want for dinner
+2025-01-30 05:35 A: same
+2025-01-30 05:36 B: u up?
+2025-01-30 06:00 A: making pasta
+2025-01-30 06:02 B: u up?
+2025-01-30 06:06 A: lol
+2025-01-30 06:06 B: lol
+2025-01-30 06:10 B: did you eat
+2025-01-30 06:26 A: ok
+2025-01-30 06:28 A: hi
+2025-01-30 06:30 B: where are you
+2025-01-30 06:33 A: fine
+2025-01-30 06:33 B: i'm done with this week
+2025-01-30 06:33 B: ok
+2025-01-30 08:14 B: yeah
+2025-01-31 02:36 B: r u mad
+2025-01-31 02:36 A: what are you doing later
+2025-01-31 02:39 A: lol
+2025-01-31 06:09 A: hey
+2025-01-31 06:09 B: i love you
+2025-01-31 06:09 A: hahaa ok
+2025-01-31 06:11 A: u up?
+2025-01-31 06:11 A: hey
+2025-01-31 06:15 B: can we talk tonight
+2025-01-31 06:15 A: call me when you can
+2025-01-31 06:15 B: that movie was so good
+2025-01-31 06:16 A: r u mad
+2025-01-31 06:17 A: u up?
+2025-01-31 06:17 A: the train is late again
+2025-01-31 06:34 A: lol
+2025-01-31 06:35 A: hahaa ok
+2025-01-31 06:35 A: hey
+2025-01-31 06:38 B: the train is late again
+2025-01-31 06:39 A: sorry
+2025-02-01 02:30 A: goodnight
+2025-02-01 03:43 A: haha
+2025-02-01 03:52 A: r u mad
+2025-02-01 03:52 B: hahaa ok
+2025-02-01 03:52 B: gn
+2025-02-01 03:53 B: lol
+2025-02-01 03:53 A: lol
+2025-02-01 03:53 B: omg
+2025-02-01 03:54 A: ily
+2025-02-01 03:54 A: hey
+2025-02-01 04:00 A: ily
+2025-02-01 04:01 B: i'm done with this week
+2025-02-01 04:01 A: no i dont
+2025-02-01 04:02 B: bruh
+2025-02-01 04:02 A: ok but seriously
+2025-02-01 05:52 A: ily
+2025-02-01 05:53 B: good morning
+2025-02-01 05:54 A: hahaa ok
+2025-02-01 05:54 B: work was awful today
+2025-02-01 05:56 B: ily
+2025-02-01 06:00 A: can we talk tonight
+2025-02-01 07:52 B: where are you
+2025-02-01 07:53 A: can we talk tonight
+2025-02-01 09:13 B: its not that deep
+2025-02-01 09:13 B: its not that deep
+2025-02-01 09:13 A: no i dont
+2025-02-02 04:23 B: ok but seriously
+2025-02-02 04:24 B: wya
+2025-02-02 06:05 B: its not that deep
+2025-02-03 06:44 A: are you mad
+2025-02-03 06:45 B: sry my phone died
+2025-02-03 06:45 B: u hate me
+2025-02-03 06:47 A: im so tired
+2025-02-03 06:53 B: what are you doing later
+2025-02-03 06:55 B: proud of you
+2025-02-03 06:58 A: bruh
+2025-02-03 07:05 A: babe come over
+2025-02-03 07:06 A: idk
+2025-02-03 07:21 B: hahaa ok
+2025-02-03 07:23 A: thinking about the weekend
+2025-02-03 07:24 B: hey
+2025-02-03 07:28 B: sry my phone died
+2025-02-03 07:52 B: hi
+2025-02-03 08:25 A: sry my phone died
+2025-02-03 08:25 A: call me when you can
+2025-02-03 08:25 B: i'm done with this week
+2025-02-03 08:25 B: gn
+2025-02-03 08:29 B: ily
+2025-02-03 08:30 A: r u mad
+2025-02-03 08:31 B: ok
+2025-02-03 08:39 B: good morning
+2025-02-03 08:39 B: i'm done with this week
+2025-02-03 08:41 B: r u mad
+2025-02-03 08:41 B: babe come over
+2025-02-03 08:41 A: sorry
+2025-02-03 08:42 A: making pasta
+2025-02-03 08:59 A: ily
+2025-02-03 09:00 B: miss you
+2025-02-03 09:00 A: u hate me
+2025-02-03 09:02 A: r u mad
+2025-02-03 09:12 B: sorry
+2025-02-04 02:38 B: work was awful today
+2025-02-04 03:06 A: sorry
+2025-02-04 03:07 A: haha
+2025-02-04 03:12 A: hi
+2025-02-04 03:18 A: sounds good
+2025-02-04 03:20 B: are you mad
+2025-02-04 03:21 A: its not that deep
+2025-02-04 03:23 B: work was awful today
+2025-02-04 03:23 B: hi
+2025-02-04 03:24 B: same
+2025-02-04 03:25 B: baby
+2025-02-04 03:25 B: are you mad
+2025-02-04 06:35 B: same
+2025-02-04 06:37 B: gn
+2025-02-04 06:38 A: LOL
+2025-02-04 07:42 A: call me when you can
+2025-02-04 07:42 A: sry my phone died
+2025-02-04 07:43 B: baby
+2025-02-04 07:43 B: i love you
+2025-02-04 07:43 B: wya
+2025-02-04 07:45 A: where are you
+2025-02-04 07:45 B: maybe
+2025-02-04 07:45 A: the train is late again
+2025-02-04 07:52 B: making pasta
+2025-02-04 08:00 A: same
+2025-02-04 08:00 A: what are you doing later
+2025-02-04 08:09 B: ily
+2025-02-04 08:09 A: im so tired
+2025-02-04 08:29 B: whatever you want
+2025-02-04 08:30 A: where are you
+2025-02-04 08:30 A: can we talk tonight
+2025-02-04 08:30 A: lol
+2025-02-04 08:32 A: call me when you can
+2025-02-04 08:32 B: what are you doing later
+2025-02-04 08:47 A: whatever you want
+2025-02-04 08:50 B: sry my phone died
+2025-02-04 10:22 B: omg
+2025-02-04 10:24 B: same
+2025-02-04 10:24 A: call me when you can
+2025-02-07 03:50 A: u hate me
+2025-02-07 03:51 B: the train is late again
+2025-02-07 03:52 A: yeah
+2025-02-07 04:00 B: wait what
+2025-02-07 04:15 A: making pasta
+2025-02-07 04:16 A: sorry
+2025-02-07 04:19 A: babe come over
+2025-02-07 04:21 B: that movie was so good
+2025-02-07 05:26 A: fine
+2025-02-07 07:05 A: lol
+2025-02-07 07:06 A: maybe
+2025-02-07 07:06 A: fine
+2025-02-07 07:09 B: baby
+2025-02-07 07:09 A: omg
+2025-02-08 01:15 A: omg
+2025-02-08 01:23 A: baby
+2025-02-08 02:03 A: im so tired
+2025-02-08 02:03 B: what are you doing later
+2025-02-08 06:03 A: idk
+2025-02-08 06:04 B: good morning
+2025-02-08 06:04 B: can we talk tonight
+2025-02-08 06:05 B: u up?
+2025-02-08 06:05 B: thinking about the weekend
+2025-02-08 06:07 B: goodnight
+2025-02-08 06:08 B: idk
+2025-02-08 06:09 B: goodnight
+2025-02-08 06:11 A: haha
+2025-02-08 07:55 B: what do you want for dinner
+2025-02-08 07:55 B: its not that deep
+2025-02-08 07:55 B: work was awful today
+2025-02-08 08:49 A: i love you
+2025-02-08 08:49 A: bruh
+2025-02-08 08:50 A: ily
+2025-02-08 08:53 B: proud of you
+2025-02-09 02:49 A: are you mad
+2025-02-09 02:50 B: where are you
+2025-02-09 02:51 B: baby
+2025-02-09 04:19 A: fine
+2025-02-09 04:23 A: making pasta
+2025-02-09 07:28 A: u up?
+2025-02-09 07:28 B: whatever you want
+2025-02-09 07:57 B: i'm done with this week
+2025-02-10 01:09 B: tell me about your day
+2025-02-10 01:12 A: haha
+2025-02-10 01:12 B: hi
+2025-02-10 01:13 B: miss you
+2025-02-10 01:13 B: work was awful today
+2025-02-10 01:15 A: sounds good
+2025-02-10 01:19 A: no i dont
+2025-02-10 03:56 A: that movie was so good
+2025-02-10 04:02 A: sorry
+2025-02-10 04:02 B: whatever you want
+2025-02-10 04:03 B: lol
+2025-02-10 04:06 B: call me when you can
+2025-02-10 04:18 A: im so tired
+2025-02-10 04:19 A: miss u already
+2025-02-10 04:21 B: proud of you
+2025-02-10 04:21 B: where are you
+2025-02-10 04:23 A: did you eat
+2025-02-12 03:16 A: thinking about the weekend
+2025-02-12 03:19 B: sorry
+2025-02-12 03:20 A: work was awful today
+2025-02-12 03:45 B: what are you doing later
+2025-02-12 03:45 B: r u mad
+2025-02-12 03:46 A: tell me about your day
+2025-02-12 04:02 B: hey
+2025-02-12 04:03 A: are you mad
+2025-02-12 04:04 B: are you mad
+2025-02-12 04:06 A: omg
+2025-02-12 04:13 B: same
+2025-02-12 04:16 B: what do you want for dinner
+2025-02-12 04:17 A: hey
+2025-02-12 04:18 A: im so tired
+2025-02-12 04:20 B: i love you
+2025-02-12 04:21 A: thinking about the weekend
+2025-02-12 04:23 B: hahaa ok
+2025-02-12 07:41 B: wya
+2025-02-12 07:41 A: good morning
+2025-02-12 07:46 A: u hate me
+2025-02-12 07:46 B: hey
+2025-02-12 07:52 B: its not that deep
+2025-02-12 09:31 B: ok
+2025-02-12 09:31 A: that movie was so good
+2025-02-12 09:31 B: babe come over
+2025-02-12 09:36 B: tell me about your day
+2025-02-13 03:56 B: what do you want for dinner
+2025-02-13 05:32 A: maybe
+2025-02-13 06:00 B: what are you doing later
+2025-02-13 06:00 A: haha
+2025-02-13 08:31 A: sorry
+2025-02-13 08:32 A: the train is late again
+2025-02-13 09:01 B: work was awful today
+2025-02-13 09:02 A: yeah
+2025-02-14 01:22 B: hey
+2025-02-14 01:23 B: call me when you can
+2025-02-14 01:30 B: call me when you can
+2025-02-14 01:30 A: im so tired
+2025-02-14 01:31 A: what are you doing later
+2025-02-14 02:45 A: hi
+2025-02-15 02:17 A: sounds good
+2025-02-15 02:17 A: same
+2025-02-15 02:17 A: baby
+2025-02-15 02:20 A: i think you hate me
+2025-02-15 03:43 A: sounds good
+2025-02-15 03:46 B: sorry
+2025-02-15 04:16 A: hahaa ok
+2025-02-15 04:16 B: wya
+2025-02-15 04:17 B: baby
+2025-02-15 04:28 B: tell me about your day
+2025-02-15 04:29 A: i'm done with this week
+2025-02-15 04:31 A: LOL
+2025-02-17 04:58 B: whatever you want
+2025-02-17 04:58 A: can we talk tonight

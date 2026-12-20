@@ -1,0 +1,362 @@
+# Excerpts for the writer
+A = Owen Price, B = Farah Aziz
+
+## Safety-relevant moments (read these first, handle with care)
+
+## Pivot months (biggest swings)
+
+### 2024-06  volume +281%, B's share of starts -24%
+2024-06-04 17:04 A: thinking about the weekend
+2024-06-07 10:40 A: thinking about the weekend
+2024-06-09 22:28 A: what do you want for dinner
+2024-06-09 22:33 B: thinking about the weekend
+2024-06-15 11:25 A: what are you doing later
+2024-06-15 11:26 A: what are you doing later
+2024-06-19 09:45 B: what are you doing later
+2024-06-30 11:21 A: what are you doing later
+
+### 2024-05  volume -53%, B's share of starts +41%
+2024-05-21 10:54 A: what are you doing later
+2024-05-22 19:08 A: thinking about the weekend
+2024-05-22 19:20 A: the train is late again
+2024-05-24 12:57 B: what do you want for dinner
+2024-05-24 12:59 B: work was awful today
+2024-05-26 14:25 B: what do you want for dinner
+2024-05-26 14:31 A: tell me about your day
+2024-05-31 11:55 B: thinking about the weekend
+
+### 2024-02  volume +6%, B's share of starts -42%
+2024-02-17 09:59 A: what are you doing later
+2024-02-17 10:01 A: the train is late again
+2024-02-19 13:56 B: what do you want for dinner
+2024-02-19 14:25 B: what are you doing later
+2024-02-22 12:31 A: i'm done with this week
+2024-02-25 19:56 A: thinking about the weekend
+2024-02-28 12:28 A: what do you want for dinner
+2024-02-29 16:48 A: thinking about the weekend
+
+### 2024-03  volume +37%, B's share of starts +7%
+2024-03-02 13:23 A: what are you doing later
+2024-03-05 13:04 B: what are you doing later
+2024-03-07 09:51 A: the train is late again
+2024-03-08 12:11 A: the train is late again
+2024-03-09 13:37 A: what are you doing later
+2024-03-12 12:56 A: thinking about the weekend
+2024-03-15 11:07 A: what are you doing later
+2024-03-15 11:53 A: what are you doing later
+
+## Longest messages overall
+2023-12-22 17:51 A: thinking about the weekend
+2023-12-22 17:51 B: what do you want for dinner
+2023-12-26 10:27 B: what do you want for dinner
+2023-12-28 11:10 A: thinking about the weekend
+2024-01-01 14:31 A: thinking about the weekend
+2024-01-25 09:48 B: what do you want for dinner
+2024-02-19 13:56 B: what do you want for dinner
+2024-02-25 19:56 A: thinking about the weekend
+2024-02-28 12:28 A: what do you want for dinner
+2024-05-24 12:57 B: what do you want for dinner
+2024-05-26 14:25 B: what do you want for dinner
+2024-06-09 22:28 A: what do you want for dinner
+
+## Where they are right now (last 300 messages)
+2024-05-22 17:52 B: lol
+2024-05-22 17:56 A: lol
+2024-05-22 18:04 B: idk
+2024-05-22 18:41 A: i think you hate me
+2024-05-22 19:07 A: where are you
+2024-05-22 19:07 B: im so tired
+2024-05-22 19:08 A: thinking about the weekend
+2024-05-22 19:10 B: where are you
+2024-05-22 19:10 A: omg
+2024-05-22 19:17 B: miss u already
+2024-05-22 19:17 A: proud of you
+2024-05-22 19:20 A: the train is late again
+2024-05-23 13:28 A: r u mad
+2024-05-24 12:30 B: hahaa ok
+2024-05-24 12:31 B: u hate me
+2024-05-24 12:33 A: yeah
+2024-05-24 12:34 A: ok
+2024-05-24 12:34 B: no i dont
+2024-05-24 12:57 B: what do you want for dinner
+2024-05-24 12:59 B: work was awful today
+2024-05-24 12:59 A: where are you
+2024-05-24 12:59 B: lol
+2024-05-24 12:59 A: wait what
+2024-05-24 12:59 A: good morning
+2024-05-24 13:00 A: hi
+2024-05-24 13:00 B: sounds good
+2024-05-24 13:02 B: hi
+2024-05-24 13:04 B: r u mad
+2024-05-25 11:01 B: are you mad
+2024-05-25 11:45 B: i love you
+2024-05-26 12:56 B: i love you
+2024-05-26 12:59 B: sry my phone died
+2024-05-26 13:00 B: haha
+2024-05-26 14:08 A: hahaa ok
+2024-05-26 14:25 B: what do you want for dinner
+2024-05-26 14:27 A: whatever you want
+2024-05-26 14:29 A: u hate me
+2024-05-26 14:31 A: tell me about your day
+2024-05-26 15:02 A: work was awful today
+2024-05-26 15:02 B: maybe
+2024-05-27 11:03 B: sorry
+2024-05-27 11:03 B: bruh
+2024-05-28 09:27 B: ok
+2024-05-29 13:12 B: hi
+2024-05-30 10:19 B: bruh
+2024-05-30 10:19 A: r u mad
+2024-05-30 10:19 A: work was awful today
+2024-05-30 10:28 A: miss u already
+2024-05-30 13:12 A: im so tired
+2024-05-31 11:55 B: thinking about the weekend
+2024-06-01 17:26 B: proud of you
+2024-06-01 17:26 B: making pasta
+2024-06-01 17:27 B: can we talk tonight
+2024-06-02 14:09 B: miss you
+2024-06-02 14:09 B: goodnight
+2024-06-02 14:10 B: same
+2024-06-03 13:33 A: work was awful today
+2024-06-03 13:35 A: sorry
+2024-06-03 13:35 A: no i dont
+2024-06-04 11:17 A: LOL
+2024-06-04 11:17 A: wait what
+2024-06-04 11:18 A: r u mad
+2024-06-04 11:18 A: same
+2024-06-04 11:21 B: wait what
+2024-06-04 12:57 A: u up?
+2024-06-04 13:00 B: LOL
+2024-06-04 13:10 A: yeah
+2024-06-04 13:10 A: lol
+2024-06-04 13:10 B: hi
+2024-06-04 13:36 B: u hate me
+2024-06-04 16:55 B: wait what
+2024-06-04 17:04 A: thinking about the weekend
+2024-06-04 17:04 A: haha
+2024-06-04 17:04 A: u hate me
+2024-06-05 12:38 B: baby
+2024-06-06 17:45 B: sry my phone died
+2024-06-06 17:45 B: LOL
+2024-06-06 21:49 B: whatever you want
+2024-06-06 21:49 A: babe come over
+2024-06-06 21:54 A: fine
+2024-06-06 21:54 A: are you mad
+2024-06-07 10:40 A: thinking about the weekend
+2024-06-07 10:42 B: idk
+2024-06-07 10:42 B: hi
+2024-06-07 15:04 A: haha
+2024-06-07 15:04 A: wya
+2024-06-07 15:04 A: LOL
+2024-06-07 15:05 A: yeah
+2024-06-07 15:05 A: baby
+2024-06-07 15:13 B: hey
+2024-06-07 15:14 B: sry my phone died
+2024-06-07 15:15 B: ok
+2024-06-08 09:02 A: r u mad
+2024-06-08 09:05 B: LOL
+2024-06-08 09:09 A: wait what
+2024-06-08 09:10 B: ok
+2024-06-08 09:11 B: LOL
+2024-06-08 09:11 A: gn
+2024-06-08 09:12 A: ok but seriously
+2024-06-08 09:15 A: ok
+2024-06-08 09:15 B: i'm done with this week
+2024-06-08 09:16 A: babe come over
+2024-06-08 09:17 B: r u mad
+2024-06-08 12:17 B: where are you
+2024-06-08 17:11 B: the train is late again
+2024-06-09 17:53 A: where are you
+2024-06-09 17:57 A: hahaa ok
+2024-06-09 20:41 B: hi
+2024-06-09 20:43 B: baby
+2024-06-09 22:27 A: omg
+2024-06-09 22:28 B: wya
+2024-06-09 22:28 A: what do you want for dinner
+2024-06-09 22:33 B: thinking about the weekend
+2024-06-09 22:33 A: i think you hate me
+2024-06-09 22:43 B: sorry
+2024-06-10 09:25 B: the train is late again
+2024-06-10 09:25 A: hi
+2024-06-10 10:01 B: ily
+2024-06-10 10:02 A: sounds good
+2024-06-10 11:26 A: wya
+2024-06-10 11:30 A: haha
+2024-06-10 11:33 B: hahaa ok
+2024-06-10 11:34 B: are you mad
+2024-06-11 10:28 B: babe come over
+2024-06-11 10:30 B: haha
+2024-06-11 10:48 B: sry my phone died
+2024-06-11 12:08 A: hi
+2024-06-11 16:54 B: are you mad
+2024-06-11 16:56 B: making pasta
+2024-06-12 10:39 A: wya
+2024-06-12 10:48 A: the train is late again
+2024-06-12 10:48 A: wait what
+2024-06-13 09:02 A: tell me about your day
+2024-06-14 11:45 A: gn
+2024-06-14 11:47 B: no i dont
+2024-06-14 11:48 A: i'm done with this week
+2024-06-14 11:49 B: hahaa ok
+2024-06-14 11:49 A: that movie was so good
+2024-06-15 11:25 A: what are you doing later
+2024-06-15 11:26 A: what are you doing later
+2024-06-15 11:26 A: miss you
+2024-06-15 12:26 B: i love you
+2024-06-16 12:24 B: are you mad
+2024-06-16 12:25 B: are you mad
+2024-06-16 12:26 B: where are you
+2024-06-16 12:26 B: call me when you can
+2024-06-16 14:06 A: sounds good
+2024-06-16 15:14 A: proud of you
+2024-06-16 17:10 A: same
+2024-06-16 17:28 A: ok
+2024-06-16 17:29 B: whatever you want
+2024-06-16 20:54 A: ok
+2024-06-17 02:02 B: bruh
+2024-06-17 09:46 B: wait what
+2024-06-17 12:00 B: wait what
+2024-06-18 15:11 B: that movie was so good
+2024-06-18 15:15 A: baby
+2024-06-18 16:05 A: the train is late again
+2024-06-18 16:05 A: u up?
+2024-06-18 16:05 A: baby
+2024-06-18 16:07 A: its not that deep
+2024-06-18 21:07 B: LOL
+2024-06-18 21:07 A: making pasta
+2024-06-18 22:31 A: miss you
+2024-06-18 23:11 A: ok but seriously
+2024-06-18 23:19 A: call me when you can
+2024-06-19 09:22 B: gn
+2024-06-19 09:35 A: tell me about your day
+2024-06-19 09:36 A: call me when you can
+2024-06-19 09:36 B: u up?
+2024-06-19 09:37 B: im so tired
+2024-06-19 09:38 B: i love you
+2024-06-19 09:45 B: what are you doing later
+2024-06-19 09:46 A: idk
+2024-06-19 10:44 A: where are you
+2024-06-19 11:36 A: are you mad
+2024-06-19 11:44 B: baby
+2024-06-19 15:41 A: ily
+2024-06-19 15:46 A: can we talk tonight
+2024-06-19 15:47 A: proud of you
+2024-06-19 17:16 B: whatever you want
+2024-06-20 12:12 B: making pasta
+2024-06-20 12:13 A: omg
+2024-06-20 12:13 B: did you eat
+2024-06-20 12:13 A: ok
+2024-06-20 12:14 A: maybe
+2024-06-20 12:15 B: ily
+2024-06-20 12:44 B: sry my phone died
+2024-06-20 12:52 B: ily
+2024-06-20 12:52 B: ok but seriously
+2024-06-20 12:57 B: did you eat
+2024-06-20 12:57 B: call me when you can
+2024-06-21 13:11 B: wya
+2024-06-21 13:12 B: im so tired
+2024-06-21 13:12 A: that movie was so good
+2024-06-21 13:12 B: whatever you want
+2024-06-21 13:16 B: LOL
+2024-06-21 13:16 A: its not that deep
+2024-06-21 13:16 B: did you eat
+2024-06-22 13:08 A: sorry
+2024-06-22 13:08 A: babe come over
+2024-06-22 13:08 B: idk
+2024-06-22 13:08 A: making pasta
+2024-06-22 13:11 B: bruh
+2024-06-22 13:19 A: bruh
+2024-06-22 13:43 A: LOL
+2024-06-22 13:43 A: fine
+2024-06-22 13:44 B: i think you hate me
+2024-06-22 13:44 B: miss u already
+2024-06-22 13:45 B: baby
+2024-06-22 13:45 B: proud of you
+2024-06-23 12:28 B: miss you
+2024-06-23 12:30 B: proud of you
+2024-06-24 09:31 A: baby
+2024-06-24 09:32 B: r u mad
+2024-06-24 09:53 B: lol
+2024-06-24 11:17 A: proud of you
+2024-06-24 11:34 A: maybe
+2024-06-24 11:43 A: wya
+2024-06-24 11:45 A: no i dont
+2024-06-25 09:46 A: ily
+2024-06-25 09:50 B: hahaa ok
+2024-06-25 09:52 B: did you eat
+2024-06-25 09:53 A: miss u already
+2024-06-25 09:53 A: im so tired
+2024-06-25 10:06 B: baby
+2024-06-25 10:15 B: wya
+2024-06-25 10:17 A: ok but seriously
+2024-06-25 10:18 B: same
+2024-06-25 10:19 A: are you mad
+2024-06-25 10:19 B: gn
+2024-06-25 11:09 B: sounds good
+2024-06-25 11:09 B: i love you
+2024-06-26 10:13 B: fine
+2024-06-26 10:14 A: making pasta
+2024-06-26 10:14 A: i think you hate me
+2024-06-27 11:27 B: hi
+2024-06-27 11:28 B: i'm done with this week
+2024-06-27 11:28 A: i love you
+2024-06-27 11:39 A: hi
+2024-06-27 11:41 B: ok
+2024-06-27 11:42 B: whatever you want
+2024-06-27 11:47 A: i think you hate me
+2024-06-27 11:50 A: work was awful today
+2024-06-27 11:50 B: miss u already
+2024-06-27 11:50 A: hahaa ok
+2024-06-27 11:52 A: where are you
+2024-06-27 11:53 A: whatever you want
+2024-06-27 11:53 A: the train is late again
+2024-06-27 11:53 B: hahaa ok
+2024-06-27 12:53 A: sounds good
+2024-06-28 12:46 B: u hate me
+2024-06-28 12:47 A: sorry
+2024-06-28 14:16 B: miss u already
+2024-06-28 14:16 A: hey
+2024-06-28 14:18 A: goodnight
+2024-06-28 14:18 B: haha
+2024-06-29 12:00 A: i think you hate me
+2024-06-29 12:03 B: omg
+2024-06-29 12:03 B: maybe
+2024-06-29 12:04 B: same
+2024-06-29 14:07 A: proud of you
+2024-06-30 11:04 B: sorry
+2024-06-30 11:20 A: no i dont
+2024-06-30 11:20 B: fine
+2024-06-30 11:21 A: what are you doing later
+2024-06-30 11:21 A: work was awful today
+2024-06-30 11:22 B: wya
+2024-06-30 15:29 A: that movie was so good
+2024-06-30 16:29 A: miss you
+2024-06-30 16:52 B: yeah
+2024-07-01 12:14 B: sry my phone died
+2024-07-01 15:36 A: lol
+2024-07-02 13:00 A: r u mad
+2024-07-02 13:29 A: what are you doing later
+2024-07-02 13:30 A: call me when you can
+2024-07-02 13:31 A: call me when you can
+2024-07-02 13:33 B: LOL
+2024-07-02 14:56 B: wya
+2024-07-02 14:59 A: sounds good
+2024-07-02 14:59 A: good morning
+2024-07-03 10:26 A: wya
+2024-07-03 11:57 B: lol
+2024-07-03 13:55 A: the train is late again
+2024-07-03 13:55 A: that movie was so good
+2024-07-03 13:56 A: haha
+2024-07-03 13:57 B: whatever you want
+2024-07-03 14:11 B: that movie was so good
+2024-07-13 10:51 A: work was awful today
+2024-07-13 10:56 A: did you eat
+2024-07-13 10:56 A: babe come over
+2024-07-13 11:03 A: wait what
+2024-07-13 11:03 B: hey
+2024-07-13 12:29 B: babe come over
+2024-07-13 12:32 B: wait what
+2024-07-14 09:31 A: the train is late again
+2024-07-14 13:27 A: good morning
+2024-07-14 13:27 B: what are you doing later
+2024-07-14 13:28 A: work was awful today
+2024-07-14 13:28 B: gn

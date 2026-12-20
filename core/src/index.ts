@@ -1,0 +1,8 @@
+// @rumu/core: the public API the app builds on. Keep this file as the single entry point.
+export type { Kind, Message, ChatSource, DateOrder, ParseResult } from './model';
+export { parseChat, type ParseOptions } from './parse';
+export { readExport, ExportError, type ExportErrorCode, type ExportText, type ReadOptions } from './read';
+export { participants, NotTwoPeopleError, type Participant } from './people';
+export { computeStats, referenceStats, INIT_GAP_H, type Stats, type StatsOptions, type MonthStats, type JapaneseStats, type Who, type PerPerson } from './stats';
+export { findSafetyFlags, SAFETY_FLAG_NAMES, type SafetyFlag } from './safety';
+export { buildExcerpts, pivots, type ExcerptOptions, type Pivot } from './excerpts';

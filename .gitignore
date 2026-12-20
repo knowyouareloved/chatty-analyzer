@@ -1,14 +1,11 @@
-# Never commit real conversations or reports built from them.
-*.txt
-!examples/sample_chat.txt
-*.zip
-out/
-reports/
-narrative.json
-*.html
-!examples/sample_report.html
-
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
 __pycache__/
-*.egg-info/
+*.pyc
 .pytest_cache/
-.venv/
+*.egg-info/
+out/
+.vite/

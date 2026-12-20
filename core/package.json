@@ -1,0 +1,25 @@
+{
+  "name": "@rumu/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RUMU core: chat parsing and statistics that run on the device (Node, browser, Web Worker).",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "bench": "vitest run --config vitest.bench.config.ts"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

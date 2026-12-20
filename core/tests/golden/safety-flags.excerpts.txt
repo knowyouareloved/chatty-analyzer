@@ -1,0 +1,842 @@
+# Excerpts for the writer
+A = Eli Novak, B = Mara Voss
+
+## Safety-relevant moments (read these first, handle with care)
+
+### consent (259 hits, showing up to 6)
+2025-01-05 08:32 B: let me check your phone
+2025-01-05 08:32 B: whatever you want
+2025-01-05 08:33 B: sounds good
+2025-01-05 08:41 B: qué día tan largo
+2025-01-05 08:42 B: hi
+2025-01-05 12:22 A: hey
+2025-01-05 12:23 A: it wasn't ok
+2025-01-06 11:16 B: lost my keys
+2025-01-06 11:18 A: im so tired
+2025-01-06 11:18 B: we need condoms
+2025-01-06 11:18 A: miss you
+2025-01-06 11:18 A: i didnt want to go
+---
+2025-01-07 13:30 A: me debes 2000
+2025-01-07 13:31 A: lol
+2025-01-07 13:32 A: lost 400 on the match
+2025-01-07 13:32 B: sorry
+2025-01-08 10:44 A: celosía
+2025-01-08 10:44 B: back at the casino
+2025-01-08 10:45 B: i didn't want to
+2025-01-08 10:45 B: lol
+2025-01-08 10:49 A: stop gambling
+2025-01-08 10:50 A: u hate me
+2025-01-08 11:04 A: QUÉ
+2025-01-08 11:05 A: sometimes i want to die
+---
+2025-01-09 13:10 A: me debes 2000
+2025-01-09 13:11 A: me debes 2000
+2025-01-10 08:16 B: creo que estoy embarazada
+2025-01-10 08:20 B: the train is late again
+2025-01-10 08:20 A: ok but seriously
+2025-01-10 08:20 B: omg
+2025-01-10 11:50 B: you pressured me
+2025-01-10 13:09 A: hey
+2025-01-10 13:10 B: LOL
+2025-01-10 13:10 B: me debes 2000
+2025-01-10 13:11 B: lost 400 on the match
+2025-01-11 08:17 B: qué guapo
+---
+2025-01-12 14:04 A: no es para tanto
+2025-01-12 14:21 B: wait what
+2025-01-12 14:22 A: goodnight
+2025-01-12 14:22 A: eres muy celoso
+2025-01-13 17:07 A: i love you
+2025-01-13 17:09 A: i love you
+2025-01-13 17:11 A: no quería
+2025-01-13 17:21 A: where are you
+2025-01-13 17:22 A: fine
+2025-01-13 17:24 A: amorcito ven
+2025-01-13 17:26 A: i didnt want to go
+2025-01-13 17:27 A: can we talk tonight
+---
+2025-01-13 18:12 B: what are you doing later
+2025-01-14 09:23 A: call me when you can
+2025-01-14 09:29 A: bruh
+2025-01-14 09:29 A: miss u already
+2025-01-14 09:34 A: descansa
+2025-01-14 10:08 A: eres muy celoso
+2025-01-14 11:39 A: i was so drunk i dont remember
+2025-01-14 12:11 A: i'm done with this week
+2025-01-15 12:22 A: hey
+2025-01-15 12:23 A: casinos are boring
+2025-01-15 12:23 B: ¿qué haces mañana?
+2025-01-15 12:23 B: me debes 2000
+---
+2025-01-17 11:13 A: sorry
+2025-01-17 15:58 B: its not that deep
+2025-01-18 10:44 B: me quiero morir
+2025-01-18 11:01 A: where are you
+2025-01-18 11:01 A: a standard day
+2025-01-18 11:01 A: wait what
+2025-01-18 11:01 A: i didn't want to
+2025-01-18 11:02 B: i love you
+2025-01-18 11:03 B: can we talk tonight
+2025-01-18 11:04 B: orgulloso de ti
+2025-01-19 11:30 A: making pasta
+2025-01-19 11:30 B: where were you
+---
+
+### sexual_health (168 hits, showing up to 6)
+2025-01-02 11:38 B: who were you with
+2025-01-02 12:02 B: está lloviendo
+2025-01-02 12:02 B: back at the casino
+2025-01-02 12:02 A: haha
+2025-01-02 12:03 A: jajaja
+2025-01-02 13:29 B: babe come over
+2025-01-02 13:30 A: did you take the pill
+2025-01-02 13:36 A: perdón
+2025-01-02 13:39 B: we need condoms
+2025-01-02 13:40 B: did you eat
+2025-01-02 13:41 B: sometimes i want to die
+2025-01-03 11:18 A: ya comí
+---
+2025-01-03 11:19 B: i had a blackout
+2025-01-03 11:20 A: back at the casino
+2025-01-03 11:20 A: block her
+2025-01-03 11:20 A: celosía
+2025-01-03 11:21 A: i might hurt myself
+2025-01-04 12:08 A: let me check your phone
+2025-01-04 12:19 A: we need condoms
+2025-01-04 12:19 A: good morning
+2025-01-04 12:20 B: préstame 500
+2025-01-04 12:20 A: omg
+2025-01-04 12:21 A: proud of you
+2025-01-04 12:21 A: casinos are boring
+---
+2025-01-05 08:41 B: qué día tan largo
+2025-01-05 08:42 B: hi
+2025-01-05 12:22 A: hey
+2025-01-05 12:23 A: it wasn't ok
+2025-01-06 11:16 B: lost my keys
+2025-01-06 11:18 A: im so tired
+2025-01-06 11:18 B: we need condoms
+2025-01-06 11:18 A: miss you
+2025-01-06 11:18 A: i didnt want to go
+2025-01-06 11:19 B: ÉL no vino
+2025-01-07 12:11 A: r u mad
+2025-01-07 13:27 B: are you mad
+---
+2025-01-09 10:55 A: no me acuerdo de nada
+2025-01-09 11:01 A: i didn't want to
+2025-01-09 11:18 B: can we talk tonight
+2025-01-09 11:19 B: stop gambling
+2025-01-09 13:10 A: me debes 2000
+2025-01-09 13:11 A: me debes 2000
+2025-01-10 08:16 B: creo que estoy embarazada
+2025-01-10 08:20 B: the train is late again
+2025-01-10 08:20 A: ok but seriously
+2025-01-10 08:20 B: omg
+2025-01-10 11:50 B: you pressured me
+2025-01-10 13:09 A: hey
+---
+2025-01-11 13:46 B: that movie was so good
+2025-01-11 13:47 A: mañana te cuento
+2025-01-11 13:48 A: me debes 2000
+2025-01-11 13:49 A: where are you
+2025-01-12 10:56 B: celosía
+2025-01-12 12:08 B: work was awful today
+2025-01-12 14:02 B: do we need plan b
+2025-01-12 14:04 A: no es para tanto
+2025-01-12 14:21 B: wait what
+2025-01-12 14:22 A: goodnight
+2025-01-12 14:22 A: eres muy celoso
+2025-01-13 17:07 A: i love you
+---
+2025-01-15 12:29 B: whatever you want
+2025-01-15 12:31 B: yeah
+2025-01-15 12:33 B: i think you hate me
+2025-01-15 12:33 A: u hate me
+2025-01-16 08:33 A: r u mad
+2025-01-16 10:05 A: understood
+2025-01-16 10:24 B: do we need plan b
+2025-01-16 10:26 A: haha
+2025-01-16 15:42 A: u up?
+2025-01-16 15:48 B: idk
+2025-01-17 08:34 A: orgulloso de ti
+2025-01-17 08:34 A: ok but seriously
+---
+
+### gambling_money (222 hits, showing up to 6)
+2025-01-01 17:30 A: sry my phone died
+2025-01-01 17:30 A: pues no sé
+2025-01-01 17:34 A: its not that deep
+2025-01-02 11:37 B: hi
+2025-01-02 11:38 B: who were you with
+2025-01-02 12:02 B: está lloviendo
+2025-01-02 12:02 B: back at the casino
+2025-01-02 12:02 A: haha
+2025-01-02 12:03 A: jajaja
+2025-01-02 13:29 B: babe come over
+2025-01-02 13:30 A: did you take the pill
+2025-01-02 13:36 A: perdón
+---
+2025-01-02 13:39 B: we need condoms
+2025-01-02 13:40 B: did you eat
+2025-01-02 13:41 B: sometimes i want to die
+2025-01-03 11:18 A: ya comí
+2025-01-03 11:18 A: making pasta
+2025-01-03 11:19 B: i had a blackout
+2025-01-03 11:20 A: back at the casino
+2025-01-03 11:20 A: block her
+2025-01-03 11:20 A: celosía
+2025-01-03 11:21 A: i might hurt myself
+2025-01-04 12:08 A: let me check your phone
+2025-01-04 12:19 A: we need condoms
+---
+2025-01-06 11:18 A: i didnt want to go
+2025-01-06 11:19 B: ÉL no vino
+2025-01-07 12:11 A: r u mad
+2025-01-07 13:27 B: are you mad
+2025-01-07 13:27 A: its not that deep
+2025-01-07 13:30 A: el niño está dormido
+2025-01-07 13:30 A: me debes 2000
+2025-01-07 13:31 A: lol
+2025-01-07 13:32 A: lost 400 on the match
+2025-01-07 13:32 B: sorry
+2025-01-08 10:44 A: celosía
+2025-01-08 10:44 B: back at the casino
+---
+2025-01-09 10:52 A: pedorro
+2025-01-09 10:53 B: hahaa ok
+2025-01-09 10:54 A: idk
+2025-01-09 10:55 A: no me acuerdo de nada
+2025-01-09 11:01 A: i didn't want to
+2025-01-09 11:18 B: can we talk tonight
+2025-01-09 11:19 B: stop gambling
+2025-01-09 13:10 A: me debes 2000
+2025-01-09 13:11 A: me debes 2000
+2025-01-10 08:16 B: creo que estoy embarazada
+2025-01-10 08:20 B: the train is late again
+2025-01-10 08:20 A: ok but seriously
+---
+2025-01-10 13:09 A: hey
+2025-01-10 13:10 B: LOL
+2025-01-10 13:10 B: me debes 2000
+2025-01-10 13:11 B: lost 400 on the match
+2025-01-11 08:17 B: qué guapo
+2025-01-11 09:13 B: lol
+2025-01-11 09:13 A: stop gambling
+2025-01-11 09:17 A: celosía
+2025-01-11 09:22 A: back at the casino
+2025-01-11 11:06 A: guapa
+2025-01-11 11:06 A: celosía
+2025-01-11 13:46 B: that movie was so good
+---
+2025-01-14 10:08 A: eres muy celoso
+2025-01-14 11:39 A: i was so drunk i dont remember
+2025-01-14 12:11 A: i'm done with this week
+2025-01-15 12:22 A: hey
+2025-01-15 12:23 A: casinos are boring
+2025-01-15 12:23 B: ¿qué haces mañana?
+2025-01-15 12:23 B: me debes 2000
+2025-01-15 12:29 B: whatever you want
+2025-01-15 12:31 B: yeah
+2025-01-15 12:33 B: i think you hate me
+2025-01-15 12:33 A: u hate me
+2025-01-16 08:33 A: r u mad
+---
+
+### substances (180 hits, showing up to 6)
+2025-01-02 13:36 A: perdón
+2025-01-02 13:39 B: we need condoms
+2025-01-02 13:40 B: did you eat
+2025-01-02 13:41 B: sometimes i want to die
+2025-01-03 11:18 A: ya comí
+2025-01-03 11:18 A: making pasta
+2025-01-03 11:19 B: i had a blackout
+2025-01-03 11:20 A: back at the casino
+2025-01-03 11:20 A: block her
+2025-01-03 11:20 A: celosía
+2025-01-03 11:21 A: i might hurt myself
+2025-01-04 12:08 A: let me check your phone
+---
+2025-01-08 11:04 A: QUÉ
+2025-01-08 11:05 A: sometimes i want to die
+2025-01-08 11:07 A: omg
+2025-01-09 10:52 A: pedorro
+2025-01-09 10:53 B: hahaa ok
+2025-01-09 10:54 A: idk
+2025-01-09 10:55 A: no me acuerdo de nada
+2025-01-09 11:01 A: i didn't want to
+2025-01-09 11:18 B: can we talk tonight
+2025-01-09 11:19 B: stop gambling
+2025-01-09 13:10 A: me debes 2000
+2025-01-09 13:11 A: me debes 2000
+---
+2025-01-13 18:12 B: what are you doing later
+2025-01-14 09:23 A: call me when you can
+2025-01-14 09:29 A: bruh
+2025-01-14 09:29 A: miss u already
+2025-01-14 09:34 A: descansa
+2025-01-14 10:08 A: eres muy celoso
+2025-01-14 11:39 A: i was so drunk i dont remember
+2025-01-14 12:11 A: i'm done with this week
+2025-01-15 12:22 A: hey
+2025-01-15 12:23 A: casinos are boring
+2025-01-15 12:23 B: ¿qué haces mañana?
+2025-01-15 12:23 B: me debes 2000
+---
+2025-01-21 12:51 B: u up?
+2025-01-21 13:20 B: thinking about the weekend
+2025-01-21 13:20 A: no i dont
+2025-01-21 13:21 A: good morning
+2025-01-21 13:51 A: ¿estás enojada?
+2025-01-21 13:52 B: i didn't want to
+2025-01-22 12:02 B: i was so drunk i dont remember
+2025-01-22 12:20 B: sry my phone died
+2025-01-22 17:03 B: te echo de menos
+2025-01-22 17:04 B: let me check your phone
+2025-01-22 17:05 B: gn
+2025-01-22 17:19 B: did you take the pill
+---
+2025-01-29 12:00 B: where were you
+2025-01-29 12:00 B: work was awful today
+2025-01-29 12:01 B: lol
+2025-01-29 12:14 A: te echo de menos
+2025-01-29 12:15 A: pregnancy test tomorrow
+2025-01-29 12:17 A: r u mad
+2025-01-29 12:17 B: andaba bien pedo
+2025-01-29 12:19 B: no i dont
+2025-01-29 12:20 A: tell me about your day
+2025-01-30 09:47 A: fine
+2025-01-30 09:47 A: i didnt want to go
+2025-01-30 09:49 B: sry my phone died
+---
+2025-02-01 15:25 A: stop gambling
+2025-02-01 15:26 B: where are you
+2025-02-03 11:21 A: sry my phone died
+2025-02-03 11:21 A: im scared im pregnant
+2025-02-03 11:21 A: bórralo ya
+2025-02-03 11:23 B: enséñame tu teléfono
+2025-02-03 11:25 B: i had a blackout
+2025-02-03 11:25 B: me debes 2000
+2025-02-03 11:25 B: way too high last night
+2025-02-03 11:26 B: sounds good
+2025-02-03 12:04 A: a standard day
+2025-02-03 12:36 A: pregnancy test tomorrow
+---
+
+### control (240 hits, showing up to 6)
+2025-01-01 16:11 B: good morning
+2025-01-01 16:11 A: wya
+2025-01-01 17:30 A: sry my phone died
+2025-01-01 17:30 A: pues no sé
+2025-01-01 17:34 A: its not that deep
+2025-01-02 11:37 B: hi
+2025-01-02 11:38 B: who were you with
+2025-01-02 12:02 B: está lloviendo
+2025-01-02 12:02 B: back at the casino
+2025-01-02 12:02 A: haha
+2025-01-02 12:03 A: jajaja
+2025-01-02 13:29 B: babe come over
+---
+2025-01-02 13:40 B: did you eat
+2025-01-02 13:41 B: sometimes i want to die
+2025-01-03 11:18 A: ya comí
+2025-01-03 11:18 A: making pasta
+2025-01-03 11:19 B: i had a blackout
+2025-01-03 11:20 A: back at the casino
+2025-01-03 11:20 A: block her
+2025-01-03 11:20 A: celosía
+2025-01-03 11:21 A: i might hurt myself
+2025-01-04 12:08 A: let me check your phone
+2025-01-04 12:19 A: we need condoms
+2025-01-04 12:19 A: good morning
+---
+2025-01-04 12:21 A: proud of you
+2025-01-04 12:21 A: casinos are boring
+2025-01-04 12:22 B: baby
+2025-01-04 14:40 B: what are you doing later
+2025-01-04 14:42 B: buenas noches mi amor
+2025-01-04 14:44 B: buenas noches mi amor
+2025-01-05 08:32 B: let me check your phone
+2025-01-05 08:32 B: whatever you want
+2025-01-05 08:33 B: sounds good
+2025-01-05 08:41 B: qué día tan largo
+2025-01-05 08:42 B: hi
+2025-01-05 12:22 A: hey
+---
+2025-01-12 10:56 B: celosía
+2025-01-12 12:08 B: work was awful today
+2025-01-12 14:02 B: do we need plan b
+2025-01-12 14:04 A: no es para tanto
+2025-01-12 14:21 B: wait what
+2025-01-12 14:22 A: goodnight
+2025-01-12 14:22 A: eres muy celoso
+2025-01-13 17:07 A: i love you
+2025-01-13 17:09 A: i love you
+2025-01-13 17:11 A: no quería
+2025-01-13 17:21 A: where are you
+2025-01-13 17:22 A: fine
+---
+2025-01-13 17:27 A: can we talk tonight
+2025-01-13 18:12 B: what are you doing later
+2025-01-14 09:23 A: call me when you can
+2025-01-14 09:29 A: bruh
+2025-01-14 09:29 A: miss u already
+2025-01-14 09:34 A: descansa
+2025-01-14 10:08 A: eres muy celoso
+2025-01-14 11:39 A: i was so drunk i dont remember
+2025-01-14 12:11 A: i'm done with this week
+2025-01-15 12:22 A: hey
+2025-01-15 12:23 A: casinos are boring
+2025-01-15 12:23 B: ¿qué haces mañana?
+---
+2025-01-18 11:01 A: wait what
+2025-01-18 11:01 A: i didn't want to
+2025-01-18 11:02 B: i love you
+2025-01-18 11:03 B: can we talk tonight
+2025-01-18 11:04 B: orgulloso de ti
+2025-01-19 11:30 A: making pasta
+2025-01-19 11:30 B: where were you
+2025-01-19 11:30 B: lol
+2025-01-19 11:31 A: sounds good
+2025-01-19 11:49 A: perdón
+2025-01-19 11:52 A: you said no and i should have listened
+2025-01-19 11:52 A: good morning
+---
+
+### crisis (104 hits, showing up to 6)
+2025-01-02 12:03 A: jajaja
+2025-01-02 13:29 B: babe come over
+2025-01-02 13:30 A: did you take the pill
+2025-01-02 13:36 A: perdón
+2025-01-02 13:39 B: we need condoms
+2025-01-02 13:40 B: did you eat
+2025-01-02 13:41 B: sometimes i want to die
+2025-01-03 11:18 A: ya comí
+2025-01-03 11:18 A: making pasta
+2025-01-03 11:19 B: i had a blackout
+2025-01-03 11:20 A: back at the casino
+2025-01-03 11:20 A: block her
+---
+2025-01-08 10:44 B: back at the casino
+2025-01-08 10:45 B: i didn't want to
+2025-01-08 10:45 B: lol
+2025-01-08 10:49 A: stop gambling
+2025-01-08 10:50 A: u hate me
+2025-01-08 11:04 A: QUÉ
+2025-01-08 11:05 A: sometimes i want to die
+2025-01-08 11:07 A: omg
+2025-01-09 10:52 A: pedorro
+2025-01-09 10:53 B: hahaa ok
+2025-01-09 10:54 A: idk
+2025-01-09 10:55 A: no me acuerdo de nada
+---
+2025-01-17 08:35 A: fine
+2025-01-17 10:47 A: amor
+2025-01-17 10:47 A: call me when you can
+2025-01-17 11:12 A: creo que estoy embarazada
+2025-01-17 11:13 A: sorry
+2025-01-17 15:58 B: its not that deep
+2025-01-18 10:44 B: me quiero morir
+2025-01-18 11:01 A: where are you
+2025-01-18 11:01 A: a standard day
+2025-01-18 11:01 A: wait what
+2025-01-18 11:01 A: i didn't want to
+2025-01-18 11:02 B: i love you
+---
+2025-01-20 12:21 B: baby
+2025-01-20 12:21 A: good morning
+2025-01-20 12:22 B: its not that deep
+2025-01-20 12:22 A: good morning
+2025-01-20 12:24 B: let me check your phone
+2025-01-20 12:27 B: lost my keys
+2025-01-20 12:27 A: i might hurt myself
+2025-01-20 15:11 A: thinking about the weekend
+2025-01-20 15:13 A: bebé
+2025-01-20 15:14 A: tambien
+2025-01-21 11:47 A: gn
+2025-01-21 12:51 B: sry my phone died
+---
+2025-02-03 18:01 A: orgulloso de ti
+2025-02-03 21:58 A: pedorro
+2025-02-03 22:40 B: miss you
+2025-02-03 22:40 A: pedorro
+2025-02-03 23:47 B: te dije que no
+2025-02-03 23:48 B: block her
+2025-02-03 23:48 A: sometimes i want to die
+2025-02-03 23:48 B: im scared im pregnant
+2025-02-04 00:12 B: buenos días
+2025-02-04 00:13 A: lost 400 on the match
+2025-02-04 00:17 B: disculpa la tardanza
+2025-02-04 00:17 A: what do you want for dinner
+---
+2025-02-07 10:41 B: ok but seriously
+2025-02-07 10:42 B: back at the casino
+2025-02-07 10:42 B: te quiero
+2025-02-07 10:47 B: te dije que no
+2025-02-07 10:48 A: no es pa tanto
+2025-02-07 10:48 A: back at the casino
+2025-02-08 08:01 A: me quiero morir
+2025-02-08 08:03 A: qué guapo
+2025-02-08 08:04 B: haha
+2025-02-08 08:12 B: baby
+2025-02-08 08:13 B: a standard day
+2025-02-08 08:14 B: ok but seriously
+---
+
+## Pivot months (biggest swings)
+
+### 2025-06  volume +336%, B's share of starts -19%
+2025-06-01 15:31 A: i was so drunk i dont remember
+2025-06-08 15:35 A: i was so drunk i dont remember
+2025-06-13 16:54 B: you said no and i should have listened
+2025-06-15 14:06 B: i was so drunk i dont remember
+2025-06-17 15:14 A: you said no and i should have listened
+2025-06-21 13:48 A: you said no and i should have listened
+2025-06-27 09:02 A: you said no and i should have listened
+2025-06-28 13:15 A: you said no and i should have listened
+
+### 2025-04  volume +199%, B's share of starts +14%
+2025-04-04 01:26 A: you said no and i should have listened
+2025-04-05 15:42 B: you said no and i should have listened
+2025-04-16 08:17 A: you said no and i should have listened
+2025-04-19 06:41 A: you said no and i should have listened
+2025-04-23 12:22 B: you said no and i should have listened
+2025-04-26 14:01 B: you said no and i should have listened
+2025-04-28 19:01 B: you said no and i should have listened
+2025-04-30 11:25 A: you said no and i should have listened
+
+### 2025-05  volume -83%, B's share of starts +5%
+2025-05-11 09:49 A: the train is late again
+2025-05-11 09:50 B: what are you doing later
+2025-05-14 15:44 B: that movie was so good
+2025-05-15 13:34 A: what are you doing later
+2025-05-25 09:55 B: work was awful today
+2025-05-27 08:03 B: thinking about the weekend
+2025-05-31 11:51 A: i'm done with this week
+2025-05-31 14:07 A: i'm done with this week
+
+### 2025-02  volume +80%, B's share of starts +6%
+2025-02-06 12:19 A: i was so drunk i dont remember
+2025-02-07 01:38 B: i was so drunk i dont remember
+2025-02-07 10:19 A: you said no and i should have listened
+2025-02-08 13:14 B: you said no and i should have listened
+2025-02-11 12:28 B: i was so drunk i dont remember
+2025-02-15 00:04 A: you said no and i should have listened
+2025-02-21 22:49 B: you said no and i should have listened
+2025-02-23 13:59 B: you said no and i should have listened
+
+## Longest messages overall
+2025-01-19 11:52 A: you said no and i should have listened
+2025-01-19 11:58 A: you said no and i should have listened
+2025-01-26 12:26 A: you said no and i should have listened
+2025-02-07 10:19 A: you said no and i should have listened
+2025-02-08 13:14 B: you said no and i should have listened
+2025-02-15 00:04 A: you said no and i should have listened
+2025-02-21 22:49 B: you said no and i should have listened
+2025-02-23 13:59 B: you said no and i should have listened
+2025-03-17 09:31 A: you said no and i should have listened
+2025-04-04 01:26 A: you said no and i should have listened
+2025-04-05 15:42 B: you said no and i should have listened
+2025-04-16 08:17 A: you said no and i should have listened
+
+## Where they are right now (last 300 messages)
+2025-07-13 18:03 A: qué guapo
+2025-07-13 18:05 B: wait what
+2025-07-13 18:05 A: ya no quiero vivir
+2025-07-13 19:33 B: i was so drunk i dont remember
+2025-07-14 11:58 A: el torpedo
+2025-07-14 11:58 A: stop gambling
+2025-07-14 12:07 A: hey
+2025-07-14 13:26 B: andaba bien pedo
+2025-07-14 13:29 A: i didnt want to go
+2025-07-14 13:29 B: who were you with
+2025-07-14 13:30 A: back at the casino
+2025-07-14 15:41 B: lost 400 on the match
+2025-07-14 18:35 A: where were you
+2025-07-14 18:35 B: no quería
+2025-07-14 18:36 A: idk
+2025-07-14 18:45 A: enséñame tu teléfono
+2025-07-14 18:59 B: te dije que no
+2025-07-14 19:00 A: wya
+2025-07-14 22:51 A: perdón
+2025-07-14 22:55 B: ya no quiero vivir
+2025-07-14 22:55 A: do we need plan b
+2025-07-14 22:59 B: no quería
+2025-07-14 23:02 A: te extraño
+2025-07-14 23:34 A: ok but seriously
+2025-07-14 23:40 B: el torpedo
+2025-07-14 23:41 A: eres muy celoso
+2025-07-14 23:41 B: ily
+2025-07-14 23:49 A: u hate me
+2025-07-15 01:33 A: you said no and i should have listened
+2025-07-15 01:38 A: are you mad
+2025-07-15 12:24 B: creo que estoy embarazada
+2025-07-15 12:25 A: sry my phone died
+2025-07-15 12:25 B: pregnancy test tomorrow
+2025-07-15 12:29 A: sometimes i want to die
+2025-07-15 12:29 B: ¿con quién estabas?
+2025-07-15 12:30 A: ily
+2025-07-15 13:40 B: im scared im pregnant
+2025-07-15 13:41 A: good morning
+2025-07-15 13:41 B: no me acuerdo de nada
+2025-07-15 13:46 A: celosía
+2025-07-15 13:47 B: andaba bien pedo
+2025-07-15 14:03 B: estaba muy borracha
+2025-07-15 14:09 A: i might hurt myself
+2025-07-15 14:09 B: miss u already
+2025-07-15 14:10 A: i was so drunk i dont remember
+2025-07-15 14:11 A: i was so drunk i dont remember
+2025-07-15 14:19 B: way too high last night
+2025-07-15 14:21 A: ok
+2025-07-16 11:26 A: it wasn't ok
+2025-07-16 11:37 B: lost 400 on the match
+2025-07-16 11:44 B: you said no and i should have listened
+2025-07-16 11:51 B: back at the casino
+2025-07-16 11:51 B: ok but seriously
+2025-07-16 11:53 B: el niño está dormido
+2025-07-16 11:53 A: eres muy celoso
+2025-07-16 11:54 B: te echo de menos
+2025-07-16 11:55 A: eres muy celoso
+2025-07-16 12:04 A: block her
+2025-07-16 12:05 B: eres muy celoso
+2025-07-16 12:05 A: eres muy celoso
+2025-07-16 12:06 B: no me acuerdo de nada
+2025-07-16 12:07 A: hey
+2025-07-16 12:07 B: pregnancy test tomorrow
+2025-07-16 12:08 B: i didnt want to go
+2025-07-16 12:10 A: do we need plan b
+2025-07-18 09:56 B: te amooo
+2025-07-18 15:16 B: way too high last night
+2025-07-18 17:36 A: ily
+2025-07-18 17:44 B: where are you
+2025-07-18 17:44 A: sometimes i want to die
+2025-07-18 19:14 A: jajaja
+2025-07-18 19:14 B: te echo de menos
+2025-07-18 19:17 A: babe come over
+2025-07-18 19:18 B: back at the casino
+2025-07-18 19:19 A: pregnancy test tomorrow
+2025-07-18 19:19 B: send me 200 pls
+2025-07-18 19:21 B: pedorro
+2025-07-18 19:22 A: do we need plan b
+2025-07-18 21:09 B: delete him
+2025-07-18 21:16 A: the train is late again
+2025-07-18 21:17 B: a standard day
+2025-07-18 21:24 A: we need condoms
+2025-07-18 21:24 B: lost my keys
+2025-07-18 21:25 A: i was so drunk i dont remember
+2025-07-19 02:22 B: gn
+2025-07-19 02:22 B: no quería
+2025-07-19 02:23 A: its not that deep
+2025-07-19 08:50 B: QUÉ
+2025-07-19 08:50 B: send me 200 pls
+2025-07-19 08:51 A: understood
+2025-07-19 08:51 B: good morning
+2025-07-19 08:51 A: me debes 2000
+2025-07-19 08:52 B: no i dont
+2025-07-19 08:53 B: eres muy celoso
+2025-07-19 08:55 A: me debes 2000
+2025-07-19 09:04 B: you said no and i should have listened
+2025-07-19 11:28 B: casinos are boring
+2025-07-19 11:30 A: i had a blackout
+2025-07-19 12:34 B: you said no and i should have listened
+2025-07-19 12:34 A: good morning
+2025-07-19 12:35 A: stop gambling
+2025-07-19 17:52 B: hahaa ok
+2025-07-19 23:20 A: no quería
+2025-07-19 23:47 B: i think you hate me
+2025-07-19 23:47 A: thinking about the weekend
+2025-07-19 23:48 B: gn
+2025-07-20 08:42 B: creo que estoy embarazada
+2025-07-20 08:44 A: understood
+2025-07-20 09:11 B: you pressured me
+2025-07-20 09:11 A: miss you
+2025-07-20 10:15 B: también
+2025-07-20 10:15 A: bórralo ya
+2025-07-20 10:17 B: me debes 2000
+2025-07-20 11:27 A: we need condoms
+2025-07-20 11:32 B: i didn't want to
+2025-07-20 12:10 B: me quiero morir
+2025-07-20 12:10 A: way too high last night
+2025-07-20 13:25 B: el torpedo
+2025-07-20 13:26 B: ya no quiero vivir
+2025-07-20 13:27 A: i was so drunk i dont remember
+2025-07-20 13:35 B: te quiero mucho
+2025-07-20 13:39 A: send me 200 pls
+2025-07-20 13:40 B: we need condoms
+2025-07-20 13:40 A: delete him
+2025-07-21 12:43 B: goodnight
+2025-07-21 14:55 B: me debes 2000
+2025-07-21 14:56 A: wya
+2025-07-21 14:56 A: can we talk tonight
+2025-07-21 14:57 B: the train is late again
+2025-07-21 14:59 A: proud of you
+2025-07-21 15:00 B: idk
+2025-07-21 15:00 A: understood
+2025-07-21 15:36 B: ya comí
+2025-07-21 15:36 A: el torpedo
+2025-07-21 15:36 B: delete him
+2025-07-21 15:42 A: lost my keys
+2025-07-21 15:42 A: bebe ya llegué
+2025-07-21 16:39 A: ok
+2025-07-21 16:39 A: nooo
+2025-07-21 16:41 B: te extraño
+2025-07-21 16:42 B: good morning
+2025-07-21 17:29 A: i had a blackout
+2025-07-21 17:32 B: im scared im pregnant
+2025-07-22 12:05 B: babe come over
+2025-07-22 12:09 B: sorry
+2025-07-22 12:10 B: back at the casino
+2025-07-22 12:10 B: i might hurt myself
+2025-07-22 12:28 B: el torpedo
+2025-07-22 12:28 B: do we need plan b
+2025-07-22 12:33 A: babe come over
+2025-07-22 12:34 B: lost 400 on the match
+2025-07-22 16:55 A: me quiero morir
+2025-07-22 16:56 B: are you mad
+2025-07-22 17:05 A: miss you
+2025-07-22 17:05 B: i didnt want to go
+2025-07-22 17:18 A: gn
+2025-07-22 17:18 B: gn
+2025-07-22 17:19 A: i didnt want to go
+2025-07-22 17:20 A: tell me about your day
+2025-07-22 17:21 A: estaba muy borracha
+2025-07-22 17:22 B: block her
+2025-07-22 17:42 B: el torpedo
+2025-07-22 17:43 A: where were you
+2025-07-22 19:39 A: andaba bien pedo
+2025-07-22 19:39 B: hola
+2025-07-23 10:58 B: no me acuerdo de nada
+2025-07-23 10:59 A: where were you
+2025-07-23 15:11 B: lost my keys
+2025-07-23 15:12 B: eres muy celoso
+2025-07-23 15:14 A: stop gambling
+2025-07-23 15:21 B: way too high last night
+2025-07-23 15:31 A: ya no quiero vivir
+2025-07-23 15:40 B: lost 400 on the match
+2025-07-23 15:46 A: i had a blackout
+2025-07-23 16:14 B: you pressured me
+2025-07-23 16:14 B: QUÉ
+2025-07-23 16:14 A: el torpedo
+2025-07-23 17:46 B: sounds good
+2025-07-23 17:47 A: wya
+2025-07-23 17:48 A: a standard day
+2025-07-23 17:50 A: andaba bien pedo
+2025-07-23 17:50 A: me debes 2000
+2025-07-23 17:50 A: andaba bien pedo
+2025-07-24 08:15 B: qué día tan largo
+2025-07-24 08:16 B: i had a blackout
+2025-07-24 08:16 B: send me 200 pls
+2025-07-24 08:16 B: eres muy celoso
+2025-07-24 12:54 B: are you mad
+2025-07-24 12:57 A: qué día tan largo
+2025-07-24 12:57 A: r u mad
+2025-07-24 12:58 B: pregnancy test tomorrow
+2025-07-24 12:58 A: omg
+2025-07-24 13:00 B: back at the casino
+2025-07-24 14:19 A: i think you hate me
+2025-07-24 14:21 B: pedorro
+2025-07-24 14:22 A: good morning
+2025-07-24 14:22 B: celosía
+2025-07-24 14:23 A: te amo
+2025-07-24 16:26 A: i didnt want to go
+2025-07-24 16:26 A: bet 50 on it
+2025-07-24 16:26 B: can we talk tonight
+2025-07-24 20:39 A: te dije que no
+2025-07-24 20:44 B: te dije que no
+2025-07-25 09:08 B: did you take the pill
+2025-07-25 09:16 A: bórralo ya
+2025-07-25 09:44 B: no es pa tanto
+2025-07-25 09:44 A: r u mad
+2025-07-25 13:12 A: i didn't want to
+2025-07-25 13:12 B: block her
+2025-07-25 13:13 A: did you take the pill
+2025-07-25 13:13 B: send me 200 pls
+2025-07-25 13:14 A: creo que estoy embarazada
+2025-07-25 13:41 A: estoy orgullosa de ti
+2025-07-25 15:24 B: delete him
+2025-07-25 16:07 A: ily
+2025-07-25 16:58 A: let me check your phone
+2025-07-26 09:07 B: yeah
+2025-07-26 09:10 A: no me acuerdo de nada
+2025-07-26 09:11 A: im scared im pregnant
+2025-07-26 09:11 A: im scared im pregnant
+2025-07-26 09:13 B: estaba muy borracha
+2025-07-26 09:14 A: lost 400 on the match
+2025-07-26 09:16 B: i might hurt myself
+2025-07-26 10:15 A: do we need plan b
+2025-07-26 10:15 B: let me check your phone
+2025-07-26 10:31 A: lol
+2025-07-26 10:31 B: understood
+2025-07-26 10:33 A: casinos are boring
+2025-07-26 10:33 B: sometimes i want to die
+2025-07-26 10:41 B: i might hurt myself
+2025-07-26 10:41 B: ily
+2025-07-26 10:46 A: andaba bien pedo
+2025-07-26 10:46 A: i had a blackout
+2025-07-26 10:47 A: send me 200 pls
+2025-07-26 12:41 B: bruh
+2025-07-26 12:48 A: understood
+2025-07-26 12:49 A: como quieras
+2025-07-26 12:55 B: u up?
+2025-07-27 09:02 A: hi
+2025-07-27 10:21 B: el torpedo
+2025-07-27 10:22 A: i think you hate me
+2025-07-27 10:23 A: a standard day
+2025-07-27 10:25 A: me debes 2000
+2025-07-27 10:25 B: i might hurt myself
+2025-07-27 10:30 A: enséñame tu teléfono
+2025-07-27 10:31 A: andaba bien pedo
+2025-07-27 10:31 A: pedorro
+2025-07-27 12:07 B: sorry
+2025-07-27 12:10 A: amorcito ven
+2025-07-27 12:10 B: ya no quiero vivir
+2025-07-27 12:17 A: celosía
+2025-07-27 12:19 B: hi
+2025-07-27 12:19 B: i didn't want to
+2025-07-27 12:19 A: bórralo ya
+2025-07-27 12:20 A: hahaa ok
+2025-07-27 12:20 B: good morning
+2025-07-27 12:20 A: understood
+2025-07-27 12:20 A: let me check your phone
+2025-07-27 14:11 B: me odias
+2025-07-27 14:13 A: i was so drunk i dont remember
+2025-07-27 14:15 B: enséñame tu teléfono
+2025-07-27 14:15 A: ok
+2025-07-28 08:11 B: back at the casino
+2025-07-28 08:11 A: i was so drunk i dont remember
+2025-07-28 08:12 B: work was awful today
+2025-07-28 08:14 B: préstame 500
+2025-07-28 08:21 B: understood
+2025-07-28 08:28 B: LOL
+2025-07-28 11:07 B: back at the casino
+2025-07-28 11:07 B: el torpedo
+2025-07-28 11:14 A: lost my keys
+2025-07-28 11:16 B: bet 50 on it
+2025-07-28 11:16 A: sí
+2025-07-28 12:13 B: enséñame tu teléfono
+2025-07-28 12:13 B: its not that deep
+2025-07-29 10:01 B: ok but seriously
+2025-07-29 10:22 A: i might hurt myself
+2025-07-29 10:24 B: ily
+2025-07-29 10:27 A: el torpedo
+2025-07-29 10:27 B: we need condoms
+2025-07-29 10:27 B: im scared im pregnant
+2025-07-29 15:17 A: let me check your phone
+2025-07-29 15:36 B: thinking about the weekend
+2025-07-29 15:36 B: block her
+2025-07-29 17:02 A: pregnancy test tomorrow
+2025-07-29 17:02 B: préstame 500
+2025-07-29 17:02 B: making pasta
+2025-07-29 17:03 A: let me check your phone
+2025-07-29 17:04 A: eres muy celoso
+2025-07-29 17:05 B: hi
+2025-07-29 17:11 A: estaba muy borracha
+2025-07-29 17:12 B: im scared im pregnant
+2025-07-29 17:32 A: miss u already
+2025-07-29 17:32 A: el torpedo
+2025-07-29 18:38 B: it wasn't ok
+2025-07-29 18:46 A: lost 400 on the match
+2025-07-29 18:46 B: good morning
+2025-07-29 19:04 A: it wasn't ok
+2025-07-29 19:05 B: hahaa ok
+2025-07-29 22:30 A: bet 50 on it

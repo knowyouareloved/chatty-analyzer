@@ -1,0 +1,320 @@
+# Excerpts for the writer
+A = Wren, B = Sol
+
+## Safety-relevant moments (read these first, handle with care)
+
+## Pivot months (biggest swings)
+
+## Longest messages overall
+2025-08-01 11:04 A: haha / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-04 07:24 A: goodnight / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-06 14:04 B: wait what / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-09 11:15 B: where are you / continued / after a line separator / and a vertical tab / and a file separator / and a next-line / its second line joins the message above
+2025-08-13 07:31 B: call me when you can / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-16 11:41 A: proud of you / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-18 09:21 A: work was awful today / its second line joins the message above / 07/08/2025, 12:00 - Sol changed the group description
+2025-08-19 12:23 B: u hate me / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-22 16:02 B: i'm done with this week / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-25 07:57 B: idk / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-29 11:50 A: tell me about your day / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-09-04 13:42 B: thinking about the weekend / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+
+## Where they are right now (last 300 messages)
+2025-08-01 11:04 A: haha / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-02 07:40 A: hey
+2025-08-02 07:56 B: making pasta / 07/08/2025, 12:00 - Sol changed the group description
+2025-08-07 12:00 B: 
+2025-08-07 12:00 A: spaces around my name
+2025-08-02 12:33 B: what do you want for dinner
+2025-08-05 09:00 A: broken bytes �� then � a cut emoji, �� an overlong NUL, ��� a surrogate
+2025-08-02 12:37 B: sorry
+2025-08-02 12:39 B: call me when you can
+2025-08-02 12:39 A: idk
+2025-08-02 12:40 B: sounds good / its second line joins the message above
+2025-08-02 16:57 B: u up?
+2025-08-03 13:04 B: baby
+2025-08-03 13:06 A: whatever you want
+2025-08-03 13:29 A: r u mad
+2025-08-03 13:32 B: good morning
+2025-08-03 16:51 A: hi
+2025-08-03 18:41 A: tell me about your day
+2025-08-03 18:43 B: that movie was so good
+2025-08-04 07:13 B: goodnight
+2025-08-04 07:13 A: sry my phone died
+2025-08-04 07:13 B: ily
+2025-08-04 07:14 B: fine
+2025-08-04 07:15 B: ok but seriously
+2025-08-04 07:15 B: u up?
+2025-08-04 07:16 B: yeah
+2025-08-04 07:24 A: goodnight / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-04 07:24 A: fine
+2025-08-04 07:34 B: thinking about the weekend
+2025-08-04 07:39 A: i love you
+2025-08-05 10:56 B: hey
+2025-08-05 10:56 A: work was awful today
+2025-08-05 10:57 B: tell me about your day
+2025-08-05 11:59 A: miss you
+2025-08-05 16:15 A: yeah
+2025-08-05 16:43 A: u hate me
+2025-08-05 16:44 A: gn
+2025-08-05 18:43 B: wya
+2025-08-05 18:46 B: fine
+2025-08-05 18:46 B: sorry
+2025-08-05 18:58 A: thinking about the weekend
+2025-08-05 18:58 A: baby / its second line joins the message above
+2025-08-06 10:39 A: did you eat
+2025-08-06 10:40 A: u hate me
+2025-08-06 10:40 B: r u mad
+2025-08-06 10:43 A: what do you want for dinner
+2025-08-06 10:49 A: bruh
+2025-08-06 10:49 A: what do you want for dinner
+2025-08-05 09:00 A: broken bytes �� then � a cut emoji, �� an overlong NUL, ��� a surrogate
+2025-08-06 11:09 B: baby / 07/08/2025, 12:00 - Sol changed the group description
+2025-08-07 12:00 B: 
+2025-08-07 12:00 A: spaces around my name
+2025-08-06 14:04 B: wait what / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-06 14:05 B: lol
+2025-08-06 14:21 A: hi
+2025-08-06 19:23 B: call me when you can
+2025-08-06 19:27 A: the train is late again
+2025-08-07 09:24 A: proud of you
+2025-08-07 09:30 A: miss you
+2025-08-07 09:31 B: hey
+2025-08-07 09:34 A: making pasta
+2025-08-07 09:35 A: proud of you
+2025-08-07 11:10 B: u up?
+2025-08-07 11:13 B: whatever you want
+2025-08-07 11:21 B: good morning
+2025-08-07 11:21 B: babe come over
+2025-08-08 10:39 A: sry my phone died
+2025-08-08 15:01 A: ok but seriously
+2025-08-08 15:01 B: im so tired
+2025-08-08 15:27 A: that movie was so good
+2025-08-08 17:10 B: bruh
+2025-08-08 18:23 B: yeah
+2025-08-08 19:17 B: proud of you
+2025-08-08 19:21 B: wya
+2025-08-09 11:14 A: r u mad
+2025-08-09 11:15 B: where are you / continued / after a line separator / and a vertical tab / and a file separator / and a next-line / its second line joins the message above
+2025-08-09 11:15 B: thinking about the weekend
+2025-08-09 11:15 A: its not that deep
+2025-08-09 11:15 A: miss you
+2025-08-09 11:16 B: i love you
+2025-08-09 11:16 A: u up?
+2025-08-10 09:43 B: did you eat
+2025-08-10 09:45 A: i think you hate me
+2025-08-10 09:50 A: wait what
+2025-08-10 09:51 A: what do you want for dinner
+2025-08-10 09:52 B: hahaa ok
+2025-08-11 08:45 B: u hate me
+2025-08-12 07:28 A: wya
+2025-08-12 07:29 A: same
+2025-08-12 07:37 A: yeah
+2025-08-12 07:57 B: miss you
+2025-08-12 07:58 A: thinking about the weekend
+2025-08-05 09:00 A: broken bytes �� then � a cut emoji, �� an overlong NUL, ��� a surrogate
+2025-08-12 08:00 A: what do you want for dinner
+2025-08-12 08:05 A: i think you hate me
+2025-08-12 08:05 A: hahaa ok / 07/08/2025, 12:00 - Sol changed the group description
+2025-08-07 12:00 B: 
+2025-08-07 12:00 A: spaces around my name
+2025-08-12 08:06 A: its not that deep
+2025-08-13 07:29 B: sry my phone died
+2025-08-13 07:30 B: sry my phone died
+2025-08-13 07:31 B: call me when you can / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-13 07:37 A: proud of you
+2025-08-13 07:39 B: sounds good
+2025-08-13 07:39 B: hey
+2025-08-13 07:39 A: i think you hate me
+2025-08-14 07:30 B: wya
+2025-08-14 07:31 A: that movie was so good
+2025-08-14 08:43 B: ily
+2025-08-14 08:45 A: miss you / its second line joins the message above
+1999-12-31 23:59 A: a message from last century, out of order
+2025-08-14 08:52 B: call me when you can
+2025-08-14 08:53 A: miss you
+2025-08-14 08:53 B: thinking about the weekend
+2025-08-14 08:58 A: same
+2025-08-15 10:12 A: babe come over
+2025-08-16 11:11 B: i think you hate me
+2025-08-16 11:11 B: u up?
+2025-08-16 11:17 B: ok
+2025-08-16 11:18 B: what do you want for dinner
+2025-08-16 11:18 A: proud of you
+2025-08-16 11:19 A: where are you
+2025-08-16 11:19 B: bruh
+2025-08-16 11:19 B: hey
+2025-08-16 11:40 A: fine
+2025-08-16 11:41 A: proud of you / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-16 11:41 B: yeah
+2025-08-16 11:41 B: i'm done with this week
+2025-08-17 07:42 B: miss u already
+2025-08-17 07:43 A: bruh
+2025-08-17 09:40 B: miss u already
+2025-08-17 09:52 B: thinking about the weekend
+2025-08-17 11:43 A: r u mad
+2025-08-17 11:43 B: haha
+2025-08-17 11:43 A: hahaa ok
+2025-08-17 11:46 B: yeah
+2025-08-17 12:43 A: haha
+2025-08-05 09:00 A: broken bytes �� then � a cut emoji, �� an overlong NUL, ��� a surrogate
+2025-08-18 07:54 A: sorry
+2025-08-18 07:54 B: whatever you want
+2025-08-18 09:18 A: i love you
+2025-08-18 09:18 B: that movie was so good
+2025-08-18 09:21 A: work was awful today / its second line joins the message above / 07/08/2025, 12:00 - Sol changed the group description
+2025-08-07 12:00 B: 
+2025-08-07 12:00 A: spaces around my name
+2025-08-18 09:21 A: making pasta
+2025-08-18 09:22 B: bruh
+2025-08-18 09:22 B: same
+2025-08-18 09:23 B: hahaa ok
+2025-08-19 10:33 B: ok but seriously
+2025-08-19 10:34 B: hahaa ok
+2025-08-19 12:23 B: u hate me / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-20 09:02 B: miss you
+2025-08-21 14:40 B: lol
+2025-08-21 14:40 A: babe come over
+2025-08-21 15:54 B: u up?
+2025-08-21 15:54 B: bruh
+2025-08-21 16:33 B: babe come over
+2025-08-21 17:03 A: baby
+2025-08-21 17:03 A: did you eat
+2025-08-21 17:03 B: ily
+2025-08-21 17:04 B: sorry
+2025-08-21 17:05 B: wait what
+2025-08-21 17:07 A: call me when you can
+2025-08-21 17:09 B: hahaa ok
+2025-08-22 08:26 A: making pasta
+2025-08-22 08:29 A: lol
+2025-08-22 12:45 B: whatever you want
+2025-08-22 15:47 A: thinking about the weekend
+2025-08-22 15:48 A: u hate me
+2025-08-22 15:48 A: call me when you can
+2025-08-22 15:50 B: wya
+2025-08-22 15:53 B: what do you want for dinner
+2025-08-22 16:02 A: work was awful today
+2025-08-22 16:02 B: i'm done with this week / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-23 16:04 B: im so tired / its second line joins the message above
+2025-08-23 16:04 A: baby
+2025-08-23 16:05 B: bruh
+2025-08-23 16:06 A: hey
+2025-08-23 17:41 B: did you eat
+2025-08-23 17:41 B: wait what
+2025-08-05 09:00 A: broken bytes �� then � a cut emoji, �� an overlong NUL, ��� a surrogate
+2025-08-23 17:57 A: maybe
+2025-08-23 17:58 B: call me when you can
+2025-08-23 17:58 B: what are you doing later
+2025-08-23 18:06 A: what do you want for dinner
+2025-08-24 09:10 B: tell me about your day
+2025-08-24 09:11 A: u hate me
+2025-08-24 09:13 A: making pasta / 07/08/2025, 12:00 - Sol changed the group description
+2025-08-07 12:00 B: 
+2025-08-07 12:00 A: spaces around my name
+2025-08-24 09:38 A: that movie was so good
+2025-08-24 09:38 B: wait what
+2025-08-24 09:38 B: gn
+2025-08-24 09:38 A: omg
+2025-08-24 09:38 A: ily
+2025-08-24 10:03 B: where are you
+2025-08-24 10:33 B: babe come over
+2025-08-24 10:34 A: i think you hate me
+2025-08-25 07:57 B: where are you
+2025-08-25 07:57 B: idk / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-25 07:58 A: idk
+2025-08-26 09:14 A: wya
+2025-08-26 09:14 B: im so tired
+2025-08-26 10:36 B: baby
+2025-08-26 10:40 B: maybe
+2025-08-26 10:41 B: ok
+2025-08-26 13:12 A: the train is late again
+2025-08-26 13:13 B: tell me about your day
+2025-08-26 13:13 B: i think you hate me / its second line joins the message above
+2025-08-26 18:28 A: tell me about your day
+2025-08-27 12:10 B: making pasta
+2025-08-27 12:12 A: good morning
+2025-08-27 12:13 B: proud of you
+2025-08-27 12:35 A: the train is late again
+2025-08-27 12:41 B: babe come over
+2025-08-27 12:41 B: sounds good
+2025-08-27 12:42 A: miss you
+2025-08-27 13:06 A: lol
+2025-08-29 09:52 A: omg
+2025-08-29 11:27 A: tell me about your day
+2025-08-29 11:31 B: idk
+2025-08-29 11:50 B: miss u already
+2025-08-29 11:50 A: tell me about your day / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-08-30 08:36 A: can we talk tonight
+2025-08-05 09:00 A: broken bytes �� then � a cut emoji, �� an overlong NUL, ��� a surrogate
+2025-08-30 08:37 B: LOL
+2025-08-30 08:37 B: ok but seriously
+2025-08-30 08:38 A: what are you doing later
+2025-08-30 08:39 B: no i dont
+2025-08-30 08:39 A: hi
+2025-08-30 08:39 A: u up?
+2025-08-30 08:45 B: sry my phone died
+2025-08-30 08:50 A: same
+2025-08-30 08:52 A: can we talk tonight / 07/08/2025, 12:00 - Sol changed the group description
+2025-08-07 12:00 B: 
+2025-08-07 12:00 A: spaces around my name
+2025-08-30 13:36 A: hey
+2025-08-31 10:59 B: work was awful today
+2025-08-31 11:01 A: no i dont
+2025-08-31 11:02 A: yeah
+2025-08-31 11:05 B: u up?
+2025-08-31 11:05 A: lol
+2025-09-01 10:16 A: did you eat / its second line joins the message above
+2025-09-01 10:16 A: im so tired
+2025-09-01 10:18 B: no i dont
+2025-09-01 10:19 A: bruh
+2025-09-01 11:57 A: where are you
+2025-09-01 11:57 A: u hate me
+2025-09-01 15:49 A: wya / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-09-01 16:06 A: haha
+2025-09-01 16:30 B: no i dont
+2025-09-01 18:59 B: miss you
+2025-09-01 19:00 B: proud of you
+2025-09-01 19:05 A: maybe
+2025-09-02 11:31 B: sorry
+2025-09-02 12:34 B: u hate me
+2025-09-02 14:48 A: miss u already
+2025-09-02 14:49 A: sry my phone died
+2025-09-02 14:49 B: proud of you
+2025-09-02 14:49 A: hahaa ok
+2025-09-02 14:53 B: miss you
+2025-09-02 18:19 A: yeah
+2025-09-03 10:29 A: sounds good
+2025-09-03 10:48 A: its not that deep
+2025-09-03 10:51 B: sry my phone died
+2025-09-03 10:54 A: idk
+2025-09-03 10:54 B: u up?
+2025-09-03 12:12 A: did you eat
+2025-08-05 09:00 A: broken bytes �� then � a cut emoji, �� an overlong NUL, ��� a surrogate
+2025-09-04 10:21 A: gn
+2025-09-04 10:51 A: that movie was so good
+2025-09-04 13:42 B: wya
+2025-09-04 13:42 B: thinking about the weekend / continued / after a line separator / and a vertical tab / and a file separator / and a next-line
+2025-09-04 13:42 A: babe come over
+2025-09-04 19:14 B: can we talk tonight / its second line joins the message above
+2025-09-04 19:16 A: r u mad
+2025-09-04 19:23 B: wait what
+2025-09-05 07:09 B: i'm done with this week
+2025-09-05 07:12 A: hey
+2025-09-05 07:12 B: hey / 07/08/2025, 12:00 - Sol changed the group description
+2025-08-07 12:00 B: 
+2025-08-07 12:00 A: spaces around my name
+2025-09-05 07:12 B: u up?
+2025-09-06 08:20 A: yeah
+2025-09-06 08:22 A: sry my phone died
+2025-09-07 08:18 A: did you eat
+2025-09-07 08:18 B: hi
+2025-09-07 09:51 A: sounds good
+2025-09-08 11:43 B: wya
+2025-09-08 11:46 A: LOL
+2025-09-08 11:46 B: haha
+2025-09-08 11:58 A: haha
+2025-09-09 09:16 A: babe come over
+2025-09-09 09:34 B: r u mad
+2025-09-09 09:41 B: ok but seriously
+2025-09-09 09:42 A: bruh
+2025-09-09 09:42 A: can we talk tonight

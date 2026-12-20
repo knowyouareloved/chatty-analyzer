@@ -1,0 +1,377 @@
+# Excerpts for the writer
+A = Leo Brandt, B = Maya Ortiz
+
+## Safety-relevant moments (read these first, handle with care)
+
+### gambling_money (1 hits, showing up to 6)
+2025-11-22 13:58 B: class was so long
+2025-11-22 14:03 A: lol
+2025-11-22 14:08 B: dont forget the keys 😭
+2025-11-22 14:28 A: haha
+2025-11-22 14:28 A: gaming w the boys
+2025-11-22 14:28 B: hiii
+2025-11-22 14:31 A: lost 400 on the match lol
+2025-11-22 14:32 B: 400?? leo thats rent money
+2025-11-22 14:33 A: its fine ill win it back
+2025-11-22 14:34 B: thats literally how people lose more
+2025-11-22 14:35 A: relax
+2025-11-22 14:38 B: can you send me the rent part before you bet anything else. im serious
+---
+
+## Pivot months (biggest swings)
+
+### 2025-03  volume +65%, B's share of starts -18%
+2025-03-06 14:22 B: why r u ignoring me ❤️
+2025-03-08 10:38 B: the library is packed ❤️
+2025-03-10 14:34 B: the library is packed 🙏
+2025-03-11 20:04 B: the library is packed 🥺
+2025-03-12 20:36 B: proud of you for today
+2025-03-14 12:22 B: the library is packed 🥺
+2025-03-28 21:04 B: proud of you for today ❤️
+2025-03-31 18:46 B: proud of you for today 🥺
+
+### 2025-02  volume +40%, B's share of starts -6%
+2025-02-01 14:32 B: proud of you for today
+2025-02-02 20:02 B: proud of you for today
+2025-02-03 12:53 B: proud of you for today ❤️
+2025-02-06 15:04 B: the library is packed 🙏
+2025-02-07 16:29 B: proud of you for today
+2025-02-14 18:47 B: i know its early but i love you
+2025-02-14 18:52 A: i love you too actually
+2025-02-24 14:36 B: the library is packed 🙏
+
+### 2025-09  volume -33%, B's share of starts -9%
+2025-09-01 17:21 B: 4th floor, balcony, your terrible plant is coming too
+2025-09-05 19:10 B: dont forget the keys 😭
+2025-09-05 19:17 B: proud of you for today
+2025-09-06 18:38 B: proud of you for today
+2025-09-08 15:53 B: the library is packed 🥺
+2025-09-11 20:05 B: dont forget the keys ❤️
+2025-09-18 20:31 B: the library is packed ❤️
+2025-09-30 12:15 B: the library is packed 🙏
+
+### 2025-04  volume -0%, B's share of starts +21%
+2025-04-02 16:37 B: proud of you for today
+2025-04-02 19:16 B: dont forget the keys 🥺
+2025-04-03 16:07 B: can we talk about last night
+2025-04-03 16:11 B: you laughed when i told you i felt left out with your friends and it really hurt me. i'm not asking you to fix everything, i just want you to take me seriously when i say something matters to me
+2025-04-08 23:40 B: the library is packed 🙏
+2025-04-14 15:24 B: the library is packed ❤️
+2025-04-19 20:06 B: dont forget the keys 🙏
+2025-04-23 19:20 B: the library is packed 🙏
+
+## Longest messages overall
+2025-01-10 12:47 B: u left ur jacket at the party lol
+2025-01-10 12:52 A: keep it, now u have to see me again
+2025-02-14 18:47 B: i know its early but i love you
+2025-04-03 16:07 B: can we talk about last night
+2025-04-03 16:11 B: you laughed when i told you i felt left out with your friends and it really hurt me. i'm not asking you to fix everything, i just want you to take me seriously when i say something matters to me
+2025-07-15 23:45 B: you said we'd call every day
+2025-09-01 17:21 B: 4th floor, balcony, your terrible plant is coming too
+2025-11-22 14:34 B: thats literally how people lose more
+2025-11-22 14:38 B: can you send me the rent part before you bet anything else. im serious
+2026-01-18 12:23 B: i feel like a roommate lately
+2026-01-18 12:26 B: you barely text, you barely ask about my day. i'm not trying to start a fight, i just miss when you were curious about me. i need to know if you still want this, because i do
+2026-02-27 17:32 A: i love you too. proud of you for the interview today
+
+## Where they are right now (last 300 messages)
+2026-02-19 17:24 B: ok ok
+2026-02-19 17:25 A: ok
+2026-02-19 17:26 B: on the bus
+2026-02-19 17:28 B: that's so funny
+2026-02-19 18:13 A: fr
+2026-02-19 18:14 B: did u eat
+2026-02-19 18:16 B: look at this 😭
+2026-02-19 19:01 A: at the gym
+2026-02-19 19:46 A: sounds good
+2026-02-19 20:31 A: haha
+2026-02-19 22:01 B: that's so funny
+2026-02-19 23:31 A: cant rn
+2026-02-20 12:20 A: omw
+2026-02-20 12:40 A: bet
+2026-02-20 12:45 B: on the bus
+2026-02-20 12:47 B: that's so funny
+2026-02-20 12:52 A: for sure
+2026-02-20 13:37 B: why r u ignoring me 🥺
+2026-02-20 13:57 B: im so tired
+2026-02-20 14:42 B: hiii
+2026-02-20 14:42 A: for sure
+2026-02-20 15:03 B: the library is packed
+2026-02-20 15:03 B: on the bus
+2026-02-20 15:03 A: my bad
+2026-02-20 15:03 B: lol
+2026-02-20 15:03 B: im so tired
+2026-02-20 15:05 B: u free later?
+2026-02-20 15:25 A: omw
+2026-02-20 15:45 A: damn
+2026-02-20 15:47 A: ok
+2026-02-20 15:48 B: lol
+2026-02-20 17:18 B: u good?
+2026-02-20 17:18 B: on the bus
+2026-02-20 18:48 A: lol
+2026-02-20 18:50 A: for sure
+2026-02-20 20:20 A: fr
+2026-02-20 21:05 A: at the gym
+2026-02-21 14:45 A: haha
+2026-02-21 14:46 A: later?
+2026-02-21 14:48 A: yo
+2026-02-21 16:18 B: u good?
+2026-02-21 17:03 A: cant rn
+2026-02-21 17:05 A: fr
+2026-02-21 17:50 B: on the bus
+2026-02-21 17:50 B: did u eat
+2026-02-21 18:10 B: u good?
+2026-02-21 18:10 B: ok ok 🥺
+2026-02-21 18:30 A: ok
+2026-02-21 19:15 A: at the gym
+2026-02-21 19:35 A: sounds good
+2026-02-21 19:35 A: at the gym
+2026-02-21 20:20 A: fr
+2026-02-21 21:05 A: lol
+2026-02-21 21:50 B: send pic
+2026-02-21 21:55 B: making pasta
+2026-02-21 21:55 A: lmk
+2026-02-21 22:40 B: class was so long
+2026-02-21 22:45 B: the library is packed
+2026-02-21 22:45 B: coming over? 🥺
+2026-02-22 09:17 B: LMAO
+2026-02-22 10:47 B: u free later?
+2026-02-22 11:32 A: 😂
+2026-02-22 11:37 B: class was so long
+2026-02-22 13:07 B: the library is packed
+2026-02-22 13:12 B: miss u
+2026-02-22 13:17 B: making pasta
+2026-02-22 13:19 A: ya
+2026-02-22 13:24 B: u good?
+2026-02-22 13:44 A: at the gym
+2026-02-22 14:04 B: making pasta
+2026-02-22 15:34 B: LMAO
+2026-02-22 15:36 B: baby pls
+2026-02-22 15:37 B: im so tired
+2026-02-22 15:37 A: sounds good
+2026-02-22 15:38 A: nah
+2026-02-22 15:38 B: why r u ignoring me
+2026-02-22 15:38 B: coming over?
+2026-02-22 15:38 A: later?
+2026-02-22 15:38 B: class was so long
+2026-02-22 17:08 B: wya ❤️
+2026-02-22 17:10 B: u hate me
+2026-02-22 17:30 A: lmk
+2026-02-22 17:30 A: lmk
+2026-02-22 17:30 B: on the bus
+2026-02-22 17:35 B: that's so funny ❤️
+2026-02-22 17:55 A: ya
+2026-02-22 17:55 A: bet
+2026-02-22 17:57 B: dont forget the keys
+2026-02-22 18:17 A: 😂
+2026-02-22 18:37 B: LMAO
+2026-02-22 18:57 A: lol
+2026-02-22 20:27 B: hiii
+2026-02-22 20:28 B: class was so long 🙏
+2026-02-22 21:58 B: u free later?
+2026-02-22 22:43 A: lmk
+2026-02-23 11:42 A: gn
+2026-02-23 11:44 A: lol
+2026-02-23 11:44 A: sorry
+2026-02-23 11:44 A: omw
+2026-02-23 11:44 B: ok ok
+2026-02-23 11:44 A: at the gym
+2026-02-23 12:04 A: ok
+2026-02-23 12:29 B: coming over?
+2026-02-23 12:31 B: wait what
+2026-02-23 12:51 A: for sure
+2026-02-23 13:36 B: did u eat
+2026-02-23 13:37 A: bet
+2026-02-23 13:42 B: omg
+2026-02-23 13:42 B: on the bus
+2026-02-23 14:27 A: fr
+2026-02-23 14:27 B: on the bus 🙏
+2026-02-23 14:47 A: haha
+2026-02-23 14:48 A: lol
+2026-02-23 14:48 A: nah
+2026-02-23 14:48 B: idiot ❤️
+2026-02-23 14:49 A: damn
+2026-02-23 15:09 B: coming over?
+2026-02-23 15:09 B: omg
+2026-02-23 15:54 A: cant rn
+2026-02-23 15:55 A: gaming w the boys
+2026-02-23 16:15 B: hiii
+2026-02-23 16:15 A: goodnight
+2026-02-23 16:35 A: ok
+2026-02-23 16:35 B: that's so funny 🙏
+2026-02-23 17:20 B: did u eat
+2026-02-23 17:40 A: lmk
+2026-02-23 17:45 B: look at this
+2026-02-23 17:45 A: 😂
+2026-02-23 18:30 A: damn
+2026-02-23 18:31 B: u good?
+2026-02-23 18:51 B: yesss
+2026-02-23 18:51 B: on the bus
+2026-02-23 19:13 B: dont forget the keys 😭
+2026-02-23 20:43 B: dont forget the keys
+2026-02-23 20:43 B: the library is packed
+2026-02-23 21:03 B: coming over?
+2026-02-23 21:48 B: that's so funny
+2026-02-23 22:08 B: u free later?
+2026-02-23 22:08 A: lol ok
+2026-02-24 14:31 B: omg
+2026-02-24 14:51 B: goodnight baby
+2026-02-24 15:11 A: for sure
+2026-02-24 15:11 B: on the bus
+2026-02-24 15:11 A: 😂
+2026-02-24 15:11 B: dont forget the keys
+2026-02-24 15:31 A: lmk
+2026-02-24 15:33 B: making pasta
+2026-02-24 15:38 A: 😂
+2026-02-24 16:23 B: LMAO
+2026-02-24 17:53 B: im so tired
+2026-02-24 17:54 A: omw
+2026-02-24 18:14 A: at the gym
+2026-02-24 18:16 A: fr
+2026-02-24 18:36 A: true
+2026-02-25 14:32 A: at the gym
+2026-02-25 14:34 B: look at this ❤️
+2026-02-25 15:19 B: u free later?
+2026-02-25 15:24 B: did u eat 🥺
+2026-02-25 15:24 A: omw
+2026-02-25 15:29 B: that's so funny
+2026-02-25 15:49 A: sounds good
+2026-02-25 15:54 B: wait what
+2026-02-25 17:24 A: yo
+2026-02-25 18:09 B: look at this
+2026-02-25 18:10 B: making pasta
+2026-02-25 18:55 A: lol
+2026-02-25 20:25 A: damn
+2026-02-25 21:10 A: lol
+2026-02-25 21:12 B: send pic
+2026-02-25 21:57 B: wait what
+2026-02-25 21:57 B: making pasta
+2026-02-25 22:42 B: LMAO
+2026-02-25 22:44 B: making pasta 🙏
+2026-02-25 23:04 B: did u eat
+2026-02-25 23:06 A: fr
+2026-02-25 23:07 B: lol
+2026-02-25 23:08 A: damn
+2026-02-25 23:08 A: at the gym
+2026-02-25 23:28 A: damn
+2026-02-26 10:23 A: lol
+2026-02-26 10:24 B: the library is packed ❤️
+2026-02-26 10:24 B: making pasta 🥺
+2026-02-26 10:25 A: omw
+2026-02-26 10:25 A: yo
+2026-02-26 10:27 A: omw
+2026-02-26 11:12 A: haha
+2026-02-26 11:12 B: send pic
+2026-02-26 11:13 A: my bad
+2026-02-26 11:15 B: u good?
+2026-02-26 11:15 A: haha
+2026-02-26 11:15 A: lol
+2026-02-26 12:45 B: u free later?
+2026-02-26 12:47 B: the library is packed
+2026-02-26 12:52 A: nah
+2026-02-26 12:54 B: the library is packed 😭
+2026-02-26 13:14 B: yesss
+2026-02-26 14:44 A: fr
+2026-02-26 14:44 B: did u eat
+2026-02-26 14:44 A: yo
+2026-02-26 14:46 B: look at this
+2026-02-26 15:06 A: true
+2026-02-26 15:26 B: making pasta
+2026-02-26 15:28 A: ya
+2026-02-26 15:30 B: dont forget the keys
+2026-02-26 15:31 B: coming over? ❤️
+2026-02-26 16:17 B: look at this
+2026-02-26 16:17 A: lol ok
+2026-02-26 17:47 B: wait what
+2026-02-26 17:49 A: ok
+2026-02-26 18:09 B: im so tired
+2026-02-26 18:14 B: send pic 🙏
+2026-02-26 18:14 B: did u eat
+2026-02-26 19:44 B: omg 😭
+2026-02-26 21:14 A: lol ok
+2026-02-26 21:14 B: send pic
+2026-02-26 21:19 B: why r u ignoring me
+2026-02-26 22:49 A: fr
+2026-02-26 22:51 B: ok ok
+2026-02-27 14:00 B: u hate me
+2026-02-27 14:05 A: ya
+2026-02-27 15:35 B: proud of you for today
+2026-02-27 17:05 A: ok
+2026-02-27 17:05 A: 😂
+2026-02-27 17:12 B: baby pls
+2026-02-27 17:13 A: for sure
+2026-02-27 17:13 A: omw
+2026-02-27 17:13 B: class was so long
+2026-02-27 17:18 A: lmk
+2026-02-27 17:19 B: dont forget the keys
+2026-02-27 17:21 B: making pasta
+2026-02-27 17:23 A: made dinner. come home
+2026-02-27 17:24 B: who are you
+2026-02-27 17:25 A: a man trying
+2026-02-27 17:28 B: i love you
+2026-02-27 17:32 A: i love you too. proud of you for the interview today
+2026-02-27 19:02 B: why r u ignoring me
+2026-02-27 19:02 A: yo
+2026-02-27 19:07 B: class was so long 🙏
+2026-02-27 19:08 B: coming over?
+2026-02-27 19:53 A: my bad
+2026-02-27 19:53 A: at the gym
+2026-02-27 19:55 B: look at this
+2026-02-27 20:00 A: fr
+2026-02-27 20:20 A: haha
+2026-02-27 20:40 B: lol
+2026-02-27 20:45 A: lmk
+2026-02-27 22:15 A: lmk
+2026-02-27 22:35 B: did u eat 🥺
+2026-02-27 22:35 B: hiii 🥺
+2026-02-27 22:35 A: sorry
+2026-02-28 11:48 B: u free later?
+2026-02-28 13:18 A: ya
+2026-02-28 14:48 A: yo
+2026-02-28 14:48 B: LMAO
+2026-02-28 14:50 A: haha
+2026-02-28 14:51 A: damn
+2026-02-28 14:51 B: LMAO
+2026-02-28 14:51 A: omw
+2026-02-28 15:11 B: hiii
+2026-02-28 15:13 B: send pic 🙏
+2026-02-28 15:33 A: ok
+2026-02-28 17:03 A: i love u
+2026-02-28 18:33 A: for sure
+2026-02-28 18:53 B: that's so funny
+2026-02-28 18:58 A: its not that deep
+2026-03-01 13:58 B: the library is packed 🥺
+2026-03-01 14:03 A: at the gym
+2026-03-01 15:33 B: that's so funny
+2026-03-01 15:38 A: sounds good
+2026-03-01 16:23 B: LMAO
+2026-03-01 16:23 A: haha
+2026-03-01 17:08 A: ok
+2026-03-01 17:13 B: lol
+2026-03-01 17:18 A: at the gym
+2026-03-01 17:18 B: lol 🥺
+2026-03-01 18:48 A: cant rn
+2026-03-01 18:48 B: u free later? ❤️
+2026-03-01 19:08 A: my bad
+2026-03-01 19:28 A: fr
+2026-03-01 19:29 A: sounds good
+2026-03-01 19:49 B: ok ok
+2026-03-01 20:09 A: ya
+2026-03-01 20:09 A: haha
+2026-03-01 20:10 A: later?
+2026-03-01 20:10 B: wait what
+2026-03-01 20:15 A: nah
+2026-03-01 20:15 B: u free later?
+2026-03-01 20:20 A: lol
+2026-03-01 20:25 B: yesss 🙏
+2026-03-01 20:25 A: gaming w the boys
+2026-03-01 20:30 B: lol
+2026-03-01 20:50 B: did u eat
+2026-03-01 22:20 B: class was so long
+2026-03-01 22:20 B: ok ok 😭
+2026-03-01 23:05 A: lol
+2026-03-01 23:07 A: cant rn
+2026-03-01 23:08 B: ok ok 😭
+2026-03-01 23:08 A: omw
+2026-03-01 23:13 B: im so tired
+2026-03-01 23:15 B: on the bus

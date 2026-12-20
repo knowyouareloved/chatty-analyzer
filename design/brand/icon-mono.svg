@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="RUMU">
+  <!-- One-colour mark on a transparent ground, for themed and monochrome launchers, print and
+       stamps. The over-and-under is kept by cutting a gap, so it survives without colour.
+       Colour comes from the page: set `color` on the <svg> or its parent. -->
+  <defs>
+    <mask id="under-u" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#fff"/>
+      <path d="M216 138v64" stroke="#000" stroke-width="68"/>
+    </mask>
+    <mask id="under-n" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#fff"/>
+      <path d="M296 310v64" stroke="#000" stroke-width="68"/>
+    </mask>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" transform="translate(256 256) scale(1.06) translate(-256 -256)">
+    <path d="M136 384V250a80 80 0 0 1 160 0v134" mask="url(#under-u)"/>
+    <path d="M216 128v134a80 80 0 0 0 160 0V128" mask="url(#under-n)"/>
+  </g>
+</svg>

@@ -1,0 +1,114 @@
+import type { ChatSource, DateOrder, Participant, SafetyFlag, Stats } from '../core';
+import type { CompactMessages } from './compact';
+
+// The typed message protocol between the page and the engine worker. The same request and
+// event objects are used when the engine runs in-process (the fallback), so there is one
+// code path to test.
+
+/** What the user gave us: a file's bytes, or text they pasted. */
+export type ImportInput =
+  | { kind: 'file'; name: string; bytes: Uint8Array }
+  | { kind: 'text'; name: string; text: string };
+
+export interface ImportRequest {
+  type: 'import';
+  id: number;
+  input: ImportInput;
+  /** Only set when the user corrects an ambiguous day/month order. */
+  dateOrder?: 'dmy' | 'mdy';
+}
+
+export interface AnalyzeRequest {
+  type: 'analyze';
+  id: number;
+  messages: CompactMessages;
+  /** The participant the user said is them, or null if they skipped the question. */
+  me: string | null;
+}
+
+export type EngineRequest = ImportRequest | AnalyzeRequest;
+
+/** The stages a job goes through, in order. Progress is reported per stage because the core's
+ *  functions are single synchronous calls: the bar is honest about steps, not fake percent. */
+export type Stage = 'reading' | 'parsing' | 'counting';
+
+/** PRODUCT.md 6.3: opening the file, reading the messages, counting. */
+export const IMPORT_STAGES: readonly Stage[] = ['reading', 'parsing', 'counting'];
+/** Counting again once the user has said which one they are. */
+export const ANALYZE_STAGES: readonly Stage[] = ['counting'];
+
+export interface ImportResult {
+  /** The file inside a .zip that held the chat, or the file name itself. */
+  entryName: string;
+  source: ChatSource;
+  dateOrder: DateOrder;
+  dateOrderDecided: boolean;
+  linesRead: number;
+  linesUnparsed: number;
+  participants: Participant[];
+  messages: CompactMessages;
+  /** Stats and flags counted before we know who "me" is (the core picks the order). */
+  stats: Stats;
+  flags: SafetyFlag[];
+  /** The chat text itself, kept ONLY when the day/month order could not be decided, so the
+   *  chat can be read again once the user says which it is. */
+  text?: string;
+}
+
+export interface AnalyzeResult {
+  stats: Stats;
+  flags: SafetyFlag[];
+}
+
+/** Why a job failed, as something the UI can explain in the user's language. */
+export type EngineErrorCode =
+  | 'unreadable-file' // not a .zip or .txt we can open
+  | 'zip-without-chat' // a .zip that opened but holds no chat text
+  | 'empty' // nothing in the file at all
+  | 'no-messages' // opened fine, but nothing in it looks like a chat export
+  | 'one-person' // a chat needs two people
+  | 'group' // more than two people: RUMU reads chats between two
+  | 'too-large' // more than the app accepts in one go
+  | 'unknown';
+
+export interface EngineError {
+  code: EngineErrorCode;
+  /** For 'group': how many people wrote in the chat. */
+  people?: number;
+  /** Developer-facing detail; never shown as the main message. */
+  detail: string;
+}
+
+export type EngineEvent =
+  | { type: 'ready' }
+  | { type: 'progress'; id: number; stage: Stage; step: number; steps: number; messages?: number }
+  | { type: 'imported'; id: number; result: ImportResult }
+  | { type: 'analyzed'; id: number; result: AnalyzeResult }
+  | { type: 'failed'; id: number; error: EngineError };
+
+export class EngineFailure extends Error {
+  readonly code: EngineErrorCode;
+  readonly people: number | undefined;
+  constructor(error: EngineError) {
+    super(error.detail);
+    this.name = 'EngineFailure';
+    this.code = error.code;
+    this.people = error.people;
+  }
+}
+
+/** Largest input accepted, in bytes. WhatsApp exports without media are a few MB even for
+ *  years of chat; this bound only stops a wrong file (a video, a backup) from freezing a phone. */
+export const MAX_INPUT_BYTES = 64 * 1024 * 1024;
+
+export function isEngineEvent(value: unknown): value is EngineEvent {
+  if (typeof value !== 'object' || value === null) return false;
+  const t = (value as { type?: unknown }).type;
+  return t === 'ready' || t === 'progress' || t === 'imported' || t === 'analyzed' || t === 'failed';
+}
+
+export function isEngineRequest(value: unknown): value is EngineRequest {
+  if (typeof value !== 'object' || value === null) return false;
+  const v = value as { type?: unknown; id?: unknown };
+  return (v.type === 'import' || v.type === 'analyze') && typeof v.id === 'number';
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Añade un chat · RUMU mockup</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../base.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar"><button class="icon-btn icon-btn--back" type="button" aria-label="Atrás"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button></header>
+  <main class="page">
+    <div class="stack" style="--gap: var(--space-5)">
+      <div class="page-head">
+        <h1>Añade un chat</h1>
+        <p class="muted">Exporta un chat desde WhatsApp o LINE y elige aquí el archivo.</p>
+      </div>
+      <div class="field">
+        <label class="field__label" for="paste">Pega el chat exportado</label>
+        <textarea class="field__input" id="paste" rows="7" aria-describedby="paste-hint">[10/01/2025, 11:11:02] Maya Ortiz: ok so
+[10/01/2025, 11:11:40] Leo Brandt: hm?
+[10/01/2025, 11:12:05] Maya Ortiz: …</textarea>
+        <p class="field__hint" id="paste-hint">Pega la exportación completa, desde la primera línea.</p>
+      </div>
+      <button class="btn btn--primary btn--block" type="button">Leer este chat</button>
+      <p class="inline-note"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>El archivo se lee en este dispositivo. No se sube nada.</span></p>
+      <details class="disclosure">
+        <summary>Cómo exportar un chat<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></summary>
+        <ol class="disclosure__body" role="list">
+          <li>WhatsApp en iPhone: abre el chat, toca el nombre, Exportar chat, Sin archivos.</li>
+          <li>WhatsApp en Android: abre el chat, ⋮, Más, Exportar chat, Sin archivos.</li>
+          <li>LINE: abre el chat, ≡, Ajustes, Exportar historial del chat.</li>
+          <li>Guarda el archivo en tu teléfono, vuelve aquí y elígelo.</li>
+        </ol>
+      </details>
+    </div>
+  </main>
+</div>
+</body>
+</html>

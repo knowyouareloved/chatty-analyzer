@@ -1,0 +1,297 @@
+/* RUMU design tokens.
+   Plain CSS custom properties, no build step. Components use the SEMANTIC names
+   (--surface, --text, --accent ...), never the raw palette (--paper-*, --ink-*, --ai-*, --kaki-*).
+   Contrast figures are measured by design/tools/contrast.mjs and listed in docs/DESIGN-SYSTEM.md. */
+
+/* ---------------------------------------------------------------- 1. Palette (raw) */
+:root {
+  /* paper: warm off-whites, the light theme's ground */
+  --paper-0: #fffdf8;
+  --paper-50: #f6f3ec;
+  --paper-100: #ece8de;
+  --paper-200: #dcd6c8;
+  --paper-400: #8a8475;
+
+  /* ink: warm near-blacks, the dark theme's ground and the light theme's text */
+  --ink-950: #0f0e0d;
+  --ink-900: #151412;
+  --ink-800: #1e1d1a;
+  --ink-700: #292724;
+  --ink-600: #3a3833;
+  --ink-500: #5c5850;
+  --ink-400: #7d786c;
+  --ink-300: #a9a396;
+  --ink-100: #efebe2;
+
+  /* ai (藍, indigo): the one accent. Also "you" in every chart. */
+  --ai-700: #24327a;
+  --ai-600: #2f3f96;
+  --ai-300: #aab5f3;
+  --ai-200: #c5ccf7;
+  --ai-100: #e4e7f5;
+  --ai-900: #1d2242;
+
+  /* kaki (柿, persimmon): "them" in every chart. Never used for buttons or errors. */
+  --kaki-700: #a3410f;
+  --kaki-600: #c4521c;
+  --kaki-500: #d9682a;
+  --kaki-300: #f0935c;
+  --kaki-100: #f8e4d6;
+  --kaki-900: #3a2114;
+
+  /* ochre: the safety card only */
+  --ochre-800: #5f4500;
+  --ochre-600: #9a7208;
+  --ochre-300: #e6c570;
+  --ochre-100: #f4ead0;
+  --ochre-900: #2b2412;
+
+  /* moss / rust: good and bad, used sparingly and always with a word or a sign */
+  --moss-700: #2a6642;
+  --moss-300: #8bcaa0;
+  --moss-100: #e0eee3;
+  --moss-900: #172a1e;
+  --rust-700: #a12f28;
+  --rust-300: #f29a90;
+  --rust-100: #f8e3df;
+  --rust-900: #351a17;
+}
+
+/* ---------------------------------------------------------------- 2. Semantic colour, light */
+:root {
+  color-scheme: light dark;
+
+  --bg: var(--paper-50);            /* the page */
+  --surface: var(--paper-0);        /* cards, sheets, fields */
+  --surface-sunk: var(--paper-100); /* wells, tracks, pressed rows */
+  --surface-raised: var(--paper-0); /* sheets and dialogs, sits on --scrim */
+  --line: var(--paper-200);         /* hairlines, card edges (decorative) */
+  --line-strong: var(--paper-400);  /* field and control edges (3:1 on --surface) */
+  --scrim: rgb(21 20 18 / 0.45);
+
+  --text: var(--ink-900);
+  --text-muted: var(--ink-500);
+  --text-on-accent: var(--paper-0);
+
+  --accent: var(--ai-600);          /* fills: primary button, selected state, progress */
+  --accent-hover: var(--ai-700);
+  --accent-text: var(--ai-600);     /* links and accent-coloured text on bg / surface */
+  --accent-soft: var(--ai-100);     /* selected row, quiet button hover */
+  --focus: var(--ai-600);
+
+  --warn-surface: var(--ochre-100); /* the safety card */
+  --warn-line: var(--ochre-600);
+  --warn-text: var(--ochre-800);
+
+  --good: var(--moss-700);
+  --good-surface: var(--moss-100);
+  --bad: var(--rust-700);
+  --bad-surface: var(--rust-100);
+
+  /* charts: A is always "you", B is always "them" */
+  --person-a: var(--ai-700);
+  --person-b: var(--kaki-500);
+  --person-a-text: var(--ai-700);
+  --person-b-text: var(--kaki-700);
+  --chart-grid: var(--paper-200);
+  --chart-axis: var(--ink-500);
+}
+
+/* ---------------------------------------------------------------- 3. Semantic colour, dark
+   Follows the system by default. data-theme="light" | "dark" on <html> forces one. */
+/* @dark-start */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--ink-900);
+    --surface: var(--ink-800);
+    --surface-sunk: var(--ink-950);
+    --surface-raised: var(--ink-700);
+    --line: var(--ink-600);
+    --line-strong: var(--ink-400);
+    --scrim: rgb(0 0 0 / 0.6);
+
+    --text: var(--ink-100);
+    --text-muted: var(--ink-300);
+    --text-on-accent: var(--ink-900);
+
+    --accent: var(--ai-300);
+    --accent-hover: var(--ai-200);
+    --accent-text: var(--ai-300);
+    --accent-soft: var(--ai-900);
+    --focus: var(--ai-300);
+
+    --warn-surface: var(--ochre-900);
+    --warn-line: var(--ochre-600);
+    --warn-text: var(--ochre-300);
+
+    --good: var(--moss-300);
+    --good-surface: var(--moss-900);
+    --bad: var(--rust-300);
+    --bad-surface: var(--rust-900);
+
+    --person-a: var(--ai-200);
+    --person-b: var(--kaki-600);
+    --person-a-text: var(--ai-300);
+    --person-b-text: var(--kaki-300);
+    --chart-grid: var(--ink-600);
+    --chart-axis: var(--ink-300);
+  }
+}
+/* the same values again for a forced dark theme; contrast.mjs fails if the two blocks drift */
+:root[data-theme="dark"] {
+  --bg: var(--ink-900);
+  --surface: var(--ink-800);
+  --surface-sunk: var(--ink-950);
+  --surface-raised: var(--ink-700);
+  --line: var(--ink-600);
+  --line-strong: var(--ink-400);
+  --scrim: rgb(0 0 0 / 0.6);
+
+  --text: var(--ink-100);
+  --text-muted: var(--ink-300);
+  --text-on-accent: var(--ink-900);
+
+  --accent: var(--ai-300);
+  --accent-hover: var(--ai-200);
+  --accent-text: var(--ai-300);
+  --accent-soft: var(--ai-900);
+  --focus: var(--ai-300);
+
+  --warn-surface: var(--ochre-900);
+  --warn-line: var(--ochre-600);
+  --warn-text: var(--ochre-300);
+
+  --good: var(--moss-300);
+  --good-surface: var(--moss-900);
+  --bad: var(--rust-300);
+  --bad-surface: var(--rust-900);
+
+  --person-a: var(--ai-200);
+  --person-b: var(--kaki-600);
+  --person-a-text: var(--ai-300);
+  --person-b-text: var(--kaki-300);
+  --chart-grid: var(--ink-600);
+  --chart-axis: var(--ink-300);
+}
+/* @dark-end */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* ---------------------------------------------------------------- 4. Type
+   System fonts only: nothing is downloaded, so nothing leaves the device and Japanese
+   renders with the font the phone already ships (Hiragino Sans, Noto Sans CJK JP, Yu Gothic). */
+:root {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP",
+    "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  /* Japanese first, so kana and kanji never fall back to a Chinese glyph set */
+  --font-ja: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP",
+    "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, -apple-system, sans-serif;
+  /* dates, counters and file names: the "frame counter" voice */
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "Noto Sans Mono",
+    monospace;
+
+  /* size / line height, in rem so the user's text-size setting is respected */
+  --text-xs: 0.75rem;    --leading-xs: 1rem;       /* 12 / 16  captions, axis labels */
+  --text-sm: 0.875rem;   --leading-sm: 1.25rem;    /* 14 / 20  secondary text, meta */
+  --text-md: 1rem;       --leading-md: 1.5rem;     /* 16 / 24  body (never smaller for body) */
+  --text-lg: 1.125rem;   --leading-lg: 1.625rem;   /* 18 / 26  lead paragraph, row titles */
+  --text-xl: 1.375rem;   --leading-xl: 1.75rem;    /* 22 / 28  card and section headings */
+  --text-2xl: 1.75rem;   --leading-2xl: 2.125rem;  /* 28 / 34  screen headings */
+  --text-3xl: 2.25rem;   --leading-3xl: 2.5rem;    /* 36 / 40  first-run headline */
+  --text-stat: 2.5rem;   --leading-stat: 2.75rem;  /* 40 / 44  the big number in a stat tile */
+
+  /* Japanese needs more air between lines; :lang(ja) switches these in base.css */
+  --leading-ja-body: 1.8;
+  --leading-ja-heading: 1.4;
+
+  /* two weights carry everything; 700 only for the big numbers.
+     (500 is avoided: several Japanese system fonts have no medium and fake nothing.) */
+  --weight-regular: 400;
+  --weight-strong: 600;
+  --weight-heavy: 700;
+
+  --tracking-tight: -0.02em;  /* Latin headings and big numbers */
+  --tracking-label: 0.06em;   /* small uppercase Latin labels */
+  --measure: 34rem;           /* longest comfortable line of body text */
+}
+
+/* ---------------------------------------------------------------- 5. Space, size, shape */
+:root {
+  /* 4 px grid */
+  --space-1: 0.25rem;   /*  4 */
+  --space-2: 0.5rem;    /*  8 */
+  --space-3: 0.75rem;   /* 12 */
+  --space-4: 1rem;      /* 16  default gap, card padding on a phone */
+  --space-5: 1.25rem;   /* 20  page gutter at 390 px */
+  --space-6: 1.5rem;    /* 24 */
+  --space-8: 2rem;      /* 32  between sections */
+  --space-10: 2.5rem;   /* 40 */
+  --space-12: 3rem;     /* 48 */
+  --space-16: 4rem;     /* 64 */
+
+  --gutter: var(--space-5);
+  --page-max: 34rem;          /* one phone-width column, centred on wider screens */
+  --page-max-wide: 64rem;     /* the overview's two-column layout on a desktop */
+  --tap: 2.75rem;             /* 44 px: the smallest thing a thumb is asked to hit */
+  --nav-height: 3.5rem;       /* bottom navigation, before the safe-area inset */
+
+  /* the installed app draws under the notch and the home indicator */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  --radius-xs: 0.25rem;   /*  4  chart bars, tags */
+  --radius-sm: 0.5rem;    /*  8  fields, small controls */
+  --radius-md: 0.75rem;   /* 12  buttons, list rows */
+  --radius-lg: 1rem;      /* 16  cards */
+  --radius-xl: 1.5rem;    /* 24  sheets (top corners) */
+  --radius-full: 999px;   /* pills, the progress stroke */
+
+  --stroke: 1px;          /* hairlines */
+  --stroke-pen: 2px;      /* the pen: icons, chart lines, selected edges */
+}
+
+/* ---------------------------------------------------------------- 6. Elevation
+   Almost flat. A card is a surface with a hairline; only things that float get a shadow. */
+:root {
+  --shadow-0: none;
+  --shadow-1: 0 1px 2px rgb(21 20 18 / 0.06);                                  /* a card that can be pressed */
+  --shadow-2: 0 2px 6px rgb(21 20 18 / 0.06), 0 12px 32px rgb(21 20 18 / 0.12); /* sheet, dialog */
+  --z-nav: 10;
+  --z-sheet: 20;
+  --z-banner: 30;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    /* in the dark, depth comes from a lighter surface (--surface-raised), not from shadow */
+    --shadow-1: none;
+    --shadow-2: 0 12px 32px rgb(0 0 0 / 0.5);
+  }
+}
+:root[data-theme="dark"] {
+  --shadow-1: none;
+  --shadow-2: 0 12px 32px rgb(0 0 0 / 0.5);
+}
+
+/* ---------------------------------------------------------------- 7. Motion and focus */
+:root {
+  --dur-fast: 120ms;    /* press, hover, colour */
+  --dur-base: 200ms;    /* things that move a little: segmented thumb, banner */
+  --dur-slow: 360ms;    /* sheets, and the pen drawing a chart line */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.5, 0, 0.2, 1);
+
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --focus-ring: var(--focus-width) solid var(--focus);
+}
+/* Reduced motion: nothing slides or draws itself; state changes still happen, instantly. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --dur-slow: 0.01ms;
+  }
+}

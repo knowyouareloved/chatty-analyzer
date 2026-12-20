@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import type { Stats } from '../core';
+import { I18nProvider } from '../i18n';
+import type { Language } from '../storage/records';
+import { statsFixture } from '../storage/fixtures.test-util';
+import { render } from '../test/render';
+import { HourlyChart } from './HourlyChart';
+import { MonthlyChart } from './MonthlyChart';
+
+function stats(): Stats {
+  const s = statsFixture('Maya Ortiz', 'Leo Brandt');
+  s.months = ['2025-06', '2025-07', '2025-08'];
+  const month = (you: number, them: number) => ({ count: { A: them, B: you }, init: {}, avg_len: {}, affection: {}, sorry: {} });
+  s.monthly = { '2025-06': month(391, 695), '2025-07': month(368, 725), '2025-08': month(300, 500) };
+  s.hours.B[14] = 494;
+  s.hours.A[14] = 643;
+  s.hours.B[9] = 52;
+  s.hours.A[9] = 93;
+  return s;
+}
+
+const show = (lang: Language, ui: React.ReactElement) => render(<I18nProvider lang={lang}>{ui}</I18nProvider>).container;
+
+describe('MonthlyChart', () => {
+  it('names the busiest month in its caption, in the reader\'s language', () => {
+    expect(show('en', <MonthlyChart stats={stats()} />).querySelector('p.small')!.textContent).toBe(
+      'Busiest month: July 2025, 1,093 messages.',
+    );
+    expect(show('es', <MonthlyChart stats={stats()} />).querySelector('p.small')!.textContent).toBe(
+      'Mes con más mensajes: julio de 2025, 1093.',
+    );
+    expect(show('ja', <MonthlyChart stats={stats()} />).querySelector('p.small')!.textContent).toBe(
+      'いちばん多かった月：2025年7月（1,093件）',
+    );
+  });
+
+  it('says "1 message" when the busiest month has exactly one', () => {
+    const s = stats();
+    s.months = ['2025-06'];
+    s.monthly = { '2025-06': { count: { A: 1 }, init: {}, avg_len: {}, affection: {}, sorry: {} } };
+    expect(show('en', <MonthlyChart stats={s} />).querySelector('p.small')!.textContent).toBe('Busiest month: June 2025, 1 message.');
+    expect(show('es', <MonthlyChart stats={s} />).querySelector('p.small')!.textContent).toBe('Mes con más mensajes: junio de 2025, 1.');
+  });
+
+  it('describes the whole picture in its alt sentence', () => {
+    const c = show('en', <MonthlyChart stats={stats()} />);
+    expect(c.querySelector('svg title')!.textContent).toBe(
+      'Bar chart of messages per month from June 2025 to August 2025, you and \u2068Maya Ortiz\u2069. The highest is July 2025 with 1,093.',
+    );
+  });
+
+  it('is a named section with a legend that uses the real name', () => {
+    const c = show('en', <MonthlyChart stats={stats()} />);
+    const section = c.querySelector('section.card')!;
+    expect(document.getElementById(section.getAttribute('aria-labelledby')!)!.textContent).toBe('Messages per month');
+    expect(c.querySelector('.legend')!.textContent).toBe('YouMaya Ortiz');
+  });
+
+  it('offers the same numbers as a table with row and column headers', () => {
+    const c = show('en', <MonthlyChart stats={stats()} />);
+    expect(c.querySelector('details summary')!.textContent).toBe('Show as a table');
+    const head = Array.from(c.querySelectorAll('thead th')).map((th) => th.textContent);
+    expect(head).toEqual(['Month', 'You', 'Maya Ortiz', 'Total']);
+    const july = Array.from(c.querySelectorAll('tbody tr'))[1]!;
+    expect(july.querySelector('th[scope="row"]')!.textContent).toBe('July 2025');
+    expect(Array.from(july.querySelectorAll('td')).map((td) => td.textContent)).toEqual(['368', '725', '1,093']);
+  });
+
+  it('renders nothing when there is nothing to draw', () => {
+    expect(show('en', <MonthlyChart stats={{ ...statsFixture(), months: [], monthly: {} }} />).innerHTML).toBe('');
+  });
+});
+
+describe('HourlyChart', () => {
+  it('names the busiest hour and ticks every six hours', () => {
+    const c = show('en', <HourlyChart stats={stats()} />);
+    expect(c.querySelector('p.small')!.textContent).toBe('Most messages around 14:00.');
+    const ticks = Array.from(c.querySelectorAll('text.axis[text-anchor="middle"]')).map((x) => x.textContent);
+    expect(ticks).toEqual(['00', '06', '12', '18']);
+    expect(c.querySelector('svg title')!.textContent).toBe(
+      'Bar chart of messages by hour of the day, you and \u2068Maya Ortiz\u2069. The highest is 14:00.',
+    );
+  });
+
+  it('lists all 24 hours in its table', () => {
+    const c = show('ja', <HourlyChart stats={stats()} />);
+    const rows = Array.from(c.querySelectorAll('tbody tr'));
+    expect(rows).toHaveLength(24);
+    expect(rows[14]!.textContent).toBe('14:004946431,137');
+    expect(c.querySelector('thead')!.textContent).toBe('時間あなたMaya Ortiz合計');
+  });
+
+  it('renders nothing for a chat with no text messages', () => {
+    expect(show('en', <HourlyChart stats={statsFixture()} />).innerHTML).toBe('');
+  });
+});
