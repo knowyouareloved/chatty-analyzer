@@ -39,7 +39,9 @@ export function Page({ title, nav, back, wide, children }: PageProps) {
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  }, []);
+    // Keyed on the title: a screen that first shows a loading state gets its heading (and a
+    // new title) a moment later, and focus has to land there too.
+  }, [title]);
 
   const items: NavItem[] = [
     { key: 'overview', href: routeHref({ name: 'home' }), label: t('nav.overview'), icon: 'overview' },

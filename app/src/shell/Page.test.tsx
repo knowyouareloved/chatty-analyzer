@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderScreen } from '../test/app';
+import { click } from '../test/render';
 import { Page } from './Page';
 
 describe('Page', () => {
@@ -21,6 +23,24 @@ describe('Page', () => {
       </Page>,
     );
     expect(document.activeElement).toBe(container.querySelector('h1'));
+  });
+
+  it('moves focus again when a loading screen turns into the real one', () => {
+    function Late() {
+      const [ready, setReady] = useState(false);
+      return ready ? (
+        <Page title="You and Maya">
+          <h1>You and Maya</h1>
+        </Page>
+      ) : (
+        <Page title="Overview">
+          <button onClick={() => setReady(true)}>load</button>
+        </Page>
+      );
+    }
+    const view = renderScreen(<Late />);
+    click(view.container.querySelector('main button'));
+    expect(document.activeElement).toBe(view.container.querySelector('h1'));
   });
 
   it('shows the navigation with the current item only when asked', () => {
