@@ -294,3 +294,18 @@ describe('LINE: the English fixture (tests/fixtures/line-en.txt)', () => {
     expect(s.monthly['2025-03']?.affection).toEqual({ A: 1, B: 1 });
   });
 });
+
+describe('LINE: call minutes in the stats (an addition to the reference shape)', () => {
+  it('adds line_call_minutes for LINE calls and leaves call_minutes as the reference computes it', () => {
+    const ja = computeStats(parseChat(readExport(fixture('line-ja.txt'), 'line-ja.txt').text).messages, { me: 'はると' });
+    // はると: 12:34 -> 12.6 min. さくら: 1:02:03 -> 62.0 min (rounded to 0.1). The missed call has no length.
+    expect(ja.line_call_minutes).toEqual({ B: 12.6, A: 62 });
+    expect(ja.call_minutes).toEqual({ B: 0, A: 0 });
+    expect(Object.keys(ja).at(-1)).toBe('line_call_minutes');
+  });
+  it('does not add the key to a chat without LINE calls', () => {
+    const s = computeStats(parseChat('[01/03/2025, 09:00:00] Ana: hi\n[01/03/2025, 09:01:00] Ben: \u200eVoice call, \u200e12 min').messages);
+    expect('line_call_minutes' in s).toBe(false);
+    expect(s.call_minutes).toEqual({ B: 12 }); // Ben, the second person, made the call
+  });
+});

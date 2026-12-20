@@ -6,6 +6,7 @@
 // object here is filled in message order too ({"B": 3, "A": 2} when B wrote first that month).
 import { dayRhythm } from './calendar';
 import { Counter } from './counter';
+import { lineCallSeconds } from './line';
 import type { Kind, Message } from './model';
 import { AFFECTION, APOLOGY, LEXICON } from './patterns';
 import { choosePeople } from './people';
@@ -51,6 +52,10 @@ export interface Stats {
   top_words: Record<Who, [string, number][]>;
   top_emoji: Record<Who, [string, number][]>;
   longest_messages: Record<Who, [number, string, string][]>;
+  /** Addition, not in the Python reference: minutes of LINE calls ("☎ Call time 3:21"), whose
+   *  lengths are written as a clock time that the reference's "N min" pattern does not read.
+   *  Present only when the chat has such calls, so WhatsApp results are unchanged. */
+  line_call_minutes?: PerPerson<number>;
 }
 
 export interface StatsOptions {
@@ -98,6 +103,7 @@ export function computeStats(allMessages: readonly Message[], opts: StatsOptions
   const reply: Record<Who, number[]> = { A: [], B: [] };
   const longest: Record<Who, Longest[]> = { A: [], B: [] };
   const callMin: PerPerson<number> = {};
+  let lineCallSec: PerPerson<number> | undefined;
 
   let prev: Message | null = null;
   let prevWho: Who | null = null;
@@ -113,7 +119,11 @@ export function computeStats(allMessages: readonly Message[], opts: StatsOptions
     }
     prev = m;
     prevWho = k;
-    if (m.kind === 'call') bump(callMin, k, callMinutes(m.text.toLowerCase()));
+    if (m.kind === 'call') {
+      bump(callMin, k, callMinutes(m.text.toLowerCase()));
+      const seconds = lineCallSeconds(m.text);
+      if (seconds !== null) bump((lineCallSec ??= {}), k, seconds);
+    }
     if (m.kind !== 'text') continue;
 
     const lx = m.text.toLowerCase();
@@ -160,7 +170,7 @@ export function computeStats(allMessages: readonly Message[], opts: StatsOptions
 
   const first = msgs[0] as Message;
   const last = msgs[msgs.length - 1] as Message;
-  return {
+  const stats: Stats = {
     people: { A: people.A, B: people.B },
     range: [first.iso, last.iso],
     totals: {
@@ -186,4 +196,9 @@ export function computeStats(allMessages: readonly Message[], opts: StatsOptions
     top_emoji: { A: emoji.A.mostCommon(8), B: emoji.B.mostCommon(8) },
     longest_messages: { A: longest.A.sort(byLongest).slice(0, 5), B: longest.B.sort(byLongest).slice(0, 5) },
   };
+  if (lineCallSec) {
+    stats.line_call_minutes = {};
+    for (const k of Object.keys(lineCallSec) as Who[]) stats.line_call_minutes[k] = pyRound((lineCallSec[k] as number) / 60, 1);
+  }
+  return stats;
 }
