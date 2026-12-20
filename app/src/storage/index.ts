@@ -2,7 +2,7 @@ import type { CompactMessages } from '../engine/compact';
 import { getChat, listChats, saveChat, updateChat } from './chats';
 import { Connection } from './connection';
 import { deleteChat, deleteEverything, type EraseResult } from './erase';
-import { getMessages } from './messages';
+import { getMessages, getRawText } from './messages';
 import type { ChatRecord, Settings, StatsRecord } from './records';
 import { getSettings, setSetting } from './settings';
 import { getStats, saveStats } from './stats';
@@ -17,9 +17,10 @@ export type { ChatRecord, Language, Settings, StatsRecord } from './records';
 export interface Storage {
   listChats(): Promise<ChatRecord[]>;
   getChat(id: string): Promise<ChatRecord | undefined>;
-  saveChat(chat: ChatRecord, messages: CompactMessages): Promise<void>;
+  saveChat(chat: ChatRecord, messages: CompactMessages, raw?: string): Promise<void>;
   updateChat(id: string, patch: Partial<Omit<ChatRecord, 'id'>>): Promise<ChatRecord | undefined>;
   getMessages(chatId: string): Promise<CompactMessages | undefined>;
+  getRawText(chatId: string): Promise<string | undefined>;
   saveStats(record: StatsRecord): Promise<void>;
   getStats(chatId: string): Promise<StatsRecord | undefined>;
   getSettings(): Promise<Settings>;
@@ -36,9 +37,10 @@ export function createStorage(factory: IDBFactory = globalThis.indexedDB): Stora
   return {
     listChats: () => listChats(c),
     getChat: (id) => getChat(c, id),
-    saveChat: (chat, messages) => saveChat(c, chat, messages),
+    saveChat: (chat, messages, raw) => saveChat(c, chat, messages, raw),
     updateChat: (id, patch) => updateChat(c, id, patch),
     getMessages: (chatId) => getMessages(c, chatId),
+    getRawText: (chatId) => getRawText(c, chatId),
     saveStats: (record) => saveStats(c, record),
     getStats: (chatId) => getStats(c, chatId),
     getSettings: () => getSettings(c),

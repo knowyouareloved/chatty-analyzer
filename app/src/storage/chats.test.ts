@@ -4,7 +4,7 @@ import { unpack } from '../engine/compact';
 import { getChat, listChats, saveChat, updateChat } from './chats';
 import { Connection } from './connection';
 import { chatRecord, compact, sampleMessages } from './fixtures.test-util';
-import { getMessages } from './messages';
+import { getMessages, getRawText } from './messages';
 
 const fresh = () => new Connection(new IDBFactory());
 
@@ -27,6 +27,16 @@ describe('stored chats', () => {
     expect(tag(stored?.ts)).toBe('[object Float64Array]');
     expect(tag(stored?.sender)).toBe('[object Uint16Array]');
     expect(tag(stored?.kind)).toBe('[object Uint8Array]');
+    await c.close();
+  });
+
+  it('keeps the chat text only while asked to, and drops it on the next save', async () => {
+    const c = fresh();
+    await saveChat(c, chatRecord('one', { dateOrderDecided: false }), compact(), '1/2/25, 10:00 - Maya: hi');
+    expect(await getRawText(c, 'one')).toBe('1/2/25, 10:00 - Maya: hi');
+    await saveChat(c, chatRecord('one', { dateOrderDecided: true }), compact());
+    expect(await getRawText(c, 'one')).toBeUndefined();
+    expect(await getMessages(c, 'one')).toBeDefined();
     await c.close();
   });
 

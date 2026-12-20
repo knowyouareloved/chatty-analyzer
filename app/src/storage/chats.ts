@@ -4,11 +4,14 @@ import { requestToPromise } from './idb';
 import type { ChatRecord, MessagesRecord } from './records';
 import { STORES } from './schema';
 
-/** Save a chat and its messages together: either both are stored or neither is. */
-export function saveChat(c: Connection, chat: ChatRecord, messages: CompactMessages): Promise<void> {
+/**
+ * Save a chat and its messages together: either both are stored or neither is. `raw` is the
+ * chat text, passed only while the date order is undecided; saving without it removes it.
+ */
+export function saveChat(c: Connection, chat: ChatRecord, messages: CompactMessages, raw?: string): Promise<void> {
   return c.run([STORES.chats, STORES.messages], 'readwrite', (tx) => {
     tx.objectStore(STORES.chats).put(chat);
-    const record: MessagesRecord = { chatId: chat.id, messages };
+    const record: MessagesRecord = raw === undefined ? { chatId: chat.id, messages } : { chatId: chat.id, messages, raw };
     tx.objectStore(STORES.messages).put(record);
   });
 }

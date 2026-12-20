@@ -29,6 +29,9 @@ export interface ChatRecord {
 export interface MessagesRecord {
   chatId: string;
   messages: CompactMessages;
+  /** The chat text as imported, kept ONLY while its day/month order is still undecided, so it
+   *  can be read again once the user says which it is. Removed when they have answered. */
+  raw?: string;
 }
 
 export interface StatsRecord {

@@ -11,3 +11,11 @@ export async function getMessages(c: Connection, chatId: string): Promise<Compac
   );
   return record?.messages;
 }
+
+/** The chat text kept for a chat whose date order is still undecided, if any. */
+export async function getRawText(c: Connection, chatId: string): Promise<string | undefined> {
+  const record = await c.run(STORES.messages, 'readonly', (tx) =>
+    requestToPromise<MessagesRecord | undefined>(tx.objectStore(STORES.messages).get(chatId)),
+  );
+  return record?.raw;
+}
