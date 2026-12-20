@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import type { SafetyFlag, Stats } from '../core';
+import { chatRecord, compact, statsFixture } from '../storage/fixtures.test-util';
+import { renderScreen, testServices } from '../test/app';
+import { settle } from '../test/render';
+import { Overview, OverviewEmpty } from './Overview';
+
+function chartable(): Stats {
+  const s = statsFixture('Maya Ortiz', 'Leo Brandt');
+  s.hours.B[14] = 3;
+  s.hours.A[14] = 5;
+  return s;
+}
+
+async function show(flags: SafetyFlag[] = [], lang: 'en' | 'es' | 'ja' = 'en') {
+  const services = testServices();
+  const chat = chatRecord('one', { me: 'Leo Brandt', meAnswered: true });
+  await services.storage.saveChat(chat, compact());
+  await services.storage.saveStats({ chatId: 'one', me: 'Leo Brandt', stats: chartable(), flags, computedAt: 1 });
+  const view = renderScreen(<Overview chat={chat} />, { services, lang });
+  await settle();
+  return view;
+}
+
+const control: SafetyFlag = { flag: 'control', count: 2, firstIso: '2025-01-10T11:11:00', lastIso: '2025-01-11T09:00:00' };
+
+describe('overview', () => {
+  it('is headed by the two people and the date range', async () => {
+    const { container } = await show();
+    expect(container.querySelector('h1')!.textContent).toBe('You and Maya Ortiz');
+    expect(container.querySelector('.page-head p')!.textContent).toBe('10 Jan 2025 – 11 Jan 2025');
+    expect(document.title).toBe('You and Maya Ortiz · RUMU');
+  });
+
+  it('keeps the fixed order: numbers, month chart, hour chart, footnote', async () => {
+    const { container } = await show();
+    const order = ['.stats', '#chart-month-title', '#chart-hour-title', 'p.small.muted:last-child'].map((sel) =>
+      container.querySelector(sel),
+    );
+    for (const el of order) expect(el).not.toBeNull();
+    for (let i = 1; i < order.length; i++) {
+      expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(container.querySelector('main > .stack > p.small.muted')!.textContent).toBe('These are counts from the log, not a verdict.');
+  });
+
+  it('shows no safety card when nothing was flagged', async () => {
+    const { container } = await show();
+    expect(container.querySelector('.card--warn')).toBeNull();
+  });
+
+  it('puts the safety card above every number when anything was flagged', async () => {
+    const { container } = await show([control]);
+    const card = container.querySelector('.card--warn')!;
+    const numbers = container.querySelector('.stats')!;
+    expect(card.compareDocumentPosition(numbers) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Nothing but the heading comes before it.
+    expect(card.previousElementSibling!.className).toBe('page-head');
+  });
+
+  it('has a sensible outline: one h1, then h2 sections', async () => {
+    const { container } = await show([control]);
+    expect(container.querySelectorAll('h1')).toHaveLength(1);
+    expect(Array.from(container.querySelectorAll('h2')).map((h) => h.textContent)).toEqual([
+      'Parts of this chat deserve to be taken seriously.',
+      'Messages per month',
+      'Time of day',
+    ]);
+  });
+
+  it('is the current item of the navigation and uses the wide page', async () => {
+    const { container } = await show();
+    expect(container.querySelector('nav [aria-current="page"]')!.textContent).toBe('Overview');
+    expect(container.querySelector('main')!.className).toBe('page page--wide');
+  });
+
+  it('speaks Japanese', async () => {
+    const { container } = await show([], 'ja');
+    expect(container.querySelector('h1')!.textContent).toBe('あなたとMaya Ortiz');
+    expect(container.querySelector('.page-head p')!.textContent).toBe('2025年1月10日〜2025年1月11日');
+  });
+
+  it('says so when a chat has no stored numbers', async () => {
+    const services = testServices();
+    const chat = chatRecord('one', { me: 'Leo Brandt', meAnswered: true });
+    const view = renderScreen(<Overview chat={chat} />, { services });
+    await settle();
+    expect(view.container.querySelector('[role="alert"]')!.textContent).toContain('This file could not be read.');
+  });
+});
+
+describe('overview with no chat', () => {
+  it('says what is missing and offers the one thing to do', () => {
+    const { container } = renderScreen(<OverviewEmpty />);
+    expect(container.querySelector('h1')!.textContent).toBe('Nothing to show yet.');
+    expect(container.querySelector('.empty p')!.textContent).toBe('Add a chat to see its numbers.');
+    const add = container.querySelector('.empty a.btn--primary')!;
+    expect(add.textContent).toBe('Add a chat');
+    expect(add.getAttribute('href')).toBe('#/import');
+  });
+});
