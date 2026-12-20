@@ -1,7 +1,7 @@
 // readExport: the bytes of the file the user picked in, the chat text out. Runs on the device;
 // nothing here can reach the network.
 import { unzipSync } from 'fflate';
-export type ExportErrorCode = 'empty' | 'not-text' | 'zip-no-text' | 'zip-unreadable';
+export type ExportErrorCode = 'empty' | 'not-text' | 'zip-no-text' | 'zip-unreadable' | 'too-large';
 
 /** A problem with the picked file. `code` is stable so the app can show its own words. */
 export class ExportError extends Error {
@@ -17,6 +17,13 @@ export interface ExportText {
   text: string;
   /** The file the text came from: the picked file, or the entry inside the zip. */
   entryName: string;
+}
+
+export interface ReadOptions {
+  /** Largest chat text accepted, in bytes, counted AFTER unzipping. A zip of a few hundred kB
+   *  can hold hundreds of MB of text, so a limit on the picked file alone protects nothing.
+   *  The zip's own record of the size is checked before anything is unpacked. */
+  maxTextBytes?: number;
 }
 
 interface Utf8Decoder {
@@ -37,7 +44,12 @@ function looksBinary(bytes: Uint8Array): boolean {
   return false;
 }
 
-function textFrom(bytes: Uint8Array, entryName: string): ExportText {
+function tooLarge(entryName: string, bytes: number, max: number): ExportError {
+  return new ExportError('too-large', `${entryName} holds ${bytes} bytes of text; the limit is ${max}.`);
+}
+
+function textFrom(bytes: Uint8Array, entryName: string, opts: ReadOptions): ExportText {
+  if (opts.maxTextBytes !== undefined && bytes.length > opts.maxTextBytes) throw tooLarge(entryName, bytes.length, opts.maxTextBytes);
   if (bytes.length === 0) throw new ExportError('empty', `${entryName} is empty.`);
   if (looksBinary(bytes)) throw new ExportError('not-text', `${entryName} is not a text file.`);
   return { text: decodeUtf8(bytes), entryName };
@@ -57,26 +69,31 @@ function isResourceFork(name: string): boolean {
 
 /** The first entry whose name ends in ".txt", in the order the zip lists them (Python:
  *  `next(n for n in z.namelist() if n.endswith(".txt"))`). Only that entry is unpacked. */
-function firstTextEntry(bytes: Uint8Array, fileName: string): ExportText {
+function firstTextEntry(bytes: Uint8Array, fileName: string, opts: ReadOptions): ExportText {
   let chosen: string | undefined;
+  let unpackedSize = 0;
   let files: Record<string, Uint8Array>;
   try {
     files = unzipSync(bytes, {
       filter: (entry) => {
         if (chosen !== undefined || !entry.name.endsWith('.txt') || isResourceFork(entry.name)) return false;
         chosen = entry.name;
-        return true;
+        unpackedSize = entry.originalSize;
+        // Too large: say no here, before fflate allocates and inflates it.
+        return opts.maxTextBytes === undefined || unpackedSize <= opts.maxTextBytes;
       },
     });
   } catch {
     throw new ExportError('zip-unreadable', `${fileName} could not be opened as a zip.`);
   }
   if (chosen === undefined) throw new ExportError('zip-no-text', `${fileName} has no .txt file inside.`);
-  return textFrom(files[chosen] as Uint8Array, chosen);
+  const entry = files[chosen];
+  if (entry === undefined) throw tooLarge(chosen, unpackedSize, opts.maxTextBytes ?? unpackedSize);
+  return textFrom(entry, chosen, opts);
 }
 
 /** Read a chat export: a .txt as UTF-8 text, or the first .txt inside a .zip. */
-export function readExport(bytes: Uint8Array, fileName: string): ExportText {
-  if (isZip(bytes, fileName)) return firstTextEntry(bytes, fileName);
-  return textFrom(bytes, fileName);
+export function readExport(bytes: Uint8Array, fileName: string, opts: ReadOptions = {}): ExportText {
+  if (isZip(bytes, fileName)) return firstTextEntry(bytes, fileName, opts);
+  return textFrom(bytes, fileName, opts);
 }

@@ -18,7 +18,7 @@ const excerpts = buildExcerpts(chat.messages, stats);  // for the writer (sectio
 
 | Function | What it gives |
 | --- | --- |
-| `readExport(bytes, fileName)` | `{ text, entryName }`. Throws `ExportError` with `code`: `empty`, `not-text`, `zip-no-text`, `zip-unreadable`. |
+| `readExport(bytes, fileName, { maxTextBytes? })` | `{ text, entryName }`. Throws `ExportError` with `code`: `empty`, `not-text`, `zip-no-text`, `zip-unreadable`, `too-large` (the text, after unzipping, is over `maxTextBytes`; checked before anything is unpacked). |
 | `parseChat(text, { dateOrder? })` | `{ messages, source, dateOrder, dateOrderDecided, linesRead, linesUnparsed }`. Never throws. |
 | `participants(messages)` | `{ name, count }[]`, most active first. |
 | `computeStats(messages, { me?, japanese? })` | The reference's `stats.json` shape. Throws `NotTwoPeopleError` with fewer than two people. |

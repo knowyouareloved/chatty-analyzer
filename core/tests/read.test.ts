@@ -91,6 +91,25 @@ describe('readExport: .zip', () => {
   });
 });
 
+describe('readExport: a zip that unpacks to far more than it weighs', () => {
+  // Found in review: an 890 kB zip holding a 400 MB .txt went straight past the app's 64 MB
+  // limit, which only looked at the size of the file that was picked.
+  const line = '[09/11/2024, 20:52:13] Ana: ' + 'a'.repeat(995) + '\n';
+  const bomb = zipSync({ '_chat.txt': utf8(line.repeat(2000)) }); // 2 MB of text in a few kB
+
+  it('refuses an entry larger than the limit without unpacking it', () => {
+    expect(bomb.length).toBeLessThan(50_000);
+    expect(codeOf(() => readExport(bomb, 'e.zip', { maxTextBytes: 1_000_000 }))).toBe('too-large');
+  });
+  it('reads the same zip when the limit allows it, and when no limit is given', () => {
+    expect(readExport(bomb, 'e.zip', { maxTextBytes: 4_000_000 }).text.length).toBe(2_048_000);
+    expect(readExport(bomb, 'e.zip').text.length).toBe(2_048_000);
+  });
+  it('applies the same limit to a plain .txt', () => {
+    expect(codeOf(() => readExport(utf8(line.repeat(2000)), 'chat.txt', { maxTextBytes: 1_000_000 }))).toBe('too-large');
+  });
+});
+
 describe('divergence: a zip made on a Mac lists a hidden "._chat.txt" twin', () => {
   const chat = '[09/11/2024, 20:52:13] Ana: hi\n[09/11/2024, 20:53:01] Ben: hey\n';
   const zip = zipSync({ '__MACOSX/._chat.txt': new Uint8Array([0, 5, 22, 7, 0, 2, 0, 0]), 'chat.txt': utf8(chat) });
