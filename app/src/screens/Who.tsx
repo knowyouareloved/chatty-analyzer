@@ -75,7 +75,11 @@ export function Who({ chat }: { chat: ChatRecord }) {
 
         {failed && <Banner tone="bad" title={t('err.read.title')}>{t('err.read.body')}</Banner>}
 
-        {chat.linesUnparsed > 0 && <Banner>{t('progress.skipped', { n: f.int(chat.linesUnparsed) })}</Banner>}
+        {chat.linesUnparsed > 0 && (
+          <Banner>
+            {chat.linesUnparsed === 1 ? t('progress.skipped.one') : t('progress.skipped', { n: f.int(chat.linesUnparsed) })}
+          </Banner>
+        )}
 
         <div className="stack stack--tight">
           <ChoiceGroup

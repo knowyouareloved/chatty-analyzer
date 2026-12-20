@@ -21,6 +21,7 @@ export function HeadlineTiles({ stats }: { stats: Stats }) {
   const h = headline(stats);
   const name = h.themName;
   const units = { min: t('unit.min') };
+  const days = (n: number) => t(n === 1 ? 'unit.days.one' : 'unit.days');
 
   const [shareYou, shareThem] = halves(t('stat.share'));
   // `fill` puts values in as they are: String.replace would read "$&" in a name as a pattern.
@@ -44,7 +45,7 @@ export function HeadlineTiles({ stats }: { stats: Stats }) {
         legend={{ you: fillShare(shareYou), them: fillShare(shareThem) }}
       />
       <StatTile name="days" raw={h.daysActive} value={f.int(h.daysActive)} label={t('stat.days')} />
-      <StatTile name="streak" raw={h.longestStreakDays} value={f.int(h.longestStreakDays)} unit={t('unit.days')} label={t('stat.streak')} />
+      <StatTile name="streak" raw={h.longestStreakDays} value={f.int(h.longestStreakDays)} unit={days(h.longestStreakDays)} label={t('stat.streak')} />
       <StatTile name="reply-you" raw={h.youReplyMin} value={youReply.value} unit={youReply.unit} label={t('stat.reply.you')}>
         {h.youReplyMin === null ? t('stat.none') : undefined}
       </StatTile>
@@ -59,7 +60,7 @@ export function HeadlineTiles({ stats }: { stats: Stats }) {
         label={t('stat.starts')}
         legend={{ you: t('common.you'), them: name }}
       />
-      <StatTile name="silence" raw={h.longestSilenceDays} value={f.int(h.longestSilenceDays)} unit={t('unit.days')} label={t('stat.silence')} />
+      <StatTile name="silence" raw={h.longestSilenceDays} value={f.int(h.longestSilenceDays)} unit={days(h.longestSilenceDays)} label={t('stat.silence')} />
       <StatTile name="record" raw={`${h.recordDay}:${h.recordCount}`} value={f.int(h.recordCount)} label={t('stat.record', { date: f.date(h.recordDay) })} />
       <StatTile name="late" raw={h.lateNightShare} value={f.percent(h.lateNightShare)} label={t('stat.late')} />
     </StatGrid>

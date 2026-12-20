@@ -19,7 +19,11 @@ export function MonthlyChart({ stats }: { stats: Stats }) {
       id="chart-month"
       title={t('chart.month.title')}
       themName={name}
-      caption={t('chart.month.caption', { month: f.month(best.key), n: f.int(best.total) })}
+      caption={
+        best.total === 1
+          ? t('chart.month.caption.one', { month: f.month(best.key) })
+          : t('chart.month.caption', { month: f.month(best.key), n: f.int(best.total) })
+      }
       table={{ head: t('chart.col.month'), rows: series, rowLabel: f.month }}
     >
       <StackedBars

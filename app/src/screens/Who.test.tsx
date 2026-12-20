@@ -80,6 +80,12 @@ describe('which one is you', () => {
     expect(container.querySelector('.banner')!.textContent).toBe('12行は読みとれなかったため、除外しました。');
   });
 
+  it('mentions one line that was left out in the singular', async () => {
+    const { services, chat } = await imported();
+    const { container } = renderScreen(<Who chat={{ ...chat, linesUnparsed: 1 }} />, { services });
+    expect(container.querySelector('.banner')!.textContent).toBe('1 line could not be read and was left out.');
+  });
+
   it('says so when the chat can no longer be read, and stays on the screen', async () => {
     const { services, chat } = await imported();
     await services.storage.deleteChat(chat.id);

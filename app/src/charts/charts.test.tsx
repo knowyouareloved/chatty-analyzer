@@ -34,6 +34,14 @@ describe('MonthlyChart', () => {
     );
   });
 
+  it('says "1 message" when the busiest month has exactly one', () => {
+    const s = stats();
+    s.months = ['2025-06'];
+    s.monthly = { '2025-06': { count: { A: 1 }, init: {}, avg_len: {}, affection: {}, sorry: {} } };
+    expect(show('en', <MonthlyChart stats={s} />).querySelector('p.small')!.textContent).toBe('Busiest month: June 2025, 1 message.');
+    expect(show('es', <MonthlyChart stats={s} />).querySelector('p.small')!.textContent).toBe('Mes con más mensajes: junio de 2025, 1.');
+  });
+
   it('describes the whole picture in its alt sentence', () => {
     const c = show('en', <MonthlyChart stats={stats()} />);
     expect(c.querySelector('svg title')!.textContent).toBe(

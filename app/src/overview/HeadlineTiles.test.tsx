@@ -107,3 +107,22 @@ describe('headline tiles with a hostile name (found in review)', () => {
     expect(shareLegend('\u202eAna')).toBe('You 33%\u2068\u202eAna\u2069 67%');
   });
 });
+
+describe('headline tiles: a count of exactly one (found in review: "1 days", "1 días")', () => {
+  const one = () => {
+    const stats = statsFixture();
+    stats.totals.longest_streak_days = 1;
+    stats.totals.longest_silence_days = 1;
+    return stats;
+  };
+  it('says "1 day" in English and "1 día" in Spanish; Japanese has one form', () => {
+    expect(tiles('en', one()).filter((t) => /streak|silence/.test(t.label!)).map((t) => t.value)).toEqual(['1day', '1day']);
+    expect(tiles('es', one()).filter((t) => /racha|silencio/.test(t.label!)).map((t) => t.value)).toEqual(['1día', '1día']);
+    expect(tiles('ja', one())[2]!.value).toBe('1日');
+  });
+  it('keeps the plural for zero and for two', () => {
+    const stats = statsFixture();
+    stats.totals.longest_silence_days = 0;
+    expect(tiles('en', stats).map((t) => t.value)).toEqual(expect.arrayContaining(['2days', '0days']));
+  });
+});

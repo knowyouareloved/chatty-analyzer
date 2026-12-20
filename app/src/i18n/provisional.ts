@@ -9,6 +9,9 @@ export const provisionalEn = {
   'me.count.one': '1 message',
   'safety.count.one': '1 message · {from}',
   'chats.row.meta.one': '1 message · {from}',
+  'unit.days.one': 'day',
+  'progress.skipped.one': '1 line could not be read and was left out.',
+  'chart.month.caption.one': 'Busiest month: {month}, 1 message.',
   'stat.none': 'Not enough messages to say.',
   'loading': 'Loading',
 } as const;
@@ -19,6 +22,9 @@ export const provisionalEs: Record<ProvisionalKey, string> = {
   'me.count.one': '1 mensaje',
   'safety.count.one': '1 mensaje · {from}',
   'chats.row.meta.one': '1 mensaje · {from}',
+  'unit.days.one': 'día',
+  'progress.skipped.one': '1 línea no se pudo leer y se dejó fuera.',
+  'chart.month.caption.one': 'Mes con más mensajes: {month}, 1.',
   'stat.none': 'No hay mensajes suficientes para saberlo.',
   'loading': 'Cargando',
 };
@@ -27,6 +33,9 @@ export const provisionalJa: Record<ProvisionalKey, string> = {
   'me.count.one': '1件',
   'safety.count.one': '1件・{from}',
   'chats.row.meta.one': '1件・{from}',
+  'unit.days.one': '日',
+  'progress.skipped.one': '1行は読みとれなかったため、除外しました。',
+  'chart.month.caption.one': 'いちばん多かった月：{month}（1件）',
   'stat.none': 'メッセージが少ないため、わかりません。',
-  'loading': '読みこみ中',
+  'loading': '読み込み中',
 };
