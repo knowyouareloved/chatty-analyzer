@@ -25,7 +25,7 @@ describe('StatTile', () => {
 
   it('draws the you/them split and prints both numbers as text', () => {
     const { container } = render(
-      <StatTile value="41%" label="Your share" split={{ you: 41, youLabel: 'You 41%', themLabel: 'Maya 59%' }} />,
+      <StatTile value="41%" label="Your share" split={41} legend={{ you: 'You 41%', them: 'Maya 59%' }} />,
     );
     const stroke = container.querySelector<HTMLElement>('.stat__split')!;
     expect(stroke.style.getPropertyValue('--a')).toBe('41');
@@ -36,9 +36,15 @@ describe('StatTile', () => {
 
   it('clamps a split outside 0..100', () => {
     const { container } = render(
-      <StatTile value="x" label="l" split={{ you: 140, youLabel: 'a', themLabel: 'b' }} />,
+      <StatTile value="x" label="l" split={140} />,
     );
     expect(container.querySelector<HTMLElement>('.stat__split')!.style.getPropertyValue('--a')).toBe('100');
+  });
+
+  it('can name a pair of numbers without drawing a stroke', () => {
+    const { container } = render(<StatTile value="172" unit="/ 239" label="conversations started" legend={{ you: 'You', them: 'Maya' }} />);
+    expect(container.querySelector('.stat__split')).toBeNull();
+    expect(container.querySelector('.stat__legend')!.textContent).toBe('YouMaya');
   });
 
   it('adds a plain sentence under the number when given one', () => {

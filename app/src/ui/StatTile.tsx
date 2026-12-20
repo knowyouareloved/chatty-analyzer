@@ -1,12 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { cx } from './cx';
 
-export interface StatSplit {
-  /** Share that belongs to "you", 0 to 100. */
-  you: number;
-  /** Legend text under the stroke, already formatted ("You 41%"). */
-  youLabel: string;
-  themLabel: string;
+/** The two halves of a you/them legend, already formatted ("You 41%", "Maya 59%"). */
+export interface StatLegend {
+  you: string;
+  them: string;
 }
 
 interface StatTileProps {
@@ -18,7 +16,10 @@ interface StatTileProps {
   label: string;
   /** Spans both columns: the headline number. */
   wide?: boolean;
-  split?: StatSplit;
+  /** Draws the two-part stroke: the share that belongs to "you", 0 to 100. */
+  split?: number;
+  /** Says in words what the stroke (or a "you / them" pair of numbers) shows. */
+  legend?: StatLegend;
   /** One plain sentence under the label. */
   children?: ReactNode;
 }
@@ -27,8 +28,8 @@ interface StatTileProps {
  * One number with its label. The label comes first in the DOM so a screen reader hears
  * "Messages, 11,739" while the number stays visually on top (CSS order).
  */
-export function StatTile({ value, unit, label, wide, split, children }: StatTileProps) {
-  const a = split ? Math.min(100, Math.max(0, split.you)) : 0;
+export function StatTile({ value, unit, label, wide, split, legend, children }: StatTileProps) {
+  const a = split === undefined ? 0 : Math.min(100, Math.max(0, split));
   return (
     <div className={cx('stat', wide && 'stat--wide')}>
       <dt className="stat__label">{label}</dt>
@@ -36,13 +37,17 @@ export function StatTile({ value, unit, label, wide, split, children }: StatTile
         {value}
         {unit && <span className="stat__unit">{unit}</span>}
       </dd>
-      {split && (
+      {(split !== undefined || legend) && (
         <dd className="stat__more">
-          <div className="stat__split" style={{ '--a': a } as CSSProperties} aria-hidden="true" />
-          <div className="stat__legend">
-            <span className="you">{split.youLabel}</span>
-            <span className="them">{split.themLabel}</span>
-          </div>
+          {split !== undefined && (
+            <div className="stat__split" style={{ '--a': a } as CSSProperties} aria-hidden="true" />
+          )}
+          {legend && (
+            <div className="stat__legend">
+              <span className="you">{legend.you}</span>
+              <span className="them">{legend.them}</span>
+            </div>
+          )}
         </dd>
       )}
       {children && <dd className="stat__note small muted">{children}</dd>}
