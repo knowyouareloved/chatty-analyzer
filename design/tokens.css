@@ -252,3 +252,25 @@
   --stroke: 1px;          /* hairlines */
   --stroke-pen: 2px;      /* the pen: icons, chart lines, selected edges */
 }
+
+/* ---------------------------------------------------------------- 6. Elevation
+   Almost flat. A card is a surface with a hairline; only things that float get a shadow. */
+:root {
+  --shadow-0: none;
+  --shadow-1: 0 1px 2px rgb(21 20 18 / 0.06);                                  /* a card that can be pressed */
+  --shadow-2: 0 2px 6px rgb(21 20 18 / 0.06), 0 12px 32px rgb(21 20 18 / 0.12); /* sheet, dialog */
+  --z-nav: 10;
+  --z-sheet: 20;
+  --z-banner: 30;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    /* in the dark, depth comes from a lighter surface (--surface-raised), not from shadow */
+    --shadow-1: none;
+    --shadow-2: 0 12px 32px rgb(0 0 0 / 0.5);
+  }
+}
+:root[data-theme="dark"] {
+  --shadow-1: none;
+  --shadow-2: 0 12px 32px rgb(0 0 0 / 0.5);
+}
