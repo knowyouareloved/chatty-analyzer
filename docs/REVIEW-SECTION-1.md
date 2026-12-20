@@ -1,6 +1,6 @@
 # RUMU section 1: independent review
 
-Reviewer branch `s1-review` (worktree `/home/claude/rumu-review`), 16 commits on top of the
+Reviewer branch `s1-review`, 16 commits on top of the
 `rumu-section-1` it was cut from. I did not write the section; I attacked it, fixed what I
 found with a test that fails before each fix, and left what needs the owner's decision.
 
@@ -38,7 +38,7 @@ plausible input, or a build that fails; **low** = polish a careful reader notice
 ### 1. A hostile name changes a number (high)
 - **Reproduce:** a chat where the other person's WhatsApp name starts with U+202E
   (right-to-left override), e.g. `[13/01/2024, 10:00:00] \u202eAna: hi`. The share legend drew
-  **"%76 anA"** for a 67% share (screenshot `/tmp/rumu-review/shots/61-rlo-overview.png`).
+  **"%76 anA"** for a 67% share.
   Separately, a name containing `$&` printed `{name} … 48% "q" 48%` (screenshot `S2.png`).
 - **Cause:** `app/src/overview/HeadlineTiles.tsx:30` filled the template with chained
   `String.replace(…, name)`, which reads `$&`, `$'`, `$1` in the replacement as patterns; and
@@ -138,7 +138,7 @@ land on first run. After delete-everything the gate is back.
 100,000-message chat (about 1.0 s import in Chromium and Firefox, 1.6 s WebKit; longest frame
 gap 63 to 90 ms, so the page stays responsive; reload to numbers under 200 ms).
 
-**The app in browsers.** 190 screenshots in `/tmp/rumu-review/shots/` (contact sheets
+**The app in browsers.** 190 screenshots (contact sheets
 `S1.png` … `S8.png`), looked at. Combinations actually run: 390x844 light in English (all
 flows, Chromium; the long-chat, keyboard and update flows in all three engines); 360x740 dark
 and 1280x800 light in Japanese and Spanish, every screen, in all three engines. Not run:
