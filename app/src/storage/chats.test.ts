@@ -22,9 +22,11 @@ describe('stored chats', () => {
     const c = fresh();
     await saveChat(c, chatRecord('one'), compact());
     const stored = await getMessages(c, 'one');
-    expect(stored?.ts).toBeInstanceOf(Float64Array);
-    expect(stored?.sender).toBeInstanceOf(Uint16Array);
-    expect(stored?.kind).toBeInstanceOf(Uint8Array);
+    // Compared by tag, not instanceof: the clone comes back from another realm under jsdom.
+    const tag = (v: unknown) => Object.prototype.toString.call(v);
+    expect(tag(stored?.ts)).toBe('[object Float64Array]');
+    expect(tag(stored?.sender)).toBe('[object Uint16Array]');
+    expect(tag(stored?.kind)).toBe('[object Uint8Array]');
     await c.close();
   });
 
