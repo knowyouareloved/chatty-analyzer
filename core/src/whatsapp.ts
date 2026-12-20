@@ -15,6 +15,12 @@ const tail = '([^:]+): (.*)$';
 
 const IOS = new RegExp(`^\\u200e?\\[${stamp('[0-9]')}\\] ${tail}`, 's');
 const ANDROID = new RegExp(`^\\u200e?${stamp('[0-9]')} - ${tail}`, 's');
+// The same two patterns with Python's `\d` (any Unicode decimal digit). Only tried when the
+// start of the line has a digit outside ASCII, so ordinary exports never pay for them.
+const IOS_ANY_DIGIT = new RegExp(`^\\u200e?\\[${stamp('\\p{Nd}')}\\] ${tail}`, 'su');
+const ANDROID_ANY_DIGIT = new RegExp(`^\\u200e?${stamp('\\p{Nd}')} - ${tail}`, 'su');
+const OTHER_DIGIT = /[^\x00-\x7f]/;
+const HEADER_MAX = 48; // longest possible timestamp part, in UTF-16 units
 
 /** The raw pieces of a line that starts a message, before any date arithmetic. */
 export interface Header {
@@ -52,5 +58,11 @@ export function matchHeader(line: string): Header | null {
   if (ios) return header('whatsapp-ios', ios);
   const android = ANDROID.exec(line);
   if (android) return header('whatsapp-android', android);
+  if (OTHER_DIGIT.test(line.slice(0, HEADER_MAX))) {
+    const ios2 = IOS_ANY_DIGIT.exec(line);
+    if (ios2) return header('whatsapp-ios', ios2);
+    const android2 = ANDROID_ANY_DIGIT.exec(line);
+    if (android2) return header('whatsapp-android', android2);
+  }
   return null;
 }

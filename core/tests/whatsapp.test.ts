@@ -66,3 +66,14 @@ describe('matchHeader: AM/PM, invisible marks and odd spaces', () => {
     expect(matchHeader('\ufeff[09/11/2024, 20:52:13] Ana: hi')).toBeNull();
   });
 });
+
+describe('matchHeader: digits of other scripts (Python \\d)', () => {
+  it('reads Arabic-Indic digits, as the Python regex does', () => {
+    expect(matchHeader('[٠٩/١١/٢٠٢٤, ٢٠:٥٢:١٣] Ana: hi')).toMatchObject({ source: 'whatsapp-ios', a: '٠٩', year: '٢٠٢٤', second: '١٣' });
+    expect(matchHeader('٩/١١/٢٤, ٨:٥٢ - Ana: hi')).toMatchObject({ source: 'whatsapp-android', a: '٩', hour: '٨' });
+  });
+  it('still rejects text that only looks similar', () => {
+    expect(matchHeader('٩/١١/٢٤ no time here')).toBeNull();
+    expect(matchHeader('日本語のメッセージ')).toBeNull();
+  });
+});
