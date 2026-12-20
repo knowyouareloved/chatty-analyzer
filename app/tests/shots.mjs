@@ -106,7 +106,7 @@ try {
           await page.locator('button.row--danger').click();
           await shot('15-settings-delete', false);
           await page.locator('dialog .btn--danger').click();
-          await page.locator('.banner--good').waitFor();
+          await page.locator('main .banner--good').waitFor();
           await shot('16-after-delete');
           await context.close();
         }

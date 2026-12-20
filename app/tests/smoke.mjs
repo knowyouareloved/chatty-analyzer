@@ -253,7 +253,7 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     await page.goto(server.url + '#/settings');
     await page.locator('button.row--danger').click();
     await page.locator('dialog[open] .btn--danger').click();
-    await page.locator('.banner--good').waitFor();
+    await page.locator('main .banner--good').waitFor();
     same(await page.locator('h1').textContent(), 'See what your chat actually says.', 'screen after delete everything');
     const after = await page.evaluate(storageReport);
     same(after.records, 0, 'records left after delete everything');
