@@ -282,6 +282,37 @@ a `.dialog`; focus starts on the keep button; the destructive button is `.btn--d
 Language names in the switch are never translated: `English`, `Español`, `日本語`. The first
 language is the browser's if it is one of the three, otherwise English.
 
+### 6.8 Added for the app (asked on the board)
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `nav.label` | Main | Principal | メイン |
+| `import.sample` | Try the sample chat | Probar con el chat de ejemplo | サンプルのトークで試す |
+| `import.sample.meta` | A made-up chat between two fictional people. | Un chat inventado entre dos personas ficticias. | 架空の2人による、作りもののトークです。 |
+| `chats.sample` | Sample | Ejemplo | サンプル |
+| `stat.late` | of messages sent between 10 pm and 2 am | de los mensajes se enviaron entre las 22:00 y las 2:00 | 夜10時〜深夜2時のメッセージの割合 |
+| `stat.starts.split` | You {a} · {name} {b} | Tú {a} · {name} {b} | あなた {a}・{name} {b} |
+| `chart.table.show` | Show as a table | Ver como tabla | 表で見る |
+| `chart.table.hide` | Hide the table | Ocultar la tabla | 表を閉じる |
+| `chart.col.month` | Month | Mes | 月 |
+| `chart.col.hour` | Hour | Hora | 時間 |
+| `chart.col.total` | Total | Total | 合計 |
+| `err.big.title` | This file is too large. | Este archivo es demasiado grande. | ファイルが大きすぎます。 |
+| `err.big.body` | RUMU reads files up to 64 MB. Export the chat again without media. | RUMU lee archivos de hasta 64 MB. Vuelve a exportar el chat sin archivos. | 読み込めるのは64MBまでです。メディアなしでトーク履歴を書き出し直してください。 |
+| `err.storage.title` | RUMU cannot store anything in this browser. | RUMU no puede guardar nada en este navegador. | このブラウザでは、RUMUはデータを保存できません。 |
+| `err.storage.body` | Private browsing blocks storage on the device. Open RUMU in a normal window and try again. | La navegación privada bloquea el almacenamiento en el dispositivo. Abre RUMU en una ventana normal e inténtalo de nuevo. | プライベートブラウズでは端末に保存できません。通常のウィンドウでRUMUを開いて、もう一度お試しください。 |
+| `update.ready` | A new version of RUMU is ready. | Hay una versión nueva de RUMU. | RUMUの新しいバージョンがあります。 |
+| `update.reload` | Reload | Recargar | 再読み込み |
+| `offline.ready` | RUMU now works offline. | RUMU ya funciona sin conexión. | オフラインでも使えるようになりました。 |
+| `notfound.title` | There is nothing at this address. | No hay nada en esta dirección. | このアドレスには何もありません。 |
+| `notfound.go` | Go to the overview | Ir al resumen | 「まとめ」へ戻る |
+
+Notes: the progress screen's cancel button is `common.cancel`. The late-night tile shows a
+percentage as its value and `stat.late` as its label; late night is hours 22, 23, 0 and 1, as
+in the Python reference. The sample chat is always marked with `chats.sample` so it is never
+mistaken for a real one. The update and offline messages are neutral `.banner`s
+(`role="status"`), never a blocking dialog.
+
 ## 7. What section 1 does not have
 
 No AI narrator, no reply helper, no account, no sync, no sharing, no notifications, no
