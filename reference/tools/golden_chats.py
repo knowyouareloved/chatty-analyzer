@@ -114,3 +114,20 @@ def ios_month_first() -> str:
     rng = Rng(303)
     msgs = conversation(rng, dt.datetime(2024, 12, 5, 6), 75, ("Dana Whitfield", "Marcus Lee"), EN, per_day=(1, 25))
     return render(msgs, "ios-us")
+
+
+ES = ["hola", "buenos días", "buenas noches mi amor", "descansa", "te quiero", "te quiero mucho", "te amo", "te amooo",
+      "te adoro", "te extraño", "te echo de menos", "perdón", "perdon no vi tu mensaje", "lo siento", "disculpa la tardanza",
+      "jajaja", "jajajaja qué risa", "ja", "no es para tanto", "no es pa tanto", "¿dónde estás?", "donde andas",
+      "¿estás enojada?", "te enojaste?", "me odias", "guapa", "qué guapo", "amor", "amorcito ven", "bebé", "bebe ya llegué",
+      "estoy orgullosa de ti", "orgulloso de ti", "¿qué haces mañana?", "ya comí", "voy saliendo del trabajo", "ok", "sí",
+      "siii", "nooo", "pues no sé", "como quieras", "bueno", "mañana te cuento", "qué día tan largo", "el niño está dormido",
+      "QUÉ", "Ándale pues", "ÉL no vino", "ñoño", "también", "tambien", "porque sí", "quizás más tarde", "está lloviendo"]
+
+
+@chat("spanish", me="Lucía Fernández")
+def spanish() -> str:
+    """A chat in Spanish: accents, ñ, inverted question marks, upper-case accented letters."""
+    rng = Rng(404)
+    msgs = conversation(rng, dt.datetime(2025, 1, 3, 7), 100, ("Lucía Fernández", "Andrés Muñoz"), ES, per_day=(0, 35))
+    return render(msgs, "ios")

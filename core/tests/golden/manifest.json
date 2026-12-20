@@ -46,5 +46,13 @@
   "me": "Dana Whitfield",
   "messages": 919,
   "digest": "e8e43369beb9ff20c10f7830ed6aeb514f09106343410107a2eca73ca76c0d73"
+ },
+ {
+  "name": "spanish",
+  "chat": "core/tests/golden/chats/spanish.txt",
+  "dateOrder": "dmy",
+  "me": "Lucía Fernández",
+  "messages": 1687,
+  "digest": "2c9f2f33db1b9f7d1feba2335500c377a2338695f7458102e28cd1ead7c5c861"
  }
 ]
