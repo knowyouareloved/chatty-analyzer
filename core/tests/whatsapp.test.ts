@@ -45,3 +45,24 @@ describe('matchHeader: Android lines', () => {
     expect(matchHeader('09/11/2024, 20:52 -Ana: hi')).toBeNull();
   });
 });
+
+describe('matchHeader: AM/PM, invisible marks and odd spaces', () => {
+  it('reads AM/PM in any letter case, with or without a space', () => {
+    expect(matchHeader('9/11/24, 8:52 PM - Ana: hi')?.ampm).toBe('PM');
+    expect(matchHeader('9/11/24, 8:52 am - Ana: hi')?.ampm).toBe('am');
+    expect(matchHeader('9/11/24, 8:52pM - Ana: hi')?.ampm).toBe('pM');
+    expect(matchHeader('[9/11/24, 8:52:01 PM] Ana: hi')).toMatchObject({ second: '01', ampm: 'PM' });
+  });
+  it('accepts the narrow no-break space newer phones put before AM/PM', () => {
+    expect(matchHeader('[9/11/24, 8:52:01\u202fPM] Ana: hi')?.ampm).toBe('PM');
+    expect(matchHeader('9/11/24, 8:52\u00a0a.m. - Ana: hi')).toBeNull(); // "a.m." is not accepted by Python either
+  });
+  it('accepts one left-to-right mark (U+200E) before the line, and only one', () => {
+    expect(matchHeader('\u200e[09/11/2024, 20:52:13] Ana: \u200eimage omitted')?.text).toBe('\u200eimage omitted');
+    expect(matchHeader('\u200e09/11/2024, 20:52 - Ana: hi')?.source).toBe('whatsapp-android');
+    expect(matchHeader('\u200e\u200e[09/11/2024, 20:52:13] Ana: hi')).toBeNull();
+  });
+  it('does not treat a byte-order mark as part of the line', () => {
+    expect(matchHeader('\ufeff[09/11/2024, 20:52:13] Ana: hi')).toBeNull();
+  });
+});
