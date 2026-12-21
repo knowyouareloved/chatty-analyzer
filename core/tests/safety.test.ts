@@ -182,3 +182,24 @@ describe('findSafetyFlags covers English, Spanish and Japanese', () => {
     expect(findSafetyFlags(msgs)).toEqual([]);
   });
 });
+
+import { flagsOfText, findSafetyFlags as findAll, SAFETY_FLAG_NAMES as NAMES } from '../src/safety';
+import { genMessages as genForFlags } from './helpers/gen';
+
+describe('flagsOfText', () => {
+  const names = (text: string): string[] => flagsOfText(text).map((i) => NAMES[i] as string);
+  it('names the flags of one message in each language', () => {
+    expect(names('lost 400 on the match lol')).toEqual(['gambling_money']);
+    expect(names('estaba muy borracha, te dije que no')).toEqual(['consent', 'substances']);
+    expect(names('もう消えたい')).toEqual(['crisis']);
+    expect(names('pasta tonight?')).toEqual([]);
+  });
+  it('agrees with findSafetyFlags on generated chats', () => {
+    for (let seed = 0; seed < 30; seed++) {
+      const messages = genForFlags(seed, { count: 80 });
+      const counts = new Map<string, number>();
+      for (const m of messages) if (m.kind === 'text') for (const i of flagsOfText(m.text)) counts.set(NAMES[i] as string, (counts.get(NAMES[i] as string) ?? 0) + 1);
+      expect(Object.fromEntries(findAll(messages).map((f) => [f.flag, f.count])), `seed ${seed}`).toEqual(Object.fromEntries(counts));
+    }
+  });
+});
