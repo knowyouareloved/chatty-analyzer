@@ -100,3 +100,32 @@ describe('buildNarrativeRequest: limits', () => {
   });
 });
 
+describe('buildNarrativeRequest: what an excerpt can be', () => {
+  it('masks phone numbers, e-mail addresses and links, and leaves names in the text alone', () => {
+    const messages = chat([
+      ['2025-01-01T10:00:00', 'Ana', 'Ben, my new number is +34 612 345 678'],
+      ['2025-01-01T10:01:00', 'Ben', 'ok Ana, mail me at ben@example.com or https://example.com/ben'],
+    ]);
+    const r = buildNarrativeRequest(messages, computeStats(messages, { me: 'Ben' }), { me: 'Ben', lang: 'en', sendNames: false });
+    expect(r.excerpts.map((e) => e.text)).toEqual(['Ben, my new number is [phone]', 'ok Ana, mail me at [email] or [link]']);
+    expect(JSON.stringify(r)).not.toMatch(/612|example\.com/);
+  });
+  it('only uses text messages of the two people', () => {
+    const messages = [
+      ...chat([['2025-01-01T10:00:00', 'Ana', 'hi'], ['2025-01-01T10:01:00', 'Ben', 'hey'], ['2025-01-01T10:02:00', 'Cleo', 'a third person']]),
+      { iso: '2025-01-01T10:03:00', ts: Date.parse('2025-01-01T10:03:00Z'), sender: 'Ana', text: '<Media omitted>', kind: 'media' as const },
+      { iso: '2025-01-01T10:04:00', ts: Date.parse('2025-01-01T10:04:00Z'), sender: 'Ben', text: 'Voice call, 12 min', kind: 'call' as const },
+      ...chat([['2025-01-01T10:05:00', 'Ana', 'hi again'], ['2025-01-01T10:06:00', 'Ana', '   ']]),
+    ];
+    const r = buildNarrativeRequest(messages, computeStats(messages, { me: 'Ben' }), { me: 'Ben', lang: 'en', sendNames: false });
+    expect(r.excerpts.map((e) => [e.id, e.text])).toEqual([['m0', 'hi'], ['m1', 'hey'], ['m5', 'hi again']]);
+  });
+  it('finds Japanese safety moments too', () => {
+    const lines: [string, string, string][] = [];
+    for (let i = 0; i < 40; i++) lines.push([`2025-01-${String(1 + (i % 28)).padStart(2, '0')}T10:${String(i).padStart(2, '0')}:00`, i % 2 ? 'ハル' : 'さくら', i === 20 ? 'もう消えたい' : 'おはよう']);
+    const messages = chat(lines).sort((a, b) => a.ts - b.ts);
+    const r = buildNarrativeRequest(messages, computeStats(messages, { me: 'ハル' }), { me: 'ハル', lang: 'ja', sendNames: false, maxExcerpts: 8 });
+    expect(r.excerpts.find((e) => e.text === 'もう消えたい')?.why).toBe('safety');
+    expect(r.stats.safety).toHaveProperty('crisis');
+  });
+});
