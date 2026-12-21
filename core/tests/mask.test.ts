@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { maskPrivate } from '../src/mask';
+import { rand } from './helpers/gen';
 
 describe('maskPrivate: e-mail addresses', () => {
   it.each([
@@ -47,3 +48,30 @@ describe('maskPrivate: phone numbers', () => {
   ])('leaves "%s"', (input) => expect(maskPrivate(input)).toBe(input));
 });
 
+describe('maskPrivate: properties', () => {
+  const PIECES = ['hey', 'call me', '+34 612 345 678', 'a@b.com', 'https://x.io/y', 'www.z.net', '2025-01-02', '12:30', 'ok.', '（', '）', '電話', '０９０', '-', '1234', '5678', ' ', '\n', '@', '.com', '😀'];
+  it('masking twice is the same as masking once', () => {
+    for (let seed = 0; seed < 300; seed++) {
+      const r = rand(seed);
+      const text = Array.from({ length: 1 + r.below(12) }, () => r.pick(PIECES)).join(r.pick(['', ' ']));
+      const once = maskPrivate(text);
+      expect(maskPrivate(once), `seed ${seed}: ${JSON.stringify(text)}`).toBe(once);
+    }
+  });
+  it('never leaves an address, a scheme or a long digit run behind', () => {
+    for (let seed = 0; seed < 300; seed++) {
+      const r = rand(seed);
+      const text = Array.from({ length: 1 + r.below(12) }, () => r.pick(PIECES)).join(' ');
+      const masked = maskPrivate(text);
+      expect(masked, `seed ${seed}`).not.toMatch(/[a-z0-9]@[a-z0-9]+\.[a-z]/i);
+      expect(masked, `seed ${seed}`).not.toMatch(/https?:\/\//);
+      expect(masked, `seed ${seed}`).not.toMatch(/\d{7,}/);
+    }
+  });
+  it('does not throw on odd input and returns plain text unchanged', () => {
+    for (const text of ['', ' ', '\u0000', '+', '((((((((', '+'.repeat(5000), '1'.repeat(5000), '@'.repeat(5000), 'a.'.repeat(5000), '\ud800']) {
+      expect(() => maskPrivate(text)).not.toThrow();
+    }
+    expect(maskPrivate('just a normal message, nothing here')).toBe('just a normal message, nothing here');
+  });
+});
