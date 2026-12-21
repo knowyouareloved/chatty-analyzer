@@ -8,7 +8,7 @@
   <img src="docs/screens/overview-dark.png" alt="The same overview in dark mode" width="260">
 </p>
 
-RUMU stands for "rizz up, money up". It started as [Chatty Analyzer](reference/README.md), a Python command-line tool, and is being rebuilt as an app in five sections. **This is section 1: the foundation.** The reply helper and the written report come next (see [Roadmap](#roadmap)).
+RUMU stands for "rizz up, money up". It started as a [Python command-line tool](reference/README.md) and is being rebuilt as an app in five sections. **This is section 1: the foundation.** The reply helper and the written report come next (see [Roadmap](#roadmap)).
 
 ## What works today
 

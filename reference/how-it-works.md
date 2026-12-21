@@ -1,4 +1,4 @@
-# How Chatty Analyzer picks what to read
+# How RUMU picks what to read
 
 Long chats are the hard part. A two-year relationship can easily run past 100,000 messages, around 2 million tokens, which is far too much for one pass. Random sampling misses the moments that matter, so `excerpts.py` uses three signals instead.
 

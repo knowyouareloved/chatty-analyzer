@@ -1,5 +1,5 @@
 // WhatsApp chat exports, iOS and Android, exactly as the Python reference reads them
-// (reference/chatty_analyzer/parse.py). The two regular expressions below are the Python ones
+// (reference/rumu_py/parse.py). The two regular expressions below are the Python ones
 // written for JavaScript: `\d` there means any Unicode decimal digit and `\s` any Unicode
 // space, so both are spelled out here.
 //

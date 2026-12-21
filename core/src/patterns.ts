@@ -1,5 +1,5 @@
 // The phrases the statistics count, in English and Spanish (and a little French), copied
-// character for character from reference/chatty_analyzer/stats.py. The `*_PY` strings are the
+// character for character from reference/rumu_py/stats.py. The `*_PY` strings are the
 // Python sources; a golden test compares them with the frozen reference so they cannot drift.
 // All of them are searched in the lowercased message text.
 import { pyAnyLoose, PyPattern } from './pyre';

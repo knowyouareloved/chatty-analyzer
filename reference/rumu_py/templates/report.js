@@ -1,4 +1,4 @@
-// Charts for a Chatty Analyzer report. Reads globals S (stats.json) and NAMES.
+// Charts for a RUMU report. Reads globals S (stats.json) and NAMES.
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const tip = document.getElementById('tip');
 const showTip = (e, t) => { tip.textContent = t; tip.style.opacity = 1; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 30) + 'px'; };

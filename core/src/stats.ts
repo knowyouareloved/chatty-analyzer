@@ -1,5 +1,5 @@
 // computeStats: the behavioural numbers of a two-person chat, the same numbers in the same
-// JSON shape and key order as reference/chatty_analyzer/stats.py `compute`.
+// JSON shape and key order as reference/rumu_py/stats.py `compute`.
 //
 // Key order matters because the result is compared with Python's output as JSON text. Python
 // dicts and Counters list keys in the order they were first written, so every per-person

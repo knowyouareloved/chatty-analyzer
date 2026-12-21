@@ -1,5 +1,5 @@
 // buildExcerpts: the slices of a long chat a writer should actually read, the same text as
-// reference/chatty_analyzer/excerpts.py `build`.
+// reference/rumu_py/excerpts.py `build`.
 import type { Message } from './model';
 import { cpLength, cpSlice, pyPercent, pyRound } from './py';
 import { ANY_FLAG, SAFETY_FLAG_NAMES, raisesFlag } from './safety';
