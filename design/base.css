@@ -1123,3 +1123,56 @@ textarea.field__input {
 :lang(ja) .inline-note { line-height: 1.7; }
 .inline-note svg { width: 1.25rem; height: 1.25rem; }
 :lang(ja) .inline-note svg { margin-top: 0.15rem; }
+
+/* ================================================================ 17. Report screens
+   .report         sections on one screen; two columns from 60rem when there are enough of them
+   .fact           the main fact of a section as a sentence, under its title, above the chart
+   .notice         one line that links back to the safety card; the only other user of --warn-*
+   .pager          previous / next report screen, by name */
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.report > * { min-width: 0; }
+@media (min-width: 60rem) {
+  .report {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .report > .report__wide { grid-column: 1 / -1; }
+}
+.fact {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+}
+:lang(ja) .fact { font-size: var(--text-md); line-height: var(--leading-ja-body); }
+.notice {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) 1.25rem;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  border: var(--stroke) solid var(--warn-line);
+  border-radius: var(--radius-md);
+  background: var(--warn-surface);
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-decoration: none;
+}
+:lang(ja) .notice { line-height: 1.7; }
+.notice:hover { text-decoration: underline; }
+.notice svg { width: 1.25rem; height: 1.25rem; color: var(--warn-text); }
+.pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.pager > .pager__next { grid-column: 2; justify-content: flex-end; text-align: end; }
+.pager > .pager__prev { justify-content: flex-start; text-align: start; }
+.pager__prev svg { transform: scaleX(-1); }
+[dir="rtl"] .pager__prev svg { transform: none; }
+[dir="rtl"] .pager__next svg { transform: scaleX(-1); }
