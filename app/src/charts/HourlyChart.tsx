@@ -1,13 +1,14 @@
 import type { Stats } from '../core';
 import { useI18n } from '../i18n';
 import { isolate } from '../overview/chatNames';
-import { ChartCard } from './ChartCard';
+import { ChartCard, peopleTable } from './ChartCard';
 import { HOUR_TICKS, hourlySeries, peak, THEM } from './series';
 import { StackedBars } from './StackedBars';
 
 /** The rhythm of the day: messages by hour, you and them. */
 export function HourlyChart({ stats }: { stats: Stats }) {
-  const { t, f } = useI18n();
+  const i18n = useI18n();
+  const { t, f } = i18n;
   const series = hourlySeries(stats);
   const best = peak(series);
   if (!best) return null;
@@ -19,7 +20,7 @@ export function HourlyChart({ stats }: { stats: Stats }) {
       title={t('chart.hour.title')}
       themName={name}
       caption={t('chart.hour.caption', { hour: hour(best.key) })}
-      table={{ head: t('chart.col.hour'), rows: series, rowLabel: hour }}
+      table={peopleTable(series, t('chart.col.hour'), hour, name, i18n)}
     >
       <StackedBars
         id="chart-hour"

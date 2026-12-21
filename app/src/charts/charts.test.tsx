@@ -4,6 +4,8 @@ import { I18nProvider } from '../i18n';
 import type { Language } from '../storage/records';
 import { statsFixture } from '../storage/fixtures.test-util';
 import { render } from '../test/render';
+import { act } from 'react';
+import { ChartCard } from './ChartCard';
 import { HourlyChart } from './HourlyChart';
 import { MonthlyChart } from './MonthlyChart';
 
@@ -92,5 +94,32 @@ describe('HourlyChart', () => {
 
   it('renders nothing for a chat with no text messages', () => {
     expect(show('en', <HourlyChart stats={statsFixture()} />).innerHTML).toBe('');
+  });
+});
+
+describe('ChartCard', () => {
+  const table = { head: 'Day', columns: ['Messages'], rows: [{ key: '0', label: 'Monday', cells: ['12'] }] };
+
+  it('has no you/them legend for a chart of one series', () => {
+    const c = show('en', <ChartCard id="x" title="By weekday" table={table}><svg /></ChartCard>);
+    expect(c.querySelector('.legend')).toBeNull();
+  });
+
+  it('shows whatever columns the chart has in its table', () => {
+    const c = show('en', <ChartCard id="x" title="By weekday" table={table}><svg /></ChartCard>);
+    expect(Array.from(c.querySelectorAll('thead th')).map((th) => th.textContent)).toEqual(['Day', 'Messages']);
+    expect(c.querySelector('tbody th[scope="row"]')!.textContent).toBe('Monday');
+    expect(c.querySelector('tbody td')!.textContent).toBe('12');
+    expect(c.querySelector('caption')!.textContent).toBe('By weekday');
+  });
+
+  it('says whether the table is open in the words of its switch', () => {
+    const c = show('en', <ChartCard id="x" title="By weekday" table={table}><svg /></ChartCard>);
+    const details = c.querySelector('details')!;
+    act(() => {
+      details.open = true;
+      details.dispatchEvent(new Event('toggle'));
+    });
+    expect(c.querySelector('summary')!.textContent).toBe('Hide the table');
   });
 });
