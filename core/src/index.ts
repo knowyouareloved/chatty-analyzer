@@ -7,4 +7,5 @@ export { computeStats, referenceStats, INIT_GAP_H, type Stats, type StatsOptions
 export { findSafetyFlags, SAFETY_FLAG_NAMES, type SafetyFlag } from './safety';
 export { buildExcerpts, pivots, type ExcerptOptions, type Pivot } from './excerpts';
 export { SECTION_IDS, type NarrativeLang, type SectionId, type Claim, type Paragraph, type Section, type Narrative, type Excerpt, type ExcerptWhy, type NarrativeRequest, type RejectReason, type Rejection, type CheckResult } from './narrative';
+export { narrativeJsonSchema } from './schema';
 export type { SentStats } from './sent';
