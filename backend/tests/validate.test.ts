@@ -81,3 +81,28 @@ describe('validateRequest: excerpts', () => {
     }
   });
 });
+
+describe('validateRequest: stats', () => {
+  const nested = (depth: number): Record<string, unknown> => {
+    let v: Record<string, unknown> = { n: 1 };
+    for (let i = 1; i < depth; i++) v = { v };
+    return v;
+  };
+
+  it("accepts the reference tool's whole statistics file", async () => {
+    const { default: stats } = await import('../../reference/examples/sample_stats.json');
+    expect(refusal(sampleRequest({ stats }))).toBe('accepted');
+  });
+
+  it('refuses stats nested too deeply, however deep', () => {
+    expect(refusal(sampleRequest({ stats: nested(8) }))).toBe('accepted');
+    expect(refusal(sampleRequest({ stats: nested(9) }))).toMatch(/nested too deeply/);
+    expect(refusal(sampleRequest({ stats: nested(50_000) }))).toMatch(/nested too deeply/);
+  });
+
+  it('refuses too many values, and texts or keys that are really documents', () => {
+    expect(refusal(sampleRequest({ stats: { a: new Array(20_001).fill(0) } }))).toBe('too_large: stats has too many values.');
+    expect(refusal(sampleRequest({ stats: { a: 'x'.repeat(1001) } }))).toMatch(/^too_large: A text in stats/);
+    expect(refusal(sampleRequest({ stats: { ['k'.repeat(201)]: 1 } }))).toMatch(/^too_large: A key in stats/);
+  });
+});

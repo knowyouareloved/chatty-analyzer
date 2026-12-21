@@ -42,6 +42,10 @@ export const LIMITS = {
   excerpts: 200,
   excerptIdChars: 64,
   excerptChars: 4000,
+  statsDepth: 8,
+  statsValues: 20_000,
+  statsKeyChars: 200,
+  statsTextChars: 1000,
 } as const;
 
 function checkExcerpts(list: unknown): void {
@@ -62,6 +66,26 @@ function checkExcerpts(list: unknown): void {
   });
 }
 
+/** The stats are checked for what they are made of, not key by key: which keys are sent is the
+ *  core's decision, and the narrative is compared with them on the device. Plain finite JSON,
+ *  not too deep, not too many values. Walks a list instead of recursing, so depth is safe. */
+function checkStats(stats: unknown): void {
+  if (!isObject(stats)) throw bad('stats must be an object.');
+  const todo: [value: unknown, depth: number][] = [[stats, 1]];
+  let seen = 0;
+  for (let item = todo.pop(); item; item = todo.pop()) {
+    const [value, depth] = item;
+    if (++seen > LIMITS.statsValues) throw new ApiError('too_large', 'stats has too many values.');
+    if (typeof value === 'string') text(value, 'A text in stats', LIMITS.statsTextChars);
+    if (typeof value !== 'object' || value === null) continue;
+    if (depth > LIMITS.statsDepth) throw bad('stats is nested too deeply.');
+    for (const [key, inner] of Object.entries(value)) {
+      text(key, 'A key in stats', LIMITS.statsKeyChars);
+      todo.push([inner, depth + 1]);
+    }
+  }
+}
+
 /** Returns the body as a NarrativeRequest, or throws an ApiError the client may read. */
 export function validateRequest(body: unknown): NarrativeRequest {
   const o = exactObject(body, 'The body', ['v', 'lang', 'names', 'stats', 'excerpts']);
@@ -70,7 +94,7 @@ export function validateRequest(body: unknown): NarrativeRequest {
   const names = exactObject(o.names, 'names', ['you', 'them']);
   text(names.you, 'names.you', LIMITS.nameChars, 1);
   text(names.them, 'names.them', LIMITS.nameChars, 1);
-  if (!isObject(o.stats)) throw bad('stats must be an object.');
+  checkStats(o.stats);
   checkExcerpts(o.excerpts);
   return body as NarrativeRequest;
 }
