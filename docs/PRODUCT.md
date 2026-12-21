@@ -590,7 +590,7 @@ messages, other names, another language), show this screen again before sending.
 | `consent.item.lang` | The language of the report: {lang} | El idioma del informe: {lang} | レポートの言語：{lang} |
 | `consent.item.names` | The two names: {a} and {b} | Los dos nombres: {a} y {b} | 2人の名前：{a}、{b} |
 | `consent.item.stats` | The numbers from this chat | Los números de este chat | このトークの集計結果 |
-| `consent.item.stats.meta` | Counts, dates, and the words and emoji each of you uses most. | Recuentos, fechas, y las palabras y emojis que más usa cada persona. | 回数、日付、それぞれがよく使う言葉と絵文字。 |
+| `consent.item.stats.meta` | Counts and dates, how often each phrase on RUMU’s list appears, and the emoji you both use most. Not your list of most used words. | Recuentos y fechas, cuántas veces aparece cada frase de la lista de RUMU y los emojis que más se usan. No incluye la lista de palabras más usadas. | 件数と日付、RUMUが数えているフレーズの回数、よく使う絵文字です。よく使う言葉の一覧は送りません。 |
 | `consent.item.excerpts` | {n} messages, shown in full below | {n} mensajes, que puedes leer completos abajo | メッセージ{n}件（下に全文を表示） |
 | `consent.item.excerpts.one` | 1 message, shown in full below | 1 mensaje, que puedes leer completo abajo | メッセージ1件（下に全文を表示） |
 | `consent.item.excerpts.none` | No messages, only the numbers | Ningún mensaje, solo los números | メッセージは送らず、集計結果だけを送ります |
@@ -664,7 +664,8 @@ where trying again can help (not for `too_large`, `refused` or `origin_not_allow
 The headline and paragraphs are the model's; everything around them is RUMU's and says so. If
 `safety` is present it comes first. The withheld line sits at the top, before the text, not in a
 footnote: how much was thrown away is part of how far to trust the rest. The reasons are behind
-`narr.why`, one line per reason that occurred, with its count.
+`narr.why`, one line per reason that occurred, with its count. If the headline itself was dropped,
+the screen's heading is `narr.title`.
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
@@ -715,8 +716,11 @@ Plain names for a claim's `path`. `A` in a path is the other person and `B` is y
   `src.month.length`, `affection.A` → `src.month.warmth`, `sorry.A` → `src.month.sorry` (the
   last two also under `ja.monthly.`)
 - `hours.A.23` → `src.hour`, `reply_median_min.A` → `src.reply`, `range.*` → `src.range`
-- `lexicon.sorry.A` and `ja.lexicon.*.A` → `src.phrase`, `top_words.A.*` → `src.word`,
-  `top_emoji.A.*` → `src.emoji`, `call_minutes.A` and `line_call_minutes.A` → `src.calls`
+- `lexicon.sorry.A` and `ja.lexicon.*.A` → `src.phrase`, `top_emoji.A.*` → `src.emoji`,
+  `call_minutes.A` and `line_call_minutes.A` → `src.calls`
+- added by the core for the narrator: `both.text` → `src.both.text`, `both.initiations` →
+  `src.both.starts`, `shares.text.A` → `src.share.text`, `shares.initiations.A` →
+  `src.share.starts`, `safety.control.*` → `src.safety` with `{topic}` = `safety.flag.control`
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
@@ -736,7 +740,11 @@ Plain names for a claim's `path`. `A` in a path is the other person and `B` is y
 | `src.month.warmth` | Affectionate messages in {month}, {who} | Mensajes de cariño en {month}, {who} | {month}の愛情表現のあるメッセージ（{who}） |
 | `src.month.sorry` | Apologies in {month}, {who} | Disculpas en {month}, {who} | {month}の謝るメッセージ（{who}） |
 | `src.phrase` | Messages with “{phrase}”, {who} | Mensajes con “{phrase}”, {who} | 「{phrase}」が入ったメッセージ（{who}） |
-| `src.word` | Most used words, {who} | Palabras más usadas, {who} | よく使う言葉（{who}） |
+| `src.both.text` | Text messages, both of you | Mensajes de texto, entre las dos personas | テキストメッセージ（2人の合計） |
+| `src.both.starts` | Conversations, both of you | Conversaciones, entre las dos personas | 会話の回数（2人の合計） |
+| `src.share.text` | Share of the text messages, {who} | Porcentaje de los mensajes de texto, {who} | テキストメッセージの割合（{who}） |
+| `src.share.starts` | Share of conversations started, {who} | Porcentaje de conversaciones iniciadas, {who} | 会話を始めた割合（{who}） |
+| `src.safety` | Messages that mention: {topic} | Mensajes que mencionan: {topic} | 「{topic}」にふれるメッセージ |
 | `src.emoji` | Most used emoji, {who} | Emojis más usados, {who} | よく使う絵文字（{who}） |
 | `src.calls` | Minutes of calls, {who} | Minutos de llamadas, {who} | 通話時間（{who}） |
 | `src.range` | First and last message | Primer y último mensaje | 最初と最後のメッセージ |
