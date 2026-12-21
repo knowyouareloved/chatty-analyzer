@@ -5,7 +5,7 @@ import { parseWhatsAppLines } from '../src/whatsapp';
 const parse = (text: string, dayFirst = true) => parseWhatsAppLines(splitLines(text), dayFirst);
 
 describe('parseWhatsAppLines (Python parse.parse)', () => {
-  // The first three cases are the reference tests in reference/tests/test_chatty_analyzer.py.
+  // The first three cases are the reference tests in reference/tests/test_rumu_py.py.
   it('reference: iOS format with a second line', () => {
     const r = parse('[09/11/2024, 20:52:13] Ana: hi\n[09/11/2024, 20:53:01] Ben: hey\nsecond line\n');
     expect(r.messages.map((m) => m.sender)).toEqual(['Ana', 'Ben']);

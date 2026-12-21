@@ -1,6 +1,6 @@
 // Safety flags: topics a report must look at carefully before anything playful (consent,
 // sexual health, money, substances, control, crisis). The English and Spanish patterns are
-// copied character for character from reference/chatty_analyzer/stats.py `SAFETY_FLAGS`.
+// copied character for character from reference/rumu_py/stats.py `SAFETY_FLAGS`.
 // They are searched in the lowercased text of text messages.
 import { hasJapaneseScript, normalizeJa } from './ja';
 import type { Message } from './model';

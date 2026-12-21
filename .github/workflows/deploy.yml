@@ -5,7 +5,7 @@
 # saying Pages is not enabled; nothing else is affected.
 #
 # The app is built with a relative base, so it works at https://<owner>.github.io/<repo>/
-# whatever the repository is called (it will be renamed from chatty-analyzer to rumu).
+# whatever the repository is called (it was renamed once already).
 name: deploy
 
 on:

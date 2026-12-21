@@ -204,6 +204,13 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     await page.goto(server.url);
     await page.locator('h1').waitFor();
     same(await page.locator('h1').textContent(), 'See what your chat actually says.', 'first-run heading');
+    // The "works offline" notice arrives a moment after first load. It must not move the page:
+    // a Start button that shifts between press and release loses the click.
+    const startTop = () => page.locator('button[type="submit"]').evaluate((el) => el.getBoundingClientRect().top);
+    const before = await page.locator('.update').count() ? null : await startTop();
+    // (Where the worker was already active by now the notice does not show; nothing to compare.)
+    const noticeShown = await page.locator(".update").waitFor({ timeout: 8_000 }).then(() => true, () => false);
+    if (noticeShown && before !== null) same(await startTop(), before, 'the Start button stayed where it was when the offline notice appeared');
     await page.locator('button[type="submit"]').click();
     await page.locator('[role="alert"]').waitFor();
     check(!page.url().includes('#/import'), 'the age gate let an unticked box through');

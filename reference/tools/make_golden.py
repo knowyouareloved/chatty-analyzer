@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the golden files the TypeScript core is tested against.
 
-Runs the FROZEN Python tool (reference/chatty_analyzer) on a set of chats and writes what it
+Runs the FROZEN Python tool (reference/rumu_py) on a set of chats and writes what it
 says into core/tests/golden/:
 
   chats/<name>.txt|.zip   the synthetic chats (made by the seeded generator in golden_chats.py; fictional)
@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "reference"))
-from chatty_analyzer import excerpts, parse, stats  # noqa: E402
+from rumu_py import excerpts, parse, stats  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from golden_chats import EXTENSION, GENERATED  # noqa: E402
 

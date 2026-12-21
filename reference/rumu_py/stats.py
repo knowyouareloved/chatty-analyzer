@@ -47,7 +47,7 @@ def _who_keys(msgs):
     c = Counter(m.sender for m in msgs)
     people = [p for p, _ in c.most_common(2)]
     if len(people) < 2:
-        raise ValueError("Chatty Analyzer needs a chat with two people.")
+        raise ValueError("RUMU needs a chat with two people.")
     return people
 
 def compute(msgs: list[Message], me: str | None = None) -> dict:

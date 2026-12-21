@@ -1,4 +1,4 @@
-"""Command line: `chatty-analyzer analyze` then `chatty-analyzer render`."""
+"""Command line: `rumu analyze` then `rumu render`."""
 from __future__ import annotations
 import argparse, json, sys
 from pathlib import Path
@@ -18,7 +18,7 @@ def cmd_analyze(a):
     p = s["people"]; t = s["totals"]
     print(f"Parsed {t['messages']:,} messages between {p['A']} (A) and {p['B']} (B, the reader).")
     print(f"Wrote {out/'stats.json'}, {out/'excerpts.md'}" + (f", {out/'prompt.md'}" if prompt.exists() else ""))
-    print("Next: give prompt.md + stats.json + excerpts.md to an LLM, save its JSON as narrative.json, then run `chatty-analyzer render`.")
+    print("Next: give prompt.md + stats.json + excerpts.md to an LLM, save its JSON as narrative.json, then run `rumu render`.")
 
 def cmd_render(a):
     s = json.loads(Path(a.stats).read_text())
@@ -27,7 +27,7 @@ def cmd_render(a):
     print(f"Report written to {a.out}")
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="chatty-analyzer", description="Turn a chat export into an honest relationship report.")
+    ap = argparse.ArgumentParser(prog="rumu", description="Turn a chat export into an honest relationship report.")
     ap.add_argument("--version", action="version", version=__version__)
     sub = ap.add_subparsers(required=True)
     an = sub.add_parser("analyze", help="parse a chat, compute stats, pick excerpts")
