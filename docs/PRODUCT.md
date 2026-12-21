@@ -377,3 +377,21 @@ Text messages only (`totals.text`, `monthly[m].count`). Shares are whole numbers
 | `share.month.alt` | Bar chart of how the text messages split between you and {name} each month, from {from} to {to}. Your share was highest in {high}, {top}%, and lowest in {low}, {bottom}%. | Gráfico de barras de cómo se reparten los mensajes de texto entre tú y {name} cada mes, de {from} a {to}. Tu porcentaje fue mayor en {high}, {top} %, y menor en {low}, {bottom} %. | {from}から{to}まで、あなたと{name}のテキストメッセージの割合を月ごとに示した棒グラフ。あなたの割合は{high}が最も高く{top}%、{low}が最も低く{bottom}%。 |
 
 In `share.month.*`, `{top}` and `{bottom}` are both your own share: in the month `{high}` and in the month `{low}`.
+
+### 8.3 Who starts
+
+`totals.initiations` and `monthly[m].init`: a message after more than 4 hours of silence starts
+a conversation. "Started more often" compares the two counts month by month; a tied month goes
+to neither, so the two numbers may add up to less than the number of months.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `starts.title` | Who starts | Quién empieza | 話しかけるのはどちら？ |
+| `starts.explain` | A conversation starts with the first message after more than 4 hours of silence. | Una conversación empieza con el primer mensaje tras más de 4 horas de silencio. | 4時間を超えて間が空いたあとの最初のメッセージを、会話の始まりとして数えます。 |
+| `starts.fact` | Of {n} conversations, you started {a} and {name} started {b}. | De {n} conversaciones, tú empezaste {a} y {name}, {b}. | {n}回の会話のうち、あなたから始めたのは{a}回、{name}からは{b}回です。 |
+| `starts.none` | There is only one conversation in this chat, so there is nothing to compare yet. | En este chat solo hay una conversación, así que todavía no hay nada que comparar. | 会話がまだ1回だけなので、比べられません。 |
+| `starts.month.title` | Who starts, month by month | Quién empieza, mes a mes | 月ごとの話しかけた回数 |
+| `starts.month.explain` | How many conversations each of you started. | Cuántas conversaciones empezó cada persona. | それぞれが会話を始めた回数です。 |
+| `starts.month.caption` | Out of {n} months, you started more often in {a} and {name} in {b}. | De {n} meses, tú empezaste más veces en {a} y {name}, en {b}. | {n}か月のうち、あなたのほうが多かったのは{a}か月、{name}のほうが多かったのは{b}か月です。 |
+| `starts.month.alt` | Paired bar chart of conversations started each month from {from} to {to}, you and {name}. Out of {n} months, you started more often in {a} and {name} in {b}. | Gráfico de barras en pares con las conversaciones iniciadas cada mes, de {from} a {to}, tú y {name}. De {n} meses, tú empezaste más veces en {a} y {name}, en {b}. | {from}から{to}まで、あなたと{name}が会話を始めた回数を月ごとに並べた棒グラフ。{n}か月のうち、あなたのほうが多かったのは{a}か月、{name}のほうが多かったのは{b}か月。 |
+| `reply.explain` | Half of the replies came faster than this and half came slower. Gaps of a day or more are left out. | La mitad de las respuestas llegó antes y la otra mitad, después. No cuentan las pausas de un día o más. | 返信の半分はこれより早く、半分はこれより遅いという時間です。1日以上空いたものは含みません。 |
