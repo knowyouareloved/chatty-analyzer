@@ -23,13 +23,29 @@ function oneOf<T extends string>(v: unknown, where: string, allowed: readonly T[
   return v as T;
 }
 
+function text(v: unknown, where: string, max: number, min = 0): string {
+  if (typeof v !== 'string') throw bad(`${where} must be text.`);
+  if (v.length < min) throw bad(`${where} is empty.`);
+  if (v.length > max) throw new ApiError('too_large', `${where} is longer than ${max} characters.`);
+  return v;
+}
+
 const LANGS = ['en', 'es', 'ja'] as const;
+
+/** The largest request the Worker takes. All of these are upper bounds against abuse; what the
+ *  app really sends is decided (and shown to the user) by the core. */
+export const LIMITS = {
+  nameChars: 100,
+} as const;
 
 /** Returns the body as a NarrativeRequest, or throws an ApiError the client may read. */
 export function validateRequest(body: unknown): NarrativeRequest {
   const o = exactObject(body, 'The body', ['v', 'lang', 'names', 'stats', 'excerpts']);
   if (o.v !== 1) throw bad('v must be 1.');
   oneOf(o.lang, 'lang', LANGS);
+  const names = exactObject(o.names, 'names', ['you', 'them']);
+  text(names.you, 'names.you', LIMITS.nameChars, 1);
+  text(names.them, 'names.them', LIMITS.nameChars, 1);
   if (!isObject(o.stats)) throw bad('stats must be an object.');
   if (!Array.isArray(o.excerpts)) throw bad('excerpts must be a list.');
   return body as NarrativeRequest;

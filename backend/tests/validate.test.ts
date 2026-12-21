@@ -1,18 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from '../src/errors.ts';
 import { validateRequest } from '../src/validate.ts';
+import { refusal } from './helpers/refusal.ts';
 import { sampleRequest } from './helpers/request.ts';
-
-/** The refusal for a body, or 'accepted'. */
-export function refusal(body: unknown): string {
-  try {
-    validateRequest(body);
-    return 'accepted';
-  } catch (e) {
-    if (!(e instanceof ApiError)) throw e;
-    return `${e.code}: ${e.message}`;
-  }
-}
 
 describe('validateRequest: the envelope', () => {
   it('accepts a valid request and returns it unchanged', () => {
@@ -39,5 +28,18 @@ describe('validateRequest: the envelope', () => {
     expect(refusal({ ...sampleRequest(), lang: 'fr' })).toMatch(/one of: en, es, ja/);
     expect(refusal({ ...sampleRequest(), stats: [] })).toMatch(/stats must be an object/);
     expect(refusal({ ...sampleRequest(), excerpts: {} })).toMatch(/excerpts must be a list/);
+  });
+});
+
+describe('validateRequest: names', () => {
+  it('needs both names, as text', () => {
+    expect(refusal(sampleRequest({ names: { you: 'You' } as never }))).toMatch(/names has no "them"/);
+    expect(refusal(sampleRequest({ names: { you: 'You', them: 4 } as never }))).toMatch(/names.them must be text/);
+    expect(refusal(sampleRequest({ names: { you: '', them: 'Them' } }))).toMatch(/names.you is empty/);
+  });
+
+  it('refuses a name too long to be one', () => {
+    expect(refusal(sampleRequest({ names: { you: 'You', them: 'x'.repeat(100) } }))).toBe('accepted');
+    expect(refusal(sampleRequest({ names: { you: 'You', them: 'x'.repeat(101) } }))).toBe('too_large: names.them is longer than 100 characters.');
   });
 });
