@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { barSlot, flatBar, FRAME, frameFor, niceAxis, roundTopBar, stackedBar, yFor } from './scale';
+import { barSlot, flatBar, FRAME, frameFor, linePath, looseAxis, niceAxis, pill, roundTopBar, splitPills, stackedBar, xCentre, yFor } from './scale';
 
 describe('niceAxis', () => {
   it.each([
@@ -113,5 +113,53 @@ describe('stackedBar', () => {
 
   it('draws nothing for an empty month', () => {
     expect(stackedBar(3, 15, 0, 0, 1200)).toEqual({ you: null, them: null });
+  });
+});
+
+describe('pill', () => {
+  it('is a closed stroke with round ends between the two x positions', () => {
+    expect(pill(0, 100, 4, 12)).toBe('M6 4h88a6 6 0 0 1 0 12h-88a6 6 0 0 1 0 -12z');
+  });
+
+  it('never gets thinner than a dot', () => {
+    expect(pill(10, 12, 0, 12)).toBe('M16 0h0a6 6 0 0 1 0 12h0a6 6 0 0 1 0 -12z');
+  });
+});
+
+describe('splitPills', () => {
+  it('cuts the width at the share, with a gap', () => {
+    const { a, b } = splitPills(0.41, 300, 0, 12);
+    expect(a).toBe(pill(0, 121.5, 0, 12));
+    expect(b).toBe(pill(124.5, 300, 0, 12));
+  });
+
+  it('draws one stroke when one side has everything', () => {
+    expect(splitPills(1, 300, 0, 12)).toEqual({ a: pill(0, 300, 0, 12), b: null });
+    expect(splitPills(0, 300, 0, 12)).toEqual({ a: null, b: pill(0, 300, 0, 12) });
+  });
+
+  it('keeps a tiny share visible as a dot', () => {
+    expect(splitPills(0.001, 300, 0, 12).a).toBe(pill(0, 12, 0, 12));
+    expect(splitPills(0.999, 300, 0, 12).b).toBe(pill(288, 300, 0, 12));
+  });
+});
+
+describe('linePath', () => {
+  it('goes through the centre of each slot at the height of its value', () => {
+    const frame = frameFor(320);
+    const path = linePath([0, 10], 10, frame);
+    expect(path).toBe(`M${xCentre(0, 2, frame)} ${frame.bottom}L${xCentre(1, 2, frame)} ${frame.top}`);
+    expect(xCentre(0, 2, frame)).toBe(frame.left + (frame.right - frame.left) / 4);
+  });
+
+  it('is empty when there is nothing to draw', () => {
+    expect(linePath([], 10)).toBe('');
+  });
+});
+
+describe('looseAxis', () => {
+  it('gives small averages a top of 2 and larger ones a round axis', () => {
+    expect(looseAxis(0.4)).toEqual({ top: 2, mid: 1 });
+    expect(looseAxis(10.5)).toEqual(niceAxis(10.5));
   });
 });

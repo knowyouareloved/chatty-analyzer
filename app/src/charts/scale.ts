@@ -104,3 +104,44 @@ export function stackedBar(i: number, n: number, you: number, them: number, top:
     them: roundTopBar(x, width, themBottom, Math.min(yTotal, themBottom)),
   };
 }
+
+/** A horizontal stroke with round ends from x0 to x1, `height` thick, its top at `y`. */
+export function pill(x0: number, x1: number, y: number, height: number): string {
+  const r = height / 2;
+  const w = Math.max(x1 - x0, height); // never thinner than a dot
+  return (
+    `M${r2(x0 + r)} ${r2(y)}h${r2(w - height)}a${r2(r)} ${r2(r)} 0 0 1 0 ${r2(height)}` +
+    `h${r2(-(w - height))}a${r2(r)} ${r2(r)} 0 0 1 0 ${r2(-height)}z`
+  );
+}
+
+/**
+ * The two strokes of a split bar across `width`: the first part's share (0..1) on the left,
+ * the rest on the right, a small gap between. A part with no share is not drawn.
+ */
+export function splitPills(share: number, width: number, y: number, height: number, gap = 3): { a: string | null; b: string | null } {
+  const s = Math.min(1, Math.max(0, share));
+  if (s <= 0) return { a: null, b: pill(0, width, y, height) };
+  if (s >= 1) return { a: pill(0, width, y, height), b: null };
+  // Each side keeps at least a dot, so a 1% share is still visible.
+  const cut = Math.min(width - height - gap, Math.max(height, s * width - gap / 2));
+  return { a: pill(0, cut, y, height), b: pill(cut + gap, width, y, height) };
+}
+
+/** The centre of slot `i` of `n` along the x axis: where a line chart puts its point. */
+export function xCentre(i: number, n: number, frame: Frame = FRAME): number {
+  const slot = (frame.right - frame.left) / Math.max(n, 1);
+  return frame.left + (i + 0.5) * slot;
+}
+
+/** A line through one value per slot, as an SVG path. Empty for no values. */
+export function linePath(values: readonly number[], top: number, frame: Frame = FRAME): string {
+  return values
+    .map((v, i) => `${i === 0 ? 'M' : 'L'}${r2(xCentre(i, values.length, frame))} ${r2(yFor(v, top, frame))}`)
+    .join('');
+}
+
+/** A y-axis for numbers that need not be whole (average lengths): 0, middle, top. */
+export function looseAxis(max: number): { top: number; mid: number } {
+  return max >= 2 ? niceAxis(max) : { top: 2, mid: 1 };
+}
