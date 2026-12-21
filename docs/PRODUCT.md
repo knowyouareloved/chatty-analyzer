@@ -589,3 +589,18 @@ messages, other names, another language), show this screen again before sending.
 | `consent.once` | It is sent once, now. RUMU never sends anything in the background. | Se envía una vez, ahora. RUMU nunca envía nada en segundo plano. | 送るのは今回の1回だけです。RUMUが裏で何かを送ることはありません。 |
 | `consent.agree` | Agree and send | Aceptar y enviar | 同意して送る |
 | `consent.no` | Not now | Ahora no | 今はやめておく |
+
+### 8.11 While it is being written
+
+Three steps with the `.steps` component. "Stop" cancels the request on the device; the copy does
+not pretend that something already sent can be called back.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `narr.sending.title` | Writing your report | Escribiendo tu informe | レポートを書いています |
+| `narr.sending.step.send` | Sending what you agreed to | Enviando lo que aceptaste | 同意した内容を送信 |
+| `narr.sending.step.write` | Waiting for the text | Esperando el texto | 文章ができるのを待つ |
+| `narr.sending.step.check` | Checking numbers and quotes against your chat | Comprobando números y citas con tu chat | 数字と引用をトークと照らし合わせる |
+| `narr.sending.note` | This can take a minute or so. The rest of the report is already there to read. | Puede tardar alrededor de un minuto. El resto del informe ya se puede leer. | 1分ほどかかることがあります。ほかのレポートは、先に読むことができます。 |
+| `narr.sending.stop` | Stop | Detener | 中止する |
+| `narr.sending.stopped` | Stopped. Anything already sent cannot be called back, but the RUMU server does not keep it. | Detenido. Lo que ya se envió no se puede recuperar, pero el servidor de RUMU no lo guarda. | 中止しました。すでに送った内容は取り消せませんが、RUMUのサーバーには保存されません。 |
