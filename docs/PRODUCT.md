@@ -604,3 +604,38 @@ not pretend that something already sent can be called back.
 | `narr.sending.note` | This can take a minute or so. The rest of the report is already there to read. | Puede tardar alrededor de un minuto. El resto del informe ya se puede leer. | 1分ほどかかることがあります。ほかのレポートは、先に読むことができます。 |
 | `narr.sending.stop` | Stop | Detener | 中止する |
 | `narr.sending.stopped` | Stopped. Anything already sent cannot be called back, but the RUMU server does not keep it. | Detenido. Lo que ya se envió no se puede recuperar, pero el servidor de RUMU no lo guarda. | 中止しました。すでに送った内容は取り消せませんが、RUMUのサーバーには保存されません。 |
+
+### 8.12 When it does not work
+
+Each says what happened, whether the person can do something, and nothing they cannot check. The
+first seven are the backend's codes; the last four happen on the device. `narr.err.retry_in` is
+used when `retry_after_s` is given, rounded up to whole minutes; the retry button is only shown
+where trying again can help (not for `too_large`, `refused` or `origin_not_allowed`).
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `narr.err.bad_request.title` | The service did not accept the request. | El servicio no aceptó la solicitud. | リクエストが受けつけられませんでした。 |
+| `narr.err.bad_request.body` | This is a fault in RUMU, not in your chat. Reload the page to get the latest version and try again. | Es un fallo de RUMU, no de tu chat. Recarga la página para tener la última versión e inténtalo de nuevo. | トークではなく、RUMU側の問題です。ページを再読み込みして最新の状態にしてから、もう一度お試しください。 |
+| `narr.err.too_large.title` | There is too much here for one report. | Hay demasiado contenido para un solo informe. | 1回のレポートで扱える量を超えています。 |
+| `narr.err.too_large.body` | The written report cannot be made for this chat. The full report has every number. | No se puede escribir el informe de este chat. En el informe completo están todos los números. | このトークでは文章のレポートを作れません。数字はすべて「くわしいレポート」で見られます。 |
+| `narr.err.rate_limited.title` | That was a lot of requests in a short time. | Han sido muchas solicitudes en poco tiempo. | 短い時間にリクエストが続きました。 |
+| `narr.err.rate_limited.body` | The service allows only a few at a time. Wait a little and try again. | El servicio solo admite unas pocas a la vez. Espera un poco e inténtalo de nuevo. | 一度に受けつけられる回数には限りがあります。少し待ってから、もう一度お試しください。 |
+| `narr.err.budget_exhausted.title` | No more reports can be written today. | Hoy ya no se pueden escribir más informes. | 今日はこれ以上レポートを書けません。 |
+| `narr.err.budget_exhausted.body` | RUMU has a daily limit on what it spends, and it has been reached. Try again tomorrow. | RUMU tiene un límite de gasto diario y ya se ha alcanzado. Inténtalo mañana. | RUMUの1日の利用上限に達しました。明日、もう一度お試しください。 |
+| `narr.err.upstream_failed.title` | The AI did not return a report. | La IA no devolvió ningún informe. | AIからレポートが返ってきませんでした。 |
+| `narr.err.upstream_failed.body` | The fault is on the service’s side. Try again in a few minutes. | El fallo es del servicio. Inténtalo de nuevo en unos minutos. | サービス側の問題です。数分後に、もう一度お試しください。 |
+| `narr.err.refused.title` | The AI declined to write about this chat. | La IA no quiso escribir sobre este chat. | AIがこのトークについて書くことを控えました。 |
+| `narr.err.refused.body` | That can happen when messages touch difficult topics. It is not a judgement of you. The full report still works. | Puede pasar cuando los mensajes tocan temas delicados. No es un juicio sobre ti. El informe completo sigue funcionando. | むずかしい話題が含まれていると、起こることがあります。あなたへの評価ではありません。「くわしいレポート」はそのまま使えます。 |
+| `narr.err.origin_not_allowed.title` | This copy of RUMU may not use the writing service. | Esta versión de RUMU no tiene permiso para usar el servicio que escribe el informe. | このRUMUからは、文章を書くサービスを利用できません。 |
+| `narr.err.origin_not_allowed.body` | Open RUMU at its usual address and try there. | Abre RUMU en su dirección habitual y prueba desde allí. | いつものアドレスでRUMUを開いて、そこからお試しください。 |
+| `narr.err.network.title` | The connection was lost. | Se perdió la conexión. | 接続が切れました。 |
+| `narr.err.network.body` | RUMU cannot tell whether the request arrived. Check your connection and try again. | RUMU no puede saber si la solicitud llegó. Revisa tu conexión e inténtalo de nuevo. | リクエストが届いたかどうかは、わかりません。接続を確認して、もう一度お試しください。 |
+| `narr.err.timeout.title` | The report is taking too long. | El informe está tardando demasiado. | 時間がかかりすぎています。 |
+| `narr.err.timeout.body` | RUMU stopped waiting. Try again in a few minutes. | RUMU ha dejado de esperar. Inténtalo de nuevo en unos minutos. | 待つのを中止しました。数分後に、もう一度お試しください。 |
+| `narr.err.unreadable.title` | The answer could not be read. | No se pudo leer la respuesta. | 返ってきた内容を読みとれませんでした。 |
+| `narr.err.unreadable.body` | RUMU could not check it, so it is not shown. Try again. | RUMU no pudo comprobarla, así que no la muestra. Inténtalo de nuevo. | 確認できないため、表示していません。もう一度お試しください。 |
+| `narr.err.nothing_left.title` | Nothing in the report could be backed up. | Nada de lo que decía el informe se pudo respaldar. | 裏づけのとれた内容がありませんでした。 |
+| `narr.err.nothing_left.body` | Every paragraph failed the check against your chat, so RUMU shows none of them. Try again for a new one. | Ningún párrafo superó la comprobación con tu chat, así que RUMU no muestra ninguno. Inténtalo de nuevo para obtener otro. | どの段落もトークの内容と一致しなかったため、表示していません。もう一度試すと、新しい文章が作られます。 |
+| `narr.err.retry` | Try again | Intentar de nuevo | もう一度試す |
+| `narr.err.retry_in` | You can try again in {n} minutes. | Puedes intentarlo de nuevo en {n} minutos. | {n}分後に、もう一度試せます。 |
+| `narr.err.retry_in.one` | You can try again in 1 minute. | Puedes intentarlo de nuevo en 1 minuto. | 1分後に、もう一度試せます。 |
