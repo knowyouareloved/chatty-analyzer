@@ -4,7 +4,7 @@
 // The words here are copies of docs/PRODUCT.md section 6; PRODUCT.md is the source of truth.
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { backBar, esc, fmt, icon, out, page, stacked, stats, topbar, wordmark } from './mockup-lib.mjs';
+import { backBar, copy, esc, fmt, icon, out, page, stacked, stats, topbar, wordmark } from './mockup-lib.mjs';
 
 // ---------------------------------------------------------------- words
 const T = {
@@ -15,8 +15,7 @@ const T = {
       headline: 'See what your chat actually says.',
       lead: 'RUMU reads a WhatsApp or LINE chat you export and gives you an honest read of it, numbers first. No account.',
       promise: 'What stays on this device',
-      items: ['Your chat is read here, on this device. It is not uploaded.', 'No account, no analytics, no ads.', 'The other person never agreed to this. So their messages stay here too.', 'You can delete everything at any time, in Settings.'],
-      check: 'I am 17 or older.', note: 'RUMU is for people aged 17 and over.', start: 'Start',
+            check: 'I am 17 or older.', note: 'RUMU is for people aged 17 and over.', start: 'Start',
     },
     imp: {
       title: 'Add a chat', lead: 'Export a chat from WhatsApp or LINE, then choose the file here.',
@@ -60,8 +59,8 @@ const T = {
     },
     set: {
       title: 'Settings', language: 'Language', data: 'Your data', stored: (n) => `${n} chats on this device`,
-      del: 'Delete everything', delMeta: 'Removes every chat and every number from this device.',
-      delTitle: 'Delete everything?', delBody: 'Every chat and every number RUMU worked out will be removed from this device. This cannot be undone.',
+      del: 'Delete everything',
+      delTitle: 'Delete everything?',
       delYes: 'Delete everything', delNo: 'Keep my chats', about: 'About', version: 'Version 0.1.0', age: 'For ages 17 and over',
     },
   },
@@ -72,8 +71,7 @@ const T = {
       headline: 'Mira lo que tu chat dice de verdad.',
       lead: 'RUMU lee un chat de WhatsApp o LINE que tú exportas y te lo cuenta con honestidad, con los números por delante. Sin cuenta.',
       promise: 'Lo que se queda en este dispositivo',
-      items: ['Tu chat se lee aquí, en este dispositivo. No se sube a ningún sitio.', 'Sin cuenta, sin analíticas, sin anuncios.', 'La otra persona no dio permiso para esto. Por eso sus mensajes también se quedan aquí.', 'Puedes borrarlo todo cuando quieras, en Ajustes.'],
-      check: 'Tengo 17 años o más.', note: 'RUMU es para personas de 17 años o más.', start: 'Empezar',
+            check: 'Tengo 17 años o más.', note: 'RUMU es para personas de 17 años o más.', start: 'Empezar',
     },
     imp: {
       title: 'Añade un chat', lead: 'Exporta un chat desde WhatsApp o LINE y elige aquí el archivo.',
@@ -117,8 +115,8 @@ const T = {
     },
     set: {
       title: 'Ajustes', language: 'Idioma', data: 'Tus datos', stored: (n) => `${n} chats en este dispositivo`,
-      del: 'Borrar todo', delMeta: 'Elimina todos los chats y todos los números de este dispositivo.',
-      delTitle: '¿Borrar todo?', delBody: 'Se eliminarán de este dispositivo todos los chats y todos los números que RUMU calculó. No se puede deshacer.',
+      del: 'Borrar todo',
+      delTitle: '¿Borrar todo?',
       delYes: 'Borrar todo', delNo: 'Conservar mis chats', about: 'Acerca de', version: 'Versión 0.1.0', age: 'Para mayores de 17 años',
     },
   },
@@ -129,8 +127,7 @@ const T = {
       headline: 'そのトーク、数字で見てみよう。',
       lead: 'WhatsAppやLINEのトーク履歴を読み込んで、やりとりを数字で正直に見せます。アカウント登録はいりません。',
       promise: 'この端末から出ないもの',
-      items: ['トークはこの端末の中で読み込みます。どこにもアップロードしません。', 'アカウントも、アクセス解析も、広告もありません。', '相手はこのことに同意していません。だから相手のメッセージも、ここから出しません。', '設定から、いつでもすべて削除できます。'],
-      check: '17歳以上です。', note: 'RUMUは17歳以上の方向けです。', start: 'はじめる',
+            check: '17歳以上です。', note: 'RUMUは17歳以上の方向けです。', start: 'はじめる',
     },
     imp: {
       title: 'トークを追加', lead: 'WhatsAppかLINEでトーク履歴を書き出して、そのファイルを選んでください。',
@@ -174,17 +171,17 @@ const T = {
     },
     set: {
       title: '設定', language: '言語', data: 'データ', stored: (n) => `この端末に${n}件のトーク`,
-      del: 'すべて削除', delMeta: 'すべてのトークと集計結果を、この端末から消します。',
-      delTitle: 'すべて削除しますか？', delBody: 'すべてのトークと集計結果がこの端末から消えます。元に戻せません。',
+      del: 'すべて削除',
+      delTitle: 'すべて削除しますか？',
       delYes: 'すべて削除', delNo: '残しておく', about: 'このアプリについて', version: 'バージョン 0.1.0', age: '17歳以上対象',
     },
   },
 };
 
-const promiseCard = (t) => `<section class="card card--sunk" aria-labelledby="promise">
+const promiseCard = (t, w) => `<section class="card card--sunk" aria-labelledby="promise">
         <h2 class="label" id="promise">${t.first.promise}</h2>
         <ul class="facts">
-          ${['device', 'no-eye', 'person', 'trash'].map((ic, i) => `<li>${icon(ic)}<span>${t.first.items[i]}</span></li>`).join('\n          ')}
+          ${['device', 'no-eye', 'person', 'trash'].map((ic, i) => `<li>${icon(ic)}<span>${w[`promise.${['read', 'none', 'other', 'delete'][i]}`]}</span></li>`).join('\n          ')}
         </ul>
       </section>`;
 
@@ -196,7 +193,7 @@ const screens = {
         <h1 class="display">${t.first.headline}</h1>
         <p class="lead muted">${t.first.lead}</p>
       </div>
-      ${promiseCard(t)}
+      ${promiseCard(t, copy[lang])}
     </div>
     <form class="page__footer">
       <label class="check"><input type="checkbox" name="age" aria-describedby="age-note"><span><strong>${t.first.check}</strong><br><span class="small muted" id="age-note">${t.first.note}</span></span></label>
@@ -404,10 +401,10 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
         <h2 class="label">${s.data}</h2>
         <ul class="list">
           <li><div class="row"><span class="row__lead" aria-hidden="true">${icon('device')}</span><span class="row__body"><span class="row__title">${s.stored(3)}</span><span class="row__meta">${t.chats.local}</span></span></div></li>
-          <li><button class="row row--danger" type="button" aria-haspopup="dialog"><span class="row__lead" aria-hidden="true">${icon('trash')}</span><span class="row__body"><span class="row__title">${s.del}</span><span class="row__meta">${s.delMeta}</span></span></button></li>
+          <li><button class="row row--danger" type="button" aria-haspopup="dialog"><span class="row__lead" aria-hidden="true">${icon('trash')}</span><span class="row__body"><span class="row__title">${s.del}</span><span class="row__meta">${copy[lang]['settings.delete.meta']}</span></span></button></li>
         </ul>
       </section>
-      ${promiseCard(t)}
+      ${promiseCard(t, copy[lang])}
       <section class="stack stack--tight">
         <h2 class="label">${s.about}</h2>
         <ul class="list">
@@ -419,7 +416,7 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
   </main>
 ${v === 'delete' ? `  <dialog class="dialog" aria-labelledby="del-title" aria-describedby="del-body">
     <h2 class="dialog__title" id="del-title">${s.delTitle}</h2>
-    <p class="dialog__body" id="del-body">${s.delBody}</p>
+    <p class="dialog__body" id="del-body">${copy[lang]['settings.delete.body']}</p>
     <div class="dialog__actions">
       <button class="btn btn--block" type="button" autofocus>${s.delNo}</button>
       <button class="btn btn--danger btn--block" type="button">${s.delYes}</button>
