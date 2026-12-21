@@ -38,6 +38,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
 /** The largest request the Worker takes. All of these are upper bounds against abuse; what the
  *  app really sends is decided (and shown to the user) by the core. */
 export const LIMITS = {
+  bodyBytes: 128 * 1024,
   nameChars: 100,
   excerpts: 200,
   excerptIdChars: 64,
