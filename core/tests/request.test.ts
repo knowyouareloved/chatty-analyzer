@@ -68,3 +68,35 @@ describe('buildNarrativeRequest: ids', () => {
   });
 });
 
+describe('buildNarrativeRequest: limits', () => {
+  const { messages, stats } = sample();
+  const size = (r: NarrativeRequest): number => r.excerpts.reduce((n, e) => n + [...e.text].length, 0);
+
+  it.each([[0, 6000], [1, 6000], [7, 6000], [60, 0], [60, 50], [200, 300], [500, 1e9]])('maxExcerpts %d, maxChars %d', (maxExcerpts, maxChars) => {
+    const r = buildNarrativeRequest(messages, stats, { ...opts, maxExcerpts, maxChars });
+    expect(r.excerpts.length).toBeLessThanOrEqual(Math.min(maxExcerpts, 200));
+    expect(size(r)).toBeLessThanOrEqual(Math.min(maxChars, 40_000));
+  });
+  it('keeps a safety moment even when only a few excerpts fit', () => {
+    const r = buildNarrativeRequest(messages, stats, { ...opts, maxExcerpts: 4 });
+    expect(r.excerpts.some((e) => e.why === 'safety')).toBe(true);
+    expect(r.excerpts.some((e) => e.why === 'recent')).toBe(true);
+  });
+  it('falls back to the defaults for limits that are not numbers', () => {
+    const r = buildNarrativeRequest(messages, stats, { ...opts, maxExcerpts: Number.NaN, maxChars: 'many' as unknown as number });
+    expect(r.excerpts.length).toBeLessThanOrEqual(60);
+    expect(r.excerpts.length).toBeGreaterThan(10);
+  });
+  it('cuts one very long message instead of sending it whole', () => {
+    const long = 'palabra '.repeat(400);
+    const messages = chat([['2025-01-01T10:00:00', 'Ana', long], ['2025-01-01T10:01:00', 'Ben', 'ok']]);
+    const r = buildNarrativeRequest(messages, computeStats(messages, { me: 'Ben' }), { me: 'Ben', lang: 'es', sendNames: false });
+    expect([...(r.excerpts[0]?.text ?? '')].length).toBe(400);
+  });
+  it('cuts a very long name', () => {
+    const messages = chat([['2025-01-01T10:00:00', 'A'.repeat(500), 'hi'], ['2025-01-01T10:01:00', 'Ben', 'ok']]);
+    const r = buildNarrativeRequest(messages, computeStats(messages, { me: 'Ben' }), { me: 'Ben', lang: 'en', sendNames: true });
+    expect(r.names.them).toHaveLength(60);
+  });
+});
+
