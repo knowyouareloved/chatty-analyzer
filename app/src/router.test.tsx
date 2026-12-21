@@ -15,6 +15,14 @@ describe('parseRoute', () => {
     ['#/settings', { name: 'settings' }],
     ['#/chat/abc-123', { name: 'overview', chatId: 'abc-123' }],
     ['#/chat/abc-123/you', { name: 'who', chatId: 'abc-123' }],
+    ['#/chat/abc-123/balance', { name: 'report', chatId: 'abc-123', part: 'balance' }],
+    ['#/chat/abc-123/rhythm', { name: 'report', chatId: 'abc-123', part: 'rhythm' }],
+    ['#/chat/abc-123/warmth', { name: 'report', chatId: 'abc-123', part: 'warmth' }],
+    ['#/chat/abc-123/words', { name: 'report', chatId: 'abc-123', part: 'words' }],
+    ['#/chat/abc-123/narrative', { name: 'narrative', chatId: 'abc-123' }],
+    ['#/chat/abc-123/narrative/send', { name: 'consent', chatId: 'abc-123' }],
+    ['#/chat/abc-123/narrative/else', { name: 'not-found' }],
+    ['#/chat/abc-123/balance/extra', { name: 'not-found' }],
     ['#/chat', { name: 'not-found' }],
     ['#/chat/abc/else', { name: 'not-found' }],
     ['#/nope', { name: 'not-found' }],
@@ -39,6 +47,10 @@ describe('routeHref', () => {
       { name: 'settings' },
       { name: 'overview', chatId: 'a b/c' },
       { name: 'who', chatId: 'id-1' },
+      { name: 'report', chatId: 'a b/c', part: 'balance' },
+      { name: 'report', chatId: 'id-1', part: 'words' },
+      { name: 'narrative', chatId: 'a b/c' },
+      { name: 'consent', chatId: 'a b/c' },
     ];
     for (const r of routes) expect(parseRoute(routeHref(r))).toEqual(r);
   });

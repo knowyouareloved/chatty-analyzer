@@ -53,6 +53,10 @@ function Screens() {
       if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
       return <Overview key={chat.id} chat={chat} />;
     }
+    case 'report':
+    case 'narrative':
+    case 'consent':
+      return <NotFound />;
     case 'chats':
       return <Chats />;
     case 'settings':
