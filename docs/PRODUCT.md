@@ -722,3 +722,30 @@ Plain names for a claim's `path`. `A` in a path is the other person and `B` is y
 | `src.calls` | Minutes of calls, {who} | Minutos de llamadas, {who} | 通話時間（{who}） |
 | `src.range` | First and last message | Primer y último mensaje | 最初と最後のメッセージ |
 | `src.other` | A number from this chat | Un número de este chat | このトークの数字 |
+
+### 8.15 Settings, and a screen that breaks
+
+One row per chat that has an agreement, titled with the other person's name. Taking it back and
+deleting the text are two different actions with two different dialogs; in both the safe button
+comes first and takes focus.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `settings.narr.title` | Written reports | Informes escritos | 文章で読むレポート |
+| `settings.consent.on` | You agreed to send part of this chat on {date}. | Aceptaste enviar una parte de este chat el {date}. | {date}に、一部を送ることに同意しました。 |
+| `settings.consent.none` | You have not agreed to send anything from any chat. | No has aceptado enviar nada de ningún chat. | どのトークも、送信に同意していません。 |
+| `settings.consent.revoke` | Take back | Retirar | 取り消す |
+| `settings.consent.revoke.title` | Take back your agreement for this chat? | ¿Retirar tu permiso para este chat? | このトークの同意を取り消しますか？ |
+| `settings.consent.revoke.body` | RUMU will ask again before sending anything from it. What was already sent cannot be called back. A report already written stays on this device until you delete it. | RUMU volverá a preguntarte antes de enviar nada. Lo que ya se envió no se puede recuperar. Si ya hay un informe escrito, se queda en este dispositivo hasta que lo borres. | 次に送る前に、もう一度確認します。すでに送った内容は取り消せません。作成済みのレポートは、削除するまでこの端末に残ります。 |
+| `settings.consent.revoke.yes` | Take it back | Retirar el permiso | 同意を取り消す |
+| `settings.consent.revoke.no` | Leave it | Dejarlo como está | このままにする |
+| `settings.consent.revoke.done` | Taken back. RUMU will ask before sending anything from this chat. | Permiso retirado. RUMU te preguntará antes de enviar nada de este chat. | 取り消しました。このトークの内容を送る前に、もう一度確認します。 |
+| `narr.delete` | Delete the written report | Borrar el informe escrito | 文章のレポートを削除 |
+| `narr.delete.title` | Delete the written report? | ¿Borrar el informe escrito? | 文章のレポートを削除しますか？ |
+| `narr.delete.body` | The text will be removed from this device. The chat and its numbers stay. | El texto se eliminará de este dispositivo. El chat y sus números se quedan. | 文章がこの端末から消えます。トークと集計結果は残ります。 |
+| `narr.delete.yes` | Delete report | Borrar informe | 削除する |
+| `narr.delete.no` | Keep it | Conservarlo | 残しておく |
+| `narr.delete.done` | The written report was deleted. | Se borró el informe escrito. | 文章のレポートを削除しました。 |
+| `crash.title` | Something broke on this screen. | Algo falló en esta pantalla. | この画面で問題が起きました。 |
+| `crash.body` | Your chats are still on this device. Reload to carry on. | Tus chats siguen en este dispositivo. Recarga para continuar. | トークはこの端末に残っています。再読み込みして続けてください。 |
+| `crash.reload` | Reload | Recargar | 再読み込み |
