@@ -1188,3 +1188,46 @@ textarea.field__input {
 .legend__key--b.legend__key--line {
   background: repeating-linear-gradient(90deg, var(--person-b) 0 5px, transparent 5px 8px);
 }
+
+/* The table under a chart: <details class="chart-table"><summary>…</summary>
+   <div class="chart-table__scroll"><table>…. First written in the app (app.css), same rules. */
+.chart-table > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-strong);
+  cursor: pointer;
+}
+.chart-table__scroll {
+  max-height: 20rem;
+  overflow: auto;
+  margin-top: var(--space-2);
+  border: var(--stroke) solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.chart-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-variant-numeric: tabular-nums;
+}
+.chart-table th, .chart-table td {
+  padding: var(--space-2);
+  text-align: end;
+  font-weight: var(--weight-regular);
+  white-space: nowrap;
+}
+.chart-table th:first-child { text-align: start; white-space: normal; }
+.chart-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-sunk);
+  font-weight: var(--weight-strong);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.chart-table tbody tr + tr > * { border-top: var(--stroke) solid var(--line); }
