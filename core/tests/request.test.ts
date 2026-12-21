@@ -49,3 +49,22 @@ describe('buildNarrativeRequest: the sample chat', () => {
   });
 });
 
+describe('buildNarrativeRequest: ids', () => {
+  const { messages, stats } = sample();
+  it('gives each excerpt the id of its message, unique', () => {
+    const request = buildNarrativeRequest(messages, stats, opts);
+    for (const e of request.excerpts) {
+      expect(e.id).toMatch(/^m\d+$/);
+      const m = messages[Number(e.id.slice(1))];
+      expect(m?.iso).toBe(e.iso);
+    }
+    expect(new Set(request.excerpts.map((e) => e.id)).size).toBe(request.excerpts.length);
+  });
+  it('keeps the ids when the limits change', () => {
+    const small = buildNarrativeRequest(messages, stats, { ...opts, maxExcerpts: 10 });
+    const large = buildNarrativeRequest(messages, stats, { ...opts, maxExcerpts: 120, maxChars: 20_000 });
+    const byId = new Map(large.excerpts.map((e) => [e.id, e]));
+    for (const e of small.excerpts) expect(byId.get(e.id)).toMatchObject({ iso: e.iso, text: e.text });
+  });
+});
+
