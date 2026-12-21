@@ -35,6 +35,36 @@ const COPY = {
     any: 'A number from this chat: {0}.',
     closing: 'Numbers are only part of a story. The rest is yours.',
   },
+  es: {
+    headline: 'Lo que dice este chat cuando lo cuentas',
+    messages: 'Este chat tiene {0} mensajes.',
+    days: 'Hubo mensajes en {0} días distintos.',
+    texts: 'Te escribió {0} textos y tú escribiste {1}.',
+    starts: 'Inició {0} conversaciones y tú iniciaste {1}.',
+    streak: 'La racha más larga sin faltar fue de {0} días.',
+    silence: 'El silencio más largo duró {0} días.',
+    phrase: '“{0}” apareció {1} veces de su parte.',
+    quoteThem: 'Te escribió “{0}”.',
+    quoteYou: 'Escribiste “{0}”.',
+    safety: 'Algunos mensajes tocan algo que merece cuidado. Vuelve a leerlos con alguien de confianza.',
+    any: 'Este número sale del chat: {0}.',
+    closing: 'Los números son solo parte de la historia. El resto es tuyo.',
+  },
+  ja: {
+    headline: '数えてみると見えてくること',
+    messages: 'このチャットには{0}件のメッセージがあります。',
+    days: 'メッセージがあった日は{0}日です。',
+    texts: '相手は{0}通、あなたは{1}通のテキストを送りました。',
+    starts: '会話を始めた回数は、相手が{0}回、あなたが{1}回です。',
+    streak: '途切れずに続いた最長の期間は{0}日です。',
+    silence: '最も長い沈黙は{0}日でした。',
+    phrase: '相手は「{0}」を{1}回使いました。',
+    quoteThem: '相手は「{0}」と書きました。',
+    quoteYou: 'あなたは「{0}」と書きました。',
+    safety: '慎重に読んでほしいメッセージがあります。信頼できる人とあらためて読み返してください。',
+    any: 'このチャットの数字：{0}。',
+    closing: '数字は物語のほんの断片です。続きはあなたのものです。',
+  },
 };
 
 /** @type {{ section: SectionId, copy: Exclude<keyof typeof COPY.en, 'headline' | 'closing' | 'any' | 'phrase' | 'quoteThem' | 'quoteYou' | 'safety'>, paths: string[] }[]} */
@@ -119,7 +149,7 @@ function anyCount(stats, prefix = '') {
 
 /** @param {NarrativeRequest} request @returns {Narrative} */
 export function narrate(request) {
-  const copy = COPY.en;
+  const copy = COPY[request.lang];
   /** @type {Section[]} */
   const sections = [];
   /** @param {SectionId} id @param {Paragraph | null} paragraph */

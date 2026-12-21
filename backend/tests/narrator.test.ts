@@ -69,3 +69,26 @@ describe('the fake narrator: quotes', () => {
     expect(problems(n, request)).toEqual([]);
   });
 });
+
+describe('the fake narrator: languages', () => {
+  it.each([
+    ['es', 'ya no quiero que me revisas el celular'],
+    ['ja', '昨日はありがとう、また会いたいな'],
+  ] as const)('writes in %s, with every claim still true', (lang, text) => {
+    const excerpts = [
+      { id: 'a', iso: '2025-03-01T10:00:00', sender: 'them' as const, text, why: 'safety' as const },
+      { id: 'b', iso: '2025-03-01T10:01:00', sender: 'you' as const, text, why: 'recent' as const },
+    ];
+    const request = sampleRequest({ lang, excerpts });
+    const n = narrate(request);
+    expect(n.lang).toBe(lang);
+    expect(problems(n, request)).toEqual([]);
+    expect(n.headline).not.toBe(narrate(sampleRequest()).headline);
+    expect(n.sections.find((s) => s.id === 'warmth')?.paragraphs[0]?.text).toContain(quotable(text));
+  });
+
+  it('spells no kanji numeral in its own Japanese words', () => {
+    const n = narrate(sampleRequest({ lang: 'ja', excerpts: [] }));
+    for (const s of n.sections) for (const p of s.paragraphs) expect(p.text).not.toMatch(/[〇一二三四五六七八九十百千万]/);
+  });
+});
