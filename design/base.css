@@ -1176,3 +1176,15 @@ textarea.field__input {
 .pager__prev svg { transform: scaleX(-1); }
 [dir="rtl"] .pager__prev svg { transform: none; }
 [dir="rtl"] .pager__next svg { transform: scaleX(-1); }
+
+/* More chart marks (see DESIGN-SYSTEM.md, "Report charts").
+   .line-b is dashed as well as persimmon, so two lines never rely on colour alone.
+   .dot-a is filled, .dot-b is a ring. .half is the 50% line, cut out of the bars. */
+.chart .line-b { stroke-dasharray: 5 5; }
+.chart .dot-a { fill: var(--person-a); }
+.chart .dot-b { fill: var(--surface); stroke: var(--person-b); stroke-width: var(--stroke-pen); }
+.chart .half { stroke: var(--surface); stroke-width: var(--stroke-pen); }
+.legend__key--line { height: var(--stroke-pen); }
+.legend__key--b.legend__key--line {
+  background: repeating-linear-gradient(90deg, var(--person-b) 0 5px, transparent 5px 8px);
+}
