@@ -669,3 +669,56 @@ footnote: how much was thrown away is part of how far to trust the rest. The rea
 | `narr.section.turning_points` | Where it changed | Los momentos de cambio | 変わり目 |
 | `narr.section.safety` | To take seriously | Para tomar en serio | 大切に考えたいこと |
 | `narr.section.closing` | To close | Para terminar | おわりに |
+
+### 8.14 What a paragraph rests on
+
+Under every paragraph, a small button (`rests.show`) opens its claims: each number with a plain
+name and its value, each quote with who wrote it and when. A closing paragraph with no claim says
+so instead of offering an empty list.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `rests.show` | What this rests on | En qué se basa | 何にもとづいているか |
+| `rests.hide` | Hide | Ocultar | 閉じる |
+| `rests.stat` | From your numbers | De tus números | 集計結果から |
+| `rests.quote` | From your chat | De tu chat | トークから |
+| `rests.quote.meta` | {who}, {date} | {who}, {date} | {who}・{date} |
+| `rests.closing` | A closing thought. It makes no claim about your chat. | Una reflexión final. No afirma nada sobre tu chat. | しめくくりの言葉です。トークについての事実は述べていません。 |
+
+Plain names for a claim's `path`. `A` in a path is the other person and `B` is you, as in
+`Stats`: turn it into `{who}`. A path that matches nothing below uses `src.other`.
+
+- `totals.`: `messages` → `src.messages`, `text.A` → `src.text`, `initiations.A` → `src.starts`,
+  `days_active` → `src.days`, `record_day.*` → `src.record`, `longest_silence_days` and
+  `longest_silence.*` → `src.silence`, `longest_streak_days` → `src.streak`,
+  `late_night_share` → `src.late`
+- `monthly.2025-05.`: `count.A` → `src.month.text`, `init.A` → `src.month.starts`, `avg_len.A` →
+  `src.month.length`, `affection.A` → `src.month.warmth`, `sorry.A` → `src.month.sorry` (the
+  last two also under `ja.monthly.`)
+- `hours.A.23` → `src.hour`, `reply_median_min.A` → `src.reply`, `range.*` → `src.range`
+- `lexicon.sorry.A` and `ja.lexicon.*.A` → `src.phrase`, `top_words.A.*` → `src.word`,
+  `top_emoji.A.*` → `src.emoji`, `call_minutes.A` and `line_call_minutes.A` → `src.calls`
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `src.messages` | Messages in total | Mensajes en total | メッセージの合計 |
+| `src.text` | Text messages, {who} | Mensajes de texto, {who} | テキストメッセージ（{who}） |
+| `src.starts` | Conversations started, {who} | Conversaciones iniciadas, {who} | 会話を始めた回数（{who}） |
+| `src.days` | Days with messages | Días con mensajes | やりとりした日数 |
+| `src.record` | Busiest day | Día con más mensajes | いちばん多かった日 |
+| `src.silence` | Longest silence | Silencio más largo | いちばん長い沈黙 |
+| `src.streak` | Longest streak | Racha más larga | 最長の連続日数 |
+| `src.late` | Sent between 10 pm and 2 am | Enviados entre las 22:00 y las 2:00 | 夜10時〜深夜2時の割合 |
+| `src.reply` | Typical reply time, {who} | Tiempo de respuesta habitual, {who} | ふだんの返信時間（{who}） |
+| `src.hour` | Messages around {hour}, {who} | Mensajes hacia las {hour}, {who} | {hour}ごろのメッセージ（{who}） |
+| `src.month.text` | Text messages in {month}, {who} | Mensajes de texto en {month}, {who} | {month}のテキストメッセージ（{who}） |
+| `src.month.starts` | Conversations started in {month}, {who} | Conversaciones iniciadas en {month}, {who} | {month}に会話を始めた回数（{who}） |
+| `src.month.length` | Average characters per message in {month}, {who} | Media de caracteres por mensaje en {month}, {who} | {month}の1件あたりの平均文字数（{who}） |
+| `src.month.warmth` | Affectionate messages in {month}, {who} | Mensajes de cariño en {month}, {who} | {month}の愛情表現のあるメッセージ（{who}） |
+| `src.month.sorry` | Apologies in {month}, {who} | Disculpas en {month}, {who} | {month}の謝るメッセージ（{who}） |
+| `src.phrase` | Messages with “{phrase}”, {who} | Mensajes con “{phrase}”, {who} | 「{phrase}」が入ったメッセージ（{who}） |
+| `src.word` | Most used words, {who} | Palabras más usadas, {who} | よく使う言葉（{who}） |
+| `src.emoji` | Most used emoji, {who} | Emojis más usados, {who} | よく使う絵文字（{who}） |
+| `src.calls` | Minutes of calls, {who} | Minutos de llamadas, {who} | 通話時間（{who}） |
+| `src.range` | First and last message | Primer y último mensaje | 最初と最後のメッセージ |
+| `src.other` | A number from this chat | Un número de este chat | このトークの数字 |
