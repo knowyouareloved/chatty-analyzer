@@ -6,6 +6,8 @@
 // Needs no install and no build: Node 22.18 or later reads the few TypeScript files it shares
 // with the Worker (request check, origins, error codes) as they are.
 import { createServer } from 'node:http';
+import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
 import { FAULTS, narrateWith } from './dev/faults.mjs';
 import { corsHeaders, preflightHeaders } from './src/cors.ts';
 import { ApiError, STATUS } from './src/errors.ts';
@@ -131,4 +133,31 @@ export async function startDevServer({ port = 0, mode = 'ok', allowOrigin, slowM
       server.closeAllConnections();
     }),
   };
+}
+
+/** Runs from the command line. @param {string[]} argv */
+async function main(argv) {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      port: { type: 'string', default: '8787' },
+      mode: { type: 'string', default: 'ok' },
+      'allow-origin': { type: 'string' },
+      'slow-ms': { type: 'string', default: '3000' },
+      help: { type: 'boolean', short: 'h', default: false },
+    },
+  });
+  if (values.help) {
+    console.log(`node backend/dev-server.mjs [--port 8787] [--mode ok] [--allow-origin URL] [--slow-ms 3000]\nModes: ${MODES.join(', ')}`);
+    return;
+  }
+  const dev = await startDevServer({ port: Number(values.port), mode: values.mode, allowOrigin: values['allow-origin'], slowMs: Number(values['slow-ms']) });
+  console.log(`RUMU dev backend at ${dev.origin} (mode: ${values.mode}, fake narrator)`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main(process.argv.slice(2)).catch((e) => {
+    console.error(e instanceof Error ? e.message : e);
+    process.exitCode = 1;
+  });
 }

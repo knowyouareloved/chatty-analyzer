@@ -1,3 +1,6 @@
+import { execFile, spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { MODES, startDevServer, type DevServer } from '../dev-server.mjs';
 import type { Narrative } from '../src/contract.ts';
@@ -106,4 +109,27 @@ describe('dev server: modes', () => {
     expect((await answer(post(sampleRequest(), '/v1/narrative?mode=nope'))).body.error.message).toContain('wrong-number');
     expect(new Set(MODES).size).toBe(MODES.length);
   });
+});
+
+describe('dev server: command line', () => {
+  const script = fileURLToPath(new URL('../dev-server.mjs', import.meta.url));
+
+  it('starts in plain Node, without a build, and says where it is', async () => {
+    const child = spawn(process.execPath, [script, '--port', '0', '--mode', 'refused']);
+    try {
+      const line = await new Promise<string>((resolve, reject) => {
+        child.stdout.once('data', (d) => resolve(String(d)));
+        child.once('exit', (code) => reject(new Error(`exited with ${code}`)));
+      });
+      const origin = /http:\/\/127\.0\.0\.1:\d+/.exec(line)?.[0];
+      const res = await fetch(`${origin}/v1/narrative`, { method: 'POST', body: JSON.stringify(sampleRequest()) });
+      expect(res.status).toBe(422);
+    } finally {
+      child.kill();
+    }
+  }, 20_000);
+
+  it('refuses a mode it does not know', async () => {
+    await expect(promisify(execFile)(process.execPath, [script, '--mode', 'nope'])).rejects.toMatchObject({ code: 1, stderr: expect.stringContaining('Modes:') });
+  }, 20_000);
 });
