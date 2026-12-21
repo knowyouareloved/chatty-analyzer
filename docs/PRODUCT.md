@@ -411,3 +411,20 @@ languages.
 | `rhythm.week.explain` | Every message in the chat, by the day it was sent. | Todos los mensajes del chat, según el día en que se enviaron. | すべてのメッセージを、送った曜日ごとに数えています。 |
 | `rhythm.week.caption` | Busiest day: {day}, {n} messages. | Día con más mensajes: {day}, {n}. | いちばん多い曜日：{day}（{n}件） |
 | `rhythm.week.alt` | Bar chart of messages by day of the week, you and {name}. The highest is {day} with {n}. | Gráfico de barras de mensajes por día de la semana, tú y {name}. El máximo es el {day}, con {n}. | 曜日ごとのメッセージ数の棒グラフ（あなたと{name}）。最多は{day}の{n}件。 |
+
+### 8.5 Streaks and silences
+
+The tiles reuse `stat.days`, `stat.streak`, `stat.silence` and `stat.record`; the lines below say
+what each one counts. A silence is described, never interpreted: no "they were ignoring you".
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `quiet.title` | Streaks and silences | Rachas y silencios | 連続日数と沈黙 |
+| `active.explain` | Days with at least one message from either of you, out of {n} days in all. | Días con al menos un mensaje de cualquiera de las dos personas, de {n} días en total. | 全{n}日のうち、どちらかが1件以上メッセージを送った日の数です。 |
+| `streak.explain` | The most days in a row with at least one message. | El mayor número de días seguidos con al menos un mensaje. | メッセージが1件以上ある日が、いちばん長く続いた日数です。 |
+| `silence.explain` | The most full days in a row without a message from either of you. | El mayor número de días completos seguidos sin ningún mensaje. | どちらからもメッセージがない日が、いちばん長く続いた日数です。 |
+| `silence.fact` | The last message before it was on {from}, the next one on {to}. | El último mensaje antes fue el {from} y el siguiente, el {to}. | 直前のメッセージは{from}、次のメッセージは{to}でした。 |
+| `silence.none` | There has not been a single full day without a message. | No ha habido ni un solo día completo sin mensajes. | メッセージのない日は、1日もありませんでした。 |
+| `silence.list.title` | The longest silences | Los silencios más largos | 長かった沈黙 |
+| `silence.you` | You wrote first afterwards | Después escribiste tú primero | そのあと先に送ったのはあなた |
+| `silence.them` | {name} wrote first afterwards | Después escribió primero {name} | そのあと先に送ったのは{name} |
