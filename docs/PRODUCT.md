@@ -360,3 +360,20 @@ in `report.thin.*`; it is never silently missing.
 | `chart.col.from` | Last message before | Último mensaje antes | 直前のメッセージ |
 | `chart.col.to` | Next message | Mensaje siguiente | 次のメッセージ |
 | `chart.col.days` | Quiet days | Días sin mensajes | 空いた日数 |
+
+### 8.2 Who writes more
+
+Text messages only (`totals.text`, `monthly[m].count`). Shares are whole numbers that add up to
+100: round yours, theirs is the rest.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `share.title` | Who writes more | Quién escribe más | よく書いているのはどちら？ |
+| `share.explain` | How the text messages split between the two of you. | Cómo se reparten los mensajes de texto entre las dos personas. | テキストメッセージの数を、2人で分けて見た割合です。 |
+| `share.fact` | You wrote {a}% of the messages and {name} wrote {b}%. | Tú escribiste el {a} % de los mensajes y {name}, el {b} %. | メッセージの{a}%があなた、{b}%が{name}です。 |
+| `share.month.title` | Your share, month by month | Tu porcentaje, mes a mes | 月ごとの割合 |
+| `share.month.explain` | Each bar is one month. The line marks half and half. | Cada barra es un mes. La línea marca la mitad. | 棒1本が1か月分です。線は半分ずつの位置を示します。 |
+| `share.month.caption` | Your share was highest in {high} ({top}%) and lowest in {low} ({bottom}%). | Tu porcentaje fue mayor en {high} ({top} %) y menor en {low} ({bottom} %). | あなたの割合がいちばん高かったのは{high}（{top}%）、低かったのは{low}（{bottom}%）です。 |
+| `share.month.alt` | Bar chart of how the text messages split between you and {name} each month, from {from} to {to}. Your share was highest in {high}, {top}%, and lowest in {low}, {bottom}%. | Gráfico de barras de cómo se reparten los mensajes de texto entre tú y {name} cada mes, de {from} a {to}. Tu porcentaje fue mayor en {high}, {top} %, y menor en {low}, {bottom} %. | {from}から{to}まで、あなたと{name}のテキストメッセージの割合を月ごとに示した棒グラフ。あなたの割合は{high}が最も高く{top}%、{low}が最も低く{bottom}%。 |
+
+In `share.month.*`, `{top}` and `{bottom}` are both your own share: in the month `{high}` and in the month `{low}`.
