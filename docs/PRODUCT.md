@@ -489,3 +489,34 @@ for each `lexicon` label: `baby / babe` → `phrase.baby`, `mi amor / amor` → 
 | `phrase.bruh` | bruh | bruh | bruh |
 | `phrase.haha` | haha, lol | haha, lol | haha, lol |
 | `phrase.jaja` | jaja | jaja | jaja |
+
+### 8.8 Words, emoji, longest messages, calls
+
+Words and emoji are ranked lists, not charts: a real `<ol>` with the count beside each entry, so
+they need no separate table. The top 10 words and 8 emoji per person. When the chat has Japanese,
+`ja.top_words` are listed too and `words.explain.ja` replaces `words.explain`.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `words.title` | Most used words | Las palabras que más se repiten | よく使う言葉 |
+| `words.explain` | The words each of you uses most. Everyday ones like “the” or “and” are left out. | Las palabras que más usa cada persona. No cuentan las comunes, como “que” o “de”. | それぞれがよく使う言葉です。「the」「and」のようなありふれた言葉は除いています。 |
+| `words.explain.ja` | The words each of you uses most. Everyday ones like “the” or “今日” are left out. | Las palabras que más usa cada persona. No cuentan las comunes, como “que” o “今日”. | それぞれがよく使う言葉です。「今日」「時間」のようなありふれた言葉は除いています。 |
+| `words.none` | Nothing stands out yet. | Todavía no destaca ninguna. | 目立って多い言葉は、まだありません。 |
+| `words.times` | {n} times | {n} veces | {n}回 |
+| `words.times.one` | once | 1 vez | 1回 |
+| `emoji.title` | Emoji | Emojis | 絵文字 |
+| `emoji.explain` | The emoji each of you sends most. | Los emojis que más envía cada persona. | それぞれがよく送る絵文字です。 |
+| `emoji.none` | No emoji. | Ningún emoji. | 絵文字はありません。 |
+| `longest.title` | The longest messages | Los mensajes más largos | いちばん長いメッセージ |
+| `longest.explain` | Up to five from each of you, exactly as written. | Hasta cinco de cada persona, tal como se escribieron. | それぞれ最大5件まで、書かれたまま表示しています。 |
+| `longest.meta` | {date} · {n} characters | {date} · {n} caracteres | {date}・{n}文字 |
+| `longest.cut` | Only the first 280 characters are shown. | Solo se muestran los primeros 280 caracteres. | 最初の280文字だけを表示しています。 |
+| `calls.title` | Calls | Llamadas | 通話 |
+| `calls.explain` | Calls that are written down in the exported file. | Llamadas que constan en el archivo exportado. | 書き出したファイルに記録されている通話です。 |
+| `calls.count` | calls | llamadas | 通話の回数 |
+| `calls.count.one` | call | llamada | 通話の回数 |
+| `calls.minutes` | minutes of calls | minutos de llamadas | 通話時間（分） |
+| `calls.minutes.one` | minute of calls | minuto de llamadas | 通話時間（分） |
+| `calls.nolength` | The file does not say how long they lasted. | El archivo no dice cuánto duraron. | 通話の長さは、ファイルに記録されていません。 |
+| `calls.none.title` | No calls in this file. | No hay llamadas en este archivo. | このファイルに通話の記録はありません。 |
+| `calls.none.body` | An export does not always include calls, so there may have been some. | La exportación no siempre incluye las llamadas, así que puede que hubiera alguna. | トーク履歴に通話が残らないこともあるため、実際にはあったかもしれません。 |
