@@ -520,3 +520,26 @@ they need no separate table. The top 10 words and 8 emoji per person. When the c
 | `calls.nolength` | The file does not say how long they lasted. | El archivo no dice cuánto duraron. | 通話の長さは、ファイルに記録されていません。 |
 | `calls.none.title` | No calls in this file. | No hay llamadas en este archivo. | このファイルに通話の記録はありません。 |
 | `calls.none.body` | An export does not always include calls, so there may have been some. | La exportación no siempre incluye las llamadas, así que puede que hubiera alguna. | トーク履歴に通話が残らないこともあるため、実際にはあったかもしれません。 |
+
+### 8.9 The written report: offering it
+
+Name it for what it is: text written by a machine from this chat's numbers and a few of its
+messages. The entry is a card after the headline tiles on the overview and again at the end of
+the full report. When the service cannot be used, the card stays, the button is replaced by the
+reason, and nothing looks pressable that is not.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `narr.title` | The written report | El informe escrito | 文章で読むレポート |
+| `narr.pitch` | An AI writes about this chat in plain words. RUMU checks its numbers and quotes against your chat before showing it. | Una IA escribe sobre este chat con palabras sencillas. RUMU comprueba los números y las citas con tu chat antes de mostrarlo. | AIがこのトークについて文章を書きます。数字と引用は、RUMUがトークと照らし合わせてから表示します。 |
+| `narr.pitch.first` | First you see exactly what would be sent. Nothing leaves before you agree. | Primero ves exactamente qué se enviaría. Nada sale de aquí antes de que aceptes. | 送る内容は、先にすべて確認できます。同意するまで、何も送りません。 |
+| `narr.go` | Write my report | Escribir mi informe | レポートを書いてもらう |
+| `narr.open` | Read the written report | Leer el informe escrito | 文章で読む |
+| `narr.again` | Write it again | Escribirlo otra vez | もう一度書いてもらう |
+| `narr.made` | Written on {date} | Escrito el {date} | {date}に作成 |
+| `narr.checking` | Checking whether it is available | Comprobando si está disponible | 利用できるか確認しています |
+| `narr.off.title` | The written report is not available right now. | El informe escrito no está disponible ahora mismo. | 文章で読むレポートは、いま利用できません。 |
+| `narr.off.unset` | This copy of RUMU has no writing service connected. Everything else works without it. | Esta versión de RUMU no tiene conectado el servicio que lo escribe. Todo lo demás funciona sin él. | このRUMUには、文章を書くサービスがつながっていません。ほかの機能はすべて使えます。 |
+| `narr.off.offline` | You are offline, and this is the one part that needs a connection. | No tienes conexión, y esta es la única parte que la necesita. | オフラインです。接続が必要なのは、この機能だけです。 |
+| `narr.off.down` | The writing service is not answering. Nothing from your chat was sent. | El servicio que lo escribe no responde. No se envió nada de tu chat. | 文章を書くサービスから応答がありません。トークの内容は送っていません。 |
+| `narr.off.check` | Check again | Comprobar de nuevo | もう一度確認する |
