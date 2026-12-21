@@ -40,3 +40,25 @@ describe('dev server: routes', () => {
     expect(problems(body.narrative as Narrative, sampleRequest())).toEqual(['summary[0] stat-wrong']);
   });
 });
+
+describe('dev server: origins', () => {
+  it('answers the preflight and lets a local page read the answer', async () => {
+    const origin = 'http://localhost:5173';
+    const preflight = await fetch(`${dev.origin}/v1/narrative`, { method: 'OPTIONS', headers: { origin } });
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get('access-control-allow-origin')).toBe(origin);
+    expect(preflight.headers.get('access-control-allow-headers')).toBe('content-type');
+    expect((await post(sampleRequest(), undefined, { origin })).headers.get('access-control-allow-origin')).toBe(origin);
+  });
+
+  it('refuses a page elsewhere, or any but the one it was started for', async () => {
+    const res = await post(sampleRequest(), undefined, { origin: 'https://elsewhere.example' });
+    expect(res.headers.get('access-control-allow-origin')).toBeNull();
+    expect((await answer(res)).body.error.code).toBe('origin_not_allowed');
+
+    const strict = await startDevServer({ allowOrigin: 'https://app.example' });
+    const status = async (origin: string) => (await fetch(`${strict.origin}/v1/health`, { headers: { origin } })).status;
+    expect([await status('https://app.example'), await status('http://localhost:5173')]).toEqual([200, 403]);
+    await strict.close();
+  });
+});
