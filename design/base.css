@@ -1353,3 +1353,21 @@ textarea.field__input {
   white-space: pre;
   tab-size: 2;
 }
+
+/* ================================================================ 20. Consent and the written report
+   .choice--wrap     a radio row whose title is a sentence, so it wraps instead of truncating
+   .answer           agree / not now: two buttons of the same size, side by side when they fit
+   .prose            the written report: a measure for reading, more air between paragraphs
+   .rests            <details> under a paragraph: the numbers and quotes it rests on
+   .claim            one number: its plain name and its value */
+.choice--wrap .choice__title {
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  white-space: normal;
+}
+:lang(ja) .choice--wrap .choice__title { line-height: 1.6; }
+.answer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--space-3);
+}
