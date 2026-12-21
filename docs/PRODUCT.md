@@ -60,7 +60,8 @@ exactly as exported and never translated.
   and uses the plainest words we have.
 - **The other person never consented.** So the minimum leaves the device. In section 1 that
   minimum is nothing: no upload, no analytics, no account, no fonts or scripts from other
-  hosts. Later sections must say exactly what is sent, before it is sent.
+  hosts. Since section 2, one thing can leave: what the consent screen shows, word for word, once
+  the person has agreed to it for that chat (8.10). Everything else still works without it.
 - **No scores for people.** No "rizz score", no compatibility percentage, no ranking of the
   other person. Counts describe a conversation, not someone's worth.
 - **No dark patterns.** No streak guilt, no countdown offers, no weekly subscription traps.
@@ -98,9 +99,9 @@ pressing it with the box empty shows the error under the box and moves focus to 
 | `first.headline` | See what your chat actually says. | Mira lo que tu chat dice de verdad. | そのトーク、数字で見てみよう。 |
 | `first.lead` | RUMU reads a WhatsApp or LINE chat you export and gives you an honest read of it, numbers first. No account. | RUMU lee un chat de WhatsApp o LINE que tú exportas y te lo cuenta con honestidad, con los números por delante. Sin cuenta. | WhatsAppやLINEのトーク履歴を読み込んで、やりとりを数字で正直に見せます。アカウント登録はいりません。 |
 | `promise.title` | What stays on this device | Lo que se queda en este dispositivo | この端末から出ないもの |
-| `promise.read` | Your chat is read here, on this device. It is not uploaded. | Tu chat se lee aquí, en este dispositivo. No se sube a ningún sitio. | トークはこの端末の中で読み込みます。どこにもアップロードしません。 |
+| `promise.read` | Your chat is read and counted here, on this device. RUMU sends nothing on its own. | Tu chat se lee y se cuenta aquí, en este dispositivo. RUMU no envía nada por su cuenta. | トークの読み込みも集計も、この端末の中で行います。RUMUが勝手に何かを送ることはありません。 |
 | `promise.none` | No account, no analytics, no ads. | Sin cuenta, sin analíticas, sin anuncios. | アカウントも、アクセス解析も、広告もありません。 |
-| `promise.other` | The other person never agreed to this. So their messages stay here too. | La otra persona no dio permiso para esto. Por eso sus mensajes también se quedan aquí. | 相手はこのことに同意していません。だから相手のメッセージも、ここから出しません。 |
+| `promise.other` | The other person never agreed to this. So their messages stay here too, unless you see the exact text and agree to send it for a written report. | La otra persona no dio permiso para esto. Por eso sus mensajes también se quedan aquí, salvo que veas el texto exacto y aceptes enviarlo para un informe escrito. | 相手はこのことに同意していません。だから相手のメッセージも、ここから出しません。例外は、文章のレポートのために、あなたが内容をすべて確認して送信に同意したときだけです。 |
 | `promise.delete` | You can delete everything at any time, in Settings. | Puedes borrarlo todo cuando quieras, en Ajustes. | 設定から、いつでもすべて削除できます。 |
 | `age.check` | I am 17 or older. | Tengo 17 años o más. | 17歳以上です。 |
 | `age.note` | RUMU is for people aged 17 and over. | RUMU es para personas de 17 años o más. | RUMUは17歳以上の方向けです。 |
@@ -247,7 +248,7 @@ Purpose: every chat stored on this device, newest import first; tap one to open 
 | `chats.empty.body` | Add one. It stays on this device. | Añade uno. Se queda en este dispositivo. | 追加したトークは、この端末にだけ保存されます。 |
 | `chats.delete` | Delete this chat | Borrar este chat | このトークを削除 |
 | `chats.delete.title` | Delete this chat? | ¿Borrar este chat? | このトークを削除しますか？ |
-| `chats.delete.body` | The chat and its numbers will be removed from this device. This cannot be undone. | El chat y sus números se eliminarán de este dispositivo. No se puede deshacer. | トークと集計結果がこの端末から消えます。元に戻せません。 |
+| `chats.delete.body` | The chat, its numbers and any written report will be removed from this device. This cannot be undone. | El chat, sus números y el informe escrito, si lo hay, se eliminarán de este dispositivo. No se puede deshacer. | トークと集計結果、文章のレポートがこの端末から消えます。元に戻せません。 |
 | `chats.delete.yes` | Delete chat | Borrar chat | 削除する |
 | `chats.delete.no` | Keep it | Conservarlo | 残しておく |
 
@@ -268,9 +269,9 @@ a `.dialog`; focus starts on the keep button; the destructive button is `.btn--d
 | `settings.stored.one` | 1 chat on this device | 1 chat en este dispositivo | この端末に1件のトーク |
 | `settings.stored.none` | No chats on this device | Ningún chat en este dispositivo | この端末にトークはありません |
 | `settings.delete` | Delete everything | Borrar todo | すべて削除 |
-| `settings.delete.meta` | Removes every chat and every number from this device. | Elimina todos los chats y todos los números de este dispositivo. | すべてのトークと集計結果を、この端末から消します。 |
+| `settings.delete.meta` | Removes every chat, number and written report from this device. | Elimina todos los chats, números e informes escritos de este dispositivo. | すべてのトーク、集計結果、文章のレポートを、この端末から消します。 |
 | `settings.delete.title` | Delete everything? | ¿Borrar todo? | すべて削除しますか？ |
-| `settings.delete.body` | Every chat and every number RUMU worked out will be removed from this device. This cannot be undone. | Se eliminarán de este dispositivo todos los chats y todos los números que RUMU calculó. No se puede deshacer. | すべてのトークと集計結果がこの端末から消えます。元に戻せません。 |
+| `settings.delete.body` | Every chat, every number and every written report will be removed from this device. This cannot be undone. | Se eliminarán de este dispositivo todos los chats, todos los números y todos los informes escritos. No se puede deshacer. | すべてのトーク、集計結果、文章のレポートがこの端末から消えます。元に戻せません。 |
 | `settings.delete.yes` | Delete everything | Borrar todo | すべて削除 |
 | `settings.delete.no` | Keep my chats | Conservar mis chats | 残しておく |
 | `settings.delete.done` | Everything was deleted. | Se borró todo. | すべて削除しました。 |
