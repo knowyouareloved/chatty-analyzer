@@ -332,20 +332,37 @@ before it. A key ending in `.one` replaces its plural when the count is exactly 
 
 ### 8.1 The full report
 
-Purpose: the whole read on one scrolling screen per chat. The safety card comes first, exactly
-as on the overview; then a short list of contents; then the sections in this order: who writes
-more, who starts, when you talk, streaks and silences, warmth, who says what, words and emoji,
-longest messages, calls. Each section is: title, one line saying what is counted, the main fact
-as a sentence, the chart, the table. A section with too little data keeps its title and says so
-in `report.thin.*`; it is never silently missing.
+Purpose: every number in the chat, in four short screens instead of one long one. The overview
+ends with a list, `report.title`, of five rows: the four screens and the written report. On every
+report screen: the back arrow goes to the overview; if the chat has safety flags, one line
+(`report.safety`) links back to the card, above the first chart; the foot links to the previous
+and next screen by name.
+
+| Screen | Title | Sections, in order |
+| --- | --- | --- |
+| balance | `report.balance` | who writes more (8.2), who starts (8.3) |
+| rhythm | `report.rhythm` | when you talk (8.4), streaks and silences (8.5) |
+| warmth | `report.warmth` | warmth over time (8.6), who says what (8.7) |
+| words | `report.words` | words, emoji, longest messages, calls (8.8) |
+
+A section is: title, one line saying what is counted, the main fact as a sentence, the chart, the
+table. One with too little data keeps its title and says so in `report.thin.*`; it is never
+silently missing.
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
 | `report.title` | The full report | El informe completo | くわしいレポート |
-| `report.open` | Open the full report | Ver el informe completo | くわしいレポートを見る |
-| `report.open.meta` | Who starts, warmth, phrases, silences and more. | Quién empieza, el cariño, las frases, los silencios y más. | 話しかけるのはどちらか、愛情表現、口ぐせ、沈黙など。 |
+| `report.balance` | Balance | Equilibrio | バランス |
+| `report.balance.meta` | Who writes more, who starts | Quién escribe más, quién empieza | どちらがよく書くか、話しかけるか |
+| `report.rhythm` | Rhythm | Ritmo | リズム |
+| `report.rhythm.meta` | Hours, days, streaks and silences | Horas, días, rachas y silencios | 時間帯、曜日、連続日数、沈黙 |
+| `report.warmth` | Warmth | Cariño | 愛情表現 |
+| `report.warmth.meta` | Affection by month, who says what | El cariño mes a mes, quién dice qué | 月ごとの変化、よく言うフレーズ |
+| `report.words` | Words | Palabras | 言葉 |
+| `report.words.meta` | Top words, emoji, longest messages, calls | Palabras, emojis, mensajes más largos, llamadas | よく使う言葉、絵文字、長いメッセージ、通話 |
+| `report.pager` | More of the report | Más del informe | レポートの続き |
+| `report.safety` | This chat touches serious topics. Read that first. | Este chat toca temas serios. Lee eso primero. | このトークには、大切に扱いたい内容があります。先にお読みください。 |
 | `report.lead` | Everything here was counted on this device. | Todo esto se contó en este dispositivo. | ここにある数字は、すべてこの端末の中で数えたものです。 |
-| `report.contents` | In this report | En este informe | もくじ |
 | `report.textonly` | Text messages only. Photos, voice notes and calls are not counted here. | Solo mensajes de texto. Aquí no cuentan fotos, notas de voz ni llamadas. | テキストメッセージだけを数えています。写真、ボイスメッセージ、通話は含みません。 |
 | `report.thin.title` | Not enough messages for this chart. | No hay mensajes suficientes para este gráfico. | メッセージが少ないため、グラフを表示できません。 |
 | `report.thin.body` | With so few, the picture would say more than the chat does. | Con tan pocos, el gráfico diría más de lo que dice el chat. | この件数でグラフにすると、実際以上の意味があるように見えてしまいます。 |
@@ -524,9 +541,10 @@ they need no separate table. The top 10 words and 8 emoji per person. When the c
 ### 8.9 The written report: offering it
 
 Name it for what it is: text written by a machine from this chat's numbers and a few of its
-messages. The entry is a card after the headline tiles on the overview and again at the end of
-the full report. When the service cannot be used, the card stays, the button is replaced by the
-reason, and nothing looks pressable that is not.
+messages. The entry is the last row of the report list on the overview and opens the
+written report's own screen. When the service cannot be used, that screen stays: the button is
+replaced by the reason, and nothing looks pressable that is not. The service is only asked whether
+it is available when this screen opens, with a request that carries nothing about the chat.
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
