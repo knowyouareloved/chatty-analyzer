@@ -132,3 +132,10 @@ h1[tabindex="-1"]:focus { outline: none; }
 
 /* Charts are drawn at their measured width, so the SVG keeps a fixed height. */
 .chart { height: 172px; }
+
+/* Line charts: a dot per point in the person's colour, ringed in the card's surface so two
+   lines that cross stay readable. */
+.chart .dot-a { fill: var(--person-a); stroke: var(--surface); stroke-width: 1.5; }
+.chart .dot-b { fill: var(--person-b); stroke: var(--surface); stroke-width: 1.5; }
+/* The split bar is one stroke high, not a full chart frame. */
+.chart.chart--split { height: 14px; display: block; }
