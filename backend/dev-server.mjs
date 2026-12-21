@@ -6,10 +6,38 @@
 // Needs no install and no build: Node 22.18 or later reads the few TypeScript files it shares
 // with the Worker (request check, origins, error codes) as they are.
 import { createServer } from 'node:http';
-import { narrateWith } from './dev/faults.mjs';
+import { FAULTS, narrateWith } from './dev/faults.mjs';
 import { corsHeaders, preflightHeaders } from './src/cors.ts';
-import { ApiError } from './src/errors.ts';
+import { ApiError, STATUS } from './src/errors.ts';
 import { LIMITS, validateRequest } from './src/validate.ts';
+
+const ERROR_MODES = /** @type {import('./src/errors.ts').ErrorCode[]} */ (Object.keys(STATUS));
+
+/** Every mode, in the order the help prints them. Choose one with setMode, with --mode, or for
+ *  one request with ?mode=... or the header x-rumu-mode (the last two win). */
+export const MODES = /** @type {readonly string[]} */ ([
+  'ok',
+  ...Object.keys(FAULTS),
+  'malformed', // 200 whose body stops in the middle of the JSON
+  'slow', // a true narrative after slowMs
+  'drop', // the connection closes without an answer
+  'down', // the health check fails too
+  ...ERROR_MODES, // the error answer with that code
+]);
+
+/** @param {string} mode */
+function knownMode(mode) {
+  if (!MODES.includes(mode)) throw new ApiError('bad_request', `There is no mode "${mode}". Modes: ${MODES.join(', ')}.`);
+  return mode;
+}
+
+/** @param {string} mode @returns {ApiError | null} */
+function errorFor(mode) {
+  const code = ERROR_MODES.find((c) => c === mode);
+  if (!code) return null;
+  const retry = { rate_limited: 60, budget_exhausted: 3600 };
+  return new ApiError(code, `The dev server was asked to answer ${code}.`, { retryAfterS: /** @type {Record<string, number>} */ (retry)[code] });
+}
 
 /** @param {import('node:http').IncomingMessage} req @returns {Promise<unknown>} */
 async function readJson(req) {
@@ -35,6 +63,7 @@ async function readJson(req) {
  * @property {string} [allowOrigin] the one web origin that may call it; by default any page on
  *   this machine (localhost or 127.0.0.1, any port)
  * @property {string} [mode] what the narrator does until setMode is called
+ * @property {number} [slowMs] how long the slow mode waits
  * @typedef {object} DevServer
  * @property {string} origin for example http://127.0.0.1:8787
  * @property {(mode: string) => void} setMode
@@ -44,8 +73,8 @@ async function readJson(req) {
 const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 /** @param {DevServerOptions} [options] @returns {Promise<DevServer>} */
-export async function startDevServer({ port = 0, mode = 'ok', allowOrigin } = {}) {
-  let current = mode;
+export async function startDevServer({ port = 0, mode = 'ok', allowOrigin, slowMs = 3000 } = {}) {
+  let current = knownMode(mode);
   /** @param {string} origin */
   const allowed = (origin) => (allowOrigin ? origin === allowOrigin : LOCAL.test(origin));
   const server = createServer(async (req, res) => {
@@ -61,18 +90,28 @@ export async function startDevServer({ port = 0, mode = 'ok', allowOrigin } = {}
       // the Worker does for the health check only.
       if (origin && !allowed(origin)) throw new ApiError('origin_not_allowed', 'This site may not use this backend.');
       if (req.method === 'OPTIONS') {
-        res.writeHead(204, preflightHeaders(origin));
+        res.writeHead(204, preflightHeaders(origin, 'content-type, x-rumu-mode'));
         return res.end();
       }
       const url = new URL(req.url ?? '/', 'http://dev');
+      const now = knownMode(String(url.searchParams.get('mode') ?? req.headers['x-rumu-mode'] ?? current));
+      if (now === 'down') throw new ApiError('upstream_failed', 'The dev server is playing dead.', { status: 503 });
       if (url.pathname === '/v1/health') return json(200, { ok: true, v: 1 });
       if (url.pathname !== '/v1/narrative') throw new ApiError('bad_request', 'There is nothing at this address.', { status: 404 });
       if (req.method !== 'POST') throw new ApiError('bad_request', 'Use POST here.', { status: 405 });
       const raw = await readJson(req);
       const request = validateRequest(raw);
-      const narrative = narrateWith(request, current);
+      const failure = errorFor(now);
+      if (failure) throw failure;
+      if (now === 'drop') return res.destroy();
+      if (now === 'slow') await new Promise((resolve) => setTimeout(resolve, slowMs));
+      const narrative = narrateWith(request, now);
       const usage = { input_tokens: Math.ceil(JSON.stringify(request).length / 4), output_tokens: Math.ceil(JSON.stringify(narrative).length / 4) };
-      return json(200, { v: 1, narrative, model: 'fake-narrator', usage });
+      const body = { v: 1, narrative, model: 'fake-narrator', usage };
+      if (now !== 'malformed') return json(200, body);
+      const text = JSON.stringify(body);
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', ...cors });
+      return res.end(text.slice(0, text.length / 2));
     } catch (e) {
       const error = e instanceof ApiError ? e : new ApiError('upstream_failed', 'The dev server failed.', { status: 500 });
       if (error !== e) console.error(e);
@@ -86,7 +125,7 @@ export async function startDevServer({ port = 0, mode = 'ok', allowOrigin } = {}
   const address = /** @type {import('node:net').AddressInfo} */ (server.address());
   return {
     origin: `http://127.0.0.1:${address.port}`,
-    setMode: (next) => { current = next; },
+    setMode: (next) => { current = knownMode(next); },
     close: () => new Promise((resolve) => {
       server.close(() => resolve());
       server.closeAllConnections();

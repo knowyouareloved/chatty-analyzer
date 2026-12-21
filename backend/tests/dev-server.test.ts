@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { startDevServer, type DevServer } from '../dev-server.mjs';
+import { MODES, startDevServer, type DevServer } from '../dev-server.mjs';
 import type { Narrative } from '../src/contract.ts';
 import { problems } from './helpers/claims.ts';
 import { sampleRequest } from './helpers/request.ts';
@@ -47,7 +47,7 @@ describe('dev server: origins', () => {
     const preflight = await fetch(`${dev.origin}/v1/narrative`, { method: 'OPTIONS', headers: { origin } });
     expect(preflight.status).toBe(204);
     expect(preflight.headers.get('access-control-allow-origin')).toBe(origin);
-    expect(preflight.headers.get('access-control-allow-headers')).toBe('content-type');
+    expect(preflight.headers.get('access-control-allow-headers')).toContain('content-type');
     expect((await post(sampleRequest(), undefined, { origin })).headers.get('access-control-allow-origin')).toBe(origin);
   });
 
@@ -60,5 +60,50 @@ describe('dev server: origins', () => {
     const status = async (origin: string) => (await fetch(`${strict.origin}/v1/health`, { headers: { origin } })).status;
     expect([await status('https://app.example'), await status('http://localhost:5173')]).toEqual([200, 403]);
     await strict.close();
+  });
+});
+
+describe('dev server: modes', () => {
+  it.each([
+    ['bad_request', 400], ['too_large', 413], ['rate_limited', 429], ['budget_exhausted', 503],
+    ['upstream_failed', 502], ['refused', 422], ['origin_not_allowed', 403],
+  ])('answers %s', async (code, status) => {
+    const got = await answer(post(sampleRequest(), `/v1/narrative?mode=${code}`));
+    expect([got.status, got.body.error.code]).toEqual([status, code]);
+    expect(typeof got.body.error.retry_after_s).toBe(code === 'rate_limited' || code === 'budget_exhausted' ? 'number' : 'undefined');
+  });
+
+  it('takes the mode of one request from a header or the address, before setMode', async () => {
+    dev.setMode('refused');
+    expect((await post(sampleRequest(), '/v1/narrative?mode=ok')).status).toBe(200);
+    expect((await post(sampleRequest(), undefined, { 'x-rumu-mode': 'ok' })).status).toBe(200);
+    expect((await post(sampleRequest())).status).toBe(422);
+  });
+
+  it('malformed: a good status with half an answer', async () => {
+    const res = await post(sampleRequest(), '/v1/narrative?mode=malformed');
+    expect(res.status).toBe(200);
+    await expect(res.json()).rejects.toThrow(SyntaxError);
+  });
+
+  it('slow: waits, then tells the truth; drop: never answers', async () => {
+    const slow = await startDevServer({ mode: 'slow', slowMs: 60 });
+    const t = performance.now();
+    const res = await fetch(`${slow.origin}/v1/narrative`, { method: 'POST', body: JSON.stringify(sampleRequest()) });
+    expect(performance.now() - t).toBeGreaterThan(50);
+    expect(res.status).toBe(200);
+    await slow.close();
+    await expect(post(sampleRequest(), '/v1/narrative?mode=drop')).rejects.toThrow();
+  });
+
+  it('down: the health check fails as well', async () => {
+    dev.setMode('down');
+    expect((await fetch(`${dev.origin}/v1/health`)).status).toBe(503);
+  });
+
+  it('names the modes when it is asked for one it does not have', async () => {
+    expect(() => dev.setMode('sarcastic')).toThrow(/no mode "sarcastic"/);
+    expect((await answer(post(sampleRequest(), '/v1/narrative?mode=nope'))).body.error.message).toContain('wrong-number');
+    expect(new Set(MODES).size).toBe(MODES.length);
   });
 });
