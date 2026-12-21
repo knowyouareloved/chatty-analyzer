@@ -1231,3 +1231,61 @@ textarea.field__input {
   overflow-wrap: anywhere;
 }
 .chart-table tbody tr + tr > * { border-top: var(--stroke) solid var(--line); }
+
+/* ================================================================ 18. Ledger and ranked lists
+   .ledger         one row per phrase: the phrase, both counts, and two pen strokes under them.
+                   Set --v (0..100, share of the largest count in the whole ledger) on each bar.
+                   The bars are decoration (aria-hidden): the counts are printed.
+   .ranks / .rank  what one person uses most: an <ol>, entry left, count right */
+.ledger { display: flex; flex-direction: column; }
+.ledger__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-3);
+}
+.ledger__row + .ledger__row { border-top: var(--stroke) solid var(--line); }
+.ledger__phrase { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
+.ledger__counts {
+  display: flex;
+  gap: var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+.ledger__counts > * { min-width: 2.5rem; text-align: end; }
+.ledger__bars {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ledger__bar {
+  width: calc(var(--v, 0) * 1%);
+  min-width: 0.375rem;
+  height: 0.375rem;
+  border-radius: var(--radius-full);
+  background: var(--person-a);
+}
+.ledger__bar--b { background: var(--person-b); }
+.ledger__bar[data-zero] { visibility: hidden; }
+.ledger__only {
+  grid-column: 1 / -1;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--text-muted);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+.ranks { display: flex; flex-direction: column; }
+.rank {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+}
+.rank > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.rank > :last-child { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ranks--emoji .rank { font-size: var(--text-lg); line-height: var(--leading-lg); }
+.ranks--emoji .rank > :last-child { font-size: var(--text-md); }
