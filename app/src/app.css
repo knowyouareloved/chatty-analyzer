@@ -139,3 +139,11 @@ h1[tabindex="-1"]:focus { outline: none; }
 .chart .dot-b { fill: var(--person-b); stroke: var(--surface); stroke-width: 1.5; }
 /* The split bar is one stroke high, not a full chart frame. */
 .chart.chart--split { height: 14px; display: block; }
+/* The phrase ledger: phrases are read, not glanced at, so they get body-sized text. */
+.chart.chart--ledger { height: auto; display: block; }
+.chart .phrase {
+  fill: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: var(--weight-strong);
+}
