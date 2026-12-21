@@ -317,3 +317,46 @@ mistaken for a real one. The update and offline messages are neutral `.banner`s
 
 No AI narrator, no reply helper, no account, no sync, no sharing, no notifications, no
 excerpts of flagged messages. None of these is hinted at in the interface: no "coming soon".
+
+## 8. Section 2: the full report and the written report
+
+Same table format, same rules. Two things a person can now open from the overview: the **full
+report** (every number and chart, worked out on the device, always available) and the **written
+report** (text by a language model, only after the person has seen and agreed to exactly what is
+sent). Neither is a tab: the bottom navigation stays Overview · Chats · Settings.
+
+Holes: `{a}` is always yours and `{b}` always theirs; `{name}` is the other person's name as
+shown; `{who}` is `common.you` or their name; `{n}` is a count already formatted by `Intl`.
+A percentage hole takes the bare number: the sign is in the text, because Spanish puts a space
+before it. A key ending in `.one` replaces its plural when the count is exactly 1.
+
+### 8.1 The full report
+
+Purpose: the whole read on one scrolling screen per chat. The safety card comes first, exactly
+as on the overview; then a short list of contents; then the sections in this order: who writes
+more, who starts, when you talk, streaks and silences, warmth, who says what, words and emoji,
+longest messages, calls. Each section is: title, one line saying what is counted, the main fact
+as a sentence, the chart, the table. A section with too little data keeps its title and says so
+in `report.thin.*`; it is never silently missing.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `report.title` | The full report | El informe completo | くわしいレポート |
+| `report.open` | Open the full report | Ver el informe completo | くわしいレポートを見る |
+| `report.open.meta` | Who starts, warmth, phrases, silences and more. | Quién empieza, el cariño, las frases, los silencios y más. | 話しかけるのはどちらか、愛情表現、口ぐせ、沈黙など。 |
+| `report.lead` | Everything here was counted on this device. | Todo esto se contó en este dispositivo. | ここにある数字は、すべてこの端末の中で数えたものです。 |
+| `report.contents` | In this report | En este informe | もくじ |
+| `report.textonly` | Text messages only. Photos, voice notes and calls are not counted here. | Solo mensajes de texto. Aquí no cuentan fotos, notas de voz ni llamadas. | テキストメッセージだけを数えています。写真、ボイスメッセージ、通話は含みません。 |
+| `report.thin.title` | Not enough messages for this chart. | No hay mensajes suficientes para este gráfico. | メッセージが少ないため、グラフを表示できません。 |
+| `report.thin.body` | With so few, the picture would say more than the chat does. | Con tan pocos, el gráfico diría más de lo que dice el chat. | この件数でグラフにすると、実際以上の意味があるように見えてしまいます。 |
+| `chart.col.day` | Day | Día | 曜日 |
+| `chart.col.phrase` | Phrase | Frase | フレーズ |
+| `chart.col.word` | Word | Palabra | 言葉 |
+| `chart.col.emoji` | Emoji | Emoji | 絵文字 |
+| `chart.col.times` | Times | Veces | 回数 |
+| `chart.col.share` | Share | Porcentaje | 割合 |
+| `chart.col.date` | Date | Fecha | 日付 |
+| `chart.col.length` | Characters | Caracteres | 文字数 |
+| `chart.col.from` | Last message before | Último mensaje antes | 直前のメッセージ |
+| `chart.col.to` | Next message | Mensaje siguiente | 次のメッセージ |
+| `chart.col.days` | Quiet days | Días sin mensajes | 空いた日数 |
