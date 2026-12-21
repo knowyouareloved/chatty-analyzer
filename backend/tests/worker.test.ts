@@ -55,3 +55,35 @@ describe('routes', () => {
     expect((await call()).headers.get('cache-control')).toBe('no-store');
   });
 });
+
+describe('origins', () => {
+  it('answers the preflight of the app', async () => {
+    const r = await call({ method: 'OPTIONS' });
+    expect(r.status).toBe(204);
+    expect(Object.fromEntries(r.headers)).toMatchObject({
+      'access-control-allow-origin': APP, 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type', vary: 'Origin',
+    });
+  });
+
+  it.each(['POST', 'GET', 'OPTIONS'])('refuses %s from another site, before reading anything', async (method) => {
+    for (const origin of ['https://evil.example', 'http://app.example', 'https://app.example.evil.example', 'null']) {
+      const r = await call({ method, origin, path: method === 'GET' ? '/v1/health' : '/v1/narrative' });
+      expect([r.status, r.code]).toEqual([403, 'origin_not_allowed']);
+      expect(r.headers.get('access-control-allow-origin')).toBeNull();
+      expect(r.narrate).not.toHaveBeenCalled();
+    }
+  });
+
+  it('refuses a narrative request that names no origin', async () => {
+    expect((await call({ origin: null })).code).toBe('origin_not_allowed');
+  });
+
+  it('lets the app read refusals too, so that it can explain them', async () => {
+    const r = await call({ body: {} });
+    expect([r.status, r.headers.get('access-control-allow-origin')]).toEqual([400, APP]);
+  });
+
+  it('never allows credentials', async () => {
+    for (const method of ['OPTIONS', 'POST']) expect((await call({ method })).headers.get('access-control-allow-credentials')).toBeNull();
+  });
+});
