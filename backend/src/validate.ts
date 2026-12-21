@@ -31,12 +31,36 @@ function text(v: unknown, where: string, max: number, min = 0): string {
 }
 
 const LANGS = ['en', 'es', 'ja'] as const;
+const SENDERS = ['you', 'them'] as const;
+const REASONS = ['safety', 'pivot', 'long', 'recent'] as const;
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
 
 /** The largest request the Worker takes. All of these are upper bounds against abuse; what the
  *  app really sends is decided (and shown to the user) by the core. */
 export const LIMITS = {
   nameChars: 100,
+  excerpts: 200,
+  excerptIdChars: 64,
+  excerptChars: 4000,
 } as const;
+
+function checkExcerpts(list: unknown): void {
+  if (!Array.isArray(list)) throw bad('excerpts must be a list.');
+  if (list.length > LIMITS.excerpts) throw new ApiError('too_large', `There are more than ${LIMITS.excerpts} excerpts.`);
+  const ids = new Set<string>();
+  list.forEach((item: unknown, i) => {
+    const where = `excerpts[${i}]`;
+    const e = exactObject(item, where, ['id', 'iso', 'sender', 'text', 'why']);
+    const id = text(e.id, `${where}.id`, LIMITS.excerptIdChars, 1);
+    // A quote names its excerpt by id, so two excerpts with one id could not be told apart.
+    if (ids.has(id)) throw bad(`${where}.id is used twice.`);
+    ids.add(id);
+    if (typeof e.iso !== 'string' || !ISO.test(e.iso)) throw bad(`${where}.iso must look like 2025-01-31T09:30:00.`);
+    oneOf(e.sender, `${where}.sender`, SENDERS);
+    text(e.text, `${where}.text`, LIMITS.excerptChars, 1);
+    oneOf(e.why, `${where}.why`, REASONS);
+  });
+}
 
 /** Returns the body as a NarrativeRequest, or throws an ApiError the client may read. */
 export function validateRequest(body: unknown): NarrativeRequest {
@@ -47,6 +71,6 @@ export function validateRequest(body: unknown): NarrativeRequest {
   text(names.you, 'names.you', LIMITS.nameChars, 1);
   text(names.them, 'names.them', LIMITS.nameChars, 1);
   if (!isObject(o.stats)) throw bad('stats must be an object.');
-  if (!Array.isArray(o.excerpts)) throw bad('excerpts must be a list.');
+  checkExcerpts(o.excerpts);
   return body as NarrativeRequest;
 }

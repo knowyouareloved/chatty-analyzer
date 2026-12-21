@@ -43,3 +43,41 @@ describe('validateRequest: names', () => {
     expect(refusal(sampleRequest({ names: { you: 'You', them: 'x'.repeat(101) } }))).toBe('too_large: names.them is longer than 100 characters.');
   });
 });
+
+describe('validateRequest: excerpts', () => {
+  const [first] = sampleRequest().excerpts;
+  const withExcerpt = (change: object) => refusal(sampleRequest({ excerpts: [{ ...first!, ...change }] }));
+
+  it('may be empty: a chat can be described by its numbers alone', () => {
+    expect(refusal(sampleRequest({ excerpts: [] }))).toBe('accepted');
+  });
+
+  it.each([
+    [{ id: '' }, /excerpts\[0\].id is empty/],
+    [{ iso: '2025-03-01' }, /excerpts\[0\].iso must look like/],
+    [{ iso: 20250301 }, /excerpts\[0\].iso must look like/],
+    [{ sender: 'Maya' }, /excerpts\[0\].sender must be one of: you, them/],
+    [{ text: null }, /excerpts\[0\].text must be text/],
+    [{ why: 'juicy' }, /excerpts\[0\].why must be one of/],
+    [{ phone: '555' }, /excerpts\[0\] has a field that is not part of the request/],
+  ])('refuses %j', (change, message) => {
+    expect(withExcerpt(change)).toMatch(message);
+  });
+
+  it('refuses two excerpts with the same id', () => {
+    expect(refusal(sampleRequest({ excerpts: [first!, { ...first! }] }))).toBe('bad_request: excerpts[1].id is used twice.');
+  });
+
+  it('refuses too many, or one that is too long', () => {
+    const many = (n: number) => Array.from({ length: n }, (_, i) => ({ ...first!, id: `e${i}` }));
+    expect(refusal(sampleRequest({ excerpts: many(200) }))).toBe('accepted');
+    expect(refusal(sampleRequest({ excerpts: many(201) }))).toMatch(/^too_large/);
+    expect(withExcerpt({ text: 'x'.repeat(4001) })).toMatch(/^too_large: excerpts\[0\].text/);
+  });
+
+  it('never repeats a value it refuses', () => {
+    for (const change of [{ sender: 'MARKER' }, { why: 'MARKER' }, { iso: 'MARKER' }, { MARKER: 1 }, { id: 'MARKER'.repeat(20) }]) {
+      expect(withExcerpt(change)).not.toContain('MARKER');
+    }
+  });
+});
