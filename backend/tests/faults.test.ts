@@ -32,4 +32,20 @@ describe('faulty narrators', () => {
     const paragraphs = n.sections.flatMap((s) => s.paragraphs).length;
     expect(faulty('all-wrong', calm).filter((p) => p.endsWith('stat-missing'))).toHaveLength(paragraphs);
   });
+
+  it('joke-in-safety: breaks the safety rules whether or not something was flagged', () => {
+    expect(faulty('joke-in-safety')).toEqual(['safety[0] forbidden']);
+    expect(faulty('joke-in-safety', calm)).toEqual(['safety[0] forbidden', 'safety uninvited']);
+  });
+
+  it('wrong-shape: is JSON but not a narrative', () => {
+    const n = narrateWith(sampleRequest(), 'wrong-shape') as { sections: unknown[] };
+    expect(n.sections[0]).toEqual({ id: 'gossip', paragraphs: ['no claims here'] });
+    expect(n.sections.at(-1)).toBeNull();
+  });
+
+  it('wrong-language: true claims in another language', () => {
+    expect(faulty('wrong-language')).toEqual(['envelope']);
+    expect((narrateWith(sampleRequest({ lang: 'es' }), 'wrong-language') as Narrative).lang).toBe('en');
+  });
 });

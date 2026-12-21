@@ -56,6 +56,23 @@ export const FAULTS = {
     for (const p of n.sections.flatMap((s) => s.paragraphs)) p.claims = [{ kind: 'stat', path: 'nothing.here', value: 1 }];
     return n;
   },
+  /** A joke where none may be: an emoji and an exclamation mark in the safety section, which
+   *  is added when the chat had nothing flagged. */
+  'joke-in-safety': (n, request) => {
+    const joke = ' Awkward! 😂';
+    const safety = n.sections.find((s) => s.id === 'safety');
+    const [p] = safety?.paragraphs ?? [];
+    if (p) p.text += joke;
+    else {
+      const e = request.excerpts[0];
+      n.sections.unshift({ id: 'safety', paragraphs: [{ text: joke.trim(), claims: e ? [{ kind: 'quote', excerpt: e.id, text: e.text }] : [] }] });
+    }
+    return n;
+  },
+  /** JSON, but not a narrative: a paragraph that is a string, a section nobody defined. */
+  'wrong-shape': (n) => ({ ...n, sections: [{ id: 'gossip', paragraphs: ['no claims here'] }, ...n.sections, null] }),
+  /** Written in a language that was not asked for. */
+  'wrong-language': (_n, request) => narrate({ ...request, lang: request.lang === 'es' ? 'en' : 'es' }),
 };
 
 /** A narrative with one fault, or a true one when the mode is not a fault.
