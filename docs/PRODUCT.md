@@ -639,3 +639,33 @@ where trying again can help (not for `too_large`, `refused` or `origin_not_allow
 | `narr.err.retry` | Try again | Intentar de nuevo | もう一度試す |
 | `narr.err.retry_in` | You can try again in {n} minutes. | Puedes intentarlo de nuevo en {n} minutos. | {n}分後に、もう一度試せます。 |
 | `narr.err.retry_in.one` | You can try again in 1 minute. | Puedes intentarlo de nuevo en 1 minuto. | 1分後に、もう一度試せます。 |
+
+### 8.13 Reading it
+
+The headline and paragraphs are the model's; everything around them is RUMU's and says so. If
+`safety` is present it comes first. The withheld line sits at the top, before the text, not in a
+footnote: how much was thrown away is part of how far to trust the rest. The reasons are behind
+`narr.why`, one line per reason that occurred, with its count.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `narr.done` | An AI wrote this. RUMU matched the numbers and quotes in it to your chat. | Esto lo escribió una IA. RUMU cotejó sus números y citas con tu chat. | この文章はAIが書きました。数字と引用は、RUMUがトークと照らし合わせています。 |
+| `narr.limits` | The numbers and quotes are checked. What the AI reads into them is not, and it can be wrong. | Los números y las citas están comprobados. Lo que la IA interpreta a partir de ellos, no, y puede equivocarse. | 確認しているのは数字と引用だけです。AIの解釈は、まちがっていることもあります。 |
+| `narr.withheld` | {n} paragraphs were withheld because they could not be checked against your chat. | {n} párrafos no se muestran porque no se pudieron comprobar con tu chat. | トークと照らし合わせて確認できなかったため、{n}段落を表示していません。 |
+| `narr.withheld.one` | 1 paragraph was withheld because it could not be checked against your chat. | 1 párrafo no se muestra porque no se pudo comprobar con tu chat. | トークと照らし合わせて確認できなかったため、1段落を表示していません。 |
+| `narr.why` | Why they were withheld | Por qué no se muestran | 表示していない理由 |
+| `narr.reject.shape` | Not in a form RUMU can check | No tenía un formato que RUMU pueda comprobar | 確認できる形式ではなかった |
+| `narr.reject.no_claim` | Pointed to nothing in your chat | No se apoyaba en nada de tu chat | トークの中に根拠が示されていなかった |
+| `narr.reject.stat_missing` | Used a number RUMU did not send | Usaba un número que RUMU no envió | 送っていない数字を使っていた |
+| `narr.reject.stat_wrong` | Got a number wrong | Tenía un número equivocado | 数字がまちがっていた |
+| `narr.reject.quote_not_found` | Quoted words that are not in the messages | Citaba palabras que no están en los mensajes | メッセージにない言葉を引用していた |
+| `narr.reject.unclaimed_number` | Used a number without saying where it came from | Usaba un número sin decir de dónde salía | 出どころのわからない数字を使っていた |
+| `narr.reject.forbidden` | Broke one of RUMU’s rules for these texts | Incumplía una de las reglas de RUMU para estos textos | RUMUが決めている文章のルールに反していた |
+| `narr.section.summary` | In short | En pocas palabras | ひとことで言うと |
+| `narr.section.balance` | The balance | El equilibrio | 2人のバランス |
+| `narr.section.rhythm` | The rhythm | El ritmo | やりとりのリズム |
+| `narr.section.warmth` | The warmth | El cariño | 愛情表現 |
+| `narr.section.phrases` | How you two talk | La forma de hablar | 2人の話し方 |
+| `narr.section.turning_points` | Where it changed | Los momentos de cambio | 変わり目 |
+| `narr.section.safety` | To take seriously | Para tomar en serio | 大切に考えたいこと |
+| `narr.section.closing` | To close | Para terminar | おわりに |
