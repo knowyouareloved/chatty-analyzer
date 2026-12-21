@@ -428,3 +428,22 @@ what each one counts. A silence is described, never interpreted: no "they were i
 | `silence.list.title` | The longest silences | Los silencios más largos | 長かった沈黙 |
 | `silence.you` | You wrote first afterwards | Después escribiste tú primero | そのあと先に送ったのはあなた |
 | `silence.them` | {name} wrote first afterwards | Después escribió primero {name} | そのあと先に送ったのは{name} |
+
+### 8.6 Warmth over time
+
+`monthly[m].affection` plus, when present, `ja.monthly[m].affection`. The section says what is
+matched, because "warmth" is a bigger word than the thing being counted. Never write that
+someone "loves you less": the chart counts sentences, not feelings.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `warmth.title` | Warmth over time | El cariño, mes a mes | 愛情表現のうつりかわり |
+| `warmth.explain` | Messages that say “I love you”, or something very close to it. | Mensajes que dicen “te quiero”, o algo muy parecido. | 「大好き」「愛してる」など、好意をはっきり伝えるメッセージの数です。 |
+| `warmth.total` | In the whole chat: you {a}, {name} {b}. | En todo el chat: tú {a}, {name} {b}. | 全体では、あなた{a}件、{name}{b}件です。 |
+| `warmth.caption` | Most in one month: {month}, {n} messages. | El mes con más: {month}, {n} mensajes. | いちばん多かった月：{month}（{n}件） |
+| `warmth.caption.one` | Most in one month: {month}, 1 message. | El mes con más: {month}, 1 mensaje. | いちばん多かった月：{month}（1件） |
+| `warmth.alt` | Line chart of affectionate messages per month from {from} to {to}, you and {name}. In the whole chat: you {a}, {name} {b}. The highest month is {month} with {n}. | Gráfico de líneas de mensajes de cariño por mes, de {from} a {to}, tú y {name}. En todo el chat: tú {a}, {name} {b}. El mes con más es {month}, con {n}. | {from}から{to}まで、愛情表現のあるメッセージ数を月ごとに示した折れ線グラフ（あなたと{name}）。全体では、あなた{a}件、{name}{b}件。最多は{month}の{n}件。 |
+| `warmth.counts` | What counts: “I love you”, “ily”, “te quiero”, “te amo”, “je t’aime”, “大好き”, “愛してる” and close variants. | Qué cuenta: “te quiero”, “te amo”, “te adoro”, “I love you”, “ily”, “je t’aime”, “大好き”, “愛してる” y variantes cercanas. | 数えている言葉：「大好き」「愛してる」「好きだよ」「I love you」「ily」「te quiero」「te amo」「je t’aime」と、それに近い書き方。 |
+| `warmth.note` | People show warmth in many other ways. A low count is not proof of anything. | El cariño se muestra de muchas otras formas. Un número bajo no demuestra nada. | 好意の伝え方は、言葉だけではありません。少ないからといって、何かが決まるわけではありません。 |
+| `warmth.none.title` | None of these words appear in this chat. | Ninguna de estas palabras aparece en este chat. | このトークには、これらの言葉は出てきません。 |
+| `warmth.none.body` | That tells you which words were used, not how anyone feels. | Eso dice qué palabras se usaron, no lo que siente nadie. | わかるのは使われた言葉だけです。気持ちまではわかりません。 |
