@@ -3,7 +3,7 @@
   "private": true,
   "description": "RUMU: a private texting coach that knows your actual chat.",
   "license": "MIT",
-  "workspaces": ["core", "app"],
+  "workspaces": ["core", "app", "backend"],
   "engines": { "node": ">=22" },
   "scripts": {
     "test": "npm test --workspaces --if-present",
