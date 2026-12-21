@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
 import { barSlot, frameFor, niceAxis, stackedBar, yFor } from './scale';
 import type { Point } from './series';
+import { useMeasuredWidth } from './useMeasuredWidth';
 
 interface StackedBarsProps {
   series: readonly Point[];
@@ -26,20 +26,7 @@ export function StackedBars({ series, ticks, tickLabel, axisLabel, alt, id }: St
   const n = series.length;
   const titleId = `${id}-alt`;
 
-  // Draw at the measured width (DESIGN: "draw at the measured width instead of scaling the
-  // SVG"). Until measured, and where ResizeObserver is missing, the mockup's 320 is used.
-  const svg = useRef<SVGSVGElement>(null);
-  const [width, setWidth] = useState(320);
-  useEffect(() => {
-    const el = svg.current;
-    if (!el || typeof ResizeObserver !== 'function') return;
-    const observer = new ResizeObserver((entries) => {
-      const w = entries[0]?.contentRect.width;
-      if (w && w > 0) setWidth(Math.round(w));
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const [svg, width] = useMeasuredWidth<SVGSVGElement>();
   const FRAME = frameFor(width);
 
   return (
