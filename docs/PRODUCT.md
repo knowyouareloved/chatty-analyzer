@@ -543,3 +543,49 @@ reason, and nothing looks pressable that is not.
 | `narr.off.offline` | You are offline, and this is the one part that needs a connection. | No tienes conexión, y esta es la única parte que la necesita. | オフラインです。接続が必要なのは、この機能だけです。 |
 | `narr.off.down` | The writing service is not answering. Nothing from your chat was sent. | El servicio que lo escribe no responde. No se envió nada de tu chat. | 文章を書くサービスから応答がありません。トークの内容は送っていません。 |
 | `narr.off.check` | Check again | Comprobar de nuevo | もう一度確認する |
+
+### 8.10 Consent: exactly what leaves the device
+
+Its own screen, never a dialog: it holds text to be read, and a dialog asks to be dismissed.
+Order: what and where → names → the numbers → every message that would be sent, in full → the
+two buttons. Nothing is behind a "read more" that the button does not wait for: the messages are
+all on the page, and the numbers open in place. The screen renders the request object itself, so
+changing the names choice changes the preview. "Agree and send" and "Not now" are the same size;
+nothing is pre-ticked, no colour or wording pushes. No jokes on this screen.
+
+Agreement is for this chat and for this content. If what would be sent has changed since (new
+messages, other names, another language), show this screen again before sending.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `consent.title` | Before anything leaves this device | Antes de que nada salga de este dispositivo | 送信する前に確認してください |
+| `consent.lead` | To write the report, RUMU has to send part of this chat. This page shows all of it. | Para escribir el informe, RUMU tiene que enviar una parte de este chat. En esta página está todo lo que se enviaría. | レポートを書くには、トークの一部を送る必要があります。送る内容は、このページにすべて表示しています。 |
+| `consent.where` | It goes to the RUMU server at {host}, which passes it to an AI model made by Anthropic. It goes nowhere else. | Va al servidor de RUMU en {host}, que lo pasa a un modelo de IA de Anthropic. No va a ningún otro sitio. | RUMUのサーバー（{host}）に送り、そこからAnthropicのAIモデルに渡します。ほかには送りません。 |
+| `consent.keeps` | The RUMU server does not keep it. Anthropic handles it under its own terms and may hold it for a limited time. | El servidor de RUMU no lo guarda. Anthropic lo trata según sus propias condiciones y puede conservarlo durante un tiempo limitado. | RUMUのサーバーには保存しません。Anthropicでは、同社の規約にもとづいて一定期間保存されることがあります。 |
+| `consent.names.title` | Names | Nombres | 名前 |
+| `consent.names.plain` | Send “{a}” and “{b}” instead of your names | Enviar “{a}” y “{b}” en lugar de los nombres | 名前の代わりに「{a}」「{b}」と送る |
+| `consent.names.real` | Send the real names | Enviar los nombres reales | 実際の名前を送る |
+| `consent.names.real.meta` | {a} and {b} | {a} y {b} | {a}、{b} |
+| `consent.names.note` | Names written inside the messages stay as they are, whichever you choose. | Los nombres escritos dentro de los mensajes se quedan como están, elijas lo que elijas. | どちらを選んでも、メッセージの中に書かれた名前はそのまま送られます。 |
+| `consent.list.title` | What would be sent | Qué se enviaría | 送る内容 |
+| `consent.item.lang` | The language of the report: {lang} | El idioma del informe: {lang} | レポートの言語：{lang} |
+| `consent.item.names` | The two names: {a} and {b} | Los dos nombres: {a} y {b} | 2人の名前：{a}、{b} |
+| `consent.item.stats` | The numbers from this chat | Los números de este chat | このトークの集計結果 |
+| `consent.item.stats.meta` | Counts, dates, and the words and emoji each of you uses most. | Recuentos, fechas, y las palabras y emojis que más usa cada persona. | 回数、日付、それぞれがよく使う言葉と絵文字。 |
+| `consent.item.excerpts` | {n} messages, shown in full below | {n} mensajes, que puedes leer completos abajo | メッセージ{n}件（下に全文を表示） |
+| `consent.item.excerpts.one` | 1 message, shown in full below | 1 mensaje, que puedes leer completo abajo | メッセージ1件（下に全文を表示） |
+| `consent.item.excerpts.none` | No messages, only the numbers | Ningún mensaje, solo los números | メッセージは送らず、集計結果だけを送ります |
+| `consent.stats.show` | See the numbers exactly as sent | Ver los números tal como se envían | 送る集計結果をそのまま見る |
+| `consent.excerpts.title` | The messages that would be sent | Los mensajes que se enviarían | 送るメッセージ |
+| `consent.excerpts.explain` | Only these. RUMU picks them because they help explain the numbers. | Solo estos. RUMU los elige porque ayudan a explicar los números. | 送るのはこれだけです。数字の背景がわかるものを、RUMUが選んでいます。 |
+| `consent.why.safety` | Touches a serious topic | Toca un tema serio | 大切に扱いたい内容 |
+| `consent.why.pivot` | From a month when things changed | De un mes en que algo cambió | 変化が大きかった月 |
+| `consent.why.long` | One of the longest | De los más largos | 特に長いもの |
+| `consent.why.recent` | One of the latest | De los más recientes | 最近のもの |
+| `consent.masked` | Phone numbers, e-mail addresses and links are covered up before sending. You see them here as they would arrive. | Los teléfonos, correos y enlaces se tapan antes de enviar. Aquí los ves tal como llegarían. | 電話番号、メールアドレス、リンクは伏せてから送ります。ここには、伏せたあとの形で表示しています。 |
+| `consent.masked.miss` | RUMU can miss one, so read through before you agree. | A RUMU se le puede escapar alguno, así que léelo antes de aceptar. | 見落とすこともあるので、同意する前にひととおり読んでください。 |
+| `consent.other` | {name} has not agreed to this. If you think they would mind, do not send it. | {name} no ha dado su permiso para esto. Si crees que le molestaría, no lo envíes. | {name}は、このことに同意していません。嫌がるかもしれないと思ったら、送らないでください。 |
+| `consent.remember` | This covers this chat only. You can take it back in Settings. | Esto vale solo para este chat. Puedes retirarlo en Ajustes. | 同意はこのトークだけのものです。設定からいつでも取り消せます。 |
+| `consent.once` | It is sent once, now. RUMU never sends anything in the background. | Se envía una vez, ahora. RUMU nunca envía nada en segundo plano. | 送るのは今回の1回だけです。RUMUが裏で何かを送ることはありません。 |
+| `consent.agree` | Agree and send | Aceptar y enviar | 同意して送る |
+| `consent.no` | Not now | Ahora no | 今はやめておく |
