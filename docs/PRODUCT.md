@@ -447,3 +447,45 @@ someone "loves you less": the chart counts sentences, not feelings.
 | `warmth.note` | People show warmth in many other ways. A low count is not proof of anything. | El cariño se muestra de muchas otras formas. Un número bajo no demuestra nada. | 好意の伝え方は、言葉だけではありません。少ないからといって、何かが決まるわけではありません。 |
 | `warmth.none.title` | None of these words appear in this chat. | Ninguna de estas palabras aparece en este chat. | このトークには、これらの言葉は出てきません。 |
 | `warmth.none.body` | That tells you which words were used, not how anyone feels. | Eso dice qué palabras se usaron, no lo que siente nadie. | わかるのは使われた言葉だけです。気持ちまではわかりません。 |
+
+### 8.7 Who says what (the phrase ledger)
+
+One row per phrase from `lexicon` (and `ja.lexicon`), most used first, phrases nobody used left
+out, 8 rows before "show all". A message counts once per phrase however often it repeats it.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `ledger.title` | Who says what | Quién dice qué | よく言うのはどちら？ |
+| `ledger.explain` | How many messages contain each phrase, spelling variants included. | Cuántos mensajes contienen cada frase, con sus variantes. | それぞれのフレーズが入ったメッセージの数です。書き方の違いもまとめています。 |
+| `ledger.alt` | Paired bars for {n} phrases, you and {name}. The most used is “{phrase}”: you {a}, {name} {b}. | Barras en pares para {n} frases, tú y {name}. La más usada es “{phrase}”: tú {a}, {name} {b}. | {n}個のフレーズを、あなたと{name}で比べた棒グラフ。最も多いのは「{phrase}」で、あなた{a}件、{name}{b}件。 |
+| `ledger.row.alt` | {phrase}: you {a}, {name} {b}. | {phrase}: tú {a}, {name} {b}. | {phrase}：あなた{a}件、{name}{b}件。 |
+| `ledger.only.you` | only you | solo tú | あなただけ |
+| `ledger.only.them` | only {name} | solo {name} | {name}だけ |
+| `ledger.more` | Show all {n} phrases | Ver las {n} frases | {n}個すべて見る |
+| `ledger.less` | Show fewer | Ver menos | 少なく表示 |
+| `ledger.none` | None of the phrases RUMU knows appear in this chat. | En este chat no aparece ninguna de las frases que RUMU conoce. | RUMUが数えているフレーズは、このトークには出てきません。 |
+
+Names for the reference's labels, because "sorry" also counts "perdón" and "lo siento". The key
+for each `lexicon` label: `baby / babe` → `phrase.baby`, `mi amor / amor` → `phrase.amor`,
+`guapa / guapo` → `phrase.guapa`, `proud of you` → `phrase.proud`, `miss you` → `phrase.miss`,
+`goodnight` → `phrase.goodnight`, `sorry` → `phrase.sorry`, `not that deep` → `phrase.deep`,
+`u hate me` → `phrase.hate`, `wya` → `phrase.wya`, `are you mad` → `phrase.mad`,
+`bruh` → `phrase.bruh`, `haha / lol` → `phrase.haha`, `jaja` → `phrase.jaja`. Labels from
+`ja.lexicon` are shown as they are, with `lang="ja"`, in every interface language.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `phrase.baby` | baby, babe | baby, bebé | baby, babe |
+| `phrase.amor` | amor | amor, amorcito | amor |
+| `phrase.guapa` | guapa, guapo | guapa, guapo | guapa, guapo |
+| `phrase.proud` | proud of you | estoy orgulloso/a de ti | proud of you |
+| `phrase.miss` | miss you | te echo de menos, te extraño | miss you |
+| `phrase.goodnight` | goodnight | buenas noches | goodnight, gn |
+| `phrase.sorry` | sorry | perdón, lo siento | sorry |
+| `phrase.deep` | not that deep | no es para tanto | not that deep |
+| `phrase.hate` | you hate me | me odias | you hate me |
+| `phrase.wya` | where are you | dónde estás | where are you, wya |
+| `phrase.mad` | are you mad | te enojaste | are you mad |
+| `phrase.bruh` | bruh | bruh | bruh |
+| `phrase.haha` | haha, lol | haha, lol | haha, lol |
+| `phrase.jaja` | jaja | jaja | jaja |
