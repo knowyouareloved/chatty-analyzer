@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Stats } from '../core';
 import { statsFixture } from '../storage/fixtures.test-util';
-import { hourlySeries, monthlySeries, monthTicks, peak, THEM, YOU } from './series';
+import { hourlySeries, monthlySeries, monthTicks, peak, startsSeries, THEM, YOU } from './series';
 
 function withMonths(counts: Record<string, [you: number, them: number]>): Stats {
   const stats = statsFixture();
@@ -84,5 +84,19 @@ describe('monthTicks', () => {
   it('thins out further for long chats', () => {
     expect([...monthTicks(months(36))]).toEqual(['2025-01', '2025-07', '2026-01', '2026-07', '2027-01', '2027-07']);
     expect([...monthTicks(months(60))]).toEqual(['2025-01', '2026-01', '2027-01', '2028-01', '2029-01']);
+  });
+});
+
+describe('startsSeries', () => {
+  it('reads who started conversations each month, and keeps silent months as gaps', () => {
+    const stats = statsFixture();
+    stats.months = ['2025-01', '2025-03'];
+    const month = (init: Record<string, number>) => ({ count: { A: 9, B: 9 }, init, avg_len: {}, affection: {}, sorry: {} });
+    stats.monthly = { '2025-01': month({ A: 13, B: 9 }), '2025-03': month({ B: 4 }) };
+    expect(startsSeries(stats)).toEqual([
+      { key: '2025-01', you: 9, them: 13, total: 22 },
+      { key: '2025-02', you: 0, them: 0, total: 0 },
+      { key: '2025-03', you: 4, them: 0, total: 4 },
+    ]);
   });
 });
