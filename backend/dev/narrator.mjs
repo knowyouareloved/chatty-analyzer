@@ -28,12 +28,16 @@ const COPY = {
     starts: 'They started {0} conversations and you started {1}.',
     streak: 'The longest run without a missed day lasted {0} days.',
     silence: 'The longest silence lasted {0} days.',
+    phrase: '“{0}” came up {1} times from them.',
+    quoteThem: 'They wrote “{0}”.',
+    quoteYou: 'You wrote “{0}”.',
+    safety: 'Some messages touch on something that deserves care. Read them again with someone you trust.',
     any: 'A number from this chat: {0}.',
     closing: 'Numbers are only part of a story. The rest is yours.',
   },
 };
 
-/** @type {{ section: SectionId, copy: Exclude<keyof typeof COPY.en, 'headline' | 'closing' | 'any'>, paths: string[] }[]} */
+/** @type {{ section: SectionId, copy: Exclude<keyof typeof COPY.en, 'headline' | 'closing' | 'any' | 'phrase' | 'quoteThem' | 'quoteYou' | 'safety'>, paths: string[] }[]} */
 const STAT_PARAGRAPHS = [
   { section: 'summary', copy: 'messages', paths: ['totals.messages'] },
   { section: 'summary', copy: 'days', paths: ['totals.days_active'] },
@@ -55,6 +59,50 @@ function statParagraph(stats, template, paths) {
   const values = paths.map((path) => statAt(stats, path));
   if (!values.every(isCount)) return null;
   return { text: fill(template, values), claims: paths.map((path, i) => ({ kind: 'stat', path, value: /** @type {number} */ (values[i]) })) };
+}
+
+/** Words that can be copied from a message without bringing a number along: the longest piece
+ *  between digits (or kanji numerals) and line breaks, cut to a readable length.
+ *  @param {string} text @returns {string} */
+export function quotable(text) {
+  const pieces = text.split(/[\p{N}〇一二三四五六七八九十百千万\n\r]+/u).map((s) => s.trim());
+  const longest = pieces.reduce((a, b) => (b.length > a.length ? b : a), '');
+  return [...longest].slice(0, 60).join('').trim();
+}
+
+/** @param {import('../src/contract.ts').Excerpt | undefined} excerpt @param {typeof COPY.en} copy @returns {Paragraph | null} */
+function quoteParagraph(excerpt, copy) {
+  const words = excerpt ? quotable(excerpt.text) : '';
+  if (!excerpt || !words) return null;
+  return {
+    text: fill(excerpt.sender === 'you' ? copy.quoteYou : copy.quoteThem, [words]),
+    claims: [{ kind: 'quote', excerpt: excerpt.id, text: words }],
+  };
+}
+
+/** The safety paragraph rests on a flagged message but does not repeat its words: plain, no
+ *  joke, no emoji, no exclamation mark. Absent when nothing was flagged.
+ *  @param {NarrativeRequest} request @param {typeof COPY.en} copy @returns {Paragraph | null} */
+function safetyParagraph(request, copy) {
+  for (const e of request.excerpts) {
+    const words = e.why === 'safety' ? quotable(e.text) : '';
+    if (words) return { text: copy.safety, claims: [{ kind: 'quote', excerpt: e.id, text: words }] };
+  }
+  return null;
+}
+
+/** The phrase they used most, when the stats carry the phrase ledger.
+ *  @param {unknown} stats @param {typeof COPY.en} copy @returns {Paragraph | null} */
+function phraseParagraph(stats, copy) {
+  const ledger = statAt(stats, 'lexicon');
+  if (typeof ledger !== 'object' || ledger === null) return null;
+  let best = '';
+  let most = 0;
+  for (const label of Object.keys(ledger)) {
+    const count = statAt(stats, `lexicon.${label}.A`);
+    if (!/[.\p{N}]/u.test(label) && isCount(count) && count > most) [best, most] = [label, count];
+  }
+  return best ? { text: fill(copy.phrase, [best, most]), claims: [{ kind: 'stat', path: `lexicon.${best}.A`, value: most }] } : null;
 }
 
 /** The first whole number anywhere in the stats: the last resort for an unusual request.
@@ -82,7 +130,11 @@ export function narrate(request) {
     else sections.push({ id, paragraphs: [paragraph] });
   };
 
+  add('safety', safetyParagraph(request, copy));
   for (const p of STAT_PARAGRAPHS) add(p.section, statParagraph(request.stats, copy[p.copy], p.paths));
+  add('phrases', phraseParagraph(request.stats, copy));
+  add('warmth', quoteParagraph(request.excerpts.find((e) => e.why === 'long' || e.why === 'recent'), copy));
+  add('turning-points', quoteParagraph(request.excerpts.find((e) => e.why === 'pivot'), copy));
   if (sections.length === 0) {
     const path = anyCount(request.stats);
     if (path) add('summary', statParagraph(request.stats, copy.any, [path]));

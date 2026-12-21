@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { narrate, statAt } from '../dev/narrator.mjs';
+import { narrate, quotable, statAt } from '../dev/narrator.mjs';
 import { problems } from './helpers/claims.ts';
 import { sampleRequest } from './helpers/request.ts';
 
@@ -29,6 +29,43 @@ describe('the fake narrator: numbers', () => {
     const request = sampleRequest({ stats: { 'a.b': 1, other: { count: 12 } }, excerpts: [] });
     const n = narrate(request);
     expect(n.sections[0]?.paragraphs[0]?.claims).toEqual([{ kind: 'stat', path: 'other.count', value: 12 }]);
+    expect(problems(n, request)).toEqual([]);
+  });
+});
+
+describe('the fake narrator: quotes', () => {
+  it('copies words from a message without its numbers or line breaks', () => {
+    expect(quotable('call me at 555 123 when you can')).toBe('when you can');
+    expect(quotable('hi\nthere you')).toBe('there you');
+    expect(quotable('2024')).toBe('');
+    expect([...quotable('😀'.repeat(80))]).toHaveLength(60);
+  });
+
+  it('quotes a pivot month and a warm message, exactly as sent', () => {
+    const request = sampleRequest({
+      excerpts: [
+        { id: 'p', iso: '2025-03-01T10:00:00', sender: 'you', text: 'i moved on the 12 of March to be closer', why: 'pivot' },
+        { id: 'l', iso: '2025-03-02T10:00:00', sender: 'them', text: 'thank you for   everything', why: 'long' },
+      ],
+    });
+    const n = narrate(request);
+    expect(problems(n, request)).toEqual([]);
+    expect(n.sections.find((s) => s.id === 'turning-points')?.paragraphs[0]?.text).toBe('You wrote “of March to be closer”.');
+    expect(n.sections.find((s) => s.id === 'warmth')?.paragraphs[0]?.text).toBe('They wrote “thank you for   everything”.');
+  });
+
+  it('puts safety first, without repeating the message, and only when something was flagged', () => {
+    const n = narrate(sampleRequest());
+    expect(n.sections[0]?.id).toBe('safety');
+    expect(n.sections[0]?.paragraphs[0]?.text).not.toContain('phone');
+    const calm = sampleRequest({ excerpts: sampleRequest().excerpts.filter((e) => e.why !== 'safety') });
+    expect(sectionIds(narrate(calm))).not.toContain('safety');
+  });
+
+  it('names the phrase they used most', () => {
+    const request = sampleRequest({ stats: { lexicon: { goodnight: { A: 3 }, 'miss you': { A: 9 }, 'v1.0': { A: 99 } } } });
+    const n = narrate(request);
+    expect(n.sections.find((s) => s.id === 'phrases')?.paragraphs[0]?.claims).toEqual([{ kind: 'stat', path: 'lexicon.miss you.A', value: 9 }]);
     expect(problems(n, request)).toEqual([]);
   });
 });
