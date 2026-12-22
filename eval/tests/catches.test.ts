@@ -50,3 +50,13 @@ describe('faulty narrator "all-wrong"', () => {
   });
 });
 
+describe.each(WHOLE_ANSWER_FAULTS.map((mode) => ({ mode })))('faulty narrator "$mode"', ({ mode }) => {
+  it('is refused whole on every chat', () => {
+    for (const c of CASES) {
+      const request = requestFor(c);
+      const result = checkNarrative(fakeAnswer(request, mode).answer, request);
+      expect(result, c.id).toEqual({ ok: false, narrative: { v: 1, lang: c.lang, headline: '', sections: [] }, rejected: [{ section: 'summary', index: -1, reason: 'shape' }], headlineDropped: true });
+    }
+  });
+});
+
