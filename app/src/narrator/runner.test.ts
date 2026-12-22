@@ -96,7 +96,7 @@ describe('runner', () => {
     reply.sections = [{ id: 'summary', paragraphs: [{ text: 'Made up.', claims: [] }] }];
     const h = harness(async () => ({ narrative: reply, model: 'm' }));
     await h.runner.start('one', requestFixture(), agreed);
-    expect(h.runner.get('one')).toEqual({ state: 'failed', code: 'nothing_left', rejected: [{ section: 'summary', index: 0, reason: 'no-claim' }] });
+    expect(h.runner.get('one')).toEqual({ state: 'failed', code: 'nothing_left', at: 1234, rejected: [{ section: 'summary', index: 0, reason: 'no-claim' }] });
     expect(h.narratives).toEqual([]);
   });
 
@@ -105,12 +105,12 @@ describe('runner', () => {
       throw new NarratorError('rate_limited', 60);
     });
     await h.runner.start('one', requestFixture(), agreed);
-    expect(h.runner.get('one')).toEqual({ state: 'failed', code: 'rate_limited', retryAfterS: 60 });
+    expect(h.runner.get('one')).toEqual({ state: 'failed', code: 'rate_limited', at: 1234, retryAfterS: 60 });
     const h2 = harness(async () => {
       throw new NarratorError('unreadable');
     });
     await h2.runner.start('one', requestFixture(), agreed);
-    expect(h2.runner.get('one')).toEqual({ state: 'failed', code: 'unreadable' });
+    expect(h2.runner.get('one')).toEqual({ state: 'failed', code: 'unreadable', at: 1234 });
   });
 
   it('can be tried again after a failure, which is a new single request', async () => {
@@ -141,7 +141,7 @@ describe('runner', () => {
   it('says so when the report could not be saved on the device', async () => {
     const h = harness(good, true);
     await h.runner.start('one', requestFixture(), agreed);
-    expect(h.runner.get('one')).toEqual({ state: 'failed', code: 'not_saved' });
+    expect(h.runner.get('one')).toEqual({ state: 'failed', code: 'not_saved', at: 1234 });
   });
 
   it('keeps chats apart and forgets a finished run when cleared', async () => {

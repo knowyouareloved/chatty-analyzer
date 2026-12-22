@@ -19,7 +19,8 @@ export type RunState =
   /** `step`: the request is going out / the narrator is writing / the reply is being checked. */
   | { state: 'sending'; step: 'send' | 'write' | 'check' }
   | { state: 'stopped' }
-  | { state: 'failed'; code: FailureCode; retryAfterS?: number; rejected?: readonly Rejection[] }
+  /** `at`: when it failed (epoch ms), so a wait the backend asked for can be counted down. */
+  | { state: 'failed'; code: FailureCode; at: number; retryAfterS?: number; rejected?: readonly Rejection[] }
   | { state: 'done'; record: NarrativeRecord };
 
 export interface StartOptions {
@@ -77,7 +78,7 @@ export function createRunner({ narrator, storage, check = checkNarrative, now = 
       // Nothing of the reply is shown or stored before this: only what passes survives.
       const checked = check(reply.narrative, request);
       if (!checked.ok) {
-        set(chatId, { state: 'failed', code: 'nothing_left', rejected: checked.rejected });
+        set(chatId, { state: 'failed', code: 'nothing_left', at: now(), rejected: checked.rejected });
         return;
       }
       const record: NarrativeRecord = {
@@ -92,15 +93,15 @@ export function createRunner({ narrator, storage, check = checkNarrative, now = 
       try {
         await storage.saveNarrative(record);
       } catch {
-        set(chatId, { state: 'failed', code: 'not_saved' });
+        set(chatId, { state: 'failed', code: 'not_saved', at: now() });
         return;
       }
       set(chatId, { state: 'done', record });
     } catch (error) {
       if (error instanceof NarratorStopped || stop.signal.aborted) set(chatId, { state: 'stopped' });
       else if (error instanceof NarratorError) {
-        set(chatId, { state: 'failed', code: error.code, ...(error.retryAfterS === undefined ? {} : { retryAfterS: error.retryAfterS }) });
-      } else set(chatId, { state: 'failed', code: 'not_saved' });
+        set(chatId, { state: 'failed', code: error.code, at: now(), ...(error.retryAfterS === undefined ? {} : { retryAfterS: error.retryAfterS }) });
+      } else set(chatId, { state: 'failed', code: 'not_saved', at: now() });
     } finally {
       if (stops.get(chatId) === stop) stops.delete(chatId);
     }

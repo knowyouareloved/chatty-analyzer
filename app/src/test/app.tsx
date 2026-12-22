@@ -5,6 +5,7 @@ import { handleRequest } from '../engine/pipeline';
 import { CHAT_TEXT, standInCore } from '../engine/stand-in-core.test-util';
 import type { CoreApi } from '../core';
 import { I18nProvider, makeI18n } from '../i18n';
+import { RunnerProvider } from '../narrator/RunnerContext';
 import { ServicesProvider, type Services } from '../services';
 import { SessionProvider, type Session } from '../session';
 import { createStorage, type ChatRecord, type Language, type Settings, type Storage } from '../storage';
@@ -62,7 +63,9 @@ export function renderScreen(ui: ReactElement, options: ScreenOptions = {}): Ren
   const view = render(
     <ServicesProvider services={services}>
       <SessionProvider session={session}>
-        <I18nProvider lang={lang}>{ui}</I18nProvider>
+        <I18nProvider lang={lang}>
+          <RunnerProvider>{ui}</RunnerProvider>
+        </I18nProvider>
       </SessionProvider>
     </ServicesProvider>,
   );

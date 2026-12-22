@@ -89,3 +89,12 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* Charts are drawn at their measured width, so the SVG keeps a fixed height. */
 .chart { height: 172px; }
 
+
+/* The words a paragraph quoted, marked inside their message with tokens (the browser's
+   default yellow ignores the dark scheme). */
+.msg__text mark {
+  background: var(--accent-soft);
+  color: inherit;
+  border-radius: var(--radius-sm);
+  padding: 0 0.125rem;
+}

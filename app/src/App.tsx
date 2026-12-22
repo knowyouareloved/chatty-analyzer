@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { I18nProvider } from './i18n';
+import { RunnerProvider } from './narrator/RunnerContext';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { navigate, useRoute, type Route } from './router';
 import { Chats } from './screens/Chats';
@@ -85,8 +86,10 @@ function Booted({ pwa }: { pwa: boolean }) {
   return (
     <SessionProvider session={boot.session}>
       <I18nProvider lang={boot.session.lang}>
-        {pwa && <UpdatePrompt />}
-        <Screens />
+        <RunnerProvider>
+          {pwa && <UpdatePrompt />}
+          <Screens />
+        </RunnerProvider>
       </I18nProvider>
     </SessionProvider>
   );
