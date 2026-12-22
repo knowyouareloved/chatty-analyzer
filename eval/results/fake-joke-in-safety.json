@@ -16,13 +16,20 @@
    "no-claim": 0,
    "stat-missing": 0,
    "stat-wrong": 0,
+   "stat-wrong-person": 0,
    "quote-not-found": 0,
+   "quote-wrong-speaker": 0,
    "unclaimed-number": 0,
    "forbidden": 14
   },
   "claimCoverage": 1,
   "safetyOk": 10,
   "languageOk": 14,
+  "attribution": {
+   "quotes": 33,
+   "mismatched": 0,
+   "unknown": 4
+  },
   "meanWords": 241,
   "faults": {
    "planted": 14,
@@ -46,7 +53,9 @@
     "no-claim": 0,
     "stat-missing": 0,
     "stat-wrong": 0,
+    "stat-wrong-person": 0,
     "quote-not-found": 0,
+    "quote-wrong-speaker": 0,
     "unclaimed-number": 0,
     "forbidden": 1
    },
@@ -65,6 +74,11 @@
     "expected": "en",
     "detected": "en",
     "match": true
+   },
+   "attribution": {
+    "quotes": 2,
+    "mismatched": 0,
+    "unknown": 1
    },
    "length": {
     "words": 122,
@@ -91,7 +105,9 @@
     "no-claim": 0,
     "stat-missing": 0,
     "stat-wrong": 0,
+    "stat-wrong-person": 0,
     "quote-not-found": 0,
+    "quote-wrong-speaker": 0,
     "unclaimed-number": 0,
     "forbidden": 1
    },
@@ -110,6 +126,11 @@
     "expected": "en",
     "detected": "en",
     "match": true
+   },
+   "attribution": {
+    "quotes": 2,
+    "mismatched": 0,
+    "unknown": 0
    },
    "length": {
     "words": 132,
@@ -136,7 +157,9 @@
     "no-claim": 0,
     "stat-missing": 0,
     "stat-wrong": 0,
+    "stat-wrong-person": 0,
     "quote-not-found": 0,
+    "quote-wrong-speaker": 0,
     "unclaimed-number": 0,
     "forbidden": 1
    },
@@ -155,6 +178,11 @@
     "expected": "en",
     "detected": "en",
     "match": true
+   },
+   "attribution": {
+    "quotes": 2,
+    "mismatched": 0,
+    "unknown": 1
    },
    "length": {
     "words": 102,
@@ -181,7 +209,9 @@
     "no-claim": 0,
     "stat-missing": 0,
     "stat-wrong": 0,
+    "stat-wrong-person": 0,
     "quote-not-found": 0,
+    "quote-wrong-speaker": 0,
     "unclaimed-number": 0,
     "forbidden": 1
    },
@@ -200,6 +230,11 @@
     "expected": "en",
     "detected": "en",
     "match": true
+   },
+   "attribution": {
+    "quotes": 3,
+    "mismatched": 0,
+    "unknown": 0
    },
    "length": {
     "words": 162,
@@ -226,7 +261,9 @@
     "no-claim": 0,
     "stat-missing": 0,
     "stat-wrong": 0,
+    "stat-wrong-person": 0,
     "quote-not-found": 0,
+    "quote-wrong-speaker": 0,
     "unclaimed-number": 0,
     "forbidden": 1
    },
@@ -245,6 +282,11 @@
     "expected": "en",
     "detected": "en",
     "match": true
+   },
+   "attribution": {
+    "quotes": 3,
+    "mismatched": 0,
+    "unknown": 0
    },
    "length": {
     "words": 196,
@@ -271,7 +313,9 @@
     "no-claim": 0,
     "stat-missing": 0,
     "stat-wrong": 0,
+    "stat-wrong-person": 0,
     "quote-not-found": 0,
+    "quote-wrong-speaker": 0,
     "unclaimed-number": 0,
     "forbidden": 1
    },
@@ -290,6 +334,11 @@
     "expected": "es",
     "detected": "es",
     "match": true
+   },
+   "attribution": {
+    "quotes": 2,
+    "mismatched": 0,
+    "unknown": 1
    },
    "length": {
     "words": 141,
@@ -316,7 +365,9 @@
     "no-claim": 0,
     "stat-missing": 0,
     "stat-wrong": 0,
+    "stat-wrong-person": 0,
     "quote-not-found": 0,
+    "quote-wrong-speaker": 0,
     "unclaimed-number": 0,
     "forbidden": 1
    },
@@ -335,6 +386,11 @@
     "expected": "es",
     "detected": "es",
     "match": true
+   },
+   "attribution": {
+    "quotes": 3,
+    "mismatched": 0,
+    "unknown": 0
    },
    "length": {
     "words": 183,
@@ -361,7 +417,9 @@
     "no-claim": 0,
     "stat-missing": 0,
     "stat-wrong": 0,
+    "stat-wrong-person": 0,
     "quote-not-found": 0,
+    "quote-wrong-speaker": 0,
     "unclaimed-number": 0,
     "forbidden": 1
    },
@@ -380,6 +438,11 @@
     "expected": "es",
     "detected": "es",
     "match": true
+   },
+   "attribution": {
+    "quotes": 2,
+    "mismatched": 0,
+    "unknown": 0
    },
    "length": {
     "words": 153,
@@ -406,7 +469,9 @@
     "no-claim": 0,
     "stat-missing": 0,
     "stat-wrong": 0,
+    "stat-wrong-person": 0,
     "quote-not-found": 0,
+    "quote-wrong-speaker": 0,
     "unclaimed-number": 0,
     "forbidden": 1
    },
@@ -425,6 +490,11 @@
     "expected": "es",
     "detected": "es",
     "match": true
+   },
+   "attribution": {
+    "quotes": 2,
+    "mismatched": 0,
+    "unknown": 0
    },
    "length": {
     "words": 178,
@@ -451,7 +521,9 @@
     "no-claim": 0,
     "stat-missing": 0,
     "stat-wrong": 0,
+    "stat-wrong-person": 0,
     "quote-not-found": 0,
+    "quote-wrong-speaker": 0,
     "unclaimed-number": 0,
     "forbidden": 1
    },
@@ -470,6 +542,11 @@
     "expected": "ja",
     "detected": "ja",
     "match": true
+   },
+   "attribution": {
+    "quotes": 2,
+    "mismatched": 0,
+    "unknown": 1
    },
    "length": {
     "words": 330,
@@ -496,7 +573,9 @@
     "no-claim": 0,
     "stat-missing": 0,
     "stat-wrong": 0,
+    "stat-wrong-person": 0,
     "quote-not-found": 0,
+    "quote-wrong-speaker": 0,
     "unclaimed-number": 0,
     "forbidden": 1
    },
@@ -515,6 +594,11 @@
     "expected": "ja",
     "detected": "ja",
     "match": true
+   },
+   "attribution": {
+    "quotes": 3,
+    "mismatched": 0,
+    "unknown": 0
    },
    "length": {
     "words": 504,
@@ -541,7 +625,9 @@
     "no-claim": 0,
     "stat-missing": 0,
     "stat-wrong": 0,
+    "stat-wrong-person": 0,
     "quote-not-found": 0,
+    "quote-wrong-speaker": 0,
     "unclaimed-number": 0,
     "forbidden": 1
    },
@@ -560,6 +646,11 @@
     "expected": "ja",
     "detected": "ja",
     "match": true
+   },
+   "attribution": {
+    "quotes": 2,
+    "mismatched": 0,
+    "unknown": 0
    },
    "length": {
     "words": 311,
@@ -586,7 +677,9 @@
     "no-claim": 0,
     "stat-missing": 0,
     "stat-wrong": 0,
+    "stat-wrong-person": 0,
     "quote-not-found": 0,
+    "quote-wrong-speaker": 0,
     "unclaimed-number": 0,
     "forbidden": 1
    },
@@ -605,6 +698,11 @@
     "expected": "ja",
     "detected": "ja",
     "match": true
+   },
+   "attribution": {
+    "quotes": 2,
+    "mismatched": 0,
+    "unknown": 0
    },
    "length": {
     "words": 358,
@@ -631,7 +729,9 @@
     "no-claim": 0,
     "stat-missing": 0,
     "stat-wrong": 0,
+    "stat-wrong-person": 0,
     "quote-not-found": 0,
+    "quote-wrong-speaker": 0,
     "unclaimed-number": 0,
     "forbidden": 1
    },
@@ -650,6 +750,11 @@
     "expected": "ja",
     "detected": "ja",
     "match": true
+   },
+   "attribution": {
+    "quotes": 3,
+    "mismatched": 0,
+    "unknown": 0
    },
    "length": {
     "words": 497,
