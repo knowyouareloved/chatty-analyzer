@@ -60,7 +60,9 @@ export interface Narrator {
 }
 
 export const HEALTH_TIMEOUT_MS = 8_000;
-export const WRITE_TIMEOUT_MS = 120_000;
+/** The backend gives the model up to 120 s before it answers `upstream_failed`; wait a little longer
+ *  than that, so its answer wins over our own timeout. */
+export const WRITE_TIMEOUT_MS = 135_000;
 
 /**
  * The configured backend as a base URL without a trailing slash, or null when none is

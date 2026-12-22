@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { createNarrator, NarratorError, narratorBase, NarratorStopped, SERVER_ERROR_CODES } from './client';
+import { createNarrator, NarratorError, narratorBase, NarratorStopped, SERVER_ERROR_CODES, WRITE_TIMEOUT_MS } from './client';
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -123,7 +123,9 @@ describe('write', () => {
           init.signal!.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
         });
       const pending = createNarrator('https://a.example', hanging).write(body).catch((e: unknown) => e);
-      await vi.advanceTimersByTimeAsync(120_000);
+      await vi.advanceTimersByTimeAsync(WRITE_TIMEOUT_MS - 1);
+      expect(await Promise.race([pending, Promise.resolve('waiting')])).toBe('waiting');
+      await vi.advanceTimersByTimeAsync(1);
       expect(await pending).toMatchObject({ code: 'timeout' });
     } finally {
       vi.useRealTimers();
