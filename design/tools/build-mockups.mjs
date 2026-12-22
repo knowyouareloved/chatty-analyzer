@@ -2,7 +2,7 @@
 // three languages stay in step. The output is plain HTML that links only tokens.css and base.css.
 // Usage: node design/tools/build-mockups.mjs
 // The words here are copies of docs/PRODUCT.md section 6; PRODUCT.md is the source of truth.
-import { writeFileSync } from 'node:fs';
+import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { backBar, copy, esc, fmt, icon, out, page, stacked, stats, topbar, wordmark } from './mockup-lib.mjs';
 
@@ -178,6 +178,20 @@ const T = {
   },
 };
 
+// the five rows at the end of the overview: four report screens and the written report
+const reportList = (w, lang) => {
+  const row = (href, title, meta) => `<li><a class="row" href="${href}.${lang}.html"><span class="row__body"><span class="row__title">${esc(title)}</span><span class="row__meta">${esc(meta)}</span></span><span class="row__trail">${icon('chevron')}</span></a></li>`;
+  return `<section class="stack stack--tight" aria-labelledby="report-list">
+        <h2 id="report-list">${esc(w['report.title'])}</h2>
+        <p class="small muted">${esc(w['report.lead'])}</p>
+        <ul class="list">
+          ${['balance', 'rhythm', 'warmth', 'words'].map((name) => row(`report-${name}`, w[`report.${name}`], w[`report.${name}.meta`])).join('\n          ')}
+        </ul>
+        <ul class="list">
+          ${row('written-offer', w['narr.title'], w['narr.pitch'])}
+        </ul>
+      </section>`;
+};
 const promiseCard = (t, w) => `<section class="card card--sunk" aria-labelledby="promise">
         <h2 class="label" id="promise">${t.first.promise}</h2>
         <ul class="facts">
@@ -355,6 +369,7 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
         ${charts}
         </div>
       </div>
+      ${reportList(copy[lang], lang)}
       <p class="small muted">${o.foot}</p>
     </div>
   </main>`, { nav: 0 });
@@ -404,6 +419,12 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
           <li><button class="row row--danger" type="button" aria-haspopup="dialog"><span class="row__lead" aria-hidden="true">${icon('trash')}</span><span class="row__body"><span class="row__title">${s.del}</span><span class="row__meta">${copy[lang]['settings.delete.meta']}</span></span></button></li>
         </ul>
       </section>
+      <section class="stack stack--tight">
+        <h2 class="label">${copy[lang]['settings.narr.title']}</h2>
+        <ul class="list">
+          <li><div class="row"><span class="row__body"><span class="row__title">${esc(t.them)}</span><span class="row__meta">${esc(copy[lang]['settings.consent.on'].replace('{date}', fmt(t).date('2026-03-02')))}</span></span><button class="btn btn--small" type="button" aria-haspopup="dialog">${copy[lang]['settings.consent.revoke']}</button></div></li>
+        </ul>
+      </section>
       ${promiseCard(t, copy[lang])}
       <section class="stack stack--tight">
         <h2 class="label">${s.about}</h2>
@@ -414,14 +435,14 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
       </section>
     </div>
   </main>
-${v === 'delete' ? `  <dialog class="dialog" aria-labelledby="del-title" aria-describedby="del-body">
-    <h2 class="dialog__title" id="del-title">${s.delTitle}</h2>
-    <p class="dialog__body" id="del-body">${copy[lang]['settings.delete.body']}</p>
+${v ? `  <dialog class="dialog" aria-labelledby="del-title" aria-describedby="del-body">
+    <h2 class="dialog__title" id="del-title">${v === 'revoke' ? copy[lang]['settings.consent.revoke.title'] : s.delTitle}</h2>
+    <p class="dialog__body" id="del-body">${copy[lang][v === 'revoke' ? 'settings.consent.revoke.body' : 'settings.delete.body']}</p>
     <div class="dialog__actions">
-      <button class="btn btn--block" type="button" autofocus>${s.delNo}</button>
-      <button class="btn btn--danger btn--block" type="button">${s.delYes}</button>
+      <button class="btn btn--block" type="button" autofocus>${v === 'revoke' ? copy[lang]['settings.consent.revoke.no'] : s.delNo}</button>
+      <button class="btn btn--danger btn--block" type="button">${v === 'revoke' ? copy[lang]['settings.consent.revoke.yes'] : s.delYes}</button>
     </div>
-  </dialog>` : ''}`, { nav: 2, script: v === 'delete' ? '<script>document.querySelector("dialog").showModal();</script>\n' : '' });
+  </dialog>` : ''}`, { nav: 2, script: v ? '<script>document.querySelector("dialog").showModal();</script>\n' : '' });
   },
 };
 
@@ -429,7 +450,7 @@ ${v === 'delete' ? `  <dialog class="dialog" aria-labelledby="del-title" aria-de
 const variants = [
   ['first-run'], ['import'], ['import', 'error'], ['import', 'paste'], ['import', 'how'], ['progress'],
   ['which-one'], ['which-one', 'dates'], ['overview'], ['overview', 'empty'],
-  ['chats'], ['chats', 'empty'], ['settings'], ['settings', 'delete'],
+  ['chats'], ['chats', 'empty'], ['settings'], ['settings', 'delete'], ['settings', 'revoke'],
 ];
 const written = [];
 for (const lang of Object.keys(T)) {
@@ -441,8 +462,8 @@ for (const lang of Object.keys(T)) {
 }
 
 // the contact sheet: every screen in a phone frame
-const frames = (lang) => variants.map(([name, v]) => {
-  const file = `${name}${v ? '-' + v : ''}.${lang}.html`;
+const section2 = (lang) => readdirSync(out).filter((f) => /^(report|consent|written)/.test(f) && f.endsWith(`.${lang}.html`));
+const frames = (lang) => [...variants.map(([name, v]) => `${name}${v ? '-' + v : ''}.${lang}.html`), ...section2(lang)].map((file) => {
   return `<figure class="phone"><div class="phone__body"><iframe src="${file}" title="${file}" loading="lazy"></iframe></div><figcaption><a href="${file}">${file}</a></figcaption></figure>`;
 }).join('\n    ');
 writeFileSync(join(out, 'index.html'), `<!doctype html>
@@ -451,7 +472,7 @@ writeFileSync(join(out, 'index.html'), `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>RUMU section 1 mockups</title>
+<title>RUMU mockups</title>
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="frame.css">
@@ -459,7 +480,7 @@ writeFileSync(join(out, 'index.html'), `<!doctype html>
 <body>
 <main class="sheet-page">
   <header class="stack stack--tight">
-    <h1>RUMU section 1 mockups</h1>
+    <h1>RUMU mockups</h1>
     <p class="muted">Every screen at 390 × 844, built only from <code>tokens.css</code> and <code>base.css</code>. They follow your system theme. Open one on its own to resize it.</p>
   </header>
   ${Object.keys(T).map((lang) => `<h2 lang="${lang}">${{ en: 'English', es: 'Español', ja: '日本語' }[lang]}</h2>

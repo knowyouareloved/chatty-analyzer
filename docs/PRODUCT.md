@@ -334,7 +334,8 @@ before it. A key ending in `.one` replaces its plural when the count is exactly 
 ### 8.1 The full report
 
 Purpose: every number in the chat, in four short screens instead of one long one. The overview
-ends with a list, `report.title`, of five rows: the four screens and the written report. On every
+ends with `report.title`: a list of the four screens, then the written report as a list of its own,
+so that `report.lead` ("counted on this device") never seems to cover text an AI wrote. On every
 report screen: the back arrow goes to the overview; if the chat has safety flags, one line
 (`report.safety`) links back to the card, above the first chart; the foot links to the previous
 and next screen by name.
