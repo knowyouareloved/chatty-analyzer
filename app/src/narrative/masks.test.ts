@@ -39,6 +39,13 @@ describe('findQuote', () => {
     expect(text.slice(...found)).toBe('send me\nthe RENT');
   });
 
+  it('folds apostrophes and full-width letters the way the checker does', () => {
+    const text = 'ok. i’m not trying to start a fight';
+    expect(text.slice(...findQuote(text, "i'm not trying")!)).toBe('i’m not trying');
+    const wide = 'それは ＬＩＮＥ で送って';
+    expect(wide.slice(...findQuote(wide, 'line で送って')!)).toBe('ＬＩＮＥ で送って');
+  });
+
   it('is null when the words are not there or there are none', () => {
     expect(findQuote('hello', 'goodbye')).toBeNull();
     expect(findQuote('hello', '   ')).toBeNull();
