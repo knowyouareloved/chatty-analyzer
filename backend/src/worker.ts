@@ -29,6 +29,10 @@ async function route(request: Request, env: Env, config: Config, deps: Deps, fac
   const { pathname } = new URL(request.url);
   facts.route = pathname === '/v1/narrative' ? 'narrative' : pathname === '/v1/health' ? 'health' : 'other';
   const down = unavailable(env, config);
+  if (down && config.enabled) {
+    const names = [...config.missing, ...config.unpriced, ...(env.LEDGER ? [] : ['LEDGER'])];
+    if (names.length > 0) facts.settings = names;
+  }
   if (pathname === '/v1/health') {
     if (request.method !== 'GET') throw new ApiError('bad_request', 'Use GET here.', { status: 405 });
     if (down) throw down;

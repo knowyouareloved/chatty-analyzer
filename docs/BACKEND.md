@@ -176,7 +176,9 @@ curl -i -H "Origin: $ORIGIN" -H 'Content-Type: application/json' $API/v1/narrati
 # 200 with a narrative. This one costs a few cents.
 ```
 
-If the last one fails, `npx wrangler@4.176.2 tail` shows the Worker's log lines while you repeat it.
+If the first one says 503, or the last one fails, `npx wrangler@4.176.2 tail` shows the Worker's
+log lines while you repeat it. A line with `"settings":["ANTHROPIC_API_KEY"]` names the variables
+that are missing or not usable (names only, never a value); the answer to the caller never says.
 `upstream_status` is the provider's own status: 400 means that it did not accept the request (see
 [Verify on the first deploy](#verify-on-the-first-deploy)), 401 a wrong key, 404 a wrong model name.
 

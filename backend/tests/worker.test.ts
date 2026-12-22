@@ -119,6 +119,16 @@ describe('a backend that cannot write', () => {
     expect(JSON.stringify(r.json)).not.toMatch(/KEY|ANTHROPIC/);
   });
 
+  it('tells the owner which setting is missing, in the log, by the name of the variable', async () => {
+    const env = settings({ ANTHROPIC_API_KEY: '', CLIENT_PER_HOUR: 'many', PRICE_OUTPUT_USD_PER_MTOK: 'cheap' });
+    const r = await call({ path: '/v1/health', method: 'GET', env });
+    expect(r.log).toEqual([{ route: 'health', status: 503, code: 'upstream_failed', duration_ms: 5, settings: ['ANTHROPIC_API_KEY', 'CLIENT_PER_HOUR', 'PRICE_OUTPUT_USD_PER_MTOK'] }]);
+    expect((await call({ path: '/v1/health', method: 'GET', ledger: false })).log[0]?.settings).toEqual(['LEDGER']);
+    // The value of a setting is never part of it, only the name.
+    expect(JSON.stringify(r.log)).not.toMatch(/many|cheap/);
+    expect((await call()).log[0]).not.toHaveProperty('settings');
+  });
+
   it('with no origins at all, refuses every page', async () => {
     expect((await call({ env: settings({ ALLOWED_ORIGINS: '*' }) })).code).toBe('origin_not_allowed');
   });

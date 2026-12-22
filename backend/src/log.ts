@@ -14,6 +14,10 @@ export interface LogLine {
   /** The provider's HTTP status, 0 when there was no answer. */
   upstream_status?: number;
   cost_micro_usd?: number;
+  /** Names of the Worker's own variables that are missing or not usable, when that is why it
+   *  cannot write. Names from config.ts only, never a value: this is how the owner learns
+   *  which setting to fix, since the answer to the caller does not say. */
+  settings?: string[];
   /** Which of our own steps failed, when one did unexpectedly. */
   fault?: 'ledger' | 'settle' | 'unexpected';
 }
