@@ -26,3 +26,31 @@ describe('extractNumbers: digits', () => {
   ])('%s', (text, expected) => expect(first(text)).toEqual(expected));
 });
 
+describe('extractNumbers: thousands separators and decimal marks', () => {
+  it('reads 11,739 as a whole number, or as a decimal with a comma', () => {
+    expect(readings('11,739 messages')).toEqual([[11739], [11.739]]);
+  });
+  it('reads 11.739 as a whole number (Spanish) or a decimal (English)', () => {
+    expect(readings('11.739 mensajes', 'es')).toEqual([[11739], [11.739]]);
+  });
+  it('reads 11 739 (space, no-break space, narrow no-break space) as one number or two', () => {
+    for (const sp of [' ', '\u00a0', '\u202f']) expect(readings(`11${sp}739 messages`)).toEqual([[11739], [11, 739]]);
+  });
+  it("reads 11'739 as one number", () => {
+    expect(readings("11'739")).toEqual([[11739]]);
+    expect(readings('11’739')).toEqual([[11739]]);
+  });
+  it.each([
+    ['1,234,567', [[1234567]]],
+    ['1.234.567', [[1234567]]],
+    ['1,234,567.5', [[1234567.5]]],
+    ['1.234.567,5', [[1234567.5]]],
+    ['10,5', [[10.5], [10, 5]]],
+    ['10.5', [[10.5]]],
+    ['1 234 567', [[1234567], [1, 234, 567]]],
+  ])('%s', (text, expected) => expect(readings(text)).toEqual(expected));
+  it('does not join a year to a day', () => {
+    expect(first('on May 24 2025 you wrote')).toEqual([24, 2025]);
+  });
+});
+
