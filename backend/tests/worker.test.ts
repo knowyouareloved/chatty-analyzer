@@ -1,21 +1,26 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createWorker, type Deps, type Env } from '../src/worker.ts';
+import type { Settings } from '../src/config.ts';
+import type { LogLine } from '../src/log.ts';
+import { createWorker } from '../src/worker.ts';
 import { APP, settings } from './helpers/env.ts';
+import { modelMessage } from './helpers/model.ts';
+import { fakeLedger } from './helpers/namespace.ts';
 import { sampleRequest } from './helpers/request.ts';
 
-const ANSWER = { v: 1 as const, narrative: { anything: true }, model: 'm', usage: { input_tokens: 1, output_tokens: 2 } };
-
-interface Call { path?: string; method?: string; origin?: string | null; body?: unknown; env?: Env; narrate?: Deps['narrate'] }
-async function call({ path = '/v1/narrative', method = 'POST', origin = APP, body, env = settings(), narrate = async () => ANSWER }: Call = {}) {
-  const spy = vi.fn(narrate);
+interface Call { path?: string; method?: string; origin?: string | null; body?: unknown; env?: Settings; ledger?: boolean; model?: () => Promise<Response> }
+async function call({ path = '/v1/narrative', method = 'POST', origin = APP, body, env = settings(), ledger = true, model = async () => Response.json(modelMessage()) }: Call = {}) {
+  const fetcher = vi.fn(model);
+  const log: LogLine[] = [];
+  let clock = 1000;
+  const worker = createWorker({ fetcher: fetcher as unknown as typeof fetch, log: (line) => log.push(line), now: () => (clock += 5) });
   const headers: Record<string, string> = { 'content-type': 'application/json' };
   if (origin) headers.origin = origin;
   const init: RequestInit = { method, headers };
   if (method === 'POST') init.body = JSON.stringify(body ?? sampleRequest());
-  const res = await createWorker({ narrate: spy }).fetch(new Request(`https://api.example${path}`, init), env);
+  const res = await worker.fetch(new Request(`https://api.example${path}`, init), { ...env, ...(ledger ? { LEDGER: fakeLedger().namespace } : {}) });
   const text = await res.text();
   const json = (text ? JSON.parse(text) : null) as any;
-  return { status: res.status, headers: res.headers, json, code: json?.error?.code as string | undefined, narrate: spy };
+  return { status: res.status, headers: res.headers, json, code: json?.error?.code as string | undefined, model: fetcher, log };
 }
 
 describe('routes', () => {
@@ -24,10 +29,12 @@ describe('routes', () => {
     expect([r.status, r.json]).toEqual([200, { ok: true, v: 1 }]);
   });
 
-  it('hands a valid request to the narrator and its answer back', async () => {
+  it('answers a valid request in the shape of the contract', async () => {
     const r = await call();
-    expect([r.status, r.json]).toEqual([200, ANSWER]);
-    expect(r.narrate.mock.calls[0]?.[0]).toEqual(sampleRequest());
+    expect([r.status, r.json]).toEqual([200, {
+      v: 1, narrative: { v: 1, lang: 'en', headline: 'h', sections: [] }, model: 'the-model', usage: { input_tokens: 3000, output_tokens: 2000 },
+    }]);
+    expect(r.model).toHaveBeenCalledTimes(1);
   });
 
   it.each([
@@ -35,20 +42,21 @@ describe('routes', () => {
   ])('%s %s is not a route', async (path, method, status) => {
     const r = await call({ path, method });
     expect([r.status, r.code]).toEqual([status, 'bad_request']);
-    expect(r.narrate).not.toHaveBeenCalled();
+    expect(r.model).not.toHaveBeenCalled();
   });
 
   it('refuses an invalid request before anything is spent on it', async () => {
     const r = await call({ body: { ...sampleRequest(), v: 2 } });
     expect([r.status, r.code]).toEqual([400, 'bad_request']);
     expect((await call({ body: { pad: 'x'.repeat(140_000) } })).code).toBe('too_large');
-    expect(r.narrate).not.toHaveBeenCalled();
+    expect(r.model).not.toHaveBeenCalled();
   });
 
   it('answers an unexpected failure without its details', async () => {
-    const r = await call({ narrate: async () => { throw new Error('secret detail'); } });
-    expect([r.status, r.code]).toEqual([500, 'upstream_failed']);
-    expect(JSON.stringify(r.json)).not.toContain('secret');
+    const lone = '\ud800'; // encodeURIComponent and friends throw on this; ours must not leak
+    const r = await call({ model: () => { throw new Error('secret detail'); }, body: sampleRequest({ names: { you: lone, them: 'x' } }) });
+    expect(r.code).toBe('upstream_failed');
+    expect(JSON.stringify([r.json, r.log])).not.toContain('secret');
   });
 
   it('may not be cached', async () => {
@@ -70,7 +78,7 @@ describe('origins', () => {
       const r = await call({ method, origin, path: method === 'GET' ? '/v1/health' : '/v1/narrative' });
       expect([r.status, r.code]).toEqual([403, 'origin_not_allowed']);
       expect(r.headers.get('access-control-allow-origin')).toBeNull();
-      expect(r.narrate).not.toHaveBeenCalled();
+      expect(r.model).not.toHaveBeenCalled();
     }
   });
 
@@ -89,6 +97,10 @@ describe('origins', () => {
 });
 
 describe('a backend that cannot write', () => {
+  it('without its ledger binding, is not ready', async () => {
+    expect((await call({ path: '/v1/health', method: 'GET', ledger: false })).status).toBe(503);
+  });
+
   it.each([
     ['switched off', { NARRATIVE: 'off' }, 503, 'upstream_failed'],
     ['without a key', { ANTHROPIC_API_KEY: '' }, 503, 'upstream_failed'],
@@ -99,7 +111,7 @@ describe('a backend that cannot write', () => {
     const health = await call({ path: '/v1/health', method: 'GET', env });
     const post = await call({ env });
     expect([health.status, health.code, post.status, post.code]).toEqual([status, code, status, code]);
-    expect(post.narrate).not.toHaveBeenCalled();
+    expect(post.model).not.toHaveBeenCalled();
   });
 
   it('does not tell strangers which setting is missing', async () => {
@@ -109,5 +121,24 @@ describe('a backend that cannot write', () => {
 
   it('with no origins at all, refuses every page', async () => {
     expect((await call({ env: settings({ ALLOWED_ORIGINS: '*' }) })).code).toBe('origin_not_allowed');
+  });
+});
+
+describe('the log', () => {
+  it('has one line of numbers and fixed words per request', async () => {
+    expect((await call()).log).toEqual([{
+      route: 'narrative', status: 200, code: 'ok', duration_ms: 5, bytes_in: JSON.stringify(sampleRequest()).length, excerpts: 2,
+      upstream_status: 200, cost_micro_usd: 26_000, input_tokens: 3000, output_tokens: 2000,
+    }]);
+    expect((await call({ path: '/v1/health', method: 'GET' })).log).toEqual([{ route: 'health', status: 200, code: 'ok', duration_ms: 5 }]);
+  });
+
+  it('records refusals by code, and an unknown address only as "other"', async () => {
+    expect((await call({ body: {} })).log).toMatchObject([{ route: 'narrative', status: 400, code: 'bad_request' }]);
+    expect((await call({ path: '/maya-ortiz' })).log).toEqual([{ route: 'other', status: 404, code: 'bad_request', duration_ms: 5 }]);
+  });
+
+  it('says nothing about preflights', async () => {
+    expect((await call({ method: 'OPTIONS' })).log).toEqual([]);
   });
 });
