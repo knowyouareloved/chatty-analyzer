@@ -92,15 +92,19 @@ export async function startDevServer({ port = 0, mode = 'ok', allowOrigin, slowM
       // the Worker does for the health check only.
       if (origin && !allowed(origin)) throw new ApiError('origin_not_allowed', 'This site may not use this backend.');
       if (req.method === 'OPTIONS') {
-        res.writeHead(204, preflightHeaders(origin, 'content-type, x-rumu-mode'));
+        res.writeHead(204, { vary: 'Origin', ...(origin ? preflightHeaders(origin, 'content-type, x-rumu-mode') : {}) });
         return res.end();
       }
       const url = new URL(req.url ?? '/', 'http://dev');
       const now = knownMode(String(url.searchParams.get('mode') ?? req.headers['x-rumu-mode'] ?? current));
       if (now === 'down') throw new ApiError('upstream_failed', 'The dev server is playing dead.', { status: 503 });
-      if (url.pathname === '/v1/health') return json(200, { ok: true, v: 1 });
+      if (url.pathname === '/v1/health') {
+        if (req.method !== 'GET') throw new ApiError('bad_request', 'Use GET here.', { status: 405 });
+        return json(200, { ok: true, v: 1 });
+      }
       if (url.pathname !== '/v1/narrative') throw new ApiError('bad_request', 'There is nothing at this address.', { status: 404 });
       if (req.method !== 'POST') throw new ApiError('bad_request', 'Use POST here.', { status: 405 });
+      if (!/^application\/json\s*(;|$)/i.test(req.headers['content-type'] ?? '')) throw new ApiError('bad_request', 'Send application/json.', { status: 415 });
       const raw = await readJson(req);
       const request = validateRequest(raw);
       const failure = errorFor(now);

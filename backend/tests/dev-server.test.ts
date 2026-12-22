@@ -92,7 +92,7 @@ describe('dev server: modes', () => {
   it('slow: waits, then tells the truth; drop: never answers', async () => {
     const slow = await startDevServer({ mode: 'slow', slowMs: 60 });
     const t = performance.now();
-    const res = await fetch(`${slow.origin}/v1/narrative`, { method: 'POST', body: JSON.stringify(sampleRequest()) });
+    const res = await fetch(`${slow.origin}/v1/narrative`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sampleRequest()) });
     expect(performance.now() - t).toBeGreaterThan(50);
     expect(res.status).toBe(200);
     await slow.close();
@@ -122,7 +122,7 @@ describe('dev server: command line', () => {
         child.once('exit', (code) => reject(new Error(`exited with ${code}`)));
       });
       const origin = /http:\/\/127\.0\.0\.1:\d+/.exec(line)?.[0];
-      const res = await fetch(`${origin}/v1/narrative`, { method: 'POST', body: JSON.stringify(sampleRequest()) });
+      const res = await fetch(`${origin}/v1/narrative`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sampleRequest()) });
       expect(res.status).toBe(422);
     } finally {
       child.kill();
