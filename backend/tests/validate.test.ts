@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { validateRequest } from '../src/validate.ts';
+import { EXCERPT_WHYS } from '@rumu/core';
+import { EXCERPT_REASONS, validateRequest } from '../src/validate.ts';
 import { refusal } from './helpers/refusal.ts';
 import { sampleRequest } from './helpers/request.ts';
 
@@ -62,6 +63,11 @@ describe('validateRequest: excerpts', () => {
     [{ phone: '555' }, /excerpts\[0\] has a field that is not part of the request/],
   ])('refuses %j', (change, message) => {
     expect(withExcerpt(change)).toMatch(message);
+  });
+
+  it('takes every reason the core gives an excerpt, and no other', () => {
+    for (const why of EXCERPT_WHYS) expect(withExcerpt({ why }), why).toBe('accepted');
+    expect([...EXCERPT_REASONS].sort()).toEqual([...EXCERPT_WHYS].sort());
   });
 
   it('refuses two excerpts with the same id', () => {
