@@ -95,8 +95,21 @@ function isServerCode(value: unknown): value is ServerErrorCode {
   return typeof value === 'string' && (SERVER_ERROR_CODES as readonly string[]).includes(value);
 }
 
-/** One fetch with a time limit and the caller's stop signal. */
-async function timed(fetchFn: FetchLike, url: string, init: RequestInit, ms: number, outer?: AbortSignal): Promise<Response> {
+async function readJson(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * One fetch with a time limit and the caller's stop signal. Both hold until the BODY has been
+ * read, not only until the headers arrive: a server that answers 200 and then goes silent
+ * would otherwise be waited for without end, and "stop" would do nothing.
+ * Resolves with the response and its body as JSON (undefined when it is not JSON).
+ */
+async function timed(fetchFn: FetchLike, url: string, init: RequestInit, ms: number, outer?: AbortSignal): Promise<{ response: Response; body: unknown }> {
   if (outer?.aborted) throw new NarratorStopped();
   const controller = new AbortController();
   let timedOut = false;
@@ -106,8 +119,15 @@ async function timed(fetchFn: FetchLike, url: string, init: RequestInit, ms: num
   }, ms);
   const stop = () => controller.abort();
   outer?.addEventListener('abort', stop, { once: true });
+  // The outcome of aborting, whether or not the fetch or the body stream notices it.
+  const aborted = new Promise<never>((_resolve, reject) => {
+    controller.signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
+  });
   try {
-    return await fetchFn(url, { ...init, signal: controller.signal });
+    const response = await Promise.race([fetchFn(url, { ...init, signal: controller.signal }), aborted]);
+    const body = await Promise.race([readJson(response), aborted]);
+    if (controller.signal.aborted) throw new Error('aborted');
+    return { response, body };
   } catch {
     if (outer?.aborted) throw new NarratorStopped();
     throw new NarratorError(timedOut ? 'timeout' : 'network');
@@ -117,39 +137,28 @@ async function timed(fetchFn: FetchLike, url: string, init: RequestInit, ms: num
   }
 }
 
-async function readJson(response: Response): Promise<unknown> {
-  try {
-    return await response.json();
-  } catch {
-    return undefined;
-  }
-}
-
 export function createNarrator(base: string, fetchFn: FetchLike = (input, init) => fetch(input, init)): Narrator {
   return {
     origin: new URL(base).origin,
 
     async health(signal) {
       try {
-        const response = await timed(fetchFn, `${base}/v1/health`, { ...BARE, method: 'GET' }, HEALTH_TIMEOUT_MS, signal);
-        if (!response.ok) return false;
-        const body = (await readJson(response)) as { ok?: unknown; v?: unknown } | undefined;
-        return body?.ok === true && body.v === 1;
+        const { response, body } = await timed(fetchFn, `${base}/v1/health`, { ...BARE, method: 'GET' }, HEALTH_TIMEOUT_MS, signal);
+        const answer = body as { ok?: unknown; v?: unknown } | undefined;
+        return response.ok && answer?.ok === true && answer.v === 1;
       } catch {
         return false;
       }
     },
 
     async write(requestJson, signal) {
-      const response = await timed(
+      const { response, body } = await timed(
         fetchFn,
         `${base}/v1/narrative`,
         { ...BARE, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: requestJson },
         WRITE_TIMEOUT_MS,
         signal,
       );
-      const body = await readJson(response);
-      if (signal?.aborted) throw new NarratorStopped();
       if (!response.ok) {
         const error = (body as { error?: { code?: unknown; retry_after_s?: unknown } } | undefined)?.error;
         if (!isServerCode(error?.code)) throw new NarratorError('unreadable');

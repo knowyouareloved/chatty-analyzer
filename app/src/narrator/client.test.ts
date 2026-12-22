@@ -132,6 +132,36 @@ describe('write', () => {
     }
   });
 
+  it('also gives up when the headers came and the body never does', async () => {
+    // A server (or a proxy on the way) that answers 200 and then goes silent.
+    vi.useFakeTimers();
+    try {
+      const stalled = async (_url: string, init: RequestInit) => {
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            init.signal!.addEventListener('abort', () => controller.error(new DOMException('aborted', 'AbortError')));
+          },
+        });
+        return new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } });
+      };
+      const pending = createNarrator('https://a.example', stalled).write(body).catch((e: unknown) => e);
+      await vi.advanceTimersByTimeAsync(WRITE_TIMEOUT_MS + 1);
+      expect(await Promise.race([pending, Promise.resolve('still waiting')])).toMatchObject({ code: 'timeout' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('stops while the body is still arriving, when the user stops it then', async () => {
+    const stalled = async (_url: string, init: RequestInit) =>
+      new Response(new ReadableStream<Uint8Array>({ start(c) { init.signal!.addEventListener('abort', () => c.error(new DOMException('aborted', 'AbortError'))); } }), { status: 200 });
+    const stop = new AbortController();
+    const pending = createNarrator('https://a.example', stalled).write(body, stop.signal);
+    await new Promise((r) => setTimeout(r, 5));
+    stop.abort();
+    await expect(pending).rejects.toBeInstanceOf(NarratorStopped);
+  });
+
   it('stops when the user stops it, and says so rather than calling it an error', async () => {
     const hanging = (_url: string, init: RequestInit) =>
       new Promise<Response>((_resolve, reject) => {
