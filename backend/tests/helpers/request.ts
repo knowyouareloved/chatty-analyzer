@@ -10,6 +10,7 @@ export function sampleRequest(change: Change = {}): NarrativeRequest {
     lang: 'en',
     names: { you: 'You', them: 'Them' },
     stats: {
+      who: { A: 'them', B: 'you' },
       totals: { messages: 11739, text: { A: 6695, B: 4696 }, days_active: 411, longest_silence_days: 5, longest_streak_days: 38 },
       reply_median_min: { A: 5, B: 2 },
       lexicon: { goodnight: { A: 68, B: 127 } },

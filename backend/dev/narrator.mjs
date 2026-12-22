@@ -77,11 +77,26 @@ const STAT_PARAGRAPHS = [
   { section: 'rhythm', copy: 'silence', paths: ['totals.longest_silence_days'] },
 ];
 
-/** Which letter each person has in the stats. The core says it in stats.who; without it B is the
- *  reader, as in the statistics themselves. @param {unknown} stats */
+/** @typedef {import('../src/contract.ts').Side} Side */
+
+/** Who is who, as stats.who says: the letter of each person, or null when it does not say. Then
+ *  nothing can be claimed about either of them. @param {unknown} stats */
 function letters(stats) {
-  const [you, them] = statAt(stats, 'who.A') === 'you' ? ['A', 'B'] : ['B', 'A'];
-  return { YOU: you, THEM: them };
+  const a = statAt(stats, 'who.A');
+  const b = statAt(stats, 'who.B');
+  if (a === 'you' && b === 'them') return { YOU: 'A', THEM: 'B' };
+  if (a === 'them' && b === 'you') return { YOU: 'B', THEM: 'A' };
+  return null;
+}
+
+/** Whose number a path leads to: a path with an A or B key belongs to that person, any other to
+ *  both ('both'), and null means that the stats do not say.
+ *  @param {unknown} stats @param {string} path @returns {Side | 'both' | null} */
+function whose(stats, path) {
+  const letter = path.split('.').filter((key) => key === 'A' || key === 'B').at(-1);
+  if (!letter) return 'both';
+  const known = letters(stats);
+  return known && (known.YOU === letter ? 'you' : 'them');
 }
 
 /** @param {unknown} v @returns {v is number} */
@@ -90,12 +105,22 @@ const isCount = (v) => typeof v === 'number' && Number.isInteger(v);
 /** @param {string} template @param {readonly (string | number)[]} values */
 const fill = (template, values) => template.replace(/\{(\d)\}/g, (_, i) => String(values[Number(i)]));
 
-/** A paragraph about whole numbers in the stats, or null when one of them is not there.
+/** A paragraph about whole numbers in the stats, or null when one of them is not there or
+ *  belongs to nobody known. Each claim about one person says which ('of').
  *  @param {unknown} stats @param {string} template @param {readonly string[]} paths @returns {Paragraph | null} */
 function statParagraph(stats, template, paths) {
-  const values = paths.map((path) => statAt(stats, path));
-  if (!values.every(isCount)) return null;
-  return { text: fill(template, values), claims: paths.map((path, i) => ({ kind: 'stat', path, value: /** @type {number} */ (values[i]) })) };
+  /** @type {import('../src/contract.ts').Claim[]} */
+  const claims = [];
+  /** @type {number[]} */
+  const values = [];
+  for (const path of paths) {
+    const value = statAt(stats, path);
+    const of = whose(stats, path);
+    if (!isCount(value) || !of) return null;
+    values.push(value);
+    claims.push(of === 'both' ? { kind: 'stat', path, value } : { kind: 'stat', path, value, of });
+  }
+  return { text: fill(template, values), claims };
 }
 
 // Where a copied piece has to stop: numbers and kanji numerals, line breaks, quotation marks
@@ -131,7 +156,7 @@ function quoteParagraph(request, reasons, copy) {
   const found = firstQuotable(request, reasons);
   return found && {
     text: fill(found.excerpt.sender === 'you' ? copy.quoteYou : copy.quoteThem, [found.words]),
-    claims: [{ kind: 'quote', excerpt: found.excerpt.id, text: found.words }],
+    claims: [{ kind: 'quote', excerpt: found.excerpt.id, text: found.words, by: found.excerpt.sender }],
   };
 }
 
@@ -140,7 +165,7 @@ function quoteParagraph(request, reasons, copy) {
  *  @param {NarrativeRequest} request @param {typeof COPY.en} copy @returns {Paragraph | null} */
 function safetyParagraph(request, copy) {
   const found = firstQuotable(request, ['safety']);
-  return found && { text: copy.safety, claims: [{ kind: 'quote', excerpt: found.excerpt.id, text: found.words }] };
+  return found && { text: copy.safety, claims: [{ kind: 'quote', excerpt: found.excerpt.id, text: found.words, by: found.excerpt.sender }] };
 }
 
 /** The phrase they used most, when the stats carry the phrase ledger.
@@ -148,14 +173,15 @@ function safetyParagraph(request, copy) {
 function phraseParagraph(stats, copy) {
   const ledger = statAt(stats, 'lexicon');
   if (typeof ledger !== 'object' || ledger === null) return null;
-  const { THEM } = letters(stats);
+  const THEM = letters(stats)?.THEM;
+  if (!THEM) return null;
   let best = '';
   let most = 0;
   for (const label of Object.keys(ledger)) {
     const count = statAt(stats, `lexicon.${label}.${THEM}`);
     if (!/[.\p{N}]/u.test(label) && isCount(count) && count > most) [best, most] = [label, count];
   }
-  return best ? { text: fill(copy.phrase, [best, most]), claims: [{ kind: 'stat', path: `lexicon.${best}.${THEM}`, value: most }] } : null;
+  return best ? { text: fill(copy.phrase, [best, most]), claims: [{ kind: 'stat', path: `lexicon.${best}.${THEM}`, value: most, of: 'them' }] } : null;
 }
 
 /** The first whole number anywhere in the stats: the last resort for an unusual request.
@@ -165,7 +191,8 @@ function anyCount(stats, prefix = '') {
   for (const [key, value] of Object.entries(stats)) {
     if (key.includes('.')) continue;
     const found = isCount(value) ? prefix + key : anyCount(value, `${prefix}${key}.`);
-    if (found) return found;
+    // Only numbers about both: the sentence it goes into names nobody.
+    if (found && whose({}, found) === 'both') return found;
   }
   return null;
 }
@@ -184,9 +211,10 @@ export function narrate(request) {
   };
 
   add('safety', safetyParagraph(request, copy));
-  const { YOU, THEM } = letters(request.stats);
+  const known = letters(request.stats);
   for (const p of STAT_PARAGRAPHS) {
-    const paths = p.paths.map((path) => path.replace('THEM', THEM).replace('YOU', YOU));
+    // Without letters the names stay in the path, which then leads nowhere.
+    const paths = known ? p.paths.map((path) => path.replace('THEM', known.THEM).replace('YOU', known.YOU)) : p.paths;
     add(p.section, statParagraph(request.stats, copy[p.copy], paths));
   }
   add('warmth', quoteParagraph(request, ['long', 'recent'], copy));

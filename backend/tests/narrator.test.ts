@@ -25,7 +25,8 @@ describe('the fake narrator: numbers', () => {
     const texts = (who?: object) => narrate(sampleRequest({ stats: { ...stats, ...(who ? { who } : {}) } })).sections.flatMap((s) => s.paragraphs.map((p) => p.text));
     expect(texts({ A: 'you', B: 'them' })).toEqual(expect.arrayContaining(['They wrote 20 texts and you wrote 10.', '“goodnight” came up 2 times from them.']));
     expect(texts({ A: 'them', B: 'you' })).toEqual(expect.arrayContaining(['They wrote 10 texts and you wrote 20.', '“goodnight” came up 1 times from them.']));
-    expect(texts()).toEqual(texts({ A: 'them', B: 'you' }));
+    // Nobody can check a claim about a person the stats do not identify, so none is made.
+    for (const who of [undefined, { A: 'you' }, { A: 'you', B: 'you' }]) expect(texts(who).join()).not.toMatch(/\d/);
   });
 
   it('leaves out a paragraph whose numbers were not sent', () => {
@@ -74,9 +75,9 @@ describe('the fake narrator: quotes', () => {
   });
 
   it('names the phrase they used most', () => {
-    const request = sampleRequest({ stats: { lexicon: { goodnight: { A: 3 }, 'miss you': { A: 9 }, 'v1.0': { A: 99 } } } });
+    const request = sampleRequest({ stats: { who: { A: 'them', B: 'you' }, lexicon: { goodnight: { A: 3 }, 'miss you': { A: 9 }, 'v1.0': { A: 99 } } } });
     const n = narrate(request);
-    expect(n.sections.find((s) => s.id === 'phrases')?.paragraphs[0]?.claims).toEqual([{ kind: 'stat', path: 'lexicon.miss you.A', value: 9 }]);
+    expect(n.sections.find((s) => s.id === 'phrases')?.paragraphs[0]?.claims).toEqual([{ kind: 'stat', path: 'lexicon.miss you.A', value: 9, of: 'them' }]);
     expect(problems(n, request)).toEqual([]);
   });
 });
@@ -101,5 +102,22 @@ describe('the fake narrator: languages', () => {
   it('spells no kanji numeral in its own Japanese words', () => {
     const n = narrate(sampleRequest({ lang: 'ja', excerpts: [] }));
     for (const s of n.sections) for (const p of s.paragraphs) expect(p.text).not.toMatch(/[〇一二三四五六七八九十百千万]/);
+  });
+});
+
+describe('the fake narrator: who a claim is about', () => {
+  it('names the writer of each quote and the owner of each number, and nobody for a number about both', () => {
+    for (const [A, B] of [['them', 'you'], ['you', 'them']] as const) {
+      const request = sampleRequest({ stats: { who: { A, B }, totals: { messages: 30, text: { A: 10, B: 20 } } } });
+      const claims = narrate(request).sections.flatMap((s) => s.paragraphs.flatMap((p) => p.claims));
+      expect(claims).toEqual(expect.arrayContaining([
+        { kind: 'stat', path: 'totals.messages', value: 30 },
+        { kind: 'stat', path: 'totals.text.A', value: 10, of: A },
+        { kind: 'stat', path: 'totals.text.B', value: 20, of: B },
+        { kind: 'quote', excerpt: 'e1', text: 'he checked my phone again', by: 'them' },
+        { kind: 'quote', excerpt: 'e2', text: 'good morning sunshine', by: 'you' },
+      ]));
+      expect(problems(narrate(request), request)).toEqual([]);
+    }
   });
 });

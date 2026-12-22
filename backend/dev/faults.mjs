@@ -10,7 +10,6 @@ import { narrate } from './narrator.mjs';
 const firstWith = (n, kind) =>
   n.sections.filter((s) => s.id !== 'safety').flatMap((s) => s.paragraphs).find((p) => p.claims.some((c) => c.kind === kind));
 
-
 /** @param {Narrative} n @param {Paragraph} paragraph */
 function addToSummary(n, paragraph) {
   const summary = n.sections.find((s) => s.id === 'summary');
@@ -35,8 +34,8 @@ export const FAULTS = {
   'invented-quote': (n, request) => {
     const words = 'i never said this to anyone';
     const p = firstWith(n, 'quote');
-    if (p) Object.assign(p, { text: `“${words}”`, claims: [{ kind: 'quote', excerpt: request.excerpts[0]?.id ?? 'none', text: words }] });
-    else addToSummary(n, { text: `“${words}”`, claims: [{ kind: 'quote', excerpt: 'none', text: words }] });
+    if (p) Object.assign(p, { text: `“${words}”`, claims: [{ kind: 'quote', excerpt: request.excerpts[0]?.id ?? 'none', text: words, by: 'them' }] });
+    else addToSummary(n, { text: `“${words}”`, claims: [{ kind: 'quote', excerpt: 'none', text: words, by: 'them' }] });
     return n;
   },
   /** A number in the sentence that none of its claims covers. */
@@ -65,7 +64,7 @@ export const FAULTS = {
     if (p) p.text += joke;
     else {
       const e = request.excerpts[0];
-      n.sections.unshift({ id: 'safety', paragraphs: [{ text: joke.trim(), claims: e ? [{ kind: 'quote', excerpt: e.id, text: e.text }] : [] }] });
+      n.sections.unshift({ id: 'safety', paragraphs: [{ text: joke.trim(), claims: e ? [{ kind: 'quote', excerpt: e.id, text: e.text, by: e.sender }] : [] }] });
     }
     return n;
   },
