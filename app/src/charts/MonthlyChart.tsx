@@ -6,7 +6,7 @@ import { monthlySeries, monthTicks, peak, THEM } from './series';
 import { StackedBars } from './StackedBars';
 
 /** Messages per month, you and them. */
-export function MonthlyChart({ stats }: { stats: Stats }) {
+export function MonthlyChart({ stats, textOnly }: { stats: Stats; /** Add the line saying that only text messages are counted (report screens). */ textOnly?: boolean }) {
   const i18n = useI18n();
   const { t, f } = i18n;
   const series = monthlySeries(stats);
@@ -25,6 +25,7 @@ export function MonthlyChart({ stats }: { stats: Stats }) {
           ? t('chart.month.caption.one', { month: f.month(best.key) })
           : t('chart.month.caption', { month: f.month(best.key), n: f.int(best.total) })
       }
+      notes={textOnly ? [t('report.textonly')] : undefined}
       table={peopleTable(series, t('chart.col.month'), f.month, name, i18n)}
     >
       <StackedBars

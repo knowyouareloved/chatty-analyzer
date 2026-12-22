@@ -6,7 +6,7 @@ import { HOUR_TICKS, hourlySeries, peak, THEM } from './series';
 import { StackedBars } from './StackedBars';
 
 /** The rhythm of the day: messages by hour, you and them. */
-export function HourlyChart({ stats }: { stats: Stats }) {
+export function HourlyChart({ stats, textOnly }: { stats: Stats; /** Add the line saying that only text messages are counted (report screens). */ textOnly?: boolean }) {
   const i18n = useI18n();
   const { t, f } = i18n;
   const series = hourlySeries(stats);
@@ -20,6 +20,7 @@ export function HourlyChart({ stats }: { stats: Stats }) {
       title={t('chart.hour.title')}
       themName={name}
       caption={t('chart.hour.caption', { hour: hour(best.key) })}
+      notes={textOnly ? [t('report.textonly')] : undefined}
       table={peopleTable(series, t('chart.col.hour'), hour, name, i18n)}
     >
       <StackedBars
