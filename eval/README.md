@@ -66,7 +66,10 @@ failure for that chat and the run continues.
 
 `src/fake.ts` writes an honest narrative from the request alone (every claim true, every
 number claimed, in the request's language) and then spoils it in one known way per mode. The
-modes have the names of the backend's dev server (`backend/dev-server.mjs`):
+modes have the names of the backend's dev server (`backend/dev-server.mjs`), which has a fake
+narrator of its own. The two are separate on purpose, so that one cannot hide the other's
+mistakes. Differences: `wrong-language-text` exists only here; `wrong-person-stat` (refused as
+`stat-wrong-person`) and the transport and error-code modes exist only in the dev server:
 
 | Mode | What is spoiled | What the checker says |
 | --- | --- | --- |
