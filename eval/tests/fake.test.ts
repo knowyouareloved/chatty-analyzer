@@ -37,3 +37,21 @@ describe('the honest narrator: shape', () => {
   });
 });
 
+describe('the faulty modes', () => {
+  it('have the dev server\'s names', () => {
+    for (const mode of ['ok', 'wrong-number', 'invented-quote', 'unclaimed-number', 'no-claim', 'all-wrong', 'joke-in-safety', 'wrong-shape', 'wrong-language', 'malformed']) {
+      expect(FAKE_MODES).toContain(mode);
+    }
+  });
+  it('do not change the request', () => {
+    const request = requestFor(CASES[1]!);
+    const before = JSON.stringify(request);
+    for (const mode of FAKE_MODES) fakeAnswer(request, mode);
+    expect(JSON.stringify(request)).toBe(before);
+  });
+  it('are narrators: async functions of the request', async () => {
+    const request = requestFor(CASES[2]!);
+    expect(await fakeNarrator('ok')(request)).toEqual(honestNarrative(request));
+    expect(typeof (await fakeNarrator('malformed')(request))).toBe('string');
+  });
+});
