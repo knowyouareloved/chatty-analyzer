@@ -35,3 +35,42 @@ describe('dayRuns', () => {
   });
 });
 
+describe('stats.derived on the sample chat', () => {
+  const { messages, stats } = sample();
+  const d = stats.derived!;
+  it('has the sums and shares of the totals', () => {
+    expect(d.both).toEqual({ text: 11391, initiations: 411 });
+    expect(d.shares).toEqual({ text: { A: 0.588, B: 0.412 }, initiations: { A: 0.582, B: 0.418 } });
+  });
+  it('counts the same text messages by weekday as by hour', () => {
+    for (const k of ['A', 'B'] as const) {
+      expect(d.weekdays[k]).toHaveLength(7);
+      expect(d.weekdays[k].reduce((a, b) => a + b, 0)).toBe(stats.totals.text[k]);
+      expect(d.weekdays[k].reduce((a, b) => a + b, 0)).toBe(stats.hours[k].reduce((a, b) => a + b, 0));
+      expect(d.starts_weekdays[k].reduce((a, b) => a + b, 0)).toBe(stats.totals.initiations[k]);
+    }
+  });
+  it('agrees with a count done the slow way', () => {
+    const slow = [0, 0, 0, 0, 0, 0, 0];
+    for (const m of messages) if (m.kind === 'text' && m.sender === stats.people.A) slow[(new Date(m.ts).getUTCDay() + 6) % 7]!++;
+    expect(d.weekdays.A).toEqual(slow);
+  });
+  it('puts the reference\'s longest streak and silence first', () => {
+    expect(d.streaks[0]?.days).toBe(stats.totals.longest_streak_days);
+    expect([d.silences[0]?.from, d.silences[0]?.to]).toEqual(stats.totals.longest_silence);
+    expect(d.silences[0]?.days).toBe(stats.totals.longest_silence_days);
+    expect(d.streaks.length).toBeLessThanOrEqual(DERIVED_LIST_MAX);
+    expect(d.silences.length).toBeLessThanOrEqual(DERIVED_LIST_MAX);
+  });
+  it('says who wrote first after each silence', () => {
+    for (const s of d.silences) {
+      const first = messages.find((m) => m.iso.startsWith(s.to)) as Message;
+      expect(s.broken_by).toBe(first.sender === stats.people.A ? 'A' : 'B');
+    }
+  });
+  it('gives the average message length over the whole chat', () => {
+    const lengths = messages.filter((m) => m.kind === 'text' && m.sender === stats.people.B).map((m) => [...m.text].length);
+    expect(d.avg_len.B).toBeCloseTo(lengths.reduce((a, b) => a + b, 0) / lengths.length, 1);
+  });
+});
+
