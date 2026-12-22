@@ -1,8 +1,10 @@
-# RUMU product spec (section 1)
+# RUMU product spec (sections 1 and 2)
 
 RUMU ("rizz up, money up") is a private texting coach that knows your actual chat.
 This file is what an engineer builds from: who it is for, what it promises, what it refuses,
-and the exact words on every section-1 screen in English, Spanish and Japanese.
+and the exact words on every screen in English, Spanish and Japanese. Sections 6 and 7 are
+section 1 (import, overview, chats, settings); section 8 is section 2 (the full report and the
+written report).
 
 ## 1. Who it is for
 
@@ -73,6 +75,11 @@ Flow: **first run → import → progress → which one is you → overview**, t
 navigation: **Overview · Chats · Settings**. Keys are suggestions for the string table; the
 words are exact. `{n}`, `{name}`, `{from}`, `{to}`, `{month}`, `{hour}` are filled in by the app.
 
+A count that can be exactly 1 has a `.one` twin, so the app never prints "1 messages" (Japanese
+has no plural and repeats the wording). A `.day` twin is for a range that starts and ends on the
+same day: one date, not "10 Jan – 10 Jan". `loading` is spoken to screen readers while a screen
+waits for the device's storage; it is never shown as a spinner with words.
+
 Shared:
 
 | Key | English | Español | 日本語 |
@@ -87,6 +94,8 @@ Shared:
 | `common.back` | Back | Atrás | 戻る |
 | `unit.min` | min | min | 分 |
 | `unit.days` | days | días | 日 |
+| `unit.days.one` | day | día | 日 |
+| `loading` | Loading | Cargando | 読み込み中 |
 
 ### 6.1 First run
 
@@ -164,6 +173,7 @@ every count. Cancel returns to import and keeps nothing.
 | `progress.count` | {n} messages so far | {n} mensajes hasta ahora | これまでに{n}件 |
 | `progress.note` | This happens on your device. Long chats take a few seconds. | Todo pasa en tu dispositivo. Los chats largos tardan unos segundos. | すべてこの端末の中で処理しています。長いトークは数秒かかります。 |
 | `progress.skipped` | {n} lines could not be read and were left out. | {n} líneas no se pudieron leer y se dejaron fuera. | {n}行は読みとれなかったため、除外しました。 |
+| `progress.skipped.one` | 1 line could not be read and was left out. | 1 línea no se pudo leer y se dejó fuera. | 1行は読みとれなかったため、除外しました。 |
 
 ### 6.4 Which one is you
 
@@ -177,6 +187,7 @@ decide the date order (`dateOrderDecided === false`), the same screen asks that 
 | `me.title` | Which one is you? | ¿Cuál eres tú? | あなたはどちらですか？ |
 | `me.lead` | So RUMU gets “you” and “them” the right way round. | Para que RUMU sepa quién eres tú y quién es la otra persona. | 「あなた」と「相手」を正しく表示するために使います。 |
 | `me.count` | {n} messages | {n} mensajes | {n}件 |
+| `me.count.one` | 1 message | 1 mensaje | 1件 |
 | `me.error` | Choose one to continue. | Elige una opción para continuar. | どちらかを選んでください。 |
 | `me.go` | See the numbers | Ver los números | 数字を見る |
 | `dates.title` | How are the dates written? | ¿Cómo están escritas las fechas? | 日付の並びはどちらですか？ |
@@ -202,8 +213,10 @@ messages per month → time of day → footnote.** Heading is the pair of names 
 | `stat.reply.them` | their typical reply time | lo que suele tardar en responder | 相手のふだんの返信時間 |
 | `stat.starts` | conversations started | conversaciones iniciadas | 会話を始めた回数 |
 | `stat.record` | busiest day, {date} | día con más mensajes, {date} | いちばん多かった日（{date}） |
+| `stat.none` | Not enough messages to say. | No hay mensajes suficientes para saberlo. | メッセージが少ないため、わかりません。 |
 | `chart.month.title` | Messages per month | Mensajes por mes | 月ごとのメッセージ数 |
 | `chart.month.caption` | Busiest month: {month}, {n} messages. | Mes con más mensajes: {month}, {n}. | いちばん多かった月：{month}（{n}件） |
+| `chart.month.caption.one` | Busiest month: {month}, 1 message. | Mes con más mensajes: {month}, 1. | いちばん多かった月：{month}（1件） |
 | `chart.month.alt` | Bar chart of messages per month from {from} to {to}, you and {name}. The highest is {month} with {n}. | Gráfico de barras de mensajes por mes, de {from} a {to}, tú y {name}. El máximo es {month}, con {n}. | {from}から{to}までの月ごとのメッセージ数の棒グラフ（あなたと{name}）。最多は{month}の{n}件。 |
 | `chart.hour.title` | Time of day | Hora del día | 時間帯 |
 | `chart.hour.caption` | Most messages around {hour}. | La mayoría de los mensajes, hacia las {hour}. | いちばん多いのは{hour}ごろ。 |
@@ -231,6 +244,8 @@ The crisis line is added only when the `crisis` flag is present.
 | `safety.flag.control` | Control and checking up | Control y vigilancia | 束縛・監視 |
 | `safety.flag.crisis` | Crisis and self-harm | Crisis y autolesiones | つらい気持ち・自傷 |
 | `safety.count` | {n} messages · {from} – {to} | {n} mensajes · {from} – {to} | {n}件・{from}〜{to} |
+| `safety.count.one` | 1 message · {from} | 1 mensaje · {from} | 1件・{from} |
+| `safety.count.day` | {n} messages · {from} | {n} mensajes · {from} | {n}件・{from} |
 | `safety.crisis` | If this is about wanting to hurt yourself, talk to someone today: a person you trust or a crisis line where you live. | Si se trata de ganas de hacerte daño, habla con alguien hoy: una persona de confianza o una línea de ayuda de donde vives. | 自分を傷つけたい気持ちがあるなら、今日のうちに、信頼できる人か相談窓口に話してみてください。 |
 | `safety.emergency` | If anyone is in danger right now, call your local emergency number. | Si alguien está en peligro ahora mismo, llama al número de emergencias de tu zona. | いま危険な状況なら、ためらわずに緊急通報の番号に電話してください。 |
 
@@ -243,6 +258,8 @@ Purpose: every chat stored on this device, newest import first; tap one to open 
 | `chats.title` | Chats | Chats | トーク |
 | `chats.local` | Stored on this device only. | Guardados solo en este dispositivo. | この端末にだけ保存されています。 |
 | `chats.row.meta` | {n} messages · {from} – {to} | {n} mensajes · {from} – {to} | {n}件・{from}〜{to} |
+| `chats.row.meta.one` | 1 message · {from} | 1 mensaje · {from} | 1件・{from} |
+| `chats.row.meta.day` | {n} messages · {from} | {n} mensajes · {from} | {n}件・{from} |
 | `chats.add` | Add a chat | Añadir un chat | トークを追加 |
 | `chats.empty.title` | No chats yet. | Todavía no hay chats. | まだトークがありません。 |
 | `chats.empty.body` | Add one. It stays on this device. | Añade uno. Se queda en este dispositivo. | 追加したトークは、この端末にだけ保存されます。 |
@@ -629,7 +646,8 @@ not pretend that something already sent can be called back.
 ### 8.12 When it does not work
 
 Each says what happened, whether the person can do something, and nothing they cannot check. The
-first seven are the backend's codes; the last four happen on the device. `narr.err.retry_in` is
+first seven are the backend's codes; the last five happen on the device (`not_saved`: the text
+passed the check but the device had no room to store it, so there is nothing to show yet). `narr.err.retry_in` is
 used when `retry_after_s` is given, rounded up to whole minutes; the retry button is only shown
 where trying again can help (not for `too_large`, `refused` or `origin_not_allowed`).
 
@@ -657,6 +675,8 @@ where trying again can help (not for `too_large`, `refused` or `origin_not_allow
 | `narr.err.unreadable.body` | RUMU could not check it, so it is not shown. Try again. | RUMU no pudo comprobarla, así que no la muestra. Inténtalo de nuevo. | 確認できないため、表示していません。もう一度お試しください。 |
 | `narr.err.nothing_left.title` | Nothing in the report could be backed up. | Nada de lo que decía el informe se pudo respaldar. | 裏づけのとれた内容がありませんでした。 |
 | `narr.err.nothing_left.body` | Every paragraph failed the check against your chat, so RUMU shows none of them. Try again for a new one. | Ningún párrafo superó la comprobación con tu chat, así que RUMU no muestra ninguno. Inténtalo de nuevo para obtener otro. | どの段落もトークの内容と一致しなかったため、表示していません。もう一度試すと、新しい文章が作られます。 |
+| `narr.err.not_saved.title` | The report could not be saved on this device. | El informe no se pudo guardar en este dispositivo. | レポートをこの端末に保存できませんでした。 |
+| `narr.err.not_saved.body` | It passed the check, but there was no room to keep it. Free up some space, or delete a chat you no longer need, then try again. | Superó la comprobación, pero no había sitio para guardarlo. Libera espacio o borra un chat que ya no necesites, y vuelve a intentarlo. | 確認は済みましたが、保存する空きがありませんでした。空き容量を増やすか、不要なトークを削除してから、もう一度お試しください。 |
 | `narr.err.retry` | Try again | Intentar de nuevo | もう一度試す |
 | `narr.err.retry_in` | You can try again in {n} minutes. | Puedes intentarlo de nuevo en {n} minutos. | {n}分後に、もう一度試せます。 |
 | `narr.err.retry_in.one` | You can try again in 1 minute. | Puedes intentarlo de nuevo en 1 minuto. | 1分後に、もう一度試せます。 |
@@ -666,7 +686,8 @@ where trying again can help (not for `too_large`, `refused` or `origin_not_allow
 The headline and paragraphs are the model's; everything around them is RUMU's and says so. If
 `safety` is present it comes first. The withheld line sits at the top, before the text, not in a
 footnote: how much was thrown away is part of how far to trust the rest. The reasons are behind
-`narr.why`, one line per reason that occurred, with its count. If the headline itself was dropped,
+`narr.why`, one line per reason that occurred, with its count: one `narr.reject.*` row for each of
+the checker's nine reasons, the hyphens of the reason written as `_`. If the headline itself was dropped,
 the screen's heading is `narr.title`.
 
 | Key | English | Español | 日本語 |
@@ -680,7 +701,9 @@ the screen's heading is `narr.title`.
 | `narr.reject.no_claim` | Pointed to nothing in your chat | No se apoyaba en nada de tu chat | トークの中に根拠が示されていなかった |
 | `narr.reject.stat_missing` | Used a number RUMU did not send | Usaba un número que RUMU no envió | 送っていない数字を使っていた |
 | `narr.reject.stat_wrong` | Got a number wrong | Tenía un número equivocado | 数字がまちがっていた |
+| `narr.reject.stat_wrong_person` | Gave one person’s number to the other | Atribuía a una persona el número de la otra | 一方の数字を、もう一方のものとしていた |
 | `narr.reject.quote_not_found` | Quoted words that are not in the messages | Citaba palabras que no están en los mensajes | メッセージにない言葉を引用していた |
+| `narr.reject.quote_wrong_speaker` | Said the wrong person wrote a message | Atribuía un mensaje a quien no lo escribió | メッセージを書いた人を取り違えていた |
 | `narr.reject.unclaimed_number` | Used a number without saying where it came from | Usaba un número sin decir de dónde salía | 出どころのわからない数字を使っていた |
 | `narr.reject.forbidden` | Broke one of RUMU’s rules for these texts | Incumplía una de las reglas de RUMU para estos textos | RUMUが決めている文章のルールに反していた |
 | `narr.section.summary` | In short | En pocas palabras | ひとことで言うと |

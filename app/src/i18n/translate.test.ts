@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { en } from './copy.generated';
 import { LANGUAGE_NAMES, pickLanguage } from './language';
-import { provisionalEn, provisionalEs, provisionalJa } from './provisional';
 import { fill, tableFor, translator } from './translate';
 
 describe('pickLanguage', () => {
@@ -45,33 +43,9 @@ describe('translate', () => {
   });
 });
 
-describe('provisional strings', () => {
-  it('exist in all three languages with the same placeholders', () => {
-    const holes = (s: string) => (s.match(/\{[a-z]+\}/g) ?? []).sort();
-    const keys = Object.keys(provisionalEn) as (keyof typeof provisionalEn)[];
-    expect(Object.keys(provisionalEs).sort()).toEqual([...keys].sort());
-    expect(Object.keys(provisionalJa).sort()).toEqual([...keys].sort());
-    for (const key of keys) {
-      expect(holes(provisionalEs[key]), key).toEqual(holes(provisionalEn[key]));
-      expect(holes(provisionalJa[key]), key).toEqual(holes(provisionalEn[key]));
-    }
-  });
-
-  it('never shadow a key that PRODUCT.md already defines', () => {
-    for (const key of Object.keys(provisionalEn)) expect(key in en, key).toBe(false);
-  });
-
-  it('follow the same tone rules: no exclamation marks, no emoji', () => {
-    for (const table of [provisionalEn, provisionalEs, provisionalJa]) {
-      for (const [key, value] of Object.entries(table)) {
-        expect(value, key).not.toMatch(/[!¡！]/);
-        expect(value, key).not.toMatch(/\p{Extended_Pictographic}/u);
-      }
-    }
-  });
-
-  it('are merged into one table per language', () => {
+describe('the string tables', () => {
+  it('give a count of exactly one its own wording', () => {
+    expect(tableFor('en')['me.count.one']).toBe('1 message');
     expect(tableFor('ja')['stat.none']).toBe('メッセージが少ないため、わかりません。');
-    expect(tableFor('ja')['nav.chats']).toBe('トーク');
   });
 });

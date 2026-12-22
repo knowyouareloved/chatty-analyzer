@@ -1,15 +1,10 @@
 import type { Language } from '../storage/records';
 import { en, es, ja, type CopyKey } from './copy.generated';
-import { provisionalEn, provisionalEs, provisionalJa, type ProvisionalKey } from './provisional';
 
-export type Key = CopyKey | ProvisionalKey;
+export type Key = CopyKey;
 export type Params = Record<string, string | number>;
 
-const TABLES: Record<Language, Record<Key, string>> = {
-  en: { ...provisionalEn, ...en },
-  es: { ...provisionalEs, ...es },
-  ja: { ...provisionalJa, ...ja },
-};
+const TABLES: Record<Language, Record<Key, string>> = { en, es, ja };
 
 /** Fill `{name}` holes. A hole with no value is left visible: a loud bug beats a silent blank. */
 export function fill(template: string, params?: Params): string {
