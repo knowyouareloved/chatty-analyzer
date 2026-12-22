@@ -1,7 +1,7 @@
 # The backend
 
 A small Cloudflare Worker that turns one [narrative request](ARCHITECTURE.md) into one
-narrative. It exists for a single reason: the model provider's key cannot live in a web page.
+narrative (in the app's words, the written report). It exists for a single reason: the model provider's key cannot live in a web page.
 It has no accounts, no database of chats and no memory of what it was asked.
 
 Contents: [What it does](#what-it-does) · [Privacy](#privacy-and-how-each-promise-is-tested) ·
@@ -279,4 +279,5 @@ narrator does it.
 Worker and compares the answers, so what the app's tests see is what the Worker does.
 `checker.test.ts` and `faults.test.ts` run the fake narrator through the core's `checkNarrative` on every
 sample chat: the true narrative passes whole, and each fault is refused for its own reason. That says
-the checker and the dev server agree; how often a real model passes is for the evaluation to measure.
+the checker and the dev server agree; how often a real model passes is for the evaluation to measure
+([eval/README.md](../eval/README.md), which has a second fake narrator of its own with the same mode names).

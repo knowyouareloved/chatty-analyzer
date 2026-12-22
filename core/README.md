@@ -1,7 +1,8 @@
 # @rumu/core
 
-Chat parsing and statistics for RUMU, in TypeScript with no DOM: the same code runs in Node 22,
-in a browser tab and in a Web Worker. Nothing in here can reach the network. The only runtime
+Chat parsing and statistics for RUMU, and since section 2 the narrative's request, prompt and
+checker, in TypeScript with no DOM: the same code runs in Node 22, in a browser tab and in a
+Web Worker. Nothing in here can reach the network. The only runtime
 dependency is `fflate` (reading a `.zip`).
 
 ```ts
@@ -13,7 +14,7 @@ if (!chat.dateOrderDecided) { /* ask, then parseChat(text, { dateOrder: 'mdy' })
 const people = participants(chat.messages);            // most active first
 const stats = computeStats(chat.messages, { me: people[1].name });
 const flags = findSafetyFlags(chat.messages);          // read these before anything playful
-const excerpts = buildExcerpts(chat.messages, stats);  // for the writer (section 2)
+const excerpts = buildExcerpts(chat.messages, stats);  // the reference's excerpts.md, as text
 ```
 
 | Function | What it gives |
@@ -78,8 +79,10 @@ a fixture and fix the parser.
 
 ## The narrative: request, prompt and checker
 
-Section 2 adds a written narrative from a language model. The core still reaches no network;
-it builds what would be sent, the instructions for the writer, and the check of what comes back.
+Section 2 adds a narrative written by a language model (the app calls it "the written
+report"). The core still reaches no network; it builds what would be sent, the instructions
+for the narrator, and the check of what comes back. The backend that makes the call is
+described in [docs/BACKEND.md](../docs/BACKEND.md), the scores in [eval/README.md](../eval/README.md).
 
 ```ts
 import { buildNarrativeRequest, buildNarratorPrompt, checkNarrative, narrativeJsonSchema } from '@rumu/core';
