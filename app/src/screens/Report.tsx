@@ -1,6 +1,7 @@
 import { ShareMonthChart, ShareSection, StartsMonthChart, StartsSection } from '../report/Balance';
 import { HourSection, MonthSection, QuietSection, WeekSection } from '../report/Rhythm';
 import { ReportPage } from '../report/ReportPage';
+import { LedgerSection, WarmthSection } from '../report/Warmth';
 import type { ReportPart } from '../router';
 import type { ChatRecord } from '../storage';
 
@@ -26,6 +27,13 @@ export function Report({ chat, part }: { chat: ChatRecord; part: ReportPart }) {
                 <WeekSection stats={stats} />
                 <MonthSection stats={stats} />
                 <QuietSection stats={stats} />
+              </>
+            );
+          case 'warmth':
+            return (
+              <>
+                <WarmthSection stats={stats} />
+                <LedgerSection stats={stats} />
               </>
             );
           default:
