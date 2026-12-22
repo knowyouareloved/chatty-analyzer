@@ -10,6 +10,15 @@ describe('maskPrivate: e-mail addresses', () => {
     ['メールは haru＠example.jp です', 'メールは [email] です'],
     ['a@b.c and d@e.fg', '[email] and [email]'],
   ])('%s', (input, expected) => expect(maskPrivate(input)).toBe(expected));
+  it.each([
+    // Japanese is written without spaces: the address is found inside the sentence, and the
+    // sentence around it stays.
+    ['メールはleo@example.jpです', 'メールは[email]です'],
+    ['連絡はharu＠example.co.jpまで', '連絡は[email]まで'],
+    ['leo (at) example.org', '[email]'],
+    ['leo[at]example.org', '[email]'],
+    ['mailto:leo@example.org', 'mailto:[email]'],
+  ])('%s', (input, expected) => expect(maskPrivate(input)).toBe(expected));
   it('leaves an @ that is not an address', () => {
     expect(maskPrivate('see you @ 5, @maya said so')).toBe('see you @ 5, @maya said so');
   });
@@ -24,6 +33,20 @@ describe('maskPrivate: links', () => {
     ['mira (https://maps.example.com/x)', 'mira ([link])'],
     ['これ見て https://example.jp/あ。', 'これ見て [link]。'],
     ['open youtu.be/abc123 later', 'open [link] later'],
+  ])('%s', (input, expected) => expect(maskPrivate(input)).toBe(expected));
+  it.each([
+    // No scheme, inside Japanese text with no spaces.
+    ['ここ見てexample.jp/abcね', 'ここ見て[link]ね'],
+    ['サイトはexample.co.jpです', 'サイトは[link]です'],
+    ['line.me/ti/p/AbC1でつながろう', '[link]でつながろう'],
+    // Any host with a path is a link, whatever its ending; no part of the path is left behind.
+    ['maps.app.goo.gl/AbCdEf123', '[link]'],
+    ['photos.example/lake', '[link]'],
+    ['see foo.xyz/secret?x=1 ok', 'see [link] ok'],
+    ['foo.shop/x and foo.to/y', '[link] and [link]'],
+    // More endings that are links on their own.
+    ['my site is foo.ai', 'my site is [link]'],
+    ['foo.eu, foo.ru, foo.ch, foo.nl', '[link], [link], [link], [link]'],
   ])('%s', (input, expected) => expect(maskPrivate(input)).toBe(expected));
   it.each(['see you tmrw.ok', 'no.way', 'version 2.0 is out', 'e.g. this', 'a...b', 'i.e.me too'])('leaves "%s"', (input) => {
     expect(maskPrivate(input)).toBe(input);
@@ -41,6 +64,16 @@ describe('maskPrivate: phone numbers', () => {
     ['t.co/abc and bit.ly/xyz', '[link] and [link]'],
     ['555 1234 567 and 555 7654 321', '[phone] and [phone]'],
     ['order 1 000 000 units', 'order [phone] units'],
+  ])('%s', (input, expected) => expect(maskPrivate(input)).toBe(expected));
+  it.each([
+    // Glued to Japanese text, half and full width.
+    ['電話は09012345678です', '電話は[phone]です'],
+    ['番号は０９０１２３４５６７８だよ', '番号は[phone]だよ'],
+    ['携帯090-1234-5678にかけて', '携帯[phone]にかけて'],
+    // Longer than any phone number: a card or an account number is no less private.
+    ['card 4111 1111 1111 1111', 'card [phone]'],
+    ['IBAN ES91 2100 0418 4502 0005 1332', 'IBAN ES91 [phone]'],
+    ['1234 5678 9012 3456 7890', '[phone]'],
   ])('%s', (input, expected) => expect(maskPrivate(input)).toBe(expected));
   it.each([
     'on 2025-05-24 we met', 'el 24/05/2025', '24.05.25 was fun', 'lost 400 on the match', 'at 23:15', 'room 101, 3rd floor',
