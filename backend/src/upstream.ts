@@ -51,6 +51,9 @@ export interface ModelResult {
   usage: Usage | 'nothing' | 'unknown';
 }
 
+/** A result with the HTTP status it came with; 0 when there was no answer at all. */
+export type CallResult = ModelResult & { status: number };
+
 type Json = Record<string, unknown>;
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
 const count = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.ceil(v) : 0);
@@ -88,7 +91,8 @@ export function readModelMessage(message: unknown): ModelResult {
 
 /** Calls the model once. Never throws and never retries: a retry could be paid for twice, and
  *  the person can press the button again. */
-export async function callModel(call: ModelCall, timeoutMs: number, fetcher: typeof fetch): Promise<ModelResult> {
+export async function callModel(call: ModelCall, timeoutMs: number, fetcher: typeof fetch): Promise<CallResult> {
+  let status = 0;
   let response: Response;
   let message: unknown;
   try {
@@ -100,16 +104,17 @@ export async function callModel(call: ModelCall, timeoutMs: number, fetcher: typ
       redirect: 'manual',
       signal: AbortSignal.timeout(timeoutMs),
     });
+    status = response.status;
     if (response.ok) message = await response.json();
   } catch {
     // Timed out, cut off, or not JSON: the provider may have written (and charged for) it.
-    return { answer: failed('The writer could not be reached or took too long.'), usage: 'unknown' };
+    return { answer: failed('The writer could not be reached or took too long.'), usage: 'unknown', status };
   }
-  if (response.ok) return readModelMessage(message);
+  if (response.ok) return { ...readModelMessage(message), status };
   // The error text is dropped unread: it can repeat parts of the request.
   await response.body?.cancel();
   const busy = response.status === 429 || response.status === 529 || response.status === 503;
-  if (!busy) return { answer: failed('The writer is not available.'), usage: 'nothing' };
+  if (!busy) return { answer: failed('The writer is not available.'), usage: 'nothing', status };
   const wait = Number(response.headers.get('retry-after'));
-  return { answer: failed('The writer is busy.', wait > 0 && wait <= 3600 ? Math.ceil(wait) : 60), usage: 'nothing' };
+  return { answer: failed('The writer is busy.', wait > 0 && wait <= 3600 ? Math.ceil(wait) : 60), usage: 'nothing', status };
 }
