@@ -106,6 +106,10 @@ const { ok, narrative, rejected, headlineDropped } = checkNarrative(answer, requ
 Excerpts are chosen like the reference's `excerpts.md` (around safety flags, in the months
 where the chat changed most, the longest messages, the latest ones), but each is a single
 message with an id (`m` + its position in the chat) so that a quote can point at it.
+Each carries its reason in `why` (`EXCERPT_WHYS`): `safety` for a message that raises a flag
+itself, `context` for the two messages before and after it (sent so the moment can be read,
+and labelled as such on the consent screen), `pivot`, `long`, `recent`. `safety` and `context`
+share one half of the room.
 
 ### What the checker checks
 
