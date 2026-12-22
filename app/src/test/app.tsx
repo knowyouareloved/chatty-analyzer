@@ -9,6 +9,8 @@ import { RunnerProvider } from '../narrator/RunnerContext';
 import { ServicesProvider, type Services } from '../services';
 import { SessionProvider, type Session } from '../session';
 import { createStorage, type ChatRecord, type Language, type Settings, type Storage } from '../storage';
+import type { Narrator } from '../narrator/client';
+import { narrativeFixture } from '../storage/fixtures.test-util';
 import { render, type Rendered } from './render';
 
 // Test harness for screens: real storage on an in-memory IndexedDB, and the real engine
@@ -74,3 +76,22 @@ export function renderScreen(ui: ReactElement, options: ScreenOptions = {}): Ren
 
 export const words = (lang: Language = 'en') => makeI18n(lang).t;
 export type { Storage };
+
+/** A narrator that answers from memory and records what it was asked. */
+export function testNarrator(over: Partial<Narrator> = {}): Narrator & { bodies: string[]; healthChecks: number } {
+  const narrator = {
+    origin: 'https://api.rumu.example',
+    bodies: [] as string[],
+    healthChecks: 0,
+    health: async () => {
+      narrator.healthChecks++;
+      return over.health ? over.health() : true;
+    },
+    write: async (body: string, signal?: AbortSignal) => {
+      narrator.bodies.push(body);
+      if (over.write) return over.write(body, signal);
+      return { narrative: narrativeFixture(), model: 'test-model' };
+    },
+  };
+  return narrator;
+}

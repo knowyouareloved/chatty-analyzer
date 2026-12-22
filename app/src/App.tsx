@@ -5,6 +5,7 @@ import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { navigate, useRoute, type Route } from './router';
 import { Chats } from './screens/Chats';
 import { Import } from './screens/Import';
+import { Narrative } from './screens/Narrative';
 import { NoStorage, NotFound } from './screens/NotFound';
 import { Overview, OverviewEmpty } from './screens/Overview';
 import { Report } from './screens/Report';
@@ -61,7 +62,12 @@ function Screens() {
       if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
       return <Report key={`${chat.id}/${route.part}`} chat={chat} part={route.part} />;
     }
-    case 'narrative':
+    case 'narrative': {
+      const chat = byId(route.chatId);
+      if (!chat) return <NotFound />;
+      if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
+      return <Narrative key={chat.id} chat={chat} />;
+    }
     case 'consent':
       return <NotFound />;
     case 'chats':
