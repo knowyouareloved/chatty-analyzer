@@ -68,7 +68,9 @@
 .update {
   position: fixed;
   z-index: 30;
-  top: calc(var(--space-3) + var(--safe-top));
+  /* Below the top bar, never on it: the back arrow lives there, and a notice lying on it
+     took the press (the "new version" one stays until it is answered). */
+  top: calc(var(--safe-top) + var(--tap) + 2 * var(--space-2) + var(--space-2));
   left: 50%;
   transform: translateX(-50%);
   width: min(calc(100% - 2 * var(--gutter)), var(--page-max));

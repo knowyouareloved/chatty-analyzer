@@ -260,6 +260,20 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     await page.locator('[data-part="narrative"]').click();
     await page.locator('[data-narrative="unset"]').waitFor();
     same(await page.locator('[data-narrative] .btn').count(), 0, 'buttons on the written report with no backend configured');
+    // A notice ("works offline", "new version ready") floats over the page. It must not lie
+    // on the back arrow: the first leaves after six seconds, the second stays until pressed.
+    const arrowFree = await page.evaluate(() => {
+      const notice = document.createElement('div');
+      notice.className = 'update';
+      notice.innerHTML = '<div class="banner"><div class="banner__body">A new version is ready.</div></div>';
+      document.body.append(notice);
+      const arrow = document.querySelector('.icon-btn--back');
+      const box = arrow.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      notice.remove();
+      return arrow.contains(hit);
+    });
+    check(arrowFree, 'a notice covers the back arrow: a press there does not go back');
     check((await page.locator('main .banner').textContent()).includes('no writing service connected'), 'the reason the written report is unavailable is not given');
     await page.goto(server.url + '#/chat/x/narrative/send');
     await page.locator('h1').waitFor();
