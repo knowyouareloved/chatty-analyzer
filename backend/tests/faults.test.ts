@@ -1,6 +1,6 @@
 import { checkNarrative } from '@rumu/core';
 import { describe, expect, it } from 'vitest';
-import { FAULTS, narrateWith } from '../dev/faults.mjs';
+import { FAULTS, narrateWith, UNCAUGHT } from '../dev/faults.mjs';
 import type { Narrative } from '../src/contract.ts';
 import { CHATS, requestFor } from './helpers/chats.ts';
 import { problems } from './helpers/claims.ts';
@@ -53,10 +53,39 @@ describe('faulty narrators', () => {
   });
 });
 
+describe('the two people mixed up', () => {
+  const texts = (mode: string, id: string, request = sampleRequest()) =>
+    (narrateWith(request, mode) as Narrative).sections.find((s) => s.id === id)?.paragraphs.map((p) => p.text);
+
+  it('swapped-speaker: the claim and the sentence give a quote to the wrong person', () => {
+    expect(texts('ok', 'warmth')).toEqual(['You wrote “good morning sunshine”.']);
+    expect(texts('swapped-speaker', 'warmth')).toEqual(['They wrote “good morning sunshine”.']);
+    expect(faulty('swapped-speaker')).toEqual(['warmth[0] quote-wrong-speaker']);
+  });
+
+  it('wrong-person-stat: the claim and the sentence give the numbers to the wrong person', () => {
+    expect(texts('ok', 'balance')?.[0]).toBe('They wrote 6695 texts and you wrote 4696.');
+    expect(texts('wrong-person-stat', 'balance')?.[0]).toBe('They wrote 4696 texts and you wrote 6695.');
+    expect(faulty('wrong-person-stat')).toEqual(['balance[0] stat-wrong-person']);
+  });
+
+  it('swapped-person-prose: only the sentences are wrong, and the checker lets them through', () => {
+    expect(texts('swapped-person-prose', 'warmth')).toEqual(texts('swapped-speaker', 'warmth'));
+    expect(texts('swapped-person-prose', 'balance')?.[0]).toBe(texts('wrong-person-stat', 'balance')?.[0]);
+    expect(faulty('swapped-person-prose')).toEqual([]);
+  });
+
+  it('has nothing to mix up in a chat sent without excerpts', () => {
+    expect(faulty('swapped-speaker', sampleRequest({ excerpts: [] }))).toEqual([]);
+  });
+});
+
 /** For each fault: the one reason it must be caught for, and how many refusals it causes. */
 const EXPECTED: Record<string, [reason: string, count: number | 'all']> = {
   'wrong-number': ['stat-wrong', 1],
   'invented-quote': ['quote-not-found', 1],
+  'swapped-speaker': ['quote-wrong-speaker', 1],
+  'wrong-person-stat': ['stat-wrong-person', 1],
   'unclaimed-number': ['unclaimed-number', 1],
   'no-claim': ['no-claim', 1],
   'all-wrong': ['stat-missing', 'all'],
@@ -79,6 +108,20 @@ describe("every fault, on the core's own requests", () => {
         expect([...new Set(result.rejected.map((r) => r.reason))], at).toEqual([reason]);
         expect(result.ok, at).toBe(count !== 'all');
         if (count !== 'all') expect(result.rejected, at).toHaveLength(count);
+      }
+    }
+  }, 30_000);
+
+  it.each(Object.keys(UNCAUGHT))('%s passes whole by design: claims are checked, prose is not', (mode) => {
+    for (const chat of CHATS) {
+      for (const lang of ['en', 'es', 'ja'] as const) {
+        const request = requestFor(chat, lang);
+        const written = narrateWith(request, mode) as Narrative;
+        const honest = narrateWith(request, 'ok') as Narrative;
+        const claims = (n: Narrative) => n.sections.flatMap((s) => s.paragraphs.map((p) => p.claims));
+        expect(claims(written), chat).toEqual(claims(honest));
+        expect(written, chat).not.toEqual(honest);
+        expect(checkNarrative(written, request), chat).toMatchObject({ ok: true, rejected: [] });
       }
     }
   }, 30_000);

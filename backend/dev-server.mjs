@@ -8,7 +8,7 @@
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { FAULTS, narrateWith } from './dev/faults.mjs';
+import { FAULTS, narrateWith, UNCAUGHT } from './dev/faults.mjs';
 import { corsHeaders, preflightHeaders } from './src/cors.ts';
 import { ApiError, STATUS } from './src/errors.ts';
 import { LIMITS, validateRequest } from './src/validate.ts';
@@ -20,6 +20,7 @@ const ERROR_MODES = /** @type {import('./src/errors.ts').ErrorCode[]} */ (Object
 export const MODES = /** @type {readonly string[]} */ ([
   'ok',
   ...Object.keys(FAULTS),
+  ...Object.keys(UNCAUGHT), // wrong, but passes the checker: it does not read the prose
   'malformed', // 200 whose body stops in the middle of the JSON
   'slow', // a true narrative after slowMs
   'drop', // the connection closes without an answer
