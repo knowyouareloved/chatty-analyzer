@@ -23,7 +23,9 @@ const REJECT: Record<RejectReason, Key> = {
   'no-claim': 'narr.reject.no_claim',
   'stat-missing': 'narr.reject.stat_missing',
   'stat-wrong': 'narr.reject.stat_wrong',
+  'stat-wrong-person': 'narr.reject.stat_wrong_person',
   'quote-not-found': 'narr.reject.quote_not_found',
+  'quote-wrong-speaker': 'narr.reject.quote_wrong_speaker',
   'unclaimed-number': 'narr.reject.unclaimed_number',
   forbidden: 'narr.reject.forbidden',
 };
@@ -85,6 +87,7 @@ function Rests({ claims, excerpts, words }: { claims: readonly Claim[]; excerpts
         {quotes.map((claim, i) => {
           const excerpt = excerpts.find((e) => e.id === claim.excerpt);
           // The checker only lets a quote through when its excerpt exists; this is a guard.
+          // Who wrote it is read from the excerpt itself (what was sent), not from the claim.
           if (!excerpt) return null;
           return <Message key={`q${i}`} sender={excerpt.sender} themName={words.them} when={f.date(excerpt.iso)} text={excerpt.text} quote={claim.text} />;
         })}

@@ -21,6 +21,9 @@ export const provisionalEn = {
   // 8.12 has no row for this; asked on the board.
   'narr.err.not_saved.title': 'The report could not be saved on this device.',
   'narr.err.not_saved.body': 'Free up some space, or delete a chat you no longer need, then try again.',
+  // Two reasons the checker gained after the copy was written (asked on the board).
+  'narr.reject.stat_wrong_person': 'Gave one person’s number to the other',
+  'narr.reject.quote_wrong_speaker': 'Said the wrong person wrote a message',
 } as const;
 
 export type ProvisionalKey = keyof typeof provisionalEn;
@@ -38,6 +41,8 @@ export const provisionalEs: Record<ProvisionalKey, string> = {
   'loading': 'Cargando',
   'narr.err.not_saved.title': 'El informe no se pudo guardar en este dispositivo.',
   'narr.err.not_saved.body': 'Libera espacio o borra un chat que ya no necesites, y vuelve a intentarlo.',
+  'narr.reject.stat_wrong_person': 'Atribuía a una persona el número de la otra',
+  'narr.reject.quote_wrong_speaker': 'Atribuía un mensaje a quien no lo escribió',
 };
 
 export const provisionalJa: Record<ProvisionalKey, string> = {
@@ -53,4 +58,6 @@ export const provisionalJa: Record<ProvisionalKey, string> = {
   'loading': '読み込み中',
   'narr.err.not_saved.title': 'レポートをこの端末に保存できませんでした。',
   'narr.err.not_saved.body': '空き容量を増やすか、不要なトークを削除してから、もう一度お試しください。',
+  'narr.reject.stat_wrong_person': '一方の数字を、もう一方のものとしていた',
+  'narr.reject.quote_wrong_speaker': 'メッセージを書いた人を取り違えていた',
 };

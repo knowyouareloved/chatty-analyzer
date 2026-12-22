@@ -104,7 +104,7 @@ export function narrativeFixture(): Narrative {
       },
       {
         id: 'warmth',
-        paragraphs: [{ text: 'They opened with "hiii".', claims: [{ kind: 'quote', excerpt: 'm0', text: 'hiii' }] }],
+        paragraphs: [{ text: 'They opened with "hiii".', claims: [{ kind: 'quote', excerpt: 'm0', text: 'hiii', by: 'them' }] }],
       },
       { id: 'closing', paragraphs: [{ text: 'That is what the log shows.', claims: [] }] },
     ],

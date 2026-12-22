@@ -37,7 +37,7 @@ describe('written report', () => {
 
   it('puts the safety section first, whatever order the model used', () => {
     const record = narrativeRecord('one');
-    record.narrative.sections.push({ id: 'safety', paragraphs: [{ text: 'Money came up.', claims: [{ kind: 'quote', excerpt: 'm0', text: 'hiii' }] }] });
+    record.narrative.sections.push({ id: 'safety', paragraphs: [{ text: 'Money came up.', claims: [{ kind: 'quote', excerpt: 'm0', text: 'hiii', by: 'them' }] }] });
     const c = show(record);
     expect(c.querySelector('.prose h2')!.textContent).toBe('To take seriously');
   });
@@ -57,7 +57,7 @@ describe('written report', () => {
 
   it('shows a quote inside the message it came from, with the quoted words marked', () => {
     const record = narrativeRecord('one');
-    record.narrative.sections[1]!.paragraphs[0]!.claims = [{ kind: 'quote', excerpt: 'm2', text: 'call me' }];
+    record.narrative.sections[1]!.paragraphs[0]!.claims = [{ kind: 'quote', excerpt: 'm2', text: 'call me', by: 'them' }];
     const rests = show(record).querySelector('[data-section="warmth"] details.rests')!;
     expect(rests.querySelector('.label')!.textContent).toBe('From your chat');
     expect(rests.querySelector('.msg__meta')!.textContent).toBe('Maya Ortiz11 Jan 2025');
@@ -97,6 +97,30 @@ describe('written report', () => {
       'Got a number wrong: 2',
       'Quoted words that are not in the messages: 1',
     ]);
+  });
+
+  it('has words for a number given to the wrong person and a message given to the wrong writer', () => {
+    const c = show(
+      narrativeRecord('one', {
+        rejected: [
+          { section: 'balance', index: 0, reason: 'stat-wrong-person' },
+          { section: 'warmth', index: 0, reason: 'quote-wrong-speaker' },
+        ],
+      }),
+    );
+    expect(Array.from(c.querySelectorAll('.banner li')).map((li) => li.textContent)).toEqual([
+      'Gave one person’s number to the other: 1',
+      'Said the wrong person wrote a message: 1',
+    ]);
+  });
+
+  it('names the writer of a quoted message from the message that was sent, not from the claim', () => {
+    const record = narrativeRecord('one');
+    // A stored claim that disagrees with its excerpt must not change who is shown as the writer.
+    record.narrative.sections[1]!.paragraphs[0]!.claims = [{ kind: 'quote', excerpt: 'm0', text: 'hiii', by: 'you' }];
+    const rests = show(record).querySelector('[data-section="warmth"] details.rests')!;
+    expect(rests.querySelector('.msg__who')!.textContent).toBe('Maya Ortiz');
+    expect(rests.querySelector('.msg')!.className).toBe('msg msg--them');
   });
 
   it('uses the singular for one', () => {
