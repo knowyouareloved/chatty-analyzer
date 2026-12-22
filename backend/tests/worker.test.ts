@@ -87,3 +87,27 @@ describe('origins', () => {
     for (const method of ['OPTIONS', 'POST']) expect((await call({ method })).headers.get('access-control-allow-credentials')).toBeNull();
   });
 });
+
+describe('a backend that cannot write', () => {
+  it.each([
+    ['switched off', { NARRATIVE: 'off' }, 503, 'upstream_failed'],
+    ['without a key', { ANTHROPIC_API_KEY: '' }, 503, 'upstream_failed'],
+    ['with a mistyped limit', { CLIENT_PER_HOUR: 'many' }, 503, 'upstream_failed'],
+    ['without prices', { PRICE_INPUT_USD_PER_MTOK: '' }, 503, 'budget_exhausted'],
+  ])('%s: says so in the health check and calls nobody', async (_name, change, status, code) => {
+    const env = settings(change);
+    const health = await call({ path: '/v1/health', method: 'GET', env });
+    const post = await call({ env });
+    expect([health.status, health.code, post.status, post.code]).toEqual([status, code, status, code]);
+    expect(post.narrate).not.toHaveBeenCalled();
+  });
+
+  it('does not tell strangers which setting is missing', async () => {
+    const r = await call({ path: '/v1/health', method: 'GET', origin: null, env: settings({ ANTHROPIC_API_KEY: '' }) });
+    expect(JSON.stringify(r.json)).not.toMatch(/KEY|ANTHROPIC/);
+  });
+
+  it('with no origins at all, refuses every page', async () => {
+    expect((await call({ env: settings({ ALLOWED_ORIGINS: '*' }) })).code).toBe('origin_not_allowed');
+  });
+});
