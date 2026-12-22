@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { chatRecord, compact, statsFixture } from '../storage/fixtures.test-util';
+import { chatRecord, compact, narrativeRecord, statsFixture } from '../storage/fixtures.test-util';
 import { renderScreen, testServices } from '../test/app';
 import { click, settle } from '../test/render';
 import { Settings } from './Settings';
@@ -120,5 +120,64 @@ describe('settings: delete everything', () => {
     );
     expect(window.location.hash).toBe('#/settings');
     expect(view.container.querySelector('dialog')!.open).toBe(false);
+  });
+});
+
+describe('settings: written reports', () => {
+  async function withConsent() {
+    const services = testServices();
+    const chats = [chatRecord('one', { me: 'Leo Brandt', meAnswered: true }), chatRecord('two', { me: 'Leo Brandt', meAnswered: true })];
+    for (const chat of chats) await services.storage.saveChat(chat, compact());
+    await services.storage.saveConsent({ chatId: 'one', agreedAt: Date.UTC(2026, 2, 2, 12), sendNames: false, request: '{}' });
+    await services.storage.saveNarrative(narrativeRecord('one'));
+    const view = renderScreen(<Settings />, { services, chats });
+    await settle();
+    return view;
+  }
+  const section = (c: HTMLElement) => c.querySelector('section[aria-labelledby="settings-narr"]')!;
+
+  it('says that nothing was agreed to when that is so', async () => {
+    const { container } = renderScreen(<Settings />);
+    await settle();
+    expect(section(container).querySelector('h2')!.textContent).toBe('Written reports');
+    expect(section(container).querySelector('p')!.textContent).toBe('You have not agreed to send anything from any chat.');
+    expect(section(container).querySelector('button')).toBeNull();
+  });
+
+  it('lists each chat with an agreement by the other person\'s name and the day', async () => {
+    const { container } = await withConsent();
+    const rows = section(container).querySelectorAll('li');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.querySelector('.row__title')!.textContent).toBe('Maya Ortiz');
+    expect(rows[0]!.querySelector('.row__meta')!.textContent).toBe('You agreed to send part of this chat on 2 Mar 2026.');
+    expect(rows[0]!.querySelector('button')!.textContent).toBe('Take back');
+  });
+
+  it('asks first, with the safe button first and focused, and says what taking back does not undo', async () => {
+    const { container, services } = await withConsent();
+    click(section(container).querySelector('button'));
+    const dialog = Array.from(container.querySelectorAll('dialog')).find((d) => d.textContent!.includes('Take back your agreement'))!;
+    expect(dialog.querySelector('.dialog__body')!.textContent).toBe(
+      'RUMU will ask again before sending anything from it. What was already sent cannot be called back. A report already written stays on this device until you delete it.',
+    );
+    const buttons = Array.from(dialog.querySelectorAll('button'));
+    expect(buttons.map((b) => b.textContent)).toEqual(['Leave it', 'Take it back']);
+    expect(buttons[0]!.hasAttribute('autofocus')).toBe(true);
+    click(buttons[0]!);
+    await settle();
+    expect(await services.storage.getConsent('one')).toBeDefined();
+  });
+
+  it('takes the agreement back, keeps the written report, and says so', async () => {
+    const { container, services } = await withConsent();
+    click(section(container).querySelector('button'));
+    const dialog = Array.from(container.querySelectorAll('dialog')).find((d) => d.textContent!.includes('Take back your agreement'))!;
+    click(dialog.querySelector('.btn--danger'));
+    await settle();
+    expect(await services.storage.getConsent('one')).toBeUndefined();
+    expect(await services.storage.getNarrative('one')).toBeDefined();
+    expect(section(container).querySelector('.banner--good')!.textContent).toBe('Taken back. RUMU will ask before sending anything from this chat.');
+    expect(section(container).querySelector('li')).toBeNull();
+    expect(section(container).textContent).toContain('You have not agreed to send anything from any chat.');
   });
 });
