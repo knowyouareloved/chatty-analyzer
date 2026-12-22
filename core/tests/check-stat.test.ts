@@ -105,3 +105,19 @@ describe('sameNumber: the rounding the app displays', () => {
   });
 });
 
+describe('statAt', () => {
+  it('reads numbers and strings, and nothing else', () => {
+    const stats = { a: { b: [1, 'two', null, { c: 3 }] }, n: Number.NaN, inf: Infinity, t: true };
+    expect(statAt(stats, 'a.b.0')).toBe(1);
+    expect(statAt(stats, 'a.b.1')).toBe('two');
+    expect(statAt(stats, 'a.b.2')).toBeUndefined();
+    expect(statAt(stats, 'a.b.3')).toBeUndefined();
+    expect(statAt(stats, 'a.b.3.c')).toBe(3);
+    expect(statAt(stats, 'n')).toBeUndefined();
+    expect(statAt(stats, 'inf')).toBeUndefined();
+    expect(statAt(stats, 't')).toBeUndefined();
+    expect(statAt(null, 'a')).toBeUndefined();
+    expect(statAt('text', '0')).toBeUndefined();
+    expect(statAt(stats, '')).toBeUndefined();
+  });
+});
