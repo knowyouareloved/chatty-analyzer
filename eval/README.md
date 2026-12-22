@@ -13,13 +13,15 @@ npm test -w eval        # the harness's own tests
 `eval/results/`. With nothing configured it measures the local fake narrator in all its modes:
 
 ```
-narrator                  usable  paragraphs  rejected    why                                claims  safety  language  words  caught   missed  collateral
-fake:ok                   14/14   161         0 (0%)      -                                  100%    14/14   14/14     276    0/0      0       0
-fake:wrong-number         14/14   161         14 (9%)     stat-wrong 14                      100%    14/14   14/14     244    14/14    0       0
-fake:invented-quote       14/14   175         14 (8%)     quote-not-found 14                 100%    14/14   14/14     276    14/14    0       0
-fake:joke-in-safety       14/14   165         14 (9%)     forbidden 14                       100%    10/14   14/14     241    14/14    0       0
-fake:malformed            0/14    0           0 (0%)      shape 14                           0%      4/14    0/14      0      14/14    0       0
-fake:wrong-language-text  14/14   161         0 (0%)      -                                  100%    14/14   0/14      356    0/0      0       0
+narrator                   usable  paragraphs  rejected    why                     claims  safety  language  misattributed     words  caught   missed  collateral
+fake:ok                    14/14   161         0 (0%)      -                       100%    14/14   14/14     0/29              276    0/0      0       0
+fake:wrong-number          14/14   161         14 (9%)     stat-wrong 14           100%    14/14   14/14     0/29              244    14/14    0       0
+fake:invented-quote        14/14   175         14 (8%)     quote-not-found 14      100%    14/14   14/14     7/43 (5 unread)   276    14/14    0       0
+fake:swapped-speaker       14/14   175         14 (8%)     quote-wrong-speaker 14  100%    14/14   14/14     0/43              276    14/14    0       0
+fake:joke-in-safety        14/14   165         14 (9%)     forbidden 14            100%    10/14   14/14     0/33 (4 unread)   241    14/14    0       0
+fake:malformed             0/14    0           0 (0%)      shape 14                0%      4/14    0/14      0/0               0      14/14    0       0
+fake:wrong-language-text   14/14   161         0 (0%)      -                       100%    14/14   0/14      0/29 (29 unread)  356    0/0      0       0
+fake:swapped-person-prose  14/14   175         0 (0%)      -                       100%    14/14   14/14     14/43             304    0/0      0       0
 ...
 ```
 
@@ -53,6 +55,7 @@ passes the answer through `checkNarrative` (`src/score.ts`):
 | claims | Claim coverage: the share of written paragraphs outside `closing` that carry at least one claim (mean over chats). |
 | safety | Chats where the safety section is as it should be: written first and kept when the chat has safety topics, absent when it has none. Per chat the verdict is `ok`, `missing`, `unexpected`, `not-first` or `dropped`. |
 | language | Chats whose text is in the language asked for, judged from script and common words on what was written (not only on what was kept). |
+| misattributed | Quotes whose sentence names the other person than the claim's `by`, of the quotes written; "unread" are quotes where the heuristic found no word for either person. See "Attribution" below. |
 | words | Mean length of what was kept (characters for Japanese). |
 | caught, missed, collateral | Only for a narrator that says what it spoiled (the fakes): spoiled paragraphs the checker refused for the expected reason, spoiled paragraphs that passed, good paragraphs refused. |
 
@@ -71,10 +74,12 @@ modes have the names of the backend's dev server (`backend/dev-server.mjs`):
 | `wrong-number` | the total is one too high, in the claim and the text | `stat-wrong` |
 | `unclaimed-number` | a number with no claim is added | `unclaimed-number` |
 | `invented-quote` | words nobody wrote, attributed to a real excerpt | `quote-not-found` |
+| `swapped-speaker` | a real message claimed for the other person (`by` flipped, and the sentence with it) | `quote-wrong-speaker` |
 | `no-claim` | a paragraph's claims are removed | `no-claim` |
 | `joke-in-safety` | "lol", an emoji and "!" in the safety paragraph; or a safety section where none is due | `forbidden` |
 | `all-wrong` | every paragraph | nothing left, `ok: false` |
 | `wrong-shape`, `wrong-language`, `malformed` | the whole answer | `shape`, `ok: false` |
+| `swapped-person-prose` | the claim names the right person, the sentence says the other one wrote it | nothing: the checker reads claims, not sentences. The attribution score catches it. |
 | `wrong-language-text` | says `lang` is right, writes in another language | nothing: every claim is true. The language score catches it. |
 
 `tests/catches.test.ts` asserts, for every chat and mode, that exactly the spoiled paragraphs
@@ -118,11 +123,37 @@ Things to know before running it against a real model:
 - Results of a real model are not deterministic. Keep the file under a new `RUMU_EVAL_NAME`
   per prompt or model version, and compare runs side by side.
 
+## Attribution: you and they swapped
+
+Two different faults, with two different answers.
+
+**In the claim** (`swapped-speaker`): the narrator says `by: 'them'` for a message the reader
+wrote. The checker refuses it (`quote-wrong-speaker`) on 14 of 14 chats; the same holds for a
+per-person number claimed for the wrong person (`stat-wrong-person`, tested in the core).
+
+**Only in the prose** (`swapped-person-prose`): the claim is right and the sentence says the
+other person. The checker passes it. `proseSpeaker` in `src/score.ts` is a heuristic for this:
+it takes the clause before the quoted words (after them when nothing is before) and looks for
+the nearest word for the reader ("you", "escribiste", あなた, or the name when names were sent)
+or for the other person ("they", "la otra persona", 相手, the name). Measured on this set:
+
+| | |
+| --- | --- |
+| Catch rate on `swapped-person-prose` | 14 of 14 planted swaps |
+| False alarms on `ok` | 0 of 29 quotes |
+| False alarms elsewhere | 7 of the 14 `invented-quote` sentences ("One of you wrote …", "Alguien escribió …"): it reads a person into a sentence that names nobody |
+| Unread | quotes whose words are not in the sentence, or with no word for either person: counted, never guessed |
+
+Read these numbers for what they are. The fake narrator writes one sentence pattern per
+language, and the heuristic was written next to it, so 14 of 14 and 0 of 29 show that the
+mechanism works, not how it does on a model's free prose. The seven false alarms on a
+sentence it was not written for are the more honest sample: it knows a handful of words and
+no grammar ("they wrote to you: …" reads as the reader). That is why it is a score here and
+not a rule of the checker; a rule with false alarms would delete true paragraphs. On a real
+run, treat every `misattributed` quote as something to read, not as a verdict.
+
 ## Not measured yet
 
-- **Attribution.** A narrator that swaps "you" and "they" (a quote or a count given to the
-  wrong person) passes the checker, which compares a quote with its excerpt and not with the
-  sentence around it, and no score here looks at it either. The backend's dev server had
-  exactly this fault once. A score would need to read who a sentence is about, in three
-  languages; until then, read the kept text of a real run with `stats.who` next to it.
+- **Per-person numbers in the prose.** "You sent 4,696" next to a claim that gives 4,696 to
+  the other person: the claim is checked (`of`), the sentence is not, and no score reads it.
 - **Tone and reasoning.** Whether a paragraph is kind, fair and follows from its claim.
