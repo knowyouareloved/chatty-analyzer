@@ -9,5 +9,6 @@ export { buildExcerpts, pivots, type ExcerptOptions, type Pivot } from './excerp
 export { SECTION_IDS, type NarrativeLang, type SectionId, type Claim, type Paragraph, type Section, type Narrative, type Excerpt, type ExcerptWhy, type NarrativeRequest, type RejectReason, type Rejection, type CheckResult } from './narrative';
 export { narrativeJsonSchema } from './schema';
 export { buildNarrativeRequest, excerptId, DEFAULT_MAX_EXCERPTS, DEFAULT_MAX_CHARS, HARD_MAX_EXCERPTS, HARD_MAX_CHARS, EXCERPT_MAX_CHARS, type NarrativeRequestOptions } from './request';
+export { buildNarratorPrompt, narratorSystemPrompt } from './prompt';
 export { maskPrivate, MASK_EMAIL, MASK_LINK, MASK_PHONE } from './mask';
 export { buildSentStats, SENT_MONTHS_MAX, SENT_EMOJI_MAX, type SentStats } from './sent';
