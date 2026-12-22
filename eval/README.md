@@ -117,3 +117,12 @@ Things to know before running it against a real model:
   the result file. The scores do not judge tone or reasoning; for that, read the narratives.
 - Results of a real model are not deterministic. Keep the file under a new `RUMU_EVAL_NAME`
   per prompt or model version, and compare runs side by side.
+
+## Not measured yet
+
+- **Attribution.** A narrator that swaps "you" and "they" (a quote or a count given to the
+  wrong person) passes the checker, which compares a quote with its excerpt and not with the
+  sentence around it, and no score here looks at it either. The backend's dev server had
+  exactly this fault once. A score would need to read who a sentence is about, in three
+  languages; until then, read the kept text of a real run with `stats.who` next to it.
+- **Tone and reasoning.** Whether a paragraph is kind, fair and follows from its claim.
