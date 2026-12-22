@@ -13,6 +13,10 @@ interface StackedBarsProps {
   alt: string;
   /** Unique id prefix for the <title>. */
   id: string;
+  /** A fixed top for the axis instead of a round number above the data (100 for shares). */
+  axisTop?: number;
+  /** Cut a line through every bar at half the axis: "half and half" on a chart of shares. */
+  half?: boolean;
 }
 
 /**
@@ -20,9 +24,9 @@ interface StackedBarsProps {
  * hairline gridlines, round pen tops. To assistive tech it is one image with a sentence;
  * the numbers themselves are in the data table next to it.
  */
-export function StackedBars({ series, ticks, tickLabel, axisLabel, alt, id }: StackedBarsProps) {
+export function StackedBars({ series, ticks, tickLabel, axisLabel, alt, id, axisTop, half }: StackedBarsProps) {
   const max = series.reduce((m, p) => Math.max(m, p.total), 0);
-  const { top, mid } = niceAxis(max);
+  const { top, mid } = axisTop ? { top: axisTop, mid: axisTop / 2 } : niceAxis(max);
   const n = series.length;
   const titleId = `${id}-alt`;
 
@@ -57,6 +61,9 @@ export function StackedBars({ series, ticks, tickLabel, axisLabel, alt, id }: St
           <g key={p.key} aria-hidden="true" data-key={p.key}>
             {bar.you && <path className="mark-a" d={bar.you} />}
             {bar.them && <path className="mark-b" d={bar.them} />}
+            {half && p.total > 0 && (
+              <line className="half" x1={slot.x} x2={slot.x + slot.width} y1={yFor(mid, top, FRAME)} y2={yFor(mid, top, FRAME)} />
+            )}
             {ticks.has(p.key) && (
               <text className="axis" x={slot.x + slot.width / 2} y={FRAME.labelY} textAnchor="middle">
                 {tickLabel(p.key)}

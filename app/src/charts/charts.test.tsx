@@ -122,4 +122,21 @@ describe('ChartCard', () => {
     });
     expect(c.querySelector('summary')!.textContent).toBe('Hide the table');
   });
+
+  it('puts what is counted and the main fact above the picture, and notes around the table', () => {
+    const c = show(
+      'en',
+      <ChartCard id="x" title="Warmth" themName="Leo" lines explain="What is counted." fact="You 82, Leo 75." caption="Most: May." notes={['Text only.']} after={['A low count proves nothing.']} table={table}>
+        <svg />
+      </ChartCard>,
+    );
+    const order = ['h2', 'p.small.muted', 'p.fact', '.legend', 'svg', 'details'].map((sel) => c.querySelector(sel)!);
+    for (let i = 1; i < order.length; i++) {
+      expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(c.querySelectorAll('.legend__key--line')).toHaveLength(2);
+    const quiet = Array.from(c.querySelectorAll('section > p.small.muted')).map((p) => p.textContent);
+    expect(quiet).toEqual(['Most: May.', 'Text only.', 'A low count proves nothing.']);
+    expect(c.querySelector('details')!.nextElementSibling!.textContent).toBe('A low count proves nothing.');
+  });
 });
