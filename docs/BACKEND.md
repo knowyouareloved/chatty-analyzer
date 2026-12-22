@@ -208,7 +208,7 @@ rests on:
 | Checked how | What |
 | --- | --- |
 | Tests in Node, with hand-written fakes of the bindings (`npm test -w backend`) | All routes, codes, limits, the ledger's arithmetic and locking, the privacy test |
-| By hand, once, in Cloudflare's own runtime on a laptop-like machine (`wrangler dev`, workerd) with a pretend provider | The bundle builds; health, preflight, a narrative, 403, 400, 413, and 429 on the sixth request; the Durable Object binding and its storage; no request text in the stored files |
+| By hand, once, in Cloudflare's own runtime on a Linux machine (`wrangler dev`, workerd) with a pretend provider | The bundle builds; health, preflight, a narrative, 403, 400, 413, and 429 on the sixth request; the Durable Object binding and its storage; no request text in the stored files |
 | By reading the type definitions of `@anthropic-ai/sdk` 1.24.0 | The provider's address, headers, request and answer |
 | **Not at all** | Everything in the list below |
 
