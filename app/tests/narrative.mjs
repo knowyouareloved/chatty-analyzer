@@ -9,7 +9,8 @@
 //   - "Agree and send" sends exactly one POST, whose body is byte for byte the request the
 //     core builds for this chat and matches what the consent screen showed;
 //   - no request ever goes to any origin other than the app's and the configured backend's;
-//   - a wrong number and an invented quote are withheld, a malformed answer is an error, and
+//   - a wrong number, an invented quote and a message given to the wrong writer are withheld,
+//     a malformed answer is an error, and
 //     every further attempt is again exactly one POST;
 //   - a stored report is shown again after a reload without asking the backend anything.
 
@@ -207,7 +208,7 @@ export async function runNarrative(browser, { app, dev, expected, viewport }) {
     same(backend.length, beforeReload, 'requests to the backend on re-reading a stored report');
 
     // ---- faulty narrators: what cannot be checked is withheld, and each try is one POST
-    for (const [mode, reason] of [['wrong-number', 'stat-wrong'], ['invented-quote', 'quote-not-found']]) {
+    for (const [mode, reason] of [['wrong-number', 'stat-wrong'], ['invented-quote', 'quote-not-found'], ['swapped-speaker', 'quote-wrong-speaker']]) {
       dev.setMode(mode);
       const before = posts().length;
       await agreeAgain();
