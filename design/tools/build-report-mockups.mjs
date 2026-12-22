@@ -139,6 +139,16 @@ const screens = {
     ]);
   },
 
+  // A chat of a few messages: every section keeps its title and says why there is no chart.
+  'report-thin': (x) => {
+    const { t } = x, thin = `<p><strong>${t('report.thin.title')}</strong></p>${x.muted(t('report.thin.body'))}`;
+    return report(x, 2, [
+      x.section('warmth', t('warmth.title'), [`<p><strong>${t('warmth.none.title')}</strong></p>`, x.muted(t('warmth.none.body')), x.muted(t('warmth.counts'))]),
+      x.section('ledger', t('ledger.title'), [`<p>${t('ledger.none')}</p>`]),
+      x.section('month', t('chart.month.title'), [thin]),
+    ]);
+  },
+
   // The whole page is the request: what, where, names, numbers, every message, then two equal buttons.
   consent: (x, v = '') => {
     const { t, s } = x, name = { name: s.them };
@@ -221,7 +231,7 @@ const screens = {
 };
 
 // ---------------------------------------------------------------- write
-const variants = [['report-balance'], ['report-rhythm'], ['report-warmth'], ['report-words'],
+const variants = [['report-balance'], ['report-rhythm'], ['report-warmth'], ['report-words'], ['report-thin'],
   ['consent'], ['consent', 'numbers'],
   ['written', 'offer'], ['written', 'offline'], ['written', 'sending'], ['written', 'error'], ['written']];
 let count = 0;
