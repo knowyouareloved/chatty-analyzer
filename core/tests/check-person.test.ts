@@ -112,3 +112,10 @@ describe('personOf', () => {
   });
 });
 
+describe('REJECT_REASONS', () => {
+  it('lists the nine reasons once each', () => {
+    expect(new Set(REJECT_REASONS).size).toBe(9);
+    expect(REJECT_REASONS).toContain('quote-wrong-speaker');
+    expect(REJECT_REASONS).toContain('stat-wrong-person');
+  });
+});
