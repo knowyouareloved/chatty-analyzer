@@ -13,6 +13,8 @@
   <img src="docs/screens/written-report.png" alt="The written report: a notice that an AI wrote it and RUMU checked it, then paragraphs, two of them opened to show the message and the number they rest on" width="250">
 </p>
 
+<sub>The written report in the last screenshot comes from the test narrator used in development, which builds plain sentences from the numbers. No real model has written one yet.</sub>
+
 RUMU stands for "rizz up, money up". It started as a [Python command-line tool](reference/README.md) and is being rebuilt as an app in five sections. **Sections 1 and 2 are done: the foundation, and the report in the app with an optional written report.** The reply helper comes next (see [Roadmap](#roadmap)).
 
 ## What works today
