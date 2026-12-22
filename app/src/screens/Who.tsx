@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { answerWho } from '../flows/answerWho';
 import { useI18n } from '../i18n';
 import { navigate } from '../router';
+import { useRunner } from '../narrator/RunnerContext';
 import { useServices } from '../services';
 import { useSession } from '../session';
 import { Page } from '../shell/Page';
@@ -20,6 +21,7 @@ export function Who({ chat }: { chat: ChatRecord }) {
   const { t, f } = useI18n();
   const services = useServices();
   const session = useSession();
+  const runner = useRunner();
   const [me, setMe] = useState<string | null>(chat.me);
   const [dateOrder, setDateOrder] = useState<'dmy' | 'mdy'>(chat.dateOrder === 'mdy' ? 'mdy' : 'dmy');
   const [missing, setMissing] = useState(false);
@@ -47,6 +49,9 @@ export function Who({ chat }: { chat: ChatRecord }) {
     setWorking(true);
     setFailed(false);
     try {
+      // A report being written rests on the old answer: it is abandoned before the recount,
+      // so it cannot arrive afterwards and say "you" about the other person.
+      runner?.forget(chat.id);
       const next = await answerWho(services, chat, me, askDates ? dateOrder : undefined);
       await session.setSetting('lastChatId', next.id);
       await session.refreshChats();

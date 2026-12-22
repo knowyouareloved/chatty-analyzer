@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { importAndStore } from '../flows/importChat';
 import { CHAT_TEXT, standInCore } from '../engine/stand-in-core.test-util';
-import { renderScreen, testEngine, testServices } from '../test/app';
+import { useRunner } from '../narrator/RunnerContext';
+import type { Runner } from '../narrator/runner';
+import { narrativeFixture, requestFixture } from '../storage/fixtures.test-util';
+import { renderScreen, testEngine, testNarrator, testServices } from '../test/app';
 import { click, settle } from '../test/render';
 import { Who } from './Who';
 
@@ -95,5 +98,35 @@ describe('which one is you', () => {
     await settle(8);
     expect(view.container.querySelector('.banner--bad')!.textContent).toContain('This file could not be read.');
     expect(window.location.hash).toBe('#/');
+  });
+
+  it('abandons a report being written for the other answer: it would call the wrong person "you"', async () => {
+    let aborted = false;
+    let release: () => void = () => undefined;
+    const narrator = testNarrator({
+      write: (_body, signal) => {
+        signal?.addEventListener('abort', () => (aborted = true));
+        return new Promise((resolve) => (release = () => resolve({ narrative: narrativeFixture(), model: 'late' })));
+      },
+    });
+    const services = testServices({ narrator });
+    const chat = (await importAndStore(services, { kind: 'text', name: 'a.txt', text: CHAT_TEXT }))!;
+    const grab: { runner: Runner | null } = { runner: null };
+    function Grab() {
+      grab.runner = useRunner();
+      return null;
+    }
+    const { container } = renderScreen(<><Grab /><Who chat={{ ...chat, me: 'Maya Ortiz', meAnswered: true }} /></>, { services });
+    const run = grab.runner!.start(chat.id, requestFixture(), { sendNames: false, remember: true });
+    await settle();
+    click(container.querySelectorAll('.choice')[1]!); // Leo Brandt
+    submit(container);
+    await settle(6);
+    release();
+    await run;
+    await settle();
+    expect(aborted).toBe(true);
+    expect(await services.storage.getNarrative(chat.id)).toBeUndefined();
+    expect(grab.runner!.get(chat.id)).toEqual({ state: 'idle' });
   });
 });
