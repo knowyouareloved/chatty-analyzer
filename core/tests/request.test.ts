@@ -75,12 +75,20 @@ describe('buildNarrativeRequest: limits', () => {
   it.each([[0, 6000], [1, 6000], [7, 6000], [60, 0], [60, 50], [200, 300], [500, 1e9]])('maxExcerpts %d, maxChars %d', (maxExcerpts, maxChars) => {
     const r = buildNarrativeRequest(messages, stats, { ...opts, maxExcerpts, maxChars });
     expect(r.excerpts.length).toBeLessThanOrEqual(Math.min(maxExcerpts, 200));
-    expect(size(r)).toBeLessThanOrEqual(Math.min(maxChars, 40_000));
+    expect(size(r)).toBeLessThanOrEqual(Math.min(maxChars, 20_000));
   });
   it('keeps a safety moment even when only a few excerpts fit', () => {
     const r = buildNarrativeRequest(messages, stats, { ...opts, maxExcerpts: 4 });
     expect(r.excerpts.some((e) => e.why === 'safety')).toBe(true);
     expect(r.excerpts.some((e) => e.why === 'recent')).toBe(true);
+  });
+  it('stays under the backend body limit (128 KiB) at the hard caps, even with four-byte characters', () => {
+    const lines: [string, string, string][] = [];
+    for (let i = 0; i < 400; i++) lines.push([`2025-01-${String(1 + (i % 28)).padStart(2, '0')}T10:00:00`, i % 2 ? 'Ana' : 'Ben', '😀'.repeat(120)]);
+    const many = chat(lines).sort((a, b) => a.ts - b.ts);
+    const r = buildNarrativeRequest(many, computeStats(many, { me: 'Ben' }), { me: 'Ben', lang: 'ja', sendNames: true, maxExcerpts: 1e6, maxChars: 1e9 });
+    expect(r.excerpts.length).toBeGreaterThan(100);
+    expect(new TextEncoder().encode(JSON.stringify(r)).length).toBeLessThan(128 * 1024);
   });
   it('falls back to the defaults for limits that are not numbers', () => {
     const r = buildNarrativeRequest(messages, stats, { ...opts, maxExcerpts: Number.NaN, maxChars: 'many' as unknown as number });

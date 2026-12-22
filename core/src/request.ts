@@ -23,14 +23,16 @@ export interface NarrativeRequestOptions {
   sendNames: boolean;
   /** Most excerpts to send. Default 60, never more than 200. */
   maxExcerpts?: number;
-  /** Most characters of excerpt text to send, all excerpts together. Default 6,000, never more than 40,000. */
+  /** Most characters of excerpt text to send, all excerpts together. Default 6,000, never more than 20,000. */
   maxChars?: number;
 }
 
 export const DEFAULT_MAX_EXCERPTS = 60;
 export const DEFAULT_MAX_CHARS = 6000;
 export const HARD_MAX_EXCERPTS = 200;
-export const HARD_MAX_CHARS = 40_000;
+/** With 200 excerpts this keeps the request body under the backend's 128 KiB limit even when
+ *  every character is four bytes long. */
+export const HARD_MAX_CHARS = 20_000;
 /** One excerpt is cut after this many characters. */
 export const EXCERPT_MAX_CHARS = 400;
 /** A display name is cut after this many characters. */
