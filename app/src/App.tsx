@@ -4,6 +4,7 @@ import { RunnerProvider } from './narrator/RunnerContext';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { navigate, useRoute, type Route } from './router';
 import { Chats } from './screens/Chats';
+import { Consent } from './screens/Consent';
 import { Import } from './screens/Import';
 import { Narrative } from './screens/Narrative';
 import { NoStorage, NotFound } from './screens/NotFound';
@@ -68,8 +69,12 @@ function Screens() {
       if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
       return <Narrative key={chat.id} chat={chat} />;
     }
-    case 'consent':
-      return <NotFound />;
+    case 'consent': {
+      const chat = byId(route.chatId);
+      if (!chat) return <NotFound />;
+      if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
+      return <Consent key={chat.id} chat={chat} />;
+    }
     case 'chats':
       return <Chats />;
     case 'settings':
