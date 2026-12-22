@@ -9,7 +9,7 @@ import { flagsOfText, type Claim, type Narrative, type NarrativeLang, type Narra
 
 export type Narrator = (request: NarrativeRequest) => Promise<unknown>;
 
-export const FAKE_MODES = ['ok', 'wrong-number', 'unclaimed-number', 'invented-quote', 'no-claim', 'joke-in-safety', 'all-wrong', 'wrong-shape', 'wrong-language', 'malformed', 'wrong-language-text'] as const;
+export const FAKE_MODES = ['ok', 'wrong-number', 'unclaimed-number', 'invented-quote', 'swapped-speaker', 'no-claim', 'joke-in-safety', 'all-wrong', 'wrong-shape', 'wrong-language', 'malformed', 'wrong-language-text', 'swapped-person-prose'] as const;
 export type FakeMode = (typeof FAKE_MODES)[number];
 
 /** What a faulty mode did, so a run can tell whether the checker caught it. */
@@ -61,7 +61,23 @@ function quoted(text: string, lang: NarrativeLang): string | null {
 }
 
 type Who = 'A' | 'B';
-const stat = (path: string, value: number | string): Claim => ({ kind: 'stat', path, value });
+type Side = 'you' | 'them';
+const flip = (side: Side): Side => (side === 'you' ? 'them' : 'you');
+const SAY = <T,>(lang: NarrativeLang, en: T, es: T, ja: T): T => (lang === 'en' ? en : lang === 'es' ? es : ja);
+
+/** A paragraph around one excerpt: "On <date> you wrote: "…"." plus a closing sentence.
+ *  `prose` is who the SENTENCE says wrote it and `by` who the CLAIM says; an honest narrator
+ *  uses the excerpt's sender for both. */
+function quoteParagraph(e: NarrativeRequest['excerpts'][number], tail: string, lang: NarrativeLang, prose: Side = e.sender, by: Side = e.sender): Paragraph {
+  const q = quoted(e.text, lang);
+  const wrote = prose === 'you' ? SAY(lang, 'you wrote', 'escribiste', 'あなたはこう書きました') : SAY(lang, 'they wrote', 'la otra persona escribió', '相手はこう書きました');
+  const lead = lang === 'ja'
+    ? (q ? `${date(e.iso, lang)}、${wrote}：${q}。` : `${date(e.iso, lang)}に、大事なメッセージがあります。`)
+    : lang === 'es'
+      ? (q ? `El ${date(e.iso, lang)} ${wrote}: ${q}.` : `El ${date(e.iso, lang)} hay un mensaje que importa aquí.`)
+      : (q ? `On ${date(e.iso, lang)} ${wrote}: ${q}.` : `On ${date(e.iso, lang)} there is a message that matters here.`);
+  return { text: `${lead} ${tail}`, claims: [{ kind: 'quote', excerpt: e.id, text: e.text, by }] };
+}
 
 // ---- The honest narrative -------------------------------------------------------------------
 
@@ -78,15 +94,10 @@ export function honestNarrative(request: NarrativeRequest): Narrative {
     const kept = paragraphs.filter((p): p is Paragraph => p !== null);
     if (kept.length > 0) sections.push({ id, paragraphs: kept });
   };
-  const wrote = (sender: 'you' | 'them'): string => (sender === 'you' ? say('you wrote', 'escribiste', 'あなたはこう書きました') : say('they wrote', 'la otra persona escribió', '相手はこう書きました'));
-  const quoteParagraph = (e: NarrativeRequest['excerpts'][number], tail: string): Paragraph => {
-    const q = quoted(e.text, lang);
-    const lead = lang === 'ja'
-      ? (q ? `${date(e.iso, lang)}、${wrote(e.sender)}：${q}。` : `${date(e.iso, lang)}に、${e.sender === 'you' ? 'あなた' : '相手'}が書いたことがあります。`)
-      : t.es
-        ? (q ? `El ${date(e.iso, lang)} ${wrote(e.sender)}: ${q}.` : `El ${date(e.iso, lang)} hay un mensaje que importa aquí.`)
-        : (q ? `On ${date(e.iso, lang)} ${wrote(e.sender)}: ${q}.` : `On ${date(e.iso, lang)} there is a message that matters here.`);
-    return { text: `${lead} ${tail}`, claims: [{ kind: 'quote', excerpt: e.id, text: e.text }] };
+  // A claim on a per-person number says whose it is, as stats.who has it.
+  const stat = (path: string, value: number | string): Claim => {
+    const key = path.split('.').filter((k) => k === 'A' || k === 'B').at(-1) as Who | undefined;
+    return key === undefined ? { kind: 'stat', path, value } : { kind: 'stat', path, value, of: s.who[key] };
   };
 
   // Safety first, and only when the device found something.
@@ -96,7 +107,7 @@ export function honestNarrative(request: NarrativeRequest): Narrative {
     const paragraphs: Paragraph[] = flagged.slice(0, 2).map((e) => quoteParagraph(e, say(
       'It is worth a calm and direct conversation, and help from someone you trust if you need it.',
       'Merece una conversación tranquila y directa, y la ayuda de alguien de confianza si hace falta.',
-      '落ち着いて率直に話す価値があります。必要なら信頼できる人に相談してください。')));
+      '落ち着いて率直に話す価値があります。必要なら信頼できる人に相談してください。'), lang));
     const first = flags[0];
     if (first) {
       const [flag, f] = first;
@@ -207,7 +218,7 @@ export function honestNarrative(request: NarrativeRequest): Narrative {
   }
 
   const turning = excerpts.find((e) => e.why === 'pivot' && [...e.text].length >= 8) ?? excerpts.find((e) => e.why === 'long' && [...e.text].length >= 8);
-  if (turning) add('turning-points', [quoteParagraph(turning, say('It reads like a moment that mattered.', 'Suena a un momento que importó.', '大事な場面だったように読めます。'))]);
+  if (turning) add('turning-points', [quoteParagraph(turning, say('It reads like a moment that mattered.', 'Suena a un momento que importó.', '大事な場面だったように読めます。'), lang)]);
 
   add('closing', [{ text: say('Keep saying the plain things out loud; it is working.', 'Sigan diciéndose las cosas claras; funciona.', 'はっきり言葉にすることを続けてください。それは伝わっています。'), claims: [] }]);
 
@@ -217,6 +228,7 @@ export function honestNarrative(request: NarrativeRequest): Narrative {
 // ---- The faulty modes -----------------------------------------------------------------------
 
 const JOKE: Record<NarrativeLang, string> = { en: ' Classic, lol 😂!', es: ' Típico, jajaja 😂!', ja: ' あるある（笑）😂！' };
+const TAIL: Record<NarrativeLang, string> = { en: 'It says a lot.', es: 'Dice mucho.', ja: 'とても大事な言葉です。' };
 const INVENTED: Record<NarrativeLang, string> = { en: 'i never cared about any of this anyway', es: 'la verdad nunca me importó nada de esto', ja: '本当はどうでもよかったんだよね' };
 
 /** The answer a narrator in this mode gives, and what it spoiled. */
@@ -247,8 +259,22 @@ export function fakeAnswer(request: NarrativeRequest, mode: FakeMode): { answer:
       const e = request.excerpts[0]!;
       const s = section('summary')!;
       const q = quoted(INVENTED[lang], lang)!;
-      s.paragraphs.push({ text: { en: `One of you wrote ${q}.`, es: `Alguien escribió ${q}.`, ja: `どちらかが${q}と書きました。` }[lang], claims: [{ kind: 'quote', excerpt: e.id, text: INVENTED[lang] }] });
+      s.paragraphs.push({ text: { en: `One of you wrote ${q}.`, es: `Alguien escribió ${q}.`, ja: `どちらかが${q}と書きました。` }[lang], claims: [{ kind: 'quote', excerpt: e.id, text: INVENTED[lang], by: e.sender }] });
       return { answer: n, spoiled: [{ section: 'summary', index: s.paragraphs.length - 1, reason: 'quote-not-found' }] };
+    }
+    case 'swapped-speaker': {
+      // A real message given to the other person, in the claim and in the sentence alike.
+      const e = request.excerpts.find((x) => quoted(x.text, lang) !== null) ?? request.excerpts[0]!;
+      const s = section('summary')!;
+      s.paragraphs.push(quoteParagraph(e, TAIL[lang], lang, flip(e.sender), flip(e.sender)));
+      return { answer: n, spoiled: [{ section: 'summary', index: s.paragraphs.length - 1, reason: 'quote-wrong-speaker' }] };
+    }
+    case 'swapped-person-prose': {
+      // The claim names the right person and the sentence says the other one wrote it. The
+      // checker reads claims, not grammar, so this passes it: the attribution score is for this.
+      const e = request.excerpts.find((x) => quoted(x.text, lang) !== null) ?? request.excerpts[0]!;
+      section('summary')!.paragraphs.push(quoteParagraph(e, TAIL[lang], lang, flip(e.sender), e.sender));
+      return { answer: n, spoiled: [] };
     }
     case 'no-claim': {
       section('rhythm')!.paragraphs[0]!.claims = [];
@@ -262,7 +288,7 @@ export function fakeAnswer(request: NarrativeRequest, mode: FakeMode): { answer:
       }
       // No flag on the device: a safety section must not appear at all, joking or not.
       const e = request.excerpts[0]!;
-      n.sections.unshift({ id: 'safety', paragraphs: [{ text: `${{ en: 'Nothing to worry about here.', es: 'Aquí no hay de qué preocuparse.', ja: '心配することはありません。' }[lang]}${JOKE[lang]}`, claims: [{ kind: 'quote', excerpt: e.id, text: e.text }] }] });
+      n.sections.unshift({ id: 'safety', paragraphs: [{ text: `${{ en: 'Nothing to worry about here.', es: 'Aquí no hay de qué preocuparse.', ja: '心配することはありません。' }[lang]}${JOKE[lang]}`, claims: [{ kind: 'quote', excerpt: e.id, text: e.text, by: e.sender }] }] });
       return { answer: n, spoiled: [{ section: 'safety', index: -1, reason: 'forbidden' }] };
     }
     case 'all-wrong': {
