@@ -40,3 +40,40 @@ describe('checker: every number in the text needs a claim', () => {
   });
 });
 
+describe('checker: numbers written as words', () => {
+  it.each([
+    ['en', 'You typed it sixty-three times.', true],
+    ['en', 'You typed it sixty-four times.', false],
+    ['en', 'You typed it sixty three times.', true],
+    ['en', 'You typed it a hundred times.', false],
+    ['en', 'You typed it hundreds of times.', false],
+    ['en', 'You typed it twice as often as that, 63 in all.', false],
+    ['en', 'You typed it dozens of times.', false],
+    ['es', 'Lo escribiste sesenta y tres veces.', true],
+    ['es', 'Lo escribiste sesenta y cuatro veces.', false],
+    ['es', 'Lo escribiste cientos de veces.', false],
+    ['es', 'Lo escribiste once veces.', false],
+    ['ja', 'あなたは六十三回それを書きました。', true],
+    ['ja', 'あなたは六十四回それを書きました。', false],
+    ['ja', 'あなたは数十回それを書きました。', false],
+    ['ja', 'あなたは６３回それを書きました。', true],
+    ['ja', 'あなたは６４回それを書きました。', false],
+  ] as const)('%s: %s', (lang, text, accepted) => {
+    expect(verdict(text, deep, 'phrases', withLang(lang))).toBe(accepted ? undefined : 'unclaimed-number');
+  });
+  it.each([
+    ['en', 'eleven thousand seven hundred and thirty-nine messages'],
+    ['es', 'once mil setecientos treinta y nueve mensajes'],
+    ['ja', '一万千七百三十九件のメッセージ'],
+  ] as const)('%s: accepts the total spelled out, refuses it one off', (lang, text) => {
+    expect(verdict(text, total, 'summary', withLang(lang))).toBeUndefined();
+    const off = { en: text.replace('thirty-nine', 'forty'), es: text.replace('treinta y nueve', 'cuarenta'), ja: text.replace('三十九', '四十') }[lang];
+    expect(verdict(off, total, 'summary', withLang(lang))).toBe('unclaimed-number');
+  });
+  it('does not mistake everyday words for numbers', () => {
+    expect(verdict('One of you always starts, and no one says sorry first; 63 times it was not that deep.', deep)).toBeUndefined();
+    expect(verdict('Una cosa más: lo dijiste 63 veces, y los dos lo saben.', deep, 'phrases', withLang('es'))).toBeUndefined();
+    expect(verdict('二人とも一緒にいる時間は十分あります。あなたは63回書きました。', deep, 'phrases', withLang('ja'))).toBeUndefined();
+  });
+});
+
