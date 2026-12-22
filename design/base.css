@@ -1166,6 +1166,19 @@ textarea.field__input {
 :lang(ja) .notice { line-height: 1.7; }
 .notice:hover { text-decoration: underline; }
 .notice svg { width: 1.25rem; height: 1.25rem; color: var(--warn-text); }
+/* a few figures, each with a line that says what it counts. The term comes first in the markup
+   (<dt>), but the number is shown first, as in a stat tile. */
+.figures { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; }
+.figures > div { display: flex; flex-direction: column; }
+.figures dt { order: 1; }
+.figures dd + dd { order: 2; }
+.figures dt + dd {
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-tight);
+  font-variant-numeric: tabular-nums;
+}
 .pager {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1234,7 +1247,8 @@ textarea.field__input {
 
 /* ================================================================ 18. Ledger and ranked lists
    .ledger         one row per phrase: the phrase, both counts, and two pen strokes under them.
-                   Set --v (0..100, share of the largest count in the whole ledger) on each bar.
+                   Set --v (0..100, share of the largest count in the whole ledger) on each bar;
+                   a count of zero has no bar.
                    The bars are decoration (aria-hidden): the counts are printed.
    .ranks / .rank  what one person uses most: an <ol>, entry left, count right */
 .ledger { display: flex; flex-direction: column; }
@@ -1266,9 +1280,10 @@ textarea.field__input {
   background: var(--person-a);
 }
 .ledger__bar--b { background: var(--person-b); }
-.ledger__bar[data-zero] { visibility: hidden; }
 .ledger__only {
-  grid-column: 1 / -1;
+  margin-inline-start: var(--space-2);
+  font-weight: var(--weight-regular);
+  white-space: nowrap;
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   color: var(--text-muted);
