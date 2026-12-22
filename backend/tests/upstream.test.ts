@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readConfig } from '../src/config.ts';
 import { buildNarratorPrompt } from '../src/core.ts';
 import { ApiError } from '../src/errors.ts';
-import { buildModelCall, readModelMessage } from '../src/upstream.ts';
+import { buildModelCall, callModel, readModelMessage } from '../src/upstream.ts';
 import { modelMessage } from './helpers/model.ts';
 import { settings } from './helpers/env.ts';
 import { sampleRequest } from './helpers/request.ts';
@@ -57,5 +57,43 @@ describe('readModelMessage', () => {
     const usage = { input_tokens: 10, cache_creation_input_tokens: 5, cache_read_input_tokens: null, output_tokens: 1 };
     expect(readModelMessage(modelMessage({ usage })).usage).toEqual({ input_tokens: 15, output_tokens: 1 });
     for (const m of [modelMessage({ usage: null }), modelMessage({ usage: { input_tokens: 'x' } }), null, [], 'text']) expect(readModelMessage(m).usage).toBe('unknown');
+  });
+});
+
+describe('callModel', () => {
+  const modelCall = buildModelCall(sampleRequest(), readConfig(settings()));
+  const run = (fetcher: (url: string, init: RequestInit) => Promise<Response>, timeoutMs = 1000) => callModel(modelCall, timeoutMs, fetcher as typeof fetch);
+
+  it('posts once, and refuses to be redirected', async () => {
+    const calls: [string, RequestInit][] = [];
+    const r = await run(async (url, init) => { calls.push([url, init]); return Response.json(modelMessage()); });
+    expect(r.usage).toEqual({ input_tokens: 3000, output_tokens: 2000 });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.[0]).toBe(modelCall.url);
+    expect(calls[0]?.[1]).toMatchObject({ method: 'POST', body: modelCall.body, redirect: 'manual' });
+  });
+
+  it.each([400, 401, 403, 404, 500, 302])('status %i: failed, nothing used, no retry, no text passed on', async (status) => {
+    let n = 0;
+    const r = await run(async () => { n++; return new Response('MARKER', { status }); });
+    expect(r).toMatchObject({ answer: { code: 'upstream_failed' }, usage: 'nothing' });
+    expect((r.answer as ApiError).message).not.toContain('MARKER');
+    expect((r.answer as ApiError).retryAfterS).toBeUndefined();
+    expect(n).toBe(1);
+  });
+
+  it.each([[429, '12', 12], [529, null, 60], [503, 'Wed, 21 Oct 2026 07:28:00 GMT', 60], [429, '999999', 60]])('status %i with retry-after %s: try again in %i s', async (status, header, seconds) => {
+    const r = await run(async () => new Response(null, { status, headers: header ? { 'retry-after': header } : {} }));
+    expect((r.answer as ApiError).body().error).toMatchObject({ code: 'upstream_failed', retry_after_s: seconds });
+  });
+
+  it('gives up after the time limit, and then does not know what it cost', async () => {
+    const r = await run((_url, init) => new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(init.signal?.reason))), 20);
+    expect(r).toMatchObject({ answer: { code: 'upstream_failed' }, usage: 'unknown' });
+  });
+
+  it('survives a dead line and an answer that is not JSON', async () => {
+    expect(await run(async () => { throw new TypeError('network'); })).toMatchObject({ answer: { code: 'upstream_failed' }, usage: 'unknown' });
+    expect(await run(async () => new Response('<html>'))).toMatchObject({ answer: { code: 'upstream_failed' }, usage: 'unknown' });
   });
 });

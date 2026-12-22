@@ -85,3 +85,31 @@ export function readModelMessage(message: unknown): ModelResult {
     return { answer: failed('The writer sent something unreadable.'), usage };
   }
 }
+
+/** Calls the model once. Never throws and never retries: a retry could be paid for twice, and
+ *  the person can press the button again. */
+export async function callModel(call: ModelCall, timeoutMs: number, fetcher: typeof fetch): Promise<ModelResult> {
+  let response: Response;
+  let message: unknown;
+  try {
+    response = await fetcher(call.url, {
+      method: 'POST',
+      headers: call.headers,
+      body: call.body,
+      // Following a redirect would send the chat to an address nobody chose.
+      redirect: 'manual',
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (response.ok) message = await response.json();
+  } catch {
+    // Timed out, cut off, or not JSON: the provider may have written (and charged for) it.
+    return { answer: failed('The writer could not be reached or took too long.'), usage: 'unknown' };
+  }
+  if (response.ok) return readModelMessage(message);
+  // The error text is dropped unread: it can repeat parts of the request.
+  await response.body?.cancel();
+  const busy = response.status === 429 || response.status === 529 || response.status === 503;
+  if (!busy) return { answer: failed('The writer is not available.'), usage: 'nothing' };
+  const wait = Number(response.headers.get('retry-after'));
+  return { answer: failed('The writer is busy.', wait > 0 && wait <= 3600 ? Math.ceil(wait) : 60), usage: 'nothing' };
+}
