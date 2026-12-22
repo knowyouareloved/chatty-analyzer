@@ -199,3 +199,55 @@ From fastest to most thorough:
 - **Remove the feature:** delete the `VITE_RUMU_API` variable on GitHub and run the `deploy` workflow.
   The app then contains no address to send anything to.
 - **Remove the backend:** `npx wrangler@4.176.2 delete` deletes the Worker with its ledger and secret.
+
+## Verify on the first deploy
+
+This was built without access to Cloudflare's service or to the provider. What each statement
+rests on:
+
+| Checked how | What |
+| --- | --- |
+| Tests in Node, with hand-written fakes of the bindings (`npm test -w backend`) | All routes, codes, limits, the ledger's arithmetic and locking, the privacy test |
+| By hand, once, in Cloudflare's own runtime on a laptop-like machine (`wrangler dev`, workerd) with a pretend provider | The bundle builds; health, preflight, a narrative, 403, 400, 413, and 429 on the sixth request; the Durable Object binding and its storage; no request text in the stored files |
+| By reading the type definitions of `@anthropic-ai/sdk` 1.24.0 | The provider's address, headers, request and answer |
+| **Not at all** | Everything in the list below |
+
+To check on the first deploy, with where to look:
+
+1. **The provider accepts the request.** `output_config.format` with `type: "json_schema"`, the
+   schema subset (`src/schema.ts`), `anthropic-version: 2026-10-21`. A 400 in `upstream_status` points here.
+   Look at: platform.claude.com/docs, "Structured outputs" and "Versioning"; code: `buildModelCall`.
+2. **The model name** `claude-sonnet-5-6` is offered to your account, and its price. Look at: the
+   provider's models and pricing pages.
+3. **Length and time.** Whether 12,000 output tokens are enough: some models think before they write, and
+   those tokens count. If log lines show `upstream_failed` with `upstream_status` 200 and
+   `output_tokens` near the limit, raise `MAX_OUTPUT_TOKENS` (the worst case rises with it). Whether 120 s
+   is enough: look at `duration_ms`.
+4. **The bill.** Compare `cost_micro_usd` of a few log lines with the provider's usage page.
+5. **The logs.** In Cloudflare's dashboard, Workers → rumu-backend → Logs: only our own lines should
+   be there, no addresses, no headers (`invocation_logs = false`).
+6. **Midnight.** That the ledger's alarm really empties it at the end of the UTC day. The dashboard
+   shows the Durable Object's stored data.
+7. **Closing the page early.** The Worker asks to finish the call (`waitUntil`); Cloudflare limits for how
+   long. If it is cut off, the worst case stays counted for that day.
+8. **Your Cloudflare plan** covers Durable Objects with SQLite storage and the CPU time used.
+   Look at: developers.cloudflare.com, "Durable Objects: Pricing" and "Workers: Limits".
+
+## Developing
+
+```bash
+npm test -w backend            # no network, no account
+npm run typecheck -w backend
+npm run dev -w backend         # the dev server on http://127.0.0.1:8787, with a fake narrator
+```
+
+`backend/dev-server.mjs` answers the same routes without a key. Its narrator builds a true
+narrative from the request, and can be told to be wrong, slow or absent:
+
+```bash
+node backend/dev-server.mjs --port 8787 --mode wrong-number
+curl "http://127.0.0.1:8787/v1/narrative?mode=rate_limited" -H 'Content-Type: application/json' -d @request.json
+```
+
+`--help` lists the modes. `parity.test.ts` sends the same requests to the dev server and to the
+Worker and compares the answers, so what the app's tests see is what the Worker does.
