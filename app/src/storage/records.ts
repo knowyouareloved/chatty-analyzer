@@ -1,4 +1,4 @@
-import type { ChatSource, DateOrder, Participant, SafetyFlag, Stats } from '../core';
+import type { ChatSource, DateOrder, Narrative, NarrativeRequest, Participant, Rejection, SafetyFlag, Stats } from '../core';
 import type { CompactMessages } from '../engine/compact';
 
 /** What the chats list shows; small enough to load all of them at once. */
@@ -41,6 +41,37 @@ export interface StatsRecord {
   stats: Stats;
   flags: SafetyFlag[];
   computedAt: number;
+}
+
+/**
+ * The user's agreement to send one chat's request to the narrator. It holds the exact text
+ * that was shown and agreed to: if what would be sent is ever different (another language,
+ * names switched on, a different "me"), the agreement does not cover it and the app asks again.
+ */
+export interface ConsentRecord {
+  chatId: string;
+  /** When the user agreed, epoch ms. */
+  agreedAt: number;
+  /** Whether they chose to send the real names instead of "You" and "Them". */
+  sendNames: boolean;
+  /** The request exactly as previewed: the JSON text that was (or would be) the POST body. */
+  request: string;
+}
+
+/** A written report as stored with its chat: only what passed the check on this device. */
+export interface NarrativeRecord {
+  chatId: string;
+  /** Only the paragraphs that passed `checkNarrative`. */
+  narrative: Narrative;
+  /** What was withheld, and why. */
+  rejected: Rejection[];
+  /** True when the model's headline failed the check and the screen uses its own title. */
+  headlineDropped: boolean;
+  /** What was sent to get it: the sources every claim points into. */
+  request: NarrativeRequest;
+  /** The model name the backend reported. */
+  model: string;
+  createdAt: number;
 }
 
 export type Language = 'en' | 'es' | 'ja';

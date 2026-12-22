@@ -14,6 +14,10 @@ export const STORES = {
   stats: 'stats',
   /** App settings (language, age confirmation), keyed by setting name. */
   settings: 'settings',
+  /** Per chat: the agreement to send its request to the narrator, keyed by chat id. */
+  consents: 'consents',
+  /** Per chat: the written report that passed the check, keyed by chat id. */
+  narratives: 'narratives',
 } as const;
 
 export type StoreName = (typeof STORES)[keyof typeof STORES];
@@ -29,6 +33,14 @@ export const MIGRATIONS: readonly Migration[] = [
     db.createObjectStore(STORES.messages, { keyPath: 'chatId' });
     db.createObjectStore(STORES.stats, { keyPath: 'chatId' });
     db.createObjectStore(STORES.settings, { keyPath: 'name' });
+  },
+  // 1 -> 2: remember, per chat, that the user agreed to what would be sent (section 2).
+  (db) => {
+    db.createObjectStore(STORES.consents, { keyPath: 'chatId' });
+  },
+  // 2 -> 3: keep the written report with its chat.
+  (db) => {
+    db.createObjectStore(STORES.narratives, { keyPath: 'chatId' });
   },
 ];
 

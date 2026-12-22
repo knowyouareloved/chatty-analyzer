@@ -89,7 +89,7 @@ describe('deleting everything', () => {
     for (const name of ALL_STORES) {
       left[name] = await requestToPromise(stubborn.transaction(name, 'readonly').objectStore(name).count());
     }
-    expect(left).toEqual({ chats: 0, messages: 0, stats: 0, settings: 0 });
+    expect(left).toEqual({ chats: 0, messages: 0, stats: 0, settings: 0, consents: 0, narratives: 0 });
     stubborn.close();
     expect(await listChats(c)).toEqual([]);
     expect(await getSettings(c)).toEqual({});

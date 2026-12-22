@@ -9,3 +9,21 @@ export type CoreApi = Pick<
   typeof Core,
   'parseChat' | 'readExport' | 'participants' | 'computeStats' | 'findSafetyFlags'
 >;
+
+// Until CORE's section-2 branch is in this one (see core-stand-in.ts). Local names win over
+// the star export above, so removing these lines is the whole switch.
+export type {
+  CheckResult,
+  Claim,
+  Excerpt,
+  ExcerptWhy,
+  Narrative,
+  NarrativeLang,
+  NarrativeRequest,
+  Paragraph,
+  RejectReason,
+  Rejection,
+  Section,
+  SectionId,
+  SentStats,
+} from './core-stand-in';
