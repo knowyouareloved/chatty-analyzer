@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { ConsentRecord, NarrativeRecord } from '../storage';
+import { ChatMissing, type ConsentRecord, type NarrativeRecord } from '../storage';
 import { narrativeFixture, requestFixture } from '../storage/fixtures.test-util';
 import { NarratorError, NarratorStopped, type Narrator, type NarratorReply } from './client';
 import { createRunner, requestText, type RunState } from './runner';
@@ -136,6 +136,57 @@ describe('runner', () => {
     await running;
     expect(h.runner.get('one')).toEqual({ state: 'stopped' });
     expect(h.narratives).toEqual([]);
+  });
+
+  it('forgets a chat on request: the request is abandoned and its late answer is neither stored nor shown', async () => {
+    // A narrator that does not notice the abort and answers anyway, as a slow network can.
+    let release: (reply: NarratorReply) => void = () => undefined;
+    let aborted = false;
+    const h = harness((_body, signal) => {
+      signal!.addEventListener('abort', () => (aborted = true));
+      return new Promise<NarratorReply>((resolve) => (release = resolve));
+    });
+    const running = h.runner.start('one', requestFixture(), agreed);
+    await new Promise((r) => setTimeout(r, 0));
+    h.runner.forget('one');
+    expect(aborted).toBe(true);
+    expect(h.runner.get('one')).toEqual({ state: 'idle' });
+    release(await good());
+    await running;
+    expect(h.narratives).toEqual([]);
+    expect(h.runner.get('one')).toEqual({ state: 'idle' });
+  });
+
+  it('forgets every chat at once, for "delete everything"', async () => {
+    const releases: ((reply: NarratorReply) => void)[] = [];
+    const h = harness(() => new Promise<NarratorReply>((resolve) => releases.push(resolve)));
+    const runs = [h.runner.start('one', requestFixture(), agreed), h.runner.start('two', requestFixture(), agreed)];
+    await new Promise((r) => setTimeout(r, 0));
+    h.runner.forget();
+    for (const release of releases) release(await good());
+    await Promise.all(runs);
+    expect(h.narratives).toEqual([]);
+    expect([h.runner.get('one'), h.runner.get('two')]).toEqual([{ state: 'idle' }, { state: 'idle' }]);
+  });
+
+  it('does not send when the agreement could not be kept because the chat is gone', async () => {
+    const h = harness(good);
+    const runner = createRunner({
+      narrator: { origin: 'https://api.example', health: async () => true, write: async (body) => (h.bodies.push(body), good()) },
+      storage: { saveConsent: async () => { throw new ChatMissing(); }, saveNarrative: async () => undefined },
+    });
+    await runner.start('one', requestFixture(), agreed);
+    expect(h.bodies).toEqual([]);
+    expect(runner.get('one')).toEqual({ state: 'idle' });
+  });
+
+  it('drops the report without an error when its chat was deleted while it was written', async () => {
+    const runner = createRunner({
+      narrator: { origin: 'https://api.example', health: async () => true, write: good },
+      storage: { saveConsent: async () => undefined, saveNarrative: async () => { throw new ChatMissing(); } },
+    });
+    await runner.start('one', requestFixture(), agreed);
+    expect(runner.get('one')).toEqual({ state: 'idle' });
   });
 
   it('says so when the report could not be saved on the device', async () => {

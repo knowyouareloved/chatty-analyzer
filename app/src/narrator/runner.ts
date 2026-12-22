@@ -1,5 +1,5 @@
 import { checkNarrative, type NarrativeRequest, type Rejection } from '../core';
-import type { NarrativeRecord, Storage } from '../storage';
+import { ChatMissing, type NarrativeRecord, type Storage } from '../storage';
 import { NarratorError, NarratorStopped, type Narrator, type NarratorErrorCode } from './client';
 
 // What happens after the user agrees: one request, checked on this device, stored with the
@@ -43,6 +43,12 @@ export interface Runner {
   stop(chatId: string): void;
   /** Forget a finished, failed or stopped run (the screen goes back to its starting state). */
   clear(chatId: string): void;
+  /**
+   * The chat was deleted, or the agreement for it was taken back (no chat named: everything
+   * was deleted). Whatever is on its way is abandoned, and an answer that still arrives is
+   * neither stored nor shown: the state is idle from now on.
+   */
+  forget(chatId?: string): void;
 }
 
 const IDLE: RunState = { state: 'idle' };
@@ -58,8 +64,10 @@ export function createRunner({ narrator, storage, check = checkNarrative, now = 
   const states = new Map<string, RunState>();
   const stops = new Map<string, AbortController>();
   const listeners = new Set<() => void>();
+  /** Runs that were forgotten: they may finish, but they no longer change anything. */
+  const dropped = new WeakSet<AbortController>();
 
-  function set(chatId: string, state: RunState): void {
+  function publish(chatId: string, state: RunState): void {
     if (state.state === 'idle') states.delete(chatId);
     else states.set(chatId, state);
     for (const listener of [...listeners]) listener();
@@ -67,6 +75,11 @@ export function createRunner({ narrator, storage, check = checkNarrative, now = 
 
   async function run(chatId: string, request: NarrativeRequest, options: StartOptions, stop: AbortController): Promise<void> {
     const body = requestText(request);
+    // A forgotten run reports nothing: the chat it belonged to may be gone, or a new run
+    // for the same chat may own the state by now.
+    const set = (id: string, state: RunState): void => {
+      if (!dropped.has(stop)) publish(id, state);
+    };
     try {
       if (options.remember) {
         await storage.saveConsent({ chatId, agreedAt: now(), sendNames: options.sendNames, request: body });
@@ -74,6 +87,8 @@ export function createRunner({ narrator, storage, check = checkNarrative, now = 
       if (stop.signal.aborted) throw new NarratorStopped();
       set(chatId, { state: 'sending', step: 'write' });
       const reply = await narrator.write(body, stop.signal);
+      // Stopped or forgotten while the answer was arriving: it is dropped unread.
+      if (stop.signal.aborted) throw new NarratorStopped();
       set(chatId, { state: 'sending', step: 'check' });
       // Nothing of the reply is shown or stored before this: only what passes survives.
       const checked = check(reply.narrative, request);
@@ -90,15 +105,18 @@ export function createRunner({ narrator, storage, check = checkNarrative, now = 
         model: reply.model,
         createdAt: now(),
       };
+      if (stop.signal.aborted) throw new NarratorStopped();
       try {
         await storage.saveNarrative(record);
-      } catch {
-        set(chatId, { state: 'failed', code: 'not_saved', at: now() });
+      } catch (error) {
+        // The chat was deleted meanwhile: there is nothing to say and nowhere to say it.
+        set(chatId, error instanceof ChatMissing ? IDLE : { state: 'failed', code: 'not_saved', at: now() });
         return;
       }
       set(chatId, { state: 'done', record });
     } catch (error) {
-      if (error instanceof NarratorStopped || stop.signal.aborted) set(chatId, { state: 'stopped' });
+      if (error instanceof ChatMissing) set(chatId, IDLE);
+      else if (error instanceof NarratorStopped || stop.signal.aborted) set(chatId, { state: 'stopped' });
       else if (error instanceof NarratorError) {
         set(chatId, { state: 'failed', code: error.code, at: now(), ...(error.retryAfterS === undefined ? {} : { retryAfterS: error.retryAfterS }) });
       } else set(chatId, { state: 'failed', code: 'not_saved', at: now() });
@@ -117,7 +135,7 @@ export function createRunner({ narrator, storage, check = checkNarrative, now = 
       if (states.get(chatId)?.state === 'sending') return Promise.resolve();
       const stop = new AbortController();
       stops.set(chatId, stop);
-      set(chatId, { state: 'sending', step: 'send' });
+      publish(chatId, { state: 'sending', step: 'send' });
       return run(chatId, request, options, stop);
     },
     stop(chatId) {
@@ -125,7 +143,18 @@ export function createRunner({ narrator, storage, check = checkNarrative, now = 
     },
     clear(chatId) {
       if (states.get(chatId)?.state === 'sending') return;
-      set(chatId, IDLE);
+      publish(chatId, IDLE);
+    },
+    forget(chatId) {
+      for (const id of chatId === undefined ? new Set([...stops.keys(), ...states.keys()]) : [chatId]) {
+        const stop = stops.get(id);
+        if (stop) {
+          dropped.add(stop);
+          stops.delete(id);
+          stop.abort();
+        }
+        publish(id, IDLE);
+      }
     },
   };
 }
