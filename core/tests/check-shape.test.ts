@@ -120,3 +120,21 @@ describe('checker: the shape of a paragraph', () => {
   });
 });
 
+describe('checker: characters that could show the reader something else than was checked', () => {
+  it.each([
+    ['a right-to-left override (reverses the digits on screen)', 'You sent \u202e93711\u202c messages.'],
+    ['a bidi isolate', 'You sent \u206711739\u2069 messages.'],
+    ['a zero-width space inside a number', 'You sent 11\u200b739 messages.'],
+    ['a zero-width no-break space', 'You sent 11,739\ufeff messages.'],
+    ['a NUL', 'You sent 11,739\u0000 messages.'],
+    ['an escape character', 'You sent 11,739\u001b[31m messages.'],
+    ['a lone surrogate', 'You sent 11,739 messages \ud83d.'],
+    ['a C1 control', 'You sent 11,739\u0085 messages.'],
+  ])('refuses %s', (_name, text) => {
+    expect(verdict(text, total)).toBe('shape');
+  });
+  it('accepts line breaks, tabs, emoji with joiners and accents', () => {
+    expect(verdict('You sent 11,739 messages.\n\tThat is a lot 👩‍👩‍👧, señor café.', total)).toBeUndefined();
+  });
+});
+
