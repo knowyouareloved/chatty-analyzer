@@ -76,3 +76,47 @@ describe('checker: sections', () => {
   });
 });
 
+describe('checker: the shape of a paragraph', () => {
+  it.each([
+    ['a string instead of a paragraph', 'You sent 11,739 messages.'],
+    ['null', null],
+    ['no text', { claims: total }],
+    ['text of the wrong type', { text: ['You'], claims: total }],
+    ['empty text', { text: '', claims: total }],
+    ['blank text', { text: ' \n\t ', claims: total }],
+    ['no claims key', { text: 'Hello.' }],
+    ['claims that are not a list', { text: 'Hello.', claims: { 0: total[0] } }],
+    ['a claim that is a string', { text: 'Hello.', claims: ['totals.messages'] }],
+    ['a claim of an unknown kind', { text: 'Hello.', claims: [{ kind: 'vibe', path: 'totals.messages', value: 11739 }] }],
+    ['a stat claim without a value', { text: 'Hello.', claims: [{ kind: 'stat', path: 'totals.messages' }] }],
+    ['a stat claim with an object value', { text: 'Hello.', claims: [{ kind: 'stat', path: 'totals.messages', value: { n: 11739 } }] }],
+    ['a stat claim with NaN', { text: 'Hello.', claims: [{ kind: 'stat', path: 'totals.messages', value: Number.NaN }] }],
+    ['a stat claim with a boolean', { text: 'Hello.', claims: [{ kind: 'stat', path: 'totals.messages', value: true }] }],
+    ['a stat claim with a path that is a list', { text: 'Hello.', claims: [{ kind: 'stat', path: ['totals', 'messages'], value: 11739 }] }],
+    ['a stat claim with an empty path', { text: 'Hello.', claims: [{ kind: 'stat', path: '', value: 11739 }] }],
+    ['a quote claim without text', { text: 'Hello.', claims: [{ kind: 'quote', excerpt: BET }] }],
+    ['a quote claim with a numeric excerpt', { text: 'Hello.', claims: [{ kind: 'quote', excerpt: 9424, text: 'lost 400 on the match lol' }] }],
+    ['more claims than the limit', { text: 'Hello.', claims: Array.from({ length: CHECK_LIMITS.claims + 1 }, () => total[0]) }],
+    ['text longer than the limit', { text: 'a'.repeat(CHECK_LIMITS.text + 1), claims: total }],
+    ['a path longer than the limit', { text: 'Hello.', claims: [{ kind: 'stat', path: 'a.'.repeat(200) + 'b', value: 1 }] }],
+  ])('refuses %s', (_name, paragraph) => {
+    expect(check({ v: 1, lang: 'en', headline: 'x', sections: [{ id: 'summary', paragraphs: [paragraph] }] }).rejected).toEqual([{ section: 'summary', index: 0, reason: 'shape' }]);
+  });
+  it('accepts text exactly at the limit, counted in characters not UTF-16 units', () => {
+    expect(verdict('😀'.repeat(CHECK_LIMITS.text), total)).toBeUndefined();
+    expect(verdict('😀'.repeat(CHECK_LIMITS.text + 1), total)).toBe('shape');
+  });
+  it('ignores extra keys and gives back only the known ones', () => {
+    const result = check({ v: 1, lang: 'en', headline: 'x', extra: 1, sections: [{ id: 'summary', note: 'x', paragraphs: [{ text: 'You two sent 11,739 messages.', html: '<b>x</b>', claims: [{ kind: 'stat', path: 'totals.messages', value: 11739, confidence: 0.9 }] }] }] });
+    expect(result.narrative).toEqual({ v: 1, lang: 'en', headline: 'x', sections: [{ id: 'summary', paragraphs: [{ text: 'You two sent 11,739 messages.', claims: [stat('totals.messages', 11739)] }] }] });
+  });
+  it('says no-claim, not shape, for an empty claims list outside the closing', () => {
+    expect(verdict('A feeling about your chat.', [])).toBe('no-claim');
+    expect(verdict('A feeling about your chat.', [], 'closing')).toBeUndefined();
+  });
+  it('still checks the claims a closing paragraph chooses to make', () => {
+    expect(verdict('Keep it up.', [stat('totals.messages', 1)], 'closing')).toBe('stat-wrong');
+    expect(verdict('Keep it up.', [quote(BET, 'never said this at all')], 'closing')).toBe('quote-not-found');
+  });
+});
+
