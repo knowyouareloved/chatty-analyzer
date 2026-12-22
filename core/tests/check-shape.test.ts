@@ -164,3 +164,21 @@ describe('checker: the headline', () => {
   });
 });
 
+describe('checker: the request is read defensively too', () => {
+  it('treats a request without stats or excerpts as one that backs nothing', () => {
+    const bare = { v: 1, lang: 'en', names: { you: 'You', them: 'Them' } } as unknown as NarrativeRequest;
+    expect(checkNarrative(one('You two sent 11,739 messages.', total), bare).rejected).toEqual([{ section: 'summary', index: 0, reason: 'stat-missing' }]);
+    expect(checkNarrative(one('x', [quote(BET, 'lost 400 on the match lol')]), bare).rejected[0]?.reason).toBe('quote-not-found');
+  });
+  it('does not throw for a request that is not an object', () => {
+    for (const request of [null, undefined, 'x', 3, []]) {
+      expect(checkNarrative(one('Hello.', total), request as unknown as NarrativeRequest).ok).toBe(false);
+    }
+  });
+  it('does not change the narrative or the request it was given', () => {
+    const narrative = one('You two sent 11,739 messages.', [stat('totals.messages', '11,739')]);
+    const before = JSON.stringify([narrative, sampleRequest()]);
+    check(narrative);
+    expect(JSON.stringify([narrative, sampleRequest()])).toBe(before);
+  });
+});
