@@ -147,3 +147,32 @@ describe('extractNumbers: Spanish words', () => {
   });
 });
 
+describe('extractNumbers: Japanese numerals', () => {
+  it.each([
+    ['六十三回', [63]],
+    ['一万千七百三十九件', [11739]],
+    ['二百八日', [208]],
+    ['二〇二五年', [2025]],
+    ['三回も言った', [3]],
+    ['五分で返信', [5]],
+    ['十回', [10]],
+    ['百回', [100]],
+    ['数百回', [100]],
+    ['何十も', [10]],
+    ['二倍', [2]],
+    ['三億', [3e8]],
+    ['千二百', [1200]],
+  ])('%s', (text, expected) => expect(first(text, 'ja')).toEqual(expected));
+  it.each(['一緒に', '一番', '一人で', '二人とも', '十分です', '万一', '万が一', '八つ当たり', '九州', '三角関係', '千葉', '二度としない', '第三者', '七夕', 'もう一度'])(
+    'finds no number in "%s"', (text) => expect(first(text, 'ja')).toEqual([]),
+  );
+  it('kanjiValue', () => {
+    expect(kanjiValue('十')).toBe(10);
+    expect(kanjiValue('二十')).toBe(20);
+    expect(kanjiValue('百五')).toBe(105);
+    expect(kanjiValue('三千二百十四')).toBe(3214);
+    expect(kanjiValue('一億二千万')).toBe(120000000);
+    expect(kanjiValue('万')).toBe(10000);
+  });
+});
+
