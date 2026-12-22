@@ -118,18 +118,18 @@ A paragraph is kept only if all of this holds; the first rule that fails is the 
 
 | Reason | Rule |
 | --- | --- |
-| `shape` | Right types; at most 1,500 characters and 12 claims; no control, zero-width or text-direction characters. Sections: known ids, each once, at most 12 paragraphs. |
+| `shape` | Right types; at most 1,500 characters and 12 claims; no control, invisible or text-direction characters (a soft hyphen and the script fillers included), and nothing between two digits that joins them for the eye only (joiners, variation selectors, combining marks, thin spaces). Sections: known ids, each once, at most 12 paragraphs. |
 | `no-claim` | Outside `closing`, at least one claim. |
 | `stat-missing` | A stat claim's path leads to a number or a string in the stats that were SENT (own properties only; not to Stats keys that stayed on the device). |
 | `stat-wrong` | Its value is that value. Whole numbers exactly; other numbers to one decimal; a share (0.588) also as its percentage with one decimal or none (58.8, 59). On a rounding tie both neighbours pass. |
 | `stat-wrong-person` | A claim on one person's number (a path with an `A` or `B` key, such as `totals.text.A`) must say whose it is: `of: 'you'` or `'them'`, and that must be who `stats.who` says. Leaving `of` out there is refused too. A claim on a number about both people may say `of: 'both'` or nothing. |
-| `quote-not-found` | A quote claim's words are in that excerpt after folding case, character width, whitespace and the style of quotation marks; at least 8 characters (4 in Japanese) unless it is the whole message. Anything the text itself puts in double quotation marks, guillemets or kagikakko is in an excerpt the paragraph quotes, or is a phrase-ledger label it claims. |
+| `quote-not-found` | A quote claim's words are in that excerpt after folding case, character width, whitespace and the style of quotation marks; at least 8 characters (4 in Japanese) unless it is the whole message. Anything the text itself puts in quotation marks is held to the same rule (found in an excerpt the paragraph quotes, and as long as a quote claim must be), or is a phrase-ledger label it claims. Marks read: double ones in every style and pairing (straight, curly, low, full-width, mismatched), guillemets, kagikakko, angle brackets, and single marks or backticks around more than one word. A mark that never closes is refused. |
 | `quote-wrong-speaker` | A quote claim must say who wrote the words (`by: 'you'` or `'them'`; missing is `shape`), and that must be the excerpt's `sender`. |
-| `unclaimed-number` | Every number in the text is backed by the paragraph's own claims: digits in any grouping (1,234 / 1.234 / 1 234 / 1'234), full-width digits, compact forms (11.7k, 1.2万), and numbers spelled out in English, Spanish and Japanese. Dates and times may be written out when they come from a claimed date, a month or hour in a claimed path, or the time of a quoted excerpt. Digits of other scripts are refused. |
-| `forbidden` | A `safety` section when the request has no safety flag and no safety excerpt. In a `safety` paragraph: emoji, emoticons, exclamation marks, written laughter (outside copied words). |
+| `unclaimed-number` | Every number in the text is backed by the paragraph's own claims: digits as the report's language groups them (English and Japanese 1,234.5; Spanish 1.234,5 or 1,234.5; 1 234 and 1'234), full-width digits, compact forms (11.7k, 1.2万) and any scale word after a number (million, billion, lakh, 万 億 兆), and numbers spelled out in English, Spanish and Japanese. A percentage is backed only by a share. Parts and multiples in words where they count something ("half of", "a third of", "sent double", "la mitad de", 半分, 倍) are numbers too. Letters standing in for digits (5oo, l00) and exponents (5e3) are refused. Dates and times may be written out when they come from a claimed date, a month or hour in a claimed path, or the time of a quoted excerpt. Digits of other scripts are refused. |
+| `forbidden` | A link, a web address or an e-mail address, in any section (the test is the one `maskPrivate` uses). A `safety` section when the request has no safety flag and no safety excerpt. In a `safety` paragraph: emoji, emoticons and kaomoji, exclamation marks, written laughter (outside copied words). |
 
 The headline has no claims, so it is dropped (`headlineDropped`, headline `''`) when it has a
-number no accepted paragraph backs, quotation marks, or, next to a safety section, anything
+number no accepted paragraph backs, quotation marks, a link, or, next to a safety section, anything
 the safety rule forbids. Accepted stat claims come back with the device's value, not the
 model's spelling of it. Sections come back in reading order, safety first.
 
@@ -138,7 +138,7 @@ model's spelling of it. Sections come back in reading order, safety first.
 For every paragraph it returns:
 
 - every stat claim names a value that is in the request, and states it correctly;
-- every quote claim, and every span in double quotation marks, is text from an excerpt in the
+- every quote claim, and every span in quotation marks, is text from an excerpt in the
   request (up to the folding above);
 - every quote claim names the person who really wrote that excerpt, and every claim on one
   person's number names the person `stats.who` gives that number to;
@@ -174,10 +174,17 @@ changes nothing (property tests in `tests/check-property.test.ts`, hostile input
   So does cruelty, a diagnosis of the other person, or advice that should not be given.
 - **Every way of writing a number.** Not read: a lone "one" / "un" / "una" / 一 and "the two
   of you" / "los dos" / 二人 (far more often not a count); ordinals in words ("third");
-  "half", "double", "couple", "few"; hiragana numerals (ふたつ); Roman numerals; Japanese
+  "half", "double" and "couple" outside the phrases that count something ("half the time",
+  a bare "la mitad" or "el doble" pass; "half of them" and "sent double" do not); "few";
+  hiragana numerals (ふたつ, ごひゃく); formal numerals (伍佰); Roman numerals; Japanese
   single numerals before a word that is not in the counter list; number words of other
   languages. Words that are read on purpose although vague: "twice", "dozens", "hundreds",
   "cientos", 数百.
+- **What a true number is said to count.** "11,739 messages a day" and "11,739 times more
+  than them" pass with a true 11,739: the number is checked, not the words around it.
+- **Selective quotation.** Words copied from a longer message can leave out the part that
+  turns them round: "I hate you" out of "I never said I hate you". The minimum length keeps
+  out scraps; it cannot keep out this. The app shows the whole message under the paragraph.
 - **The language.** The `lang` field must match the request; whether the text really is in
   that language is measured by the evaluation.
 - **Names.** When names were not sent, a name the model picked up from inside an excerpt is
