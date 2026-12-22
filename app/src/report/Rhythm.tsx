@@ -40,11 +40,10 @@ export function WeekSection({ stats }: { stats: Stats }) {
     <ChartCard
       id="chart-week"
       title={t('rhythm.week.title')}
-      // The core's per-person weekdays count text messages (as the hour chart does), so the
-      // line "every message in the chat" is only true of the older, undivided count.
-      explain={people ? undefined : t('rhythm.week.explain')}
+      // The core's per-person weekdays count text messages, as the hour chart does. Only the
+      // older, undivided count (added up from the messages per day) counts every message.
+      explain={t(people ? 'rhythm.week.explain' : 'rhythm.week.explain.all')}
       themName={people ? name : undefined}
-      notes={people ? [t('report.textonly')] : undefined}
       caption={t('rhythm.week.caption', { day: day(best.key), n: f.int(best.value) })}
       table={
         people

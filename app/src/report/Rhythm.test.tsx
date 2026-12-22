@@ -64,6 +64,7 @@ describe('day of the week', () => {
     expect(c.querySelector('.legend')).toBeNull();
     expect(Array.from(c.querySelectorAll('thead th')).map((th) => th.textContent)).toEqual(['Day', 'Total']);
     expect(c.querySelectorAll('tbody tr')[4]!.textContent).toBe('Friday95');
+    expect(c.querySelector('h2 + p.small.muted')!.textContent).toBe('Every message in the chat, by the day it was sent.');
   });
 
   it('stacks you and them when the stats do, and then says it counts text messages', () => {
@@ -73,7 +74,7 @@ describe('day of the week', () => {
     expect(c.querySelector('svg + p')!.textContent).toBe('Busiest day: Saturday, 50 messages.');
     expect(c.querySelectorAll('tbody tr')[5]!.textContent).toBe('Saturday203050');
     expect(c.querySelector('[data-key="6"] .mark-a')).not.toBeNull();
-    expect(c.querySelectorAll('svg ~ p.small.muted')[1]!.textContent).toContain('Text messages only.');
+    expect(c.querySelector('h2 + p.small.muted')!.textContent).toBe('Text messages, by the day of the week they were sent.');
     expect(c.textContent).not.toContain('Every message in the chat');
   });
 

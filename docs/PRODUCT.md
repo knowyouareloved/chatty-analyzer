@@ -435,8 +435,12 @@ to neither, so the two numbers may add up to less than the number of months.
 ### 8.4 When you talk
 
 Three charts: hour of the day (`chart.hour.*`), day of the week (below), messages per month
-(`chart.month.*`). Under the hour and month charts goes `report.textonly`: those two count text
-messages while the headline number counts everything. The late-night share keeps `stat.late`.
+(`chart.month.*`). All three count text messages (the weekday chart uses `derived.weekdays`, the
+same messages as the hour chart), while the headline number counts everything; so `report.textonly`
+goes under the hour and month charts and `rhythm.week.explain` says it for the weekday chart.
+`rhythm.week.explain.all` is only for numbers stored by section 1 that could not be counted again:
+those know a total per day, of every kind of message, and nothing per person. The late-night share
+keeps `stat.late`.
 Weekday names come from `Intl` (`weekday: 'long'`); the week starts on Monday in all three
 languages.
 
@@ -444,7 +448,8 @@ languages.
 | --- | --- | --- | --- |
 | `rhythm.title` | When you talk | A qué horas y qué días | やりとりの多い時間 |
 | `rhythm.week.title` | Day of the week | Día de la semana | 曜日 |
-| `rhythm.week.explain` | Every message in the chat, by the day it was sent. | Todos los mensajes del chat, según el día en que se enviaron. | すべてのメッセージを、送った曜日ごとに数えています。 |
+| `rhythm.week.explain` | Text messages, by the day of the week they were sent. | Mensajes de texto, según el día de la semana en que se enviaron. | テキストメッセージを、送った曜日ごとに数えています。 |
+| `rhythm.week.explain.all` | Every message in the chat, by the day it was sent. | Todos los mensajes del chat, según el día en que se enviaron. | すべてのメッセージを、送った曜日ごとに数えています。 |
 | `rhythm.week.caption` | Busiest day: {day}, {n} messages. | Día con más mensajes: {day}, {n}. | いちばん多い曜日：{day}（{n}件） |
 | `rhythm.week.alt` | Bar chart of messages by day of the week, you and {name}. The highest is {day} with {n}. | Gráfico de barras de mensajes por día de la semana, tú y {name}. El máximo es el {day}, con {n}. | 曜日ごとのメッセージ数の棒グラフ（あなたと{name}）。最多は{day}の{n}件。 |
 
