@@ -9,9 +9,20 @@ export type Route =
   | { name: 'import' }
   | { name: 'who'; chatId: string }
   | { name: 'overview'; chatId: string }
+  | { name: 'report'; chatId: string; part: ReportPart } // one screen of the full report
+  | { name: 'narrative'; chatId: string } // the written report and the states on the way to it
+  | { name: 'consent'; chatId: string } // exactly what would be sent, before anything is
   | { name: 'chats' }
   | { name: 'settings' }
   | { name: 'not-found' };
+
+/** The screens of the full report, in reading order. */
+export const REPORT_PARTS = ['balance', 'rhythm', 'warmth', 'words'] as const;
+export type ReportPart = (typeof REPORT_PARTS)[number];
+
+function isReportPart(value: string | undefined): value is ReportPart {
+  return (REPORT_PARTS as readonly string[]).includes(value ?? '');
+}
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, '').replace(/^\/+|\/+$/g, '');
@@ -23,7 +34,7 @@ export function parseRoute(hash: string): Route {
       return p;
     }
   });
-  const [first, second, third] = parts;
+  const [first, second, third, fourth] = parts;
   if (parts.length === 1) {
     if (first === 'welcome' || first === 'import' || first === 'chats' || first === 'settings') {
       return { name: first };
@@ -33,6 +44,9 @@ export function parseRoute(hash: string): Route {
   if (first === 'chat' && second) {
     if (parts.length === 2) return { name: 'overview', chatId: second };
     if (parts.length === 3 && third === 'you') return { name: 'who', chatId: second };
+    if (parts.length === 3 && isReportPart(third)) return { name: 'report', chatId: second, part: third };
+    if (parts.length === 3 && third === 'narrative') return { name: 'narrative', chatId: second };
+    if (parts.length === 4 && third === 'narrative' && fourth === 'send') return { name: 'consent', chatId: second };
   }
   return { name: 'not-found' };
 }
@@ -46,6 +60,12 @@ export function routeHref(route: Route): string {
       return `#/chat/${encodeURIComponent(route.chatId)}/you`;
     case 'overview':
       return `#/chat/${encodeURIComponent(route.chatId)}`;
+    case 'report':
+      return `#/chat/${encodeURIComponent(route.chatId)}/${route.part}`;
+    case 'narrative':
+      return `#/chat/${encodeURIComponent(route.chatId)}/narrative`;
+    case 'consent':
+      return `#/chat/${encodeURIComponent(route.chatId)}/narrative/send`;
     default:
       return `#/${route.name}`;
   }

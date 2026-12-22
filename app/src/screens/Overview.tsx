@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react';
 import { HourlyChart } from '../charts/HourlyChart';
 import { MonthlyChart } from '../charts/MonthlyChart';
 import { THEM } from '../charts/series';
 import { useI18n } from '../i18n';
 import { isolate } from '../overview/chatNames';
 import { HeadlineTiles } from '../overview/HeadlineTiles';
+import { ReportList } from '../overview/ReportList';
 import { SafetyCard } from '../overview/SafetyCard';
 import { routeHref } from '../router';
-import { useServices } from '../services';
+import { useStatsRecord } from '../report/useStatsRecord';
 import { Page } from '../shell/Page';
-import type { ChatRecord, StatsRecord } from '../storage';
+import type { ChatRecord } from '../storage';
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
@@ -32,32 +32,14 @@ export function OverviewEmpty() {
   );
 }
 
-type Loaded = { state: 'loading' } | { state: 'ready'; record: StatsRecord } | { state: 'missing' };
-
 /**
  * The honest read (PRODUCT.md 6.5). The order is fixed: safety card (if any flags), headline
- * numbers, messages per month, time of day, footnote.
+ * numbers, messages per month, time of day, footnote, then the way into the full report and
+ * the written one.
  */
 export function Overview({ chat }: { chat: ChatRecord }) {
   const { t, f } = useI18n();
-  const { storage } = useServices();
-  const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' });
-
-  useEffect(() => {
-    let alive = true;
-    setLoaded({ state: 'loading' });
-    storage
-      .getStats(chat.id)
-      .then((record) => {
-        if (alive) setLoaded(record ? { state: 'ready', record } : { state: 'missing' });
-      })
-      .catch(() => {
-        if (alive) setLoaded({ state: 'missing' });
-      });
-    return () => {
-      alive = false;
-    };
-  }, [storage, chat.id]);
+  const loaded = useStatsRecord(chat.id);
 
   if (loaded.state === 'loading') {
     return (
@@ -106,6 +88,7 @@ export function Overview({ chat }: { chat: ChatRecord }) {
           </div>
         </div>
         <p className="small muted">{t('overview.footnote')}</p>
+        <ReportList chatId={chat.id} />
       </div>
     </Page>
   );

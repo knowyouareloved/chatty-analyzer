@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CHAT_TEXT, standInCore } from '../engine/stand-in-core.test-util';
 import { testEngine, testServices } from '../test/app';
+import { chatRecord, compact, narrativeRecord } from '../storage/fixtures.test-util';
 import { answerWho, ChatGone } from './answerWho';
 import { importAndStore } from './importChat';
 
@@ -66,5 +67,16 @@ describe('answerWho', () => {
     await services.storage.deleteChat(chat.id);
     await expect(answerWho(services, chat, 'Leo Brandt')).rejects.toBeInstanceOf(ChatGone);
     expect(await services.storage.listChats()).toEqual([]);
+  });
+
+  it('removes a written report that was made for a different "you", and keeps one that still fits', async () => {
+    const services = testServices();
+    const chat = chatRecord('one', { me: 'Leo Brandt', meAnswered: true });
+    await services.storage.saveChat(chat, compact());
+    await services.storage.saveNarrative(narrativeRecord('one'));
+    await answerWho(services, chat, 'Leo Brandt');
+    expect(await services.storage.getNarrative('one')).toBeDefined();
+    await answerWho(services, chat, 'Maya Ortiz');
+    expect(await services.storage.getNarrative('one')).toBeUndefined();
   });
 });

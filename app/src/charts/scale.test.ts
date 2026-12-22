@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { barSlot, flatBar, FRAME, frameFor, niceAxis, roundTopBar, stackedBar, yFor } from './scale';
+import { barSlot, fitsPairs, flatBar, FRAME, frameFor, linePath, looseAxis, niceAxis, pairedBars, roundTopBar, stackedBar, xCentre, yFor } from './scale';
 
 describe('niceAxis', () => {
   it.each([
@@ -15,6 +15,10 @@ describe('niceAxis', () => {
     [1, 2, 1],
     [100, 100, 50],
     [45000, 50000, 25000],
+    [24, 30, 15], // not 40: a chart whose tallest bar is 24 must not be half empty
+    [21, 30, 15],
+    [240, 300, 150],
+    [2700, 3000, 1500],
   ])('max %i -> top %i, middle %i', (max, top, mid) => {
     expect(niceAxis(max)).toEqual({ top, mid });
   });
@@ -26,6 +30,10 @@ describe('niceAxis', () => {
       expect(Number.isInteger(mid)).toBe(true);
       expect(top).toBe(mid * 2);
     }
+  });
+
+  it('never leaves more than two fifths of the chart above the tallest bar', () => {
+    for (let max = 4; max < 20000; max += 1) expect(max / niceAxis(max).top, String(max)).toBeGreaterThan(0.6);
   });
 
   it('gives a usable axis for an empty chart', () => {
@@ -113,5 +121,49 @@ describe('stackedBar', () => {
 
   it('draws nothing for an empty month', () => {
     expect(stackedBar(3, 15, 0, 0, 1200)).toEqual({ you: null, them: null });
+  });
+});
+
+describe('pairedBars', () => {
+  const x0 = (path: string) => Number(/^M([\d.]+) /.exec(path)![1]);
+
+  it('puts you on the left and them on the right, 1.5 apart, each at most 10 wide', () => {
+    const frame = frameFor(360);
+    const pair = pairedBars(0, 6, 10, 20, 20, frame);
+    expect(x0(pair.them!) - x0(pair.you!)).toBeCloseTo(11.5);
+    expect(pair.you).toContain('a5 5 0 0 1 5 -5');
+  });
+
+  it('never draws a bar thinner than 3, and leaves a zero out', () => {
+    const frame = frameFor(240);
+    const pair = pairedBars(2, 17, 4, 0, 10, frame);
+    expect(pair.them).toBeNull();
+    expect(pair.you).toContain('a1.5 1.5 0 0 1 1.5 -1.5');
+  });
+
+  it('fits only while a slot is at least 12 wide', () => {
+    expect(fitsPairs(15, frameFor(320))).toBe(true); // 18.9 a slot
+    expect(fitsPairs(24, frameFor(320))).toBe(false); // 11.8 a slot
+    expect(fitsPairs(36, frameFor(390))).toBe(false);
+  });
+});
+
+describe('linePath', () => {
+  it('goes through the centre of each slot at the height of its value', () => {
+    const frame = frameFor(320);
+    const path = linePath([0, 10], 10, frame);
+    expect(path).toBe(`M${xCentre(0, 2, frame)} ${frame.bottom}L${xCentre(1, 2, frame)} ${frame.top}`);
+    expect(xCentre(0, 2, frame)).toBe(frame.left + (frame.right - frame.left) / 4);
+  });
+
+  it('is empty when there is nothing to draw', () => {
+    expect(linePath([], 10)).toBe('');
+  });
+});
+
+describe('looseAxis', () => {
+  it('gives small averages a top of 2 and larger ones a round axis', () => {
+    expect(looseAxis(0.4)).toEqual({ top: 2, mid: 1 });
+    expect(looseAxis(10.5)).toEqual(niceAxis(10.5));
   });
 });

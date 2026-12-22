@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
-import { chatRecord, compact, statsFixture } from './fixtures.test-util';
-import { createStorage } from './index';
+import { chatRecord, compact, narrativeRecord, statsFixture } from './fixtures.test-util';
+import { ChatMissing, createStorage } from './index';
 
 describe('storage facade', () => {
   it('walks the life of a chat: import, answer, compute, reopen, delete', async () => {
@@ -47,6 +47,29 @@ describe('storage facade', () => {
   it('answers false, not an error, when the browser cannot promise persistence', async () => {
     const s = createStorage(new IDBFactory());
     await expect(s.requestPersistence()).resolves.toBe(false);
+    await s.close();
+  });
+
+  it('keeps an agreement or a report only with its chat: a late answer cannot bring back what was deleted', async () => {
+    const s = createStorage(new IDBFactory());
+    await s.saveChat(chatRecord('one'), compact());
+    await s.saveChat(chatRecord('two'), compact());
+    const consent = (chatId: string) => ({ chatId, agreedAt: 1, sendNames: false, request: '{}' });
+    await s.saveConsent(consent('one'));
+    await s.saveNarrative(narrativeRecord('one'));
+    expect(await s.getNarrative('one')).toBeDefined();
+
+    await s.deleteChat('one');
+    await expect(s.saveNarrative(narrativeRecord('one'))).rejects.toBeInstanceOf(ChatMissing);
+    await expect(s.saveConsent(consent('one'))).rejects.toBeInstanceOf(ChatMissing);
+    expect(await s.getNarrative('one')).toBeUndefined();
+    expect(await s.getConsent('one')).toBeUndefined();
+
+    await s.deleteEverything();
+    await expect(s.saveNarrative(narrativeRecord('two'))).rejects.toBeInstanceOf(ChatMissing);
+    await expect(s.saveConsent(consent('two'))).rejects.toBeInstanceOf(ChatMissing);
+    expect(await s.listConsents()).toEqual([]);
+    expect(await s.getNarrative('two')).toBeUndefined();
     await s.close();
   });
 });

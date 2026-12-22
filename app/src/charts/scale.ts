@@ -1,7 +1,7 @@
 // The arithmetic behind the hand-drawn charts. Pure functions, no DOM.
 
 /** Steps a y-axis may use, as multiples of a power of ten. */
-const NICE = [1, 2, 2.5, 3, 4, 5, 6, 8, 10];
+const NICE = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 
 /**
  * A y-axis with exactly three gridlines (0, middle, top) whose labels are round numbers:
@@ -103,4 +103,45 @@ export function stackedBar(i: number, n: number, you: number, them: number, top:
     you: flatBar(x, width, frame.bottom, yYou),
     them: roundTopBar(x, width, themBottom, Math.min(yTotal, themBottom)),
   };
+}
+
+/** Below this slot width two bars side by side would be hairlines: the chart stacks them instead. */
+export const PAIR_MIN_SLOT = 12;
+
+/** Whether `n` slots are wide enough in this frame for two bars side by side. */
+export function fitsPairs(n: number, frame: Frame = FRAME): boolean {
+  return (frame.right - frame.left) / Math.max(n, 1) >= PAIR_MIN_SLOT;
+}
+
+/**
+ * The two paths of one pair of bars side by side: "you" on the left, "them" on the right,
+ * 1.5 px apart, at least 5 px to the next pair, each 3 to 10 px wide with a round top. A
+ * value of zero has no bar.
+ */
+export function pairedBars(i: number, n: number, you: number, them: number, top: number, frame: Frame = FRAME): StackedBar {
+  const slot = (frame.right - frame.left) / Math.max(n, 1);
+  const width = Math.max(3, Math.min(10, (slot - 5 - GAP) / 2));
+  const x = frame.left + i * slot + (slot - (2 * width + GAP)) / 2;
+  return {
+    you: you > 0 ? roundTopBar(x, width, frame.bottom, yFor(you, top, frame)) : null,
+    them: them > 0 ? roundTopBar(x + width + GAP, width, frame.bottom, yFor(them, top, frame)) : null,
+  };
+}
+
+/** The centre of slot `i` of `n` along the x axis: where a line chart puts its point. */
+export function xCentre(i: number, n: number, frame: Frame = FRAME): number {
+  const slot = (frame.right - frame.left) / Math.max(n, 1);
+  return frame.left + (i + 0.5) * slot;
+}
+
+/** A line through one value per slot, as an SVG path. Empty for no values. */
+export function linePath(values: readonly number[], top: number, frame: Frame = FRAME): string {
+  return values
+    .map((v, i) => `${i === 0 ? 'M' : 'L'}${r2(xCentre(i, values.length, frame))} ${r2(yFor(v, top, frame))}`)
+    .join('');
+}
+
+/** A y-axis for numbers that need not be whole (average lengths): 0, middle, top. */
+export function looseAxis(max: number): { top: number; mid: number } {
+  return max >= 2 ? niceAxis(max) : { top: 2, mid: 1 };
 }

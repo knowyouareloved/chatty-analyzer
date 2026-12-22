@@ -1,10 +1,11 @@
-# CI for the core (stream CORE owns this file; the app's jobs live in app.yml and deploy.yml).
+# CI for the core and the evaluation harness (stream CORE owns this file; the app's jobs live
+# in app.yml and deploy.yml, the backend's in backend.yml).
 name: CI
 
 on:
   pull_request:
   push:
-    branches: [main, rumu-section-1]
+    branches: [main, rumu-section-1, rumu-section-2]
 
 permissions:
   contents: read
@@ -46,5 +47,30 @@ jobs:
           git add --intent-to-add core/tests/golden
           if ! git diff --exit-code --stat -- core/tests/golden; then
             echo "::error::core/tests/golden is out of date. Run: python3 reference/tools/make_golden.py and commit the result."
+            exit 1
+          fi
+
+  eval:
+    name: Evaluation (the checker catches every faulty narrator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck -w eval
+      - name: Tests (the chats, the scores, each faulty mode on every chat, the committed baseline)
+        run: npm test -w eval
+      # No network and no model: the run measures the local fake narrator in every mode and
+      # fails if a planted fault passes the checker or a good paragraph is refused.
+      - name: Evaluation run
+        run: npm run eval
+      - name: Fail if the run changed the committed results
+        run: |
+          if ! git diff --exit-code --stat -- eval/results; then
+            echo "::error::eval/results is out of date. Run: npm run eval and commit the result."
             exit 1
           fi

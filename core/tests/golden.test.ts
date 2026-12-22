@@ -45,11 +45,11 @@ describe('golden parity with the Python reference', () => {
       expect(digest(parsed.messages)).toBe(c.digest);
     });
     it('computes the same stats, byte for byte', () => {
-      // RUMU's additions (Japanese, LINE call minutes) live in extra keys at the end and only
-      // appear for chats that have such content; everything the reference defines must match.
+      // RUMU's additions live in extra keys at the end: Japanese and LINE call minutes only for
+      // chats that have such content, `derived` always. Everything the reference defines must match.
       expect(JSON.stringify(referenceStats(stats))).toBe(golden(`${c.name}.stats.json`));
       const additions = Object.keys(stats).slice(Object.keys(referenceStats(stats)).length);
-      expect(additions).toEqual(c.name === 'non-bmp-combining' ? ['ja'] : []); // that chat has a Japanese line
+      expect(additions).toEqual(c.name === 'non-bmp-combining' ? ['ja', 'derived'] : ['derived']); // that chat has a Japanese line
     });
     it('builds the same excerpts, byte for byte', () => {
       expect(buildExcerpts(parsed.messages, stats)).toBe(golden(`${c.name}.excerpts.txt`));

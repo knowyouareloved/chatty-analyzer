@@ -93,7 +93,18 @@ try {
           await shot('10-overview-sample');
           await shot('10b-overview-sample-fold', false);
           await page.locator('details.chart-table summary').first().click();
-          await shot('11-overview-table');
+          await shot('10c-overview-table');
+          // The four screens of the full report, then the written report (this build has no
+          // backend, so it shows why it is unavailable; see app/tests/narrative.mjs for the rest).
+          for (const part of ['balance', 'rhythm', 'warmth', 'words']) {
+            await page.goto(server.url + '#/');
+            await page.locator(`[data-part="${part}"]`).click();
+            await page.locator('.report').waitFor();
+            await shot(`11-report-${part}`);
+          }
+          await page.locator('.pager__next').click();
+          await page.locator('[data-narrative]').waitFor();
+          await shot('11-written-unavailable');
           await page.goto(server.url + '#/chats');
           await page.locator('ul.list').waitFor();
           await shot('12-chats');
@@ -105,7 +116,7 @@ try {
           await shot('14-settings');
           await page.locator('button.row--danger').click();
           await shot('15-settings-delete', false);
-          await page.locator('dialog .btn--danger').click();
+          await page.locator('dialog[open] .btn--danger').click();
           await page.locator('main .banner--good').waitFor();
           await shot('16-after-delete');
           await context.close();

@@ -12,50 +12,6 @@
 .stat__note { order: 4; }
 .stat__value { white-space: normal; }
 
-/* The data-table alternative under each chart. */
-.chart-table > summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  color: var(--accent-text);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: var(--weight-strong);
-  cursor: pointer;
-  border-radius: var(--radius-sm);
-}
-.chart-table__scroll {
-  max-height: 20rem;
-  overflow: auto;
-  margin-top: var(--space-2);
-  border: var(--stroke) solid var(--line);
-  border-radius: var(--radius-sm);
-}
-.chart-table table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-variant-numeric: tabular-nums;
-}
-.chart-table th,
-.chart-table td {
-  padding: var(--space-2);
-  text-align: end;
-  white-space: nowrap;
-}
-/* Four columns have to fit a phone: the first column and long names may wrap. */
-.chart-table th:first-child { text-align: start; white-space: normal; }
-.chart-table thead th { white-space: normal; overflow-wrap: anywhere; }
-.chart-table thead th {
-  position: sticky;
-  top: 0;
-  background: var(--surface-sunk);
-  font-weight: var(--weight-strong);
-}
-.chart-table tbody th { font-weight: var(--weight-regular); }
-.chart-table tbody tr + tr > * { border-top: var(--stroke) solid var(--line); }
-
 /* A long name in a legend must not push the chart wider than its card. */
 .legend__name {
   max-width: 14rem;
@@ -105,8 +61,6 @@
 .progress-file { overflow-wrap: anywhere; }
 .progress-count { min-height: var(--leading-sm); }
 
-/* The update / works-offline notice sits in the page flow above the top bar, so it never
-   covers a button (a floating one hid the footer action on first run). */
 /* The "works offline" and "new version" notices float over the page. They must never take
    space in the layout: a notice that appeared in the flow pushed the whole screen down, and a
    button that moves between press and release does not receive the click (seen in Firefox:
@@ -114,7 +68,9 @@
 .update {
   position: fixed;
   z-index: 30;
-  top: calc(var(--space-3) + var(--safe-top));
+  /* Below the top bar, never on it: the back arrow lives there, and a notice lying on it
+     took the press (the "new version" one stays until it is answered). */
+  top: calc(var(--safe-top) + var(--tap) + 2 * var(--space-2) + var(--space-2));
   left: 50%;
   transform: translateX(-50%);
   width: min(calc(100% - 2 * var(--gutter)), var(--page-max));
@@ -132,3 +88,13 @@ h1[tabindex="-1"]:focus { outline: none; }
 
 /* Charts are drawn at their measured width, so the SVG keeps a fixed height. */
 .chart { height: 172px; }
+
+
+/* The words a paragraph quoted, marked inside their message with tokens (the browser's
+   default yellow ignores the dark scheme). */
+.msg__text mark {
+  background: var(--accent-soft);
+  color: inherit;
+  border-radius: var(--radius-sm);
+  padding: 0 0.125rem;
+}

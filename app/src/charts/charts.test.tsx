@@ -4,6 +4,8 @@ import { I18nProvider } from '../i18n';
 import type { Language } from '../storage/records';
 import { statsFixture } from '../storage/fixtures.test-util';
 import { render } from '../test/render';
+import { act } from 'react';
+import { ChartCard } from './ChartCard';
 import { HourlyChart } from './HourlyChart';
 import { MonthlyChart } from './MonthlyChart';
 
@@ -12,6 +14,7 @@ function stats(): Stats {
   s.months = ['2025-06', '2025-07', '2025-08'];
   const month = (you: number, them: number) => ({ count: { A: them, B: you }, init: {}, avg_len: {}, affection: {}, sorry: {} });
   s.monthly = { '2025-06': month(391, 695), '2025-07': month(368, 725), '2025-08': month(300, 500) };
+  s.totals.text = { A: 1920, B: 1059 };
   s.hours.B[14] = 494;
   s.hours.A[14] = 643;
   s.hours.B[9] = 52;
@@ -36,8 +39,8 @@ describe('MonthlyChart', () => {
 
   it('says "1 message" when the busiest month has exactly one', () => {
     const s = stats();
-    s.months = ['2025-06'];
-    s.monthly = { '2025-06': { count: { A: 1 }, init: {}, avg_len: {}, affection: {}, sorry: {} } };
+    const one = { count: { A: 1 }, init: {}, avg_len: {}, affection: {}, sorry: {} };
+    s.monthly = { '2025-06': one, '2025-07': one, '2025-08': one };
     expect(show('en', <MonthlyChart stats={s} />).querySelector('p.small')!.textContent).toBe('Busiest month: June 2025, 1 message.');
     expect(show('es', <MonthlyChart stats={s} />).querySelector('p.small')!.textContent).toBe('Mes con más mensajes: junio de 2025, 1.');
   });
@@ -66,8 +69,15 @@ describe('MonthlyChart', () => {
     expect(Array.from(july.querySelectorAll('td')).map((td) => td.textContent)).toEqual(['368', '725', '1,093']);
   });
 
-  it('renders nothing when there is nothing to draw', () => {
-    expect(show('en', <MonthlyChart stats={{ ...statsFixture(), months: [], monthly: {} }} />).innerHTML).toBe('');
+  it('says there is too little instead of drawing fewer than three months', () => {
+    const s = stats();
+    delete s.monthly['2025-08'];
+    s.months = ['2025-06', '2025-07'];
+    const c = show('en', <MonthlyChart stats={s} />);
+    expect(c.querySelector('svg')).toBeNull();
+    expect(c.querySelector('h2')!.textContent).toBe('Messages per month');
+    expect(c.querySelector('strong')!.textContent).toBe('Not enough messages for this chart.');
+    expect(show('en', <MonthlyChart stats={statsFixture()} />).querySelector('[data-thin]')).not.toBeNull();
   });
 });
 
@@ -90,7 +100,58 @@ describe('HourlyChart', () => {
     expect(c.querySelector('thead')!.textContent).toBe('時間あなたMaya Ortiz合計');
   });
 
-  it('renders nothing for a chat with no text messages', () => {
-    expect(show('en', <HourlyChart stats={statsFixture()} />).innerHTML).toBe('');
+  it('says there is too little instead of drawing fewer than 50 text messages', () => {
+    const s = stats();
+    s.totals.text = { A: 30, B: 19 };
+    const c = show('en', <HourlyChart stats={s} />);
+    expect(c.querySelector('svg')).toBeNull();
+    expect(c.querySelector('h2')!.textContent).toBe('Time of day');
+    expect(c.querySelector('strong')!.textContent).toBe('Not enough messages for this chart.');
+    s.totals.text = { A: 30, B: 20 };
+    expect(show('en', <HourlyChart stats={s} />).querySelector('svg')).not.toBeNull();
+  });
+});
+
+describe('ChartCard', () => {
+  const table = { head: 'Day', columns: ['Messages'], rows: [{ key: '0', label: 'Monday', cells: ['12'] }] };
+
+  it('has no you/them legend for a chart of one series', () => {
+    const c = show('en', <ChartCard id="x" title="By weekday" table={table}><svg /></ChartCard>);
+    expect(c.querySelector('.legend')).toBeNull();
+  });
+
+  it('shows whatever columns the chart has in its table', () => {
+    const c = show('en', <ChartCard id="x" title="By weekday" table={table}><svg /></ChartCard>);
+    expect(Array.from(c.querySelectorAll('thead th')).map((th) => th.textContent)).toEqual(['Day', 'Messages']);
+    expect(c.querySelector('tbody th[scope="row"]')!.textContent).toBe('Monday');
+    expect(c.querySelector('tbody td')!.textContent).toBe('12');
+    expect(c.querySelector('caption')!.textContent).toBe('By weekday');
+  });
+
+  it('says whether the table is open in the words of its switch', () => {
+    const c = show('en', <ChartCard id="x" title="By weekday" table={table}><svg /></ChartCard>);
+    const details = c.querySelector('details')!;
+    act(() => {
+      details.open = true;
+      details.dispatchEvent(new Event('toggle'));
+    });
+    expect(c.querySelector('summary')!.textContent).toBe('Hide the table');
+  });
+
+  it('puts what is counted and the main fact above the picture, and notes around the table', () => {
+    const c = show(
+      'en',
+      <ChartCard id="x" title="Warmth" themName="Leo" lines explain="What is counted." fact="You 82, Leo 75." caption="Most: May." notes={['Text only.']} after={['A low count proves nothing.']} table={table}>
+        <svg />
+      </ChartCard>,
+    );
+    const order = ['h2', 'p.small.muted', 'p.fact', '.legend', 'svg', 'details'].map((sel) => c.querySelector(sel)!);
+    for (let i = 1; i < order.length; i++) {
+      expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(c.querySelectorAll('.legend__key--line')).toHaveLength(2);
+    const quiet = Array.from(c.querySelectorAll('section > p.small.muted')).map((p) => p.textContent);
+    expect(quiet).toEqual(['What is counted.', 'Most: May.', 'Text only.', 'A low count proves nothing.']);
+    expect(c.querySelector('details')!.nextElementSibling!.textContent).toBe('A low count proves nothing.');
   });
 });

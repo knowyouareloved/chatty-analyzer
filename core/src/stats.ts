@@ -4,7 +4,7 @@
 // Key order matters because the result is compared with Python's output as JSON text. Python
 // dicts and Counters list keys in the order they were first written, so every per-person
 // object here is filled in message order too ({"B": 3, "A": 2} when B wrote first that month).
-import { dayRhythm } from './calendar';
+import { dayRhythm, dayRuns, weekdayOf } from './calendar';
 import { Counter } from './counter';
 import { hasJapaneseScript, hasKana, JA_AFFECTION, JA_APOLOGY, JA_LEXICON, japaneseWordsOfAll, normalizeJa } from './ja';
 import { lineCallSeconds } from './line';
@@ -60,7 +60,50 @@ export interface Stats {
   /** Addition, not in the Python reference: Japanese phrases and words. Present only when
    *  the chat contains Japanese (kana) or `japanese: true` is passed. */
   ja?: JapaneseStats;
+  /** Addition, not in the Python reference: numbers the report screens show that the
+   *  reference leaves to the reader. Always written by computeStats, as the last key; optional
+   *  in the type because stats stored by an earlier version do not have it. */
+  derived?: DerivedStats;
 }
+
+/** One run of days: `from` and `to` are 'YYYY-MM-DD'. */
+export interface Streak {
+  /** First and last day of the run of consecutive days with messages. */
+  from: string;
+  to: string;
+  days: number;
+}
+export interface Silence {
+  /** The last day with messages before the silence, and the first day after it. */
+  from: string;
+  to: string;
+  /** Days without any message strictly between the two. */
+  days: number;
+  /** Who wrote first when it ended. */
+  broken_by: Who;
+}
+
+export interface DerivedStats {
+  /** Text messages and conversation starts of both people together. */
+  both: { text: number; initiations: number };
+  /** Each person's share (0 to 1, three decimals) of the text messages and of the starts.
+   *  Empty when there is nothing to share out. */
+  shares: { text: PerPerson<number>; initiations: PerPerson<number> };
+  /** Average length of a text message in characters, over the whole chat (one decimal). */
+  avg_len: PerPerson<number>;
+  /** Text messages per day of the week, Monday first (the same messages `hours` counts). */
+  weekdays: Record<Who, number[]>;
+  /** Conversation starts per day of the week, Monday first. */
+  starts_weekdays: Record<Who, number[]>;
+  /** The longest runs of consecutive days with messages (two days or more), longest first,
+   *  the later one first among equals; at most five. The first has `totals.longest_streak_days` days. */
+  streaks: Streak[];
+  /** The longest silences (one silent day or more), longest first, the later one first among
+   *  equals; at most five. The first is `totals.longest_silence`. */
+  silences: Silence[];
+}
+
+export const DERIVED_LIST_MAX = 5;
 
 export interface JapaneseStats {
   /** Text messages with 大好き / 愛してる / 好きだよ, per person. */
@@ -77,7 +120,7 @@ export interface JapaneseStats {
 
 /** The stats with RUMU's additions removed: exactly the keys the Python reference has. */
 export function referenceStats(stats: Stats): Stats {
-  const { ja: _ja, line_call_minutes: _line, ...reference } = stats;
+  const { ja: _ja, line_call_minutes: _line, derived: _derived, ...reference } = stats;
   return reference;
 }
 
@@ -104,6 +147,15 @@ const bump = <K extends string>(obj: Partial<Record<K, number>>, key: K, by = 1)
   obj[key] = (obj[key] ?? 0) + by;
 };
 const sum = (obj: PerPerson<number>): number => (obj.A ?? 0) + (obj.B ?? 0);
+
+/** Each person's share of a per-person count, three decimals; empty when the total is zero. */
+export function shareOf(n: PerPerson<number>): PerPerson<number> {
+  const total = sum(n);
+  const out: PerPerson<number> = {};
+  if (total === 0) return out;
+  for (const k of ['A', 'B'] as const) out[k] = pyRound((n[k] ?? 0) / total, 3);
+  return out;
+}
 
 type Longest = [number, string, string];
 // sorted(v, reverse=True): longest first, then latest time, then text; equal entries keep their order.
@@ -134,15 +186,30 @@ export function computeStats(allMessages: readonly Message[], opts: StatsOptions
   for (const [label] of JA_LEXICON) ja.lexicon[label] = {};
   const jaTexts: Record<Who, string[]> = { A: [], B: [] };
   let jaSeen = false;
+  const weekdays: Record<Who, number[]> = { A: new Array<number>(7).fill(0), B: new Array<number>(7).fill(0) };
+  const startsWeekdays: Record<Who, number[]> = { A: new Array<number>(7).fill(0), B: new Array<number>(7).fill(0) };
+  const firstOfDay = new Map<string, Who>();
+  const chars: PerPerson<number> = {};
+  let weekdayDay = '';
+  let weekday = 0;
 
   let prev: Message | null = null;
   let prevWho: Who | null = null;
   for (const m of msgs) {
     const k: Who = m.sender === people.A ? 'A' : 'B';
     const mo = m.iso.slice(0, 7);
-    bump(daily, m.iso.slice(0, 10));
+    const day = m.iso.slice(0, 10);
+    if (day !== weekdayDay) {
+      weekdayDay = day;
+      weekday = weekdayOf(day);
+      if (!firstOfDay.has(day)) firstOfDay.set(day, k);
+    }
+    bump(daily, day);
     bump(kinds[k], m.kind);
-    if (prev === null || (m.ts - prev.ts) / 1000 > INIT_GAP_H * 3600) bump(monthOf(mo).init, k);
+    if (prev === null || (m.ts - prev.ts) / 1000 > INIT_GAP_H * 3600) {
+      bump(monthOf(mo).init, k);
+      (startsWeekdays[k] as number[])[weekday]!++;
+    }
     if (prev !== null && prevWho !== k) {
       const gap = (m.ts - prev.ts) / 1000 / 60;
       if (gap < 24 * 60) reply[k].push(gap);
@@ -161,7 +228,9 @@ export function computeStats(allMessages: readonly Message[], opts: StatsOptions
     const acc = monthOf(mo);
     bump(acc.count, k);
     (hours[k] as number[])[Number(m.iso.slice(11, 13))]!++;
+    (weekdays[k] as number[])[weekday]!++;
     bump(acc.chars, k, len);
+    bump(chars, k, len);
     if (ANY_PHRASE.test(lx)) {
       if (AFFECTION.test(lx)) bump(acc.affection, k);
       if (APOLOGY.test(lx)) bump(acc.sorry, k);
@@ -256,5 +325,20 @@ export function computeStats(allMessages: readonly Message[], opts: StatsOptions
     }
     stats.ja = ja;
   }
+  const avgLen: PerPerson<number> = {};
+  for (const k of ['A', 'B'] as const) {
+    const n = totalText[k];
+    if (n) avgLen[k] = pyRound((chars[k] as number) / n, 1);
+  }
+  const runs = dayRuns(days);
+  stats.derived = {
+    both: { text: sum(totalText), initiations: sum(totalInit) },
+    shares: { text: shareOf(totalText), initiations: shareOf(totalInit) },
+    avg_len: avgLen,
+    weekdays,
+    starts_weekdays: startsWeekdays,
+    streaks: runs.streaks.slice(0, DERIVED_LIST_MAX),
+    silences: runs.silences.slice(0, DERIVED_LIST_MAX).map((g) => ({ ...g, broken_by: firstOfDay.get(g.to) as Who })),
+  };
   return stats;
 }

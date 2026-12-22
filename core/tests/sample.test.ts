@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { computeStats, parseChat, participants, readExport } from '../src/index';
+import { computeStats, parseChat, participants, readExport, referenceStats } from '../src/index';
 
 // The fictional sample chat that ships with the Python tool, and the stats.json the Python
 // tool wrote for it (reference/examples). This is the first parity check: same chat in, the
@@ -22,7 +22,8 @@ describe('the reference sample chat', () => {
   });
   it('gives exactly the stats.json of the Python tool (me = Leo Brandt)', () => {
     const stats = computeStats(parsed.messages, { me: 'Leo Brandt' });
-    expect(JSON.stringify(stats)).toBe(JSON.stringify(expected));
+    expect(JSON.stringify(referenceStats(stats))).toBe(JSON.stringify(expected));
+    expect(Object.keys(stats).at(-1)).toBe('derived'); // RUMU's addition, after every reference key
   });
   it('passes the reference test assertions', () => {
     const s = computeStats(parsed.messages, { me: 'Leo Brandt' });

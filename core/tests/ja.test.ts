@@ -149,7 +149,7 @@ describe('Japanese: the `ja` key of the stats', () => {
 
   it('appears for a Japanese chat, after every reference key', () => {
     const s = computeStats(lineJa, { me: 'はると' });
-    expect(Object.keys(s).slice(-2)).toEqual(['line_call_minutes', 'ja']);
+    expect(Object.keys(s).slice(-3)).toEqual(['line_call_minutes', 'ja', 'derived']);
     expect(Object.keys(s.ja ?? {})).toEqual(['affection', 'sorry', 'monthly', 'lexicon', 'top_words']);
   });
   it('counts affection, apologies and ledger phrases per person', () => {
@@ -175,7 +175,8 @@ describe('Japanese: the `ja` key of the stats', () => {
     const msgs = parseChat('[01/03/2025, 09:00:00] Ana: te quiero\n[01/03/2025, 09:01:00] Ben: i love you').messages;
     const s = computeStats(msgs);
     expect('ja' in s).toBe(false);
-    expect(JSON.stringify(s)).toBe(JSON.stringify(referenceStats(s)));
+    const { derived: _derived, ...rest } = s; // the one addition every chat has
+    expect(JSON.stringify(rest)).toBe(JSON.stringify(referenceStats(s)));
   });
   it('can be forced on or off', () => {
     const msgs = parseChat('[01/03/2025, 09:00:00] Ana: hi\n[01/03/2025, 09:01:00] Ben: hey').messages;
@@ -190,7 +191,7 @@ describe('Japanese: the `ja` key of the stats', () => {
     const msgs = parseChat('[01/03/2025, 09:00:00] Ana: sorry ごめん\n[01/03/2025, 09:01:00] Ben: 大好き i love you').messages;
     const withJa = computeStats(msgs);
     const without = computeStats(msgs, { japanese: false });
-    expect(JSON.stringify(referenceStats(withJa))).toBe(JSON.stringify(without));
+    expect(JSON.stringify(referenceStats(withJa))).toBe(JSON.stringify(referenceStats(without)));
     expect(withJa.ja?.affection).toEqual({ B: 1 });
     expect(withJa.monthly['2025-03']?.affection).toEqual({ B: 1 }); // the English phrase, counted by the reference pattern
   });

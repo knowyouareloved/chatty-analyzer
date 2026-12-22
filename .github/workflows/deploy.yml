@@ -35,7 +35,12 @@ jobs:
       - run: npm ci
       - run: npm run typecheck -w app
       - run: npm test -w app
+      # The narrator backend's address is a repository VARIABLE (not a secret: it ends up in
+      # the page anyway), set by the owner after deploying the backend (docs/BACKEND.md). While
+      # it is unset the app is built without the written report and says so on that screen.
       - run: npm run build -w app
+        env:
+          VITE_RUMU_API: ${{ vars.VITE_RUMU_API }}
       # No actions/configure-pages step: it asks the Pages API for the site's base path, which
       # needs `pages` permission, and the app does not need the answer (relative base).
       - uses: actions/upload-pages-artifact@v3

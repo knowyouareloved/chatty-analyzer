@@ -79,3 +79,17 @@ export function findSafetyFlags(messages: readonly Message[]): SafetyFlag[] {
   }
   return found.filter((f) => f.count > 0).map(({ flag, count, firstIso, lastIso }) => ({ flag, count, firstIso, lastIso }));
 }
+
+/** The flags one message text raises, in any of the three languages, as indexes into
+ *  SAFETY_FLAG_NAMES. The same test findSafetyFlags applies to each text message. */
+export function flagsOfText(text: string): number[] {
+  const lx = text.toLowerCase();
+  const maybe = ANY_FLAG.test(lx);
+  const ja = hasJapaneseScript(text) ? normalizeJa(text) : null;
+  const out: number[] = [];
+  if (!maybe && ja === null) return out;
+  for (let i = 0; i < SAFETY_FLAG_NAMES.length; i++) {
+    if ((maybe && raisesFlag(i, lx)) || (ja !== null && (SAFETY_FLAGS_JA[i] as (typeof SAFETY_FLAGS_JA)[number])[1].test(ja))) out.push(i);
+  }
+  return out;
+}

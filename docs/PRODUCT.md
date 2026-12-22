@@ -1,8 +1,10 @@
-# RUMU product spec (section 1)
+# RUMU product spec (sections 1 and 2)
 
 RUMU ("rizz up, money up") is a private texting coach that knows your actual chat.
 This file is what an engineer builds from: who it is for, what it promises, what it refuses,
-and the exact words on every section-1 screen in English, Spanish and Japanese.
+and the exact words on every screen in English, Spanish and Japanese. Sections 6 and 7 are
+section 1 (import, overview, chats, settings); section 8 is section 2 (the full report and the
+written report).
 
 ## 1. Who it is for
 
@@ -60,7 +62,8 @@ exactly as exported and never translated.
   and uses the plainest words we have.
 - **The other person never consented.** So the minimum leaves the device. In section 1 that
   minimum is nothing: no upload, no analytics, no account, no fonts or scripts from other
-  hosts. Later sections must say exactly what is sent, before it is sent.
+  hosts. Since section 2, one thing can leave: what the consent screen shows, word for word, once
+  the person has agreed to it for that chat (8.10). Everything else still works without it.
 - **No scores for people.** No "rizz score", no compatibility percentage, no ranking of the
   other person. Counts describe a conversation, not someone's worth.
 - **No dark patterns.** No streak guilt, no countdown offers, no weekly subscription traps.
@@ -71,6 +74,11 @@ exactly as exported and never translated.
 Flow: **first run → import → progress → which one is you → overview**, then the bottom
 navigation: **Overview · Chats · Settings**. Keys are suggestions for the string table; the
 words are exact. `{n}`, `{name}`, `{from}`, `{to}`, `{month}`, `{hour}` are filled in by the app.
+
+A count that can be exactly 1 has a `.one` twin, so the app never prints "1 messages" (Japanese
+has no plural and repeats the wording). A `.day` twin is for a range that starts and ends on the
+same day: one date, not "10 Jan – 10 Jan". `loading` is spoken to screen readers while a screen
+waits for the device's storage; it is never shown as a spinner with words.
 
 Shared:
 
@@ -86,6 +94,8 @@ Shared:
 | `common.back` | Back | Atrás | 戻る |
 | `unit.min` | min | min | 分 |
 | `unit.days` | days | días | 日 |
+| `unit.days.one` | day | día | 日 |
+| `loading` | Loading | Cargando | 読み込み中 |
 
 ### 6.1 First run
 
@@ -98,9 +108,9 @@ pressing it with the box empty shows the error under the box and moves focus to 
 | `first.headline` | See what your chat actually says. | Mira lo que tu chat dice de verdad. | そのトーク、数字で見てみよう。 |
 | `first.lead` | RUMU reads a WhatsApp or LINE chat you export and gives you an honest read of it, numbers first. No account. | RUMU lee un chat de WhatsApp o LINE que tú exportas y te lo cuenta con honestidad, con los números por delante. Sin cuenta. | WhatsAppやLINEのトーク履歴を読み込んで、やりとりを数字で正直に見せます。アカウント登録はいりません。 |
 | `promise.title` | What stays on this device | Lo que se queda en este dispositivo | この端末から出ないもの |
-| `promise.read` | Your chat is read here, on this device. It is not uploaded. | Tu chat se lee aquí, en este dispositivo. No se sube a ningún sitio. | トークはこの端末の中で読み込みます。どこにもアップロードしません。 |
+| `promise.read` | Your chat is read and counted here, on this device. RUMU sends nothing on its own. | Tu chat se lee y se cuenta aquí, en este dispositivo. RUMU no envía nada por su cuenta. | トークの読み込みも集計も、この端末の中で行います。RUMUが勝手に何かを送ることはありません。 |
 | `promise.none` | No account, no analytics, no ads. | Sin cuenta, sin analíticas, sin anuncios. | アカウントも、アクセス解析も、広告もありません。 |
-| `promise.other` | The other person never agreed to this. So their messages stay here too. | La otra persona no dio permiso para esto. Por eso sus mensajes también se quedan aquí. | 相手はこのことに同意していません。だから相手のメッセージも、ここから出しません。 |
+| `promise.other` | The other person never agreed to this. So their messages stay here too, unless you see the exact text and agree to send it for a written report. | La otra persona no dio permiso para esto. Por eso sus mensajes también se quedan aquí, salvo que veas el texto exacto y aceptes enviarlo para un informe escrito. | 相手はこのことに同意していません。だから相手のメッセージも、ここから出しません。例外は、文章のレポートのために、あなたが内容をすべて確認して送信に同意したときだけです。 |
 | `promise.delete` | You can delete everything at any time, in Settings. | Puedes borrarlo todo cuando quieras, en Ajustes. | 設定から、いつでもすべて削除できます。 |
 | `age.check` | I am 17 or older. | Tengo 17 años o más. | 17歳以上です。 |
 | `age.note` | RUMU is for people aged 17 and over. | RUMU es para personas de 17 años o más. | RUMUは17歳以上の方向けです。 |
@@ -163,6 +173,7 @@ every count. Cancel returns to import and keeps nothing.
 | `progress.count` | {n} messages so far | {n} mensajes hasta ahora | これまでに{n}件 |
 | `progress.note` | This happens on your device. Long chats take a few seconds. | Todo pasa en tu dispositivo. Los chats largos tardan unos segundos. | すべてこの端末の中で処理しています。長いトークは数秒かかります。 |
 | `progress.skipped` | {n} lines could not be read and were left out. | {n} líneas no se pudieron leer y se dejaron fuera. | {n}行は読みとれなかったため、除外しました。 |
+| `progress.skipped.one` | 1 line could not be read and was left out. | 1 línea no se pudo leer y se dejó fuera. | 1行は読みとれなかったため、除外しました。 |
 
 ### 6.4 Which one is you
 
@@ -176,6 +187,7 @@ decide the date order (`dateOrderDecided === false`), the same screen asks that 
 | `me.title` | Which one is you? | ¿Cuál eres tú? | あなたはどちらですか？ |
 | `me.lead` | So RUMU gets “you” and “them” the right way round. | Para que RUMU sepa quién eres tú y quién es la otra persona. | 「あなた」と「相手」を正しく表示するために使います。 |
 | `me.count` | {n} messages | {n} mensajes | {n}件 |
+| `me.count.one` | 1 message | 1 mensaje | 1件 |
 | `me.error` | Choose one to continue. | Elige una opción para continuar. | どちらかを選んでください。 |
 | `me.go` | See the numbers | Ver los números | 数字を見る |
 | `dates.title` | How are the dates written? | ¿Cómo están escritas las fechas? | 日付の並びはどちらですか？ |
@@ -201,8 +213,10 @@ messages per month → time of day → footnote.** Heading is the pair of names 
 | `stat.reply.them` | their typical reply time | lo que suele tardar en responder | 相手のふだんの返信時間 |
 | `stat.starts` | conversations started | conversaciones iniciadas | 会話を始めた回数 |
 | `stat.record` | busiest day, {date} | día con más mensajes, {date} | いちばん多かった日（{date}） |
+| `stat.none` | Not enough messages to say. | No hay mensajes suficientes para saberlo. | メッセージが少ないため、わかりません。 |
 | `chart.month.title` | Messages per month | Mensajes por mes | 月ごとのメッセージ数 |
 | `chart.month.caption` | Busiest month: {month}, {n} messages. | Mes con más mensajes: {month}, {n}. | いちばん多かった月：{month}（{n}件） |
+| `chart.month.caption.one` | Busiest month: {month}, 1 message. | Mes con más mensajes: {month}, 1. | いちばん多かった月：{month}（1件） |
 | `chart.month.alt` | Bar chart of messages per month from {from} to {to}, you and {name}. The highest is {month} with {n}. | Gráfico de barras de mensajes por mes, de {from} a {to}, tú y {name}. El máximo es {month}, con {n}. | {from}から{to}までの月ごとのメッセージ数の棒グラフ（あなたと{name}）。最多は{month}の{n}件。 |
 | `chart.hour.title` | Time of day | Hora del día | 時間帯 |
 | `chart.hour.caption` | Most messages around {hour}. | La mayoría de los mensajes, hacia las {hour}. | いちばん多いのは{hour}ごろ。 |
@@ -230,6 +244,8 @@ The crisis line is added only when the `crisis` flag is present.
 | `safety.flag.control` | Control and checking up | Control y vigilancia | 束縛・監視 |
 | `safety.flag.crisis` | Crisis and self-harm | Crisis y autolesiones | つらい気持ち・自傷 |
 | `safety.count` | {n} messages · {from} – {to} | {n} mensajes · {from} – {to} | {n}件・{from}〜{to} |
+| `safety.count.one` | 1 message · {from} | 1 mensaje · {from} | 1件・{from} |
+| `safety.count.day` | {n} messages · {from} | {n} mensajes · {from} | {n}件・{from} |
 | `safety.crisis` | If this is about wanting to hurt yourself, talk to someone today: a person you trust or a crisis line where you live. | Si se trata de ganas de hacerte daño, habla con alguien hoy: una persona de confianza o una línea de ayuda de donde vives. | 自分を傷つけたい気持ちがあるなら、今日のうちに、信頼できる人か相談窓口に話してみてください。 |
 | `safety.emergency` | If anyone is in danger right now, call your local emergency number. | Si alguien está en peligro ahora mismo, llama al número de emergencias de tu zona. | いま危険な状況なら、ためらわずに緊急通報の番号に電話してください。 |
 
@@ -242,12 +258,14 @@ Purpose: every chat stored on this device, newest import first; tap one to open 
 | `chats.title` | Chats | Chats | トーク |
 | `chats.local` | Stored on this device only. | Guardados solo en este dispositivo. | この端末にだけ保存されています。 |
 | `chats.row.meta` | {n} messages · {from} – {to} | {n} mensajes · {from} – {to} | {n}件・{from}〜{to} |
+| `chats.row.meta.one` | 1 message · {from} | 1 mensaje · {from} | 1件・{from} |
+| `chats.row.meta.day` | {n} messages · {from} | {n} mensajes · {from} | {n}件・{from} |
 | `chats.add` | Add a chat | Añadir un chat | トークを追加 |
 | `chats.empty.title` | No chats yet. | Todavía no hay chats. | まだトークがありません。 |
 | `chats.empty.body` | Add one. It stays on this device. | Añade uno. Se queda en este dispositivo. | 追加したトークは、この端末にだけ保存されます。 |
 | `chats.delete` | Delete this chat | Borrar este chat | このトークを削除 |
 | `chats.delete.title` | Delete this chat? | ¿Borrar este chat? | このトークを削除しますか？ |
-| `chats.delete.body` | The chat and its numbers will be removed from this device. This cannot be undone. | El chat y sus números se eliminarán de este dispositivo. No se puede deshacer. | トークと集計結果がこの端末から消えます。元に戻せません。 |
+| `chats.delete.body` | The chat, its numbers and any written report will be removed from this device. This cannot be undone. | El chat, sus números y el informe escrito, si lo hay, se eliminarán de este dispositivo. No se puede deshacer. | トークと集計結果、文章のレポートがこの端末から消えます。元に戻せません。 |
 | `chats.delete.yes` | Delete chat | Borrar chat | 削除する |
 | `chats.delete.no` | Keep it | Conservarlo | 残しておく |
 
@@ -268,9 +286,9 @@ a `.dialog`; focus starts on the keep button; the destructive button is `.btn--d
 | `settings.stored.one` | 1 chat on this device | 1 chat en este dispositivo | この端末に1件のトーク |
 | `settings.stored.none` | No chats on this device | Ningún chat en este dispositivo | この端末にトークはありません |
 | `settings.delete` | Delete everything | Borrar todo | すべて削除 |
-| `settings.delete.meta` | Removes every chat and every number from this device. | Elimina todos los chats y todos los números de este dispositivo. | すべてのトークと集計結果を、この端末から消します。 |
+| `settings.delete.meta` | Removes every chat, number and written report from this device. | Elimina todos los chats, números e informes escritos de este dispositivo. | すべてのトーク、集計結果、文章のレポートを、この端末から消します。 |
 | `settings.delete.title` | Delete everything? | ¿Borrar todo? | すべて削除しますか？ |
-| `settings.delete.body` | Every chat and every number RUMU worked out will be removed from this device. This cannot be undone. | Se eliminarán de este dispositivo todos los chats y todos los números que RUMU calculó. No se puede deshacer. | すべてのトークと集計結果がこの端末から消えます。元に戻せません。 |
+| `settings.delete.body` | Every chat, every number and every written report will be removed from this device. This cannot be undone. | Se eliminarán de este dispositivo todos los chats, todos los números y todos los informes escritos. No se puede deshacer. | すべてのトーク、集計結果、文章のレポートがこの端末から消えます。元に戻せません。 |
 | `settings.delete.yes` | Delete everything | Borrar todo | すべて削除 |
 | `settings.delete.no` | Keep my chats | Conservar mis chats | 残しておく |
 | `settings.delete.done` | Everything was deleted. | Se borró todo. | すべて削除しました。 |
@@ -317,3 +335,480 @@ mistaken for a real one. The update and offline messages are neutral `.banner`s
 
 No AI narrator, no reply helper, no account, no sync, no sharing, no notifications, no
 excerpts of flagged messages. None of these is hinted at in the interface: no "coming soon".
+
+## 8. Section 2: the full report and the written report
+
+Same table format, same rules. Two things a person can now open from the overview: the **full
+report** (every number and chart, worked out on the device, always available) and the **written
+report** (text by a language model, only after the person has seen and agreed to exactly what is
+sent). Neither is a tab: the bottom navigation stays Overview · Chats · Settings.
+
+Holes: `{a}` is always yours and `{b}` always theirs; `{name}` is the other person's name as
+shown; `{who}` is `common.you` or their name; `{n}` is a count already formatted by `Intl`.
+A percentage hole takes the bare number: the sign is in the text, because Spanish puts a space
+before it. A key ending in `.one` replaces its plural when the count is exactly 1.
+
+### 8.1 The full report
+
+Purpose: every number in the chat, in four short screens instead of one long one. The overview
+ends with `report.title`: a list of the four screens, then the written report as a list of its own,
+so that `report.lead` ("counted on this device") never seems to cover text an AI wrote. On every
+report screen: the back arrow goes to the overview; if the chat has safety flags, one line
+(`report.safety`) links back to the card, above the first chart; the foot links to the previous
+and next screen by name.
+
+| Screen | Title | Sections, in order |
+| --- | --- | --- |
+| balance | `report.balance` | who writes more (8.2), who starts (8.3) |
+| rhythm | `report.rhythm` | when you talk (8.4), streaks and silences (8.5) |
+| warmth | `report.warmth` | warmth over time (8.6), who says what (8.7) |
+| words | `report.words` | words, emoji, longest messages, calls (8.8) |
+
+A section is: title, one line saying what is counted, the main fact as a sentence, the chart, the
+table. One with too little data keeps its title and says so in `report.thin.*`; it is never
+silently missing.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `report.title` | The full report | El informe completo | くわしいレポート |
+| `report.balance` | Balance | Equilibrio | バランス |
+| `report.balance.meta` | Who writes more, who starts | Quién escribe más, quién empieza | どちらがよく書くか、話しかけるか |
+| `report.rhythm` | Rhythm | Ritmo | リズム |
+| `report.rhythm.meta` | Hours, days, streaks and silences | Horas, días, rachas y silencios | 時間帯、曜日、連続日数、沈黙 |
+| `report.warmth` | Warmth | Cariño | 愛情表現 |
+| `report.warmth.meta` | Affection by month, who says what | El cariño mes a mes, quién dice qué | 月ごとの変化、よく言うフレーズ |
+| `report.words` | Words | Palabras | 言葉 |
+| `report.words.meta` | Top words, emoji, longest messages, calls | Palabras, emojis, mensajes más largos, llamadas | よく使う言葉、絵文字、長いメッセージ、通話 |
+| `report.pager` | More of the report | Más del informe | レポートの続き |
+| `report.safety` | This chat touches serious topics. Read that first. | Este chat toca temas serios. Lee eso primero. | このトークには、大切に扱いたい内容があります。先にお読みください。 |
+| `report.lead` | Everything here was counted on this device. | Todo esto se contó en este dispositivo. | ここにある数字は、すべてこの端末の中で数えたものです。 |
+| `report.textonly` | Text messages only. Photos, voice notes and calls are not counted here. | Solo mensajes de texto. Aquí no cuentan fotos, notas de voz ni llamadas. | テキストメッセージだけを数えています。写真、ボイスメッセージ、通話は含みません。 |
+| `report.thin.title` | Not enough messages for this chart. | No hay mensajes suficientes para este gráfico. | メッセージが少ないため、グラフを表示できません。 |
+| `report.thin.body` | With so few, the picture would say more than the chat does. | Con tan pocos, el gráfico diría más de lo que dice el chat. | この件数でグラフにすると、実際以上の意味があるように見えてしまいます。 |
+| `chart.col.day` | Day | Día | 曜日 |
+| `chart.col.phrase` | Phrase | Frase | フレーズ |
+| `chart.col.word` | Word | Palabra | 言葉 |
+| `chart.col.emoji` | Emoji | Emoji | 絵文字 |
+| `chart.col.times` | Times | Veces | 回数 |
+| `chart.col.share` | Share | Porcentaje | 割合 |
+| `chart.col.date` | Date | Fecha | 日付 |
+| `chart.col.length` | Characters | Caracteres | 文字数 |
+| `chart.col.from` | Last message before | Último mensaje antes | 直前のメッセージ |
+| `chart.col.to` | Next message | Mensaje siguiente | 次のメッセージ |
+| `chart.col.days` | Quiet days | Días sin mensajes | 空いた日数 |
+
+### 8.2 Who writes more
+
+Text messages only (`totals.text`, `monthly[m].count`). Shares are whole numbers that add up to
+100: round yours, theirs is the rest.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `share.title` | Who writes more | Quién escribe más | よく書いているのはどちら？ |
+| `share.explain` | How the text messages split between the two of you. | Cómo se reparten los mensajes de texto entre las dos personas. | テキストメッセージの数を、2人で分けて見た割合です。 |
+| `share.fact` | You wrote {a}% of the messages and {name} wrote {b}%. | Tú escribiste el {a} % de los mensajes y {name}, el {b} %. | メッセージの{a}%があなた、{b}%が{name}です。 |
+| `share.month.title` | Your share, month by month | Tu porcentaje, mes a mes | 月ごとの割合 |
+| `share.month.explain` | Each bar is one month. The line marks half and half. | Cada barra es un mes. La línea marca la mitad. | 棒1本が1か月分です。線は半分ずつの位置を示します。 |
+| `share.month.caption` | Your share was highest in {high} ({top}%) and lowest in {low} ({bottom}%). | Tu porcentaje fue mayor en {high} ({top} %) y menor en {low} ({bottom} %). | あなたの割合がいちばん高かったのは{high}（{top}%）、低かったのは{low}（{bottom}%）です。 |
+| `share.month.alt` | Bar chart of how the text messages split between you and {name} each month, from {from} to {to}. Your share was highest in {high}, {top}%, and lowest in {low}, {bottom}%. | Gráfico de barras de cómo se reparten los mensajes de texto entre tú y {name} cada mes, de {from} a {to}. Tu porcentaje fue mayor en {high}, {top} %, y menor en {low}, {bottom} %. | {from}から{to}まで、あなたと{name}のテキストメッセージの割合を月ごとに示した棒グラフ。あなたの割合は{high}が最も高く{top}%、{low}が最も低く{bottom}%。 |
+
+In `share.month.*`, `{top}` and `{bottom}` are both your own share: in the month `{high}` and in the month `{low}`.
+
+### 8.3 Who starts
+
+`totals.initiations` and `monthly[m].init`: a message after more than 4 hours of silence starts
+a conversation. "Started more often" compares the two counts month by month; a tied month goes
+to neither, so the two numbers may add up to less than the number of months.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `starts.title` | Who starts | Quién empieza | 話しかけるのはどちら？ |
+| `starts.explain` | A conversation starts with the first message after more than 4 hours of silence. | Una conversación empieza con el primer mensaje tras más de 4 horas de silencio. | 4時間を超えて間が空いたあとの最初のメッセージを、会話の始まりとして数えます。 |
+| `starts.fact` | Of {n} conversations, you started {a} and {name} started {b}. | De {n} conversaciones, tú empezaste {a} y {name}, {b}. | {n}回の会話のうち、あなたから始めたのは{a}回、{name}からは{b}回です。 |
+| `starts.none` | There is only one conversation in this chat, so there is nothing to compare yet. | En este chat solo hay una conversación, así que todavía no hay nada que comparar. | 会話がまだ1回だけなので、比べられません。 |
+| `starts.month.title` | Who starts, month by month | Quién empieza, mes a mes | 月ごとの話しかけた回数 |
+| `starts.month.explain` | How many conversations each of you started. | Cuántas conversaciones empezó cada persona. | それぞれが会話を始めた回数です。 |
+| `starts.month.caption` | Out of {n} months, you started more often in {a} and {name} in {b}. | De {n} meses, tú empezaste más veces en {a} y {name}, en {b}. | {n}か月のうち、あなたのほうが多かったのは{a}か月、{name}のほうが多かったのは{b}か月です。 |
+| `starts.month.alt` | Bar chart of conversations started each month from {from} to {to}, you and {name}. Out of {n} months, you started more often in {a} and {name} in {b}. | Gráfico de barras de las conversaciones iniciadas cada mes, de {from} a {to}, tú y {name}. De {n} meses, tú empezaste más veces en {a} y {name}, en {b}. | {from}から{to}まで、あなたと{name}が会話を始めた回数を月ごとに示した棒グラフ。{n}か月のうち、あなたのほうが多かったのは{a}か月、{name}のほうが多かったのは{b}か月。 |
+| `reply.explain` | Half of the replies came faster than this and half came slower. Gaps of a day or more are left out. | La mitad de las respuestas llegó antes y la otra mitad, después. No cuentan las pausas de un día o más. | 返信の半分はこれより早く、半分はこれより遅いという時間です。1日以上空いたものは含みません。 |
+
+### 8.4 When you talk
+
+Three charts: hour of the day (`chart.hour.*`), day of the week (below), messages per month
+(`chart.month.*`). All three count text messages (the weekday chart uses `derived.weekdays`, the
+same messages as the hour chart), while the headline number counts everything; so `report.textonly`
+goes under the hour and month charts and `rhythm.week.explain` says it for the weekday chart.
+`rhythm.week.explain.all` is only for numbers stored by section 1 that could not be counted again:
+those know a total per day, of every kind of message, and nothing per person. The late-night share
+keeps `stat.late`.
+Weekday names come from `Intl` (`weekday: 'long'`); the week starts on Monday in all three
+languages.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `rhythm.title` | When you talk | A qué horas y qué días | やりとりの多い時間 |
+| `rhythm.week.title` | Day of the week | Día de la semana | 曜日 |
+| `rhythm.week.explain` | Text messages, by the day of the week they were sent. | Mensajes de texto, según el día de la semana en que se enviaron. | テキストメッセージを、送った曜日ごとに数えています。 |
+| `rhythm.week.explain.all` | Every message in the chat, by the day it was sent. | Todos los mensajes del chat, según el día en que se enviaron. | すべてのメッセージを、送った曜日ごとに数えています。 |
+| `rhythm.week.caption` | Busiest day: {day}, {n} messages. | Día con más mensajes: {day}, {n}. | いちばん多い曜日：{day}（{n}件） |
+| `rhythm.week.alt` | Bar chart of messages by day of the week, you and {name}. The highest is {day} with {n}. | Gráfico de barras de mensajes por día de la semana, tú y {name}. El máximo es el {day}, con {n}. | 曜日ごとのメッセージ数の棒グラフ（あなたと{name}）。最多は{day}の{n}件。 |
+
+### 8.5 Streaks and silences
+
+The tiles reuse `stat.days`, `stat.streak`, `stat.silence` and `stat.record`; the lines below say
+what each one counts. A silence is described, never interpreted: no "they were ignoring you".
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `quiet.title` | Streaks and silences | Rachas y silencios | 連続日数と沈黙 |
+| `active.explain` | Days with at least one message from either of you, out of {n} days in all. | Días con al menos un mensaje de cualquiera de las dos personas, de {n} días en total. | 全{n}日のうち、どちらかが1件以上メッセージを送った日の数です。 |
+| `streak.explain` | The most days in a row with at least one message. | El mayor número de días seguidos con al menos un mensaje. | メッセージが1件以上ある日が、いちばん長く続いた日数です。 |
+| `silence.explain` | The most full days in a row without a message from either of you. | El mayor número de días completos seguidos sin ningún mensaje. | どちらからもメッセージがない日が、いちばん長く続いた日数です。 |
+| `silence.fact` | The last message before it was on {from}, the next one on {to}. | El último mensaje antes fue el {from} y el siguiente, el {to}. | 直前のメッセージは{from}、次のメッセージは{to}でした。 |
+| `silence.none` | There has not been a single full day without a message. | No ha habido ni un solo día completo sin mensajes. | メッセージのない日は、1日もありませんでした。 |
+| `silence.list.title` | The longest silences | Los silencios más largos | 長かった沈黙 |
+| `silence.you` | You wrote first afterwards | Después escribiste tú primero | そのあと先に送ったのはあなた |
+| `silence.them` | {name} wrote first afterwards | Después escribió primero {name} | そのあと先に送ったのは{name} |
+
+### 8.6 Warmth over time
+
+`monthly[m].affection` plus, when present, `ja.monthly[m].affection`. The section says what is
+matched, because "warmth" is a bigger word than the thing being counted. Never write that
+someone "loves you less": the chart counts sentences, not feelings.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `warmth.title` | Warmth over time | El cariño, mes a mes | 愛情表現のうつりかわり |
+| `warmth.explain` | Messages that say “I love you”, or something very close to it. | Mensajes que dicen “te quiero”, o algo muy parecido. | 「大好き」「愛してる」など、好意をはっきり伝えるメッセージの数です。 |
+| `warmth.total` | In the whole chat: you {a}, {name} {b}. | En todo el chat: tú {a}, {name} {b}. | 全体では、あなた{a}件、{name}{b}件です。 |
+| `warmth.caption` | Most in one month: {month}, {n} messages. | El mes con más: {month}, {n} mensajes. | いちばん多かった月：{month}（{n}件） |
+| `warmth.caption.one` | Most in one month: {month}, 1 message. | El mes con más: {month}, 1 mensaje. | いちばん多かった月：{month}（1件） |
+| `warmth.alt` | Line chart of affectionate messages per month from {from} to {to}, you and {name}. In the whole chat: you {a}, {name} {b}. The highest month is {month} with {n}. | Gráfico de líneas de mensajes de cariño por mes, de {from} a {to}, tú y {name}. En todo el chat: tú {a}, {name} {b}. El mes con más es {month}, con {n}. | {from}から{to}まで、愛情表現のあるメッセージ数を月ごとに示した折れ線グラフ（あなたと{name}）。全体では、あなた{a}件、{name}{b}件。最多は{month}の{n}件。 |
+| `warmth.counts` | What counts: “I love you”, “ily”, “te quiero”, “te amo”, “je t’aime”, “大好き”, “愛してる” and close variants. | Qué cuenta: “te quiero”, “te amo”, “te adoro”, “I love you”, “ily”, “je t’aime”, “大好き”, “愛してる” y variantes cercanas. | 数えている言葉：「大好き」「愛してる」「好きだよ」「I love you」「ily」「te quiero」「te amo」「je t’aime」と、それに近い書き方。 |
+| `warmth.note` | People show warmth in many other ways. A low count is not proof of anything. | El cariño se muestra de muchas otras formas. Un número bajo no demuestra nada. | 好意の伝え方は、言葉だけではありません。少ないからといって、何かが決まるわけではありません。 |
+| `warmth.none.title` | None of these words appear in this chat. | Ninguna de estas palabras aparece en este chat. | このトークには、これらの言葉は出てきません。 |
+| `warmth.none.body` | That tells you which words were used, not how anyone feels. | Eso dice qué palabras se usaron, no lo que siente nadie. | わかるのは使われた言葉だけです。気持ちまではわかりません。 |
+
+### 8.7 Who says what (the phrase ledger)
+
+One row per phrase from `lexicon` (and `ja.lexicon`), most used first, phrases nobody used left
+out, 8 rows before "show all". A message counts once per phrase however often it repeats it.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `ledger.title` | Who says what | Quién dice qué | よく言うのはどちら？ |
+| `ledger.explain` | How many messages contain each phrase, spelling variants included. | Cuántos mensajes contienen cada frase, con sus variantes. | それぞれのフレーズが入ったメッセージの数です。書き方の違いもまとめています。 |
+| `ledger.alt` | Paired bars for {n} phrases, you and {name}. The most used is “{phrase}”: you {a}, {name} {b}. | Barras en pares para {n} frases, tú y {name}. La más usada es “{phrase}”: tú {a}, {name} {b}. | {n}個のフレーズを、あなたと{name}で比べた棒グラフ。最も多いのは「{phrase}」で、あなた{a}件、{name}{b}件。 |
+| `ledger.row.alt` | {phrase}: you {a}, {name} {b}. | {phrase}: tú {a}, {name} {b}. | {phrase}：あなた{a}件、{name}{b}件。 |
+| `ledger.only.you` | only you | solo tú | あなただけ |
+| `ledger.only.them` | only {name} | solo {name} | {name}だけ |
+| `ledger.more` | Show all {n} phrases | Ver las {n} frases | {n}個すべて見る |
+| `ledger.less` | Show fewer | Ver menos | 少なく表示 |
+| `ledger.none` | None of the phrases RUMU knows appear in this chat. | En este chat no aparece ninguna de las frases que RUMU conoce. | RUMUが数えているフレーズは、このトークには出てきません。 |
+
+Names for the reference's labels, because "sorry" also counts "perdón" and "lo siento". The key
+for each `lexicon` label: `baby / babe` → `phrase.baby`, `mi amor / amor` → `phrase.amor`,
+`guapa / guapo` → `phrase.guapa`, `proud of you` → `phrase.proud`, `miss you` → `phrase.miss`,
+`goodnight` → `phrase.goodnight`, `sorry` → `phrase.sorry`, `not that deep` → `phrase.deep`,
+`u hate me` → `phrase.hate`, `wya` → `phrase.wya`, `are you mad` → `phrase.mad`,
+`bruh` → `phrase.bruh`, `haha / lol` → `phrase.haha`, `jaja` → `phrase.jaja`. Labels from
+`ja.lexicon` are shown as they are, with `lang="ja"`, in every interface language.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `phrase.baby` | baby, babe | baby, bebé | baby, babe |
+| `phrase.amor` | amor | amor, amorcito | amor |
+| `phrase.guapa` | guapa, guapo | guapa, guapo | guapa, guapo |
+| `phrase.proud` | proud of you | estoy orgulloso/a de ti | proud of you |
+| `phrase.miss` | miss you | te echo de menos, te extraño | miss you |
+| `phrase.goodnight` | goodnight | buenas noches | goodnight, gn |
+| `phrase.sorry` | sorry | perdón, lo siento | sorry |
+| `phrase.deep` | not that deep | no es para tanto | not that deep |
+| `phrase.hate` | you hate me | me odias | you hate me |
+| `phrase.wya` | where are you | dónde estás | where are you, wya |
+| `phrase.mad` | are you mad | te enojaste | are you mad |
+| `phrase.bruh` | bruh | bruh | bruh |
+| `phrase.haha` | haha, lol | haha, lol | haha, lol |
+| `phrase.jaja` | jaja | jaja | jaja |
+
+### 8.8 Words, emoji, longest messages, calls
+
+Words and emoji are ranked lists, not charts: a real `<ol>` with the count beside each entry, so
+they need no separate table. The top 10 words and 8 emoji per person. A word is listed only
+when it was used at least twice; a person with none gets `words.none`. When the chat has Japanese,
+`ja.top_words` are listed too and `words.explain.ja` replaces `words.explain`.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `words.title` | Most used words | Las palabras que más se repiten | よく使う言葉 |
+| `words.explain` | The words each of you uses most. Everyday ones like “the” or “and” are left out. | Las palabras que más usa cada persona. No cuentan las comunes, como “que” o “de”. | それぞれがよく使う言葉です。「the」「and」のようなありふれた言葉は除いています。 |
+| `words.explain.ja` | The words each of you uses most. Everyday ones like “the” or “今日” are left out. | Las palabras que más usa cada persona. No cuentan las comunes, como “que” o “今日”. | それぞれがよく使う言葉です。「今日」「時間」のようなありふれた言葉は除いています。 |
+| `words.none` | Nothing stands out yet. | Todavía no destaca ninguna. | 目立って多い言葉は、まだありません。 |
+| `words.times` | {n} times | {n} veces | {n}回 |
+| `words.times.one` | once | 1 vez | 1回 |
+| `emoji.title` | Emoji | Emojis | 絵文字 |
+| `emoji.explain` | The emoji each of you sends most. | Los emojis que más envía cada persona. | それぞれがよく送る絵文字です。 |
+| `emoji.none` | No emoji. | Ningún emoji. | 絵文字はありません。 |
+| `longest.title` | The longest messages | Los mensajes más largos | いちばん長いメッセージ |
+| `longest.explain` | Up to five from each of you, exactly as written. | Hasta cinco de cada persona, tal como se escribieron. | それぞれ最大5件まで、書かれたまま表示しています。 |
+| `longest.meta` | {date} · {n} characters | {date} · {n} caracteres | {date}・{n}文字 |
+| `longest.cut` | Only the first 280 characters are shown. | Solo se muestran los primeros 280 caracteres. | 最初の280文字だけを表示しています。 |
+| `calls.title` | Calls | Llamadas | 通話 |
+| `calls.explain` | Calls that are written down in the exported file. | Llamadas que constan en el archivo exportado. | 書き出したファイルに記録されている通話です。 |
+| `calls.count` | calls | llamadas | 通話の回数 |
+| `calls.count.one` | call | llamada | 通話の回数 |
+| `calls.minutes` | minutes of calls | minutos de llamadas | 通話時間（分） |
+| `calls.minutes.one` | minute of calls | minuto de llamadas | 通話時間（分） |
+| `calls.nolength` | The file does not say how long they lasted. | El archivo no dice cuánto duraron. | 通話の長さは、ファイルに記録されていません。 |
+| `calls.none.title` | No calls in this file. | No hay llamadas en este archivo. | このファイルに通話の記録はありません。 |
+| `calls.none.body` | An export does not always include calls, so there may have been some. | La exportación no siempre incluye las llamadas, así que puede que hubiera alguna. | トーク履歴に通話が残らないこともあるため、実際にはあったかもしれません。 |
+
+### 8.9 The written report: offering it
+
+Name it for what it is: text written by a machine from this chat's numbers and a few of its
+messages. The entry is the last row of the report list on the overview and opens the
+written report's own screen. When the service cannot be used, that screen stays: the button is
+replaced by the reason, and nothing looks pressable that is not. The service is only asked whether
+it is available when this screen opens, with a request that carries nothing about the chat.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `narr.title` | The written report | El informe escrito | 文章で読むレポート |
+| `narr.pitch` | An AI writes about this chat in plain words. RUMU checks its numbers and quotes against your chat before showing it. | Una IA escribe sobre este chat con palabras sencillas. RUMU comprueba los números y las citas con tu chat antes de mostrarlo. | AIがこのトークについて文章を書きます。数字と引用は、RUMUがトークと照らし合わせてから表示します。 |
+| `narr.pitch.first` | First you see exactly what would be sent. Nothing leaves before you agree. | Primero ves exactamente qué se enviaría. Nada sale de aquí antes de que aceptes. | 送る内容は、先にすべて確認できます。同意するまで、何も送りません。 |
+| `narr.go` | Write my report | Escribir mi informe | レポートを書いてもらう |
+| `narr.open` | Read the written report | Leer el informe escrito | 文章で読む |
+| `narr.again` | Write it again | Escribirlo otra vez | もう一度書いてもらう |
+| `narr.made` | Written on {date} | Escrito el {date} | {date}に作成 |
+| `narr.checking` | Checking whether it is available | Comprobando si está disponible | 利用できるか確認しています |
+| `narr.off.title` | The written report is not available right now. | El informe escrito no está disponible ahora mismo. | 文章で読むレポートは、いま利用できません。 |
+| `narr.off.unset` | This copy of RUMU has no writing service connected. Everything else works without it. | Esta versión de RUMU no tiene conectado el servicio que lo escribe. Todo lo demás funciona sin él. | このRUMUには、文章を書くサービスがつながっていません。ほかの機能はすべて使えます。 |
+| `narr.off.offline` | You are offline, and this is the one part that needs a connection. | No tienes conexión, y esta es la única parte que la necesita. | オフラインです。接続が必要なのは、この機能だけです。 |
+| `narr.off.down` | The writing service is not answering. Nothing from your chat was sent. | El servicio que lo escribe no responde. No se envió nada de tu chat. | 文章を書くサービスから応答がありません。トークの内容は送っていません。 |
+| `narr.off.check` | Check again | Comprobar de nuevo | もう一度確認する |
+
+### 8.10 Consent: exactly what leaves the device
+
+Its own screen, never a dialog: it holds text to be read, and a dialog asks to be dismissed.
+Order: what and where → names → the numbers → every message that would be sent, in full → the
+two buttons. Nothing is behind a "read more" that the button does not wait for: the messages are
+all on the page, and the numbers open in place. The screen renders the request object itself, so
+changing the names choice changes the preview (the plain names are sent as "You" and "Them" in
+every language, so they are shown that way). "Agree and send" and "Not now" are the same size
+and the same style; nothing is pre-ticked, no colour or wording pushes. No jokes on this screen.
+
+Agreement is for this chat and for this content. If what would be sent has changed since (new
+messages, other names, another language), show this screen again before sending.
+
+`consent.item.stats.meta` is a list of what `SentStats` holds (`core/src/sent.ts`) and must stay
+exact: when a key is added to or removed from what is sent, this row changes in the same commit.
+The three marks in `consent.masked` are the core's `MASK_TOKENS`, the same in every language.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `consent.title` | Before anything leaves this device | Antes de que nada salga de este dispositivo | 送信する前に確認してください |
+| `consent.lead` | To write the report, RUMU has to send part of this chat. This page shows all of it. | Para escribir el informe, RUMU tiene que enviar una parte de este chat. En esta página está todo lo que se enviaría. | レポートを書くには、トークの一部を送る必要があります。送る内容は、このページにすべて表示しています。 |
+| `consent.where` | It goes to the RUMU server at {host}, which passes it to an AI model made by Anthropic. It goes nowhere else. | Va al servidor de RUMU en {host}, que lo pasa a un modelo de IA de Anthropic. No va a ningún otro sitio. | RUMUのサーバー（{host}）に送り、そこからAnthropicのAIモデルに渡します。ほかには送りません。 |
+| `consent.keeps` | The RUMU server does not keep it. Anthropic handles it under its own terms and may hold it for a limited time. | El servidor de RUMU no lo guarda. Anthropic lo trata según sus propias condiciones y puede conservarlo durante un tiempo limitado. | RUMUのサーバーには保存しません。Anthropicでは、同社の規約にもとづいて一定期間保存されることがあります。 |
+| `consent.names.title` | Names | Nombres | 名前 |
+| `consent.names.plain` | Send “{a}” and “{b}” instead of your names | Enviar “{a}” y “{b}” en lugar de los nombres | 名前の代わりに「{a}」「{b}」と送る |
+| `consent.names.real` | Send the real names | Enviar los nombres reales | 実際の名前を送る |
+| `consent.names.real.meta` | {a} and {b} | {a} y {b} | {a}、{b} |
+| `consent.names.note` | Names written inside the messages stay as they are, whichever you choose. | Los nombres escritos dentro de los mensajes se quedan como están, elijas lo que elijas. | どちらを選んでも、メッセージの中に書かれた名前はそのまま送られます。 |
+| `consent.list.title` | What would be sent | Qué se enviaría | 送る内容 |
+| `consent.item.lang` | The language of the report: {lang} | El idioma del informe: {lang} | レポートの言語：{lang} |
+| `consent.item.names` | The two names: {a} and {b} | Los dos nombres: {a} y {b} | 2人の名前：{a}、{b} |
+| `consent.item.stats` | The numbers from this chat | Los números de este chat | このトークの集計結果 |
+| `consent.item.stats.meta` | Counts, dates, shares, typical reply times, message lengths and call minutes; how often each phrase on RUMU’s list appears; the five emoji each of you uses most; and how often and when each serious topic comes up. No list of your most used words, and no message text. | Recuentos, fechas, porcentajes, tiempos de respuesta habituales, longitud de los mensajes y minutos de llamadas; cuántas veces aparece cada frase de la lista de RUMU; los cinco emojis que más usa cada persona; y cuántas veces y cuándo aparece cada tema serio. No incluye la lista de palabras más usadas ni el texto de ningún mensaje. | 件数、日付、割合、ふだんの返信時間、メッセージの長さ、通話時間（分）。RUMUのリストにある各フレーズの回数、それぞれがよく使う絵文字5つ、大切に扱いたいテーマごとの件数と日付。よく使う言葉のリストと、メッセージの本文は含みません。 |
+| `consent.item.excerpts` | {n} messages, shown below exactly as sent | {n} mensajes, que ves abajo tal como se enviarían | メッセージ{n}件（送る内容をそのまま下に表示） |
+| `consent.item.excerpts.one` | 1 message, shown below exactly as sent | 1 mensaje, que ves abajo tal como se enviaría | メッセージ1件（送る内容をそのまま下に表示） |
+| `consent.item.excerpts.none` | No messages, only the numbers | Ningún mensaje, solo los números | メッセージは送らず、集計結果だけを送ります |
+| `consent.stats.show` | See the numbers exactly as sent | Ver los números tal como se envían | 送る集計結果をそのまま見る |
+| `consent.excerpts.title` | The messages that would be sent | Los mensajes que se enviarían | 送るメッセージ |
+| `consent.excerpts.explain` | Only these. RUMU picks them because they help explain the numbers. | Solo estos. RUMU los elige porque ayudan a explicar los números. | 送るのはこれだけです。数字の背景がわかるものを、RUMUが選んでいます。 |
+| `consent.why.safety` | Touches a serious topic | Toca un tema serio | 大切に扱いたい内容 |
+| `consent.why.context` | Next to a message on a serious topic | Junto a un mensaje sobre un tema serio | 大切に扱いたい内容の前後 |
+| `consent.why.pivot` | From a month when things changed | De un mes en que algo cambió | 変化が大きかった月 |
+| `consent.why.long` | One of the longest | De los más largos | 特に長いもの |
+| `consent.why.recent` | One of the latest | De los más recientes | 最近のもの |
+| `consent.masked` | Phone numbers, e-mail addresses and links are replaced with [phone], [email] and [link] before anything is sent. | Los teléfonos, correos y enlaces se sustituyen por [phone], [email] y [link] antes de enviar nada. | 電話番号、メールアドレス、リンクは、[phone]、[email]、[link] に置きかえてから送ります。 |
+| `consent.masked.miss` | RUMU can miss one, so read through before you agree. | A RUMU se le puede escapar alguno, así que léelo antes de aceptar. | 見落とすこともあるので、同意する前にひととおり読んでください。 |
+| `consent.other` | {name} has not agreed to this. If you think they would mind, do not send it. | {name} no ha dado su permiso para esto. Si crees que le molestaría, no lo envíes. | {name}は、このことに同意していません。嫌がるかもしれないと思ったら、送らないでください。 |
+| `consent.remember` | This covers this chat only. You can take it back in Settings. | Esto vale solo para este chat. Puedes retirarlo en Ajustes. | 同意はこのトークだけのものです。設定からいつでも取り消せます。 |
+| `consent.once` | It is sent once, now. RUMU never sends anything in the background. | Se envía una vez, ahora. RUMU nunca envía nada en segundo plano. | 送るのは今回の1回だけです。RUMUが裏で何かを送ることはありません。 |
+| `consent.agree` | Agree and send | Aceptar y enviar | 同意して送る |
+| `consent.no` | Not now | Ahora no | 今はやめておく |
+
+### 8.11 While it is being written
+
+Three steps with the `.steps` component. "Stop" cancels the request on the device; the copy does
+not pretend that something already sent can be called back.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `narr.sending.title` | Writing your report | Escribiendo tu informe | レポートを書いています |
+| `narr.sending.step.send` | Sending what you agreed to | Enviando lo que aceptaste | 同意した内容を送信 |
+| `narr.sending.step.write` | Waiting for the text | Esperando el texto | 文章ができるのを待つ |
+| `narr.sending.step.check` | Checking numbers and quotes against your chat | Comprobando números y citas con tu chat | 数字と引用をトークと照らし合わせる |
+| `narr.sending.note` | This can take a minute or so. The rest of the report is already there to read. | Puede tardar alrededor de un minuto. El resto del informe ya se puede leer. | 1分ほどかかることがあります。ほかのレポートは、先に読むことができます。 |
+| `narr.sending.stop` | Stop | Detener | 中止する |
+| `narr.sending.stopped` | Stopped. Anything already sent cannot be called back, but the RUMU server does not keep it. | Detenido. Lo que ya se envió no se puede recuperar, pero el servidor de RUMU no lo guarda. | 中止しました。すでに送った内容は取り消せませんが、RUMUのサーバーには保存されません。 |
+
+### 8.12 When it does not work
+
+Each says what happened, whether the person can do something, and nothing they cannot check. The
+first seven are the backend's codes; the last five happen on the device (`not_saved`: the text
+passed the check but the device had no room to store it, so there is nothing to show yet). `narr.err.retry_in` is
+used when `retry_after_s` is given, rounded up to whole minutes; the retry button is only shown
+where trying again can help (not for `too_large`, `refused` or `origin_not_allowed`).
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `narr.err.bad_request.title` | The service did not accept the request. | El servicio no aceptó la solicitud. | リクエストが受けつけられませんでした。 |
+| `narr.err.bad_request.body` | This is a fault in RUMU, not in your chat. Reload the page to get the latest version and try again. | Es un fallo de RUMU, no de tu chat. Recarga la página para tener la última versión e inténtalo de nuevo. | トークではなく、RUMU側の問題です。ページを再読み込みして最新の状態にしてから、もう一度お試しください。 |
+| `narr.err.too_large.title` | There is too much here for one report. | Hay demasiado contenido para un solo informe. | 1回のレポートで扱える量を超えています。 |
+| `narr.err.too_large.body` | The written report cannot be made for this chat. The full report has every number. | No se puede escribir el informe de este chat. En el informe completo están todos los números. | このトークでは文章のレポートを作れません。数字はすべて「くわしいレポート」で見られます。 |
+| `narr.err.rate_limited.title` | That was a lot of requests in a short time. | Han sido muchas solicitudes en poco tiempo. | 短い時間にリクエストが続きました。 |
+| `narr.err.rate_limited.body` | The service allows only a few at a time. Wait a little and try again. | El servicio solo admite unas pocas a la vez. Espera un poco e inténtalo de nuevo. | 一度に受けつけられる回数には限りがあります。少し待ってから、もう一度お試しください。 |
+| `narr.err.budget_exhausted.title` | No more reports can be written today. | Hoy ya no se pueden escribir más informes. | 今日はこれ以上レポートを書けません。 |
+| `narr.err.budget_exhausted.body` | RUMU has a daily limit on what it spends, and it has been reached. Try again tomorrow. | RUMU tiene un límite de gasto diario y ya se ha alcanzado. Inténtalo mañana. | RUMUの1日の利用上限に達しました。明日、もう一度お試しください。 |
+| `narr.err.upstream_failed.title` | The AI did not return a report. | La IA no devolvió ningún informe. | AIからレポートが返ってきませんでした。 |
+| `narr.err.upstream_failed.body` | The fault is on the service’s side. Try again in a few minutes. | El fallo es del servicio. Inténtalo de nuevo en unos minutos. | サービス側の問題です。数分後に、もう一度お試しください。 |
+| `narr.err.refused.title` | The AI declined to write about this chat. | La IA no quiso escribir sobre este chat. | AIがこのトークについて書くことを控えました。 |
+| `narr.err.refused.body` | That can happen when messages touch difficult topics. It is not a judgement of you. The full report still works. | Puede pasar cuando los mensajes tocan temas delicados. No es un juicio sobre ti. El informe completo sigue funcionando. | むずかしい話題が含まれていると、起こることがあります。あなたへの評価ではありません。「くわしいレポート」はそのまま使えます。 |
+| `narr.err.origin_not_allowed.title` | This copy of RUMU may not use the writing service. | Esta versión de RUMU no tiene permiso para usar el servicio que escribe el informe. | このRUMUからは、文章を書くサービスを利用できません。 |
+| `narr.err.origin_not_allowed.body` | Open RUMU at its usual address and try there. | Abre RUMU en su dirección habitual y prueba desde allí. | いつものアドレスでRUMUを開いて、そこからお試しください。 |
+| `narr.err.network.title` | The connection was lost. | Se perdió la conexión. | 接続が切れました。 |
+| `narr.err.network.body` | RUMU cannot tell whether the request arrived. Check your connection and try again. | RUMU no puede saber si la solicitud llegó. Revisa tu conexión e inténtalo de nuevo. | リクエストが届いたかどうかは、わかりません。接続を確認して、もう一度お試しください。 |
+| `narr.err.timeout.title` | The report is taking too long. | El informe está tardando demasiado. | 時間がかかりすぎています。 |
+| `narr.err.timeout.body` | RUMU stopped waiting. Try again in a few minutes. | RUMU ha dejado de esperar. Inténtalo de nuevo en unos minutos. | 待つのを中止しました。数分後に、もう一度お試しください。 |
+| `narr.err.unreadable.title` | The answer could not be read. | No se pudo leer la respuesta. | 返ってきた内容を読みとれませんでした。 |
+| `narr.err.unreadable.body` | RUMU could not check it, so it is not shown. Try again. | RUMU no pudo comprobarla, así que no la muestra. Inténtalo de nuevo. | 確認できないため、表示していません。もう一度お試しください。 |
+| `narr.err.nothing_left.title` | Nothing in the report could be backed up. | Nada de lo que decía el informe se pudo respaldar. | 裏づけのとれた内容がありませんでした。 |
+| `narr.err.nothing_left.body` | Every paragraph failed the check against your chat, so RUMU shows none of them. Try again for a new one. | Ningún párrafo superó la comprobación con tu chat, así que RUMU no muestra ninguno. Inténtalo de nuevo para obtener otro. | どの段落もトークの内容と一致しなかったため、表示していません。もう一度試すと、新しい文章が作られます。 |
+| `narr.err.not_saved.title` | The report could not be saved on this device. | El informe no se pudo guardar en este dispositivo. | レポートをこの端末に保存できませんでした。 |
+| `narr.err.not_saved.body` | It passed the check, but there was no room to keep it. Free up some space, or delete a chat you no longer need, then try again. | Superó la comprobación, pero no había sitio para guardarlo. Libera espacio o borra un chat que ya no necesites, y vuelve a intentarlo. | 確認は済みましたが、保存する空きがありませんでした。空き容量を増やすか、不要なトークを削除してから、もう一度お試しください。 |
+| `narr.err.retry` | Try again | Intentar de nuevo | もう一度試す |
+| `narr.err.retry_in` | You can try again in {n} minutes. | Puedes intentarlo de nuevo en {n} minutos. | {n}分後に、もう一度試せます。 |
+| `narr.err.retry_in.one` | You can try again in 1 minute. | Puedes intentarlo de nuevo en 1 minuto. | 1分後に、もう一度試せます。 |
+
+### 8.13 Reading it
+
+The headline and paragraphs are the model's; everything around them is RUMU's and says so. If
+`safety` is present it comes first. The withheld line sits at the top, before the text, not in a
+footnote: how much was thrown away is part of how far to trust the rest. The reasons are behind
+`narr.why`, one line per reason that occurred, with its count: one `narr.reject.*` row for each of
+the checker's nine reasons, the hyphens of the reason written as `_`. If the headline itself was dropped,
+the screen's heading is `narr.title`.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `narr.done` | An AI wrote this. RUMU matched the numbers and quotes in it to your chat. | Esto lo escribió una IA. RUMU cotejó sus números y citas con tu chat. | この文章はAIが書きました。数字と引用は、RUMUがトークと照らし合わせています。 |
+| `narr.limits` | The numbers and quotes are checked. What the AI reads into them is not, and it can be wrong. | Los números y las citas están comprobados. Lo que la IA interpreta a partir de ellos, no, y puede equivocarse. | 確認しているのは数字と引用だけです。AIの解釈は、まちがっていることもあります。 |
+| `narr.withheld` | {n} paragraphs were withheld because they could not be checked against your chat. | {n} párrafos no se muestran porque no se pudieron comprobar con tu chat. | トークと照らし合わせて確認できなかったため、{n}段落を表示していません。 |
+| `narr.withheld.one` | 1 paragraph was withheld because it could not be checked against your chat. | 1 párrafo no se muestra porque no se pudo comprobar con tu chat. | トークと照らし合わせて確認できなかったため、1段落を表示していません。 |
+| `narr.why` | Why they were withheld | Por qué no se muestran | 表示していない理由 |
+| `narr.reject.shape` | Not in a form RUMU can check | No tenía un formato que RUMU pueda comprobar | 確認できる形式ではなかった |
+| `narr.reject.no_claim` | Pointed to nothing in your chat | No se apoyaba en nada de tu chat | トークの中に根拠が示されていなかった |
+| `narr.reject.stat_missing` | Used a number RUMU did not send | Usaba un número que RUMU no envió | 送っていない数字を使っていた |
+| `narr.reject.stat_wrong` | Got a number wrong | Tenía un número equivocado | 数字がまちがっていた |
+| `narr.reject.stat_wrong_person` | Gave one person’s number to the other | Atribuía a una persona el número de la otra | 一方の数字を、もう一方のものとしていた |
+| `narr.reject.quote_not_found` | Quoted words that are not in the messages | Citaba palabras que no están en los mensajes | メッセージにない言葉を引用していた |
+| `narr.reject.quote_wrong_speaker` | Said the wrong person wrote a message | Atribuía un mensaje a quien no lo escribió | メッセージを書いた人を取り違えていた |
+| `narr.reject.unclaimed_number` | Used a number without saying where it came from | Usaba un número sin decir de dónde salía | 出どころのわからない数字を使っていた |
+| `narr.reject.forbidden` | Broke one of RUMU’s rules for these texts | Incumplía una de las reglas de RUMU para estos textos | RUMUが決めている文章のルールに反していた |
+| `narr.section.summary` | In short | En pocas palabras | ひとことで言うと |
+| `narr.section.balance` | The balance | El equilibrio | 2人のバランス |
+| `narr.section.rhythm` | The rhythm | El ritmo | やりとりのリズム |
+| `narr.section.warmth` | The warmth | El cariño | 愛情表現 |
+| `narr.section.phrases` | How you two talk | La forma de hablar | 2人の話し方 |
+| `narr.section.turning_points` | Where it changed | Los momentos de cambio | 変わり目 |
+| `narr.section.safety` | To take seriously | Para tomar en serio | 大切に考えたいこと |
+| `narr.section.closing` | To close | Para terminar | おわりに |
+
+### 8.14 What a paragraph rests on
+
+Under every paragraph, a small button (`rests.show`) opens its claims: each number with a plain
+name and its value, each quote with who wrote it and when. A closing paragraph with no claim says
+so instead of offering an empty list.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `rests.show` | What this rests on | En qué se basa | 何にもとづいているか |
+| `rests.hide` | Hide | Ocultar | 閉じる |
+| `rests.stat` | From your numbers | De tus números | 集計結果から |
+| `rests.quote` | From your chat | De tu chat | トークから |
+| `rests.quote.meta` | {who}, {date} | {who}, {date} | {who}・{date} |
+| `rests.closing` | A closing thought. It makes no claim about your chat. | Una reflexión final. No afirma nada sobre tu chat. | しめくくりの言葉です。トークについての事実は述べていません。 |
+
+Plain names for a claim's `path`. `A` in a path is the other person and `B` is you, as in
+`Stats`: turn it into `{who}`. A path that matches nothing below uses `src.other`.
+
+- `totals.`: `messages` → `src.messages`, `text.A` → `src.text`, `initiations.A` → `src.starts`,
+  `days_active` → `src.days`, `record_day.*` → `src.record`, `longest_silence_days` and
+  `longest_silence.*` → `src.silence`, `longest_streak_days` → `src.streak`,
+  `late_night_share` → `src.late`
+- `monthly.2025-05.`: `count.A` → `src.month.text`, `init.A` → `src.month.starts`, `avg_len.A` →
+  `src.month.length`, `affection.A` → `src.month.warmth`, `sorry.A` → `src.month.sorry` (the
+  last two also under `ja.monthly.`)
+- `hours.A.23` → `src.hour`, `reply_median_min.A` → `src.reply`, `range.*` → `src.range`
+- `lexicon.sorry.A` and `ja.lexicon.*.A` → `src.phrase`, `top_emoji.A.*` → `src.emoji`,
+  `call_minutes.A` and `line_call_minutes.A` → `src.calls`
+- added by the core for the narrator: `both.text` → `src.both.text`, `both.initiations` →
+  `src.both.starts`, `shares.text.A` → `src.share.text`, `shares.initiations.A` →
+  `src.share.starts`, `safety.control.*` → `src.safety` with `{topic}` = `safety.flag.control`
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `src.messages` | Messages in total | Mensajes en total | メッセージの合計 |
+| `src.text` | Text messages, {who} | Mensajes de texto, {who} | テキストメッセージ（{who}） |
+| `src.starts` | Conversations started, {who} | Conversaciones iniciadas, {who} | 会話を始めた回数（{who}） |
+| `src.days` | Days with messages | Días con mensajes | やりとりした日数 |
+| `src.record` | Busiest day | Día con más mensajes | いちばん多かった日 |
+| `src.silence` | Longest silence | Silencio más largo | いちばん長い沈黙 |
+| `src.streak` | Longest streak | Racha más larga | 最長の連続日数 |
+| `src.late` | Sent between 10 pm and 2 am | Enviados entre las 22:00 y las 2:00 | 夜10時〜深夜2時の割合 |
+| `src.reply` | Typical reply time, {who} | Tiempo de respuesta habitual, {who} | ふだんの返信時間（{who}） |
+| `src.hour` | Messages around {hour}, {who} | Mensajes hacia las {hour}, {who} | {hour}ごろのメッセージ（{who}） |
+| `src.month.text` | Text messages in {month}, {who} | Mensajes de texto en {month}, {who} | {month}のテキストメッセージ（{who}） |
+| `src.month.starts` | Conversations started in {month}, {who} | Conversaciones iniciadas en {month}, {who} | {month}に会話を始めた回数（{who}） |
+| `src.month.length` | Average characters per message in {month}, {who} | Media de caracteres por mensaje en {month}, {who} | {month}の1件あたりの平均文字数（{who}） |
+| `src.month.warmth` | Affectionate messages in {month}, {who} | Mensajes de cariño en {month}, {who} | {month}の愛情表現のあるメッセージ（{who}） |
+| `src.month.sorry` | Apologies in {month}, {who} | Disculpas en {month}, {who} | {month}の謝るメッセージ（{who}） |
+| `src.phrase` | Messages with “{phrase}”, {who} | Mensajes con “{phrase}”, {who} | 「{phrase}」が入ったメッセージ（{who}） |
+| `src.both.text` | Text messages, both of you | Mensajes de texto, entre las dos personas | テキストメッセージ（2人の合計） |
+| `src.both.starts` | Conversations, both of you | Conversaciones, entre las dos personas | 会話の回数（2人の合計） |
+| `src.share.text` | Share of the text messages, {who} | Porcentaje de los mensajes de texto, {who} | テキストメッセージの割合（{who}） |
+| `src.share.starts` | Share of conversations started, {who} | Porcentaje de conversaciones iniciadas, {who} | 会話を始めた割合（{who}） |
+| `src.safety` | Messages that mention: {topic} | Mensajes que mencionan: {topic} | 「{topic}」にふれるメッセージ |
+| `src.emoji` | Most used emoji, {who} | Emojis más usados, {who} | よく使う絵文字（{who}） |
+| `src.calls` | Minutes of calls, {who} | Minutos de llamadas, {who} | 通話時間（{who}） |
+| `src.range` | First and last message | Primer y último mensaje | 最初と最後のメッセージ |
+| `src.other` | A number from this chat | Un número de este chat | このトークの数字 |
+
+### 8.15 Settings, and a screen that breaks
+
+One row per chat that has an agreement, titled with the other person's name. Taking it back and
+deleting the text are two different actions with two different dialogs; in both the safe button
+comes first and takes focus.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `settings.narr.title` | Written reports | Informes escritos | 文章で読むレポート |
+| `settings.consent.on` | You agreed to send part of this chat on {date}. | Aceptaste enviar una parte de este chat el {date}. | {date}に、一部を送ることに同意しました。 |
+| `settings.consent.none` | You have not agreed to send anything from any chat. | No has aceptado enviar nada de ningún chat. | どのトークも、送信に同意していません。 |
+| `settings.consent.revoke` | Take back | Retirar | 取り消す |
+| `settings.consent.revoke.title` | Take back your agreement for this chat? | ¿Retirar tu permiso para este chat? | このトークの同意を取り消しますか？ |
+| `settings.consent.revoke.body` | RUMU will ask again before sending anything from it. What was already sent cannot be called back. A report already written stays on this device until you delete it. | RUMU volverá a preguntarte antes de enviar nada. Lo que ya se envió no se puede recuperar. Si ya hay un informe escrito, se queda en este dispositivo hasta que lo borres. | 次に送る前に、もう一度確認します。すでに送った内容は取り消せません。作成済みのレポートは、削除するまでこの端末に残ります。 |
+| `settings.consent.revoke.yes` | Take it back | Retirar el permiso | 同意を取り消す |
+| `settings.consent.revoke.no` | Leave it | Dejarlo como está | このままにする |
+| `settings.consent.revoke.done` | Taken back. RUMU will ask before sending anything from this chat. | Permiso retirado. RUMU te preguntará antes de enviar nada de este chat. | 取り消しました。このトークの内容を送る前に、もう一度確認します。 |
+| `narr.delete` | Delete the written report | Borrar el informe escrito | 文章のレポートを削除 |
+| `narr.delete.title` | Delete the written report? | ¿Borrar el informe escrito? | 文章のレポートを削除しますか？ |
+| `narr.delete.body` | The text will be removed from this device. The chat and its numbers stay. | El texto se eliminará de este dispositivo. El chat y sus números se quedan. | 文章がこの端末から消えます。トークと集計結果は残ります。 |
+| `narr.delete.yes` | Delete report | Borrar informe | 削除する |
+| `narr.delete.no` | Keep it | Conservarlo | 残しておく |
+| `narr.delete.done` | The written report was deleted. | Se borró el informe escrito. | 文章のレポートを削除しました。 |
+| `crash.title` | Something broke on this screen. | Algo falló en esta pantalla. | この画面で問題が起きました。 |
+| `crash.body` | Your chats are still on this device. Reload to carry on. | Tus chats siguen en este dispositivo. Recarga para continuar. | トークはこの端末に残っています。再読み込みして続けてください。 |
+| `crash.reload` | Reload | Recargar | 再読み込み |

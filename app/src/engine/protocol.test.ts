@@ -12,6 +12,8 @@ describe('engine protocol', () => {
 
   it('recognises requests by type and numeric id', () => {
     expect(isEngineRequest({ type: 'import', id: 1, input: { kind: 'text', name: 'x', text: '' } })).toBe(true);
+    expect(isEngineRequest({ type: 'prepare', id: 2 })).toBe(true);
+    expect(isEngineEvent({ type: 'prepared', id: 2, result: {} })).toBe(true);
     expect(isEngineRequest({ type: 'import' })).toBe(false);
     expect(isEngineRequest({ type: 'delete', id: 1 })).toBe(false);
   });

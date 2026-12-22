@@ -1,0 +1,158 @@
+// The one thing the backend remembers: how much was spent today and how often each (hashed)
+// client asked. One Durable Object holds it, because its storage is consistent: two requests
+// at the same moment cannot both take the last of the budget, which a KV counter would allow.
+//
+// Storage, all of it: "day" { date, salt, spent } · "c:<hash>" { hour, inHour, inDay } ·
+// "r:<random id>" the amount set aside for a call that has not reported back.
+// Everything is deleted when the UTC day ends, by an alarm if nobody asks.
+import { clientHash } from './client.ts';
+
+export interface AdmitRequest {
+  /** From networkOf(). Hashed here, never stored. */
+  network: string;
+  perHour: number;
+  perDay: number;
+  /** Millionths of a dollar: the most this call can cost, and the most a day may cost. */
+  worst: number;
+  budget: number;
+}
+export type AdmitAnswer =
+  | { ok: true; id: string }
+  | { ok: false; reason: 'rate_limited' | 'budget_exhausted'; retryAfterS: number };
+
+interface Day { date: string; salt: string; spent: number }
+interface Client { hour: number; inHour: number; inDay: number }
+
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
+
+/** The parts of a Durable Object's storage that are used. */
+export type LedgerStorage = Pick<DurableObjectStorage, 'get' | 'put' | 'delete' | 'deleteAll' | 'setAlarm'>;
+
+export class LedgerBook {
+  private readonly storage: LedgerStorage;
+  private readonly now: () => number;
+  private queue: Promise<unknown> = Promise.resolve();
+
+  constructor(storage: LedgerStorage, now: () => number = Date.now) {
+    this.storage = storage;
+    this.now = now;
+  }
+
+  /** May this client ask for a narrative now? When the answer is yes, the request is counted
+   *  and the most it can cost is taken from today's budget until settle() says what it did. */
+  admit(ask: AdmitRequest): Promise<AdmitAnswer> {
+    return this.oneAtATime(async () => {
+      const now = this.now();
+      const day = await this.today(now);
+      const key = `c:${await clientHash(ask.network, day.salt)}`;
+      const hour = Math.floor(now / HOUR_MS);
+      const seen = (await this.storage.get<Client>(key)) ?? { hour, inHour: 0, inDay: 0 };
+      const inHour = seen.hour === hour ? seen.inHour : 0;
+      if (seen.inDay >= ask.perDay) return { ok: false, reason: 'rate_limited', retryAfterS: secondsLeft(now, DAY_MS) };
+      if (inHour >= ask.perHour) return { ok: false, reason: 'rate_limited', retryAfterS: secondsLeft(now, HOUR_MS) };
+      if (!(day.spent + ask.worst <= ask.budget)) return { ok: false, reason: 'budget_exhausted', retryAfterS: secondsLeft(now, DAY_MS) };
+      const id = crypto.randomUUID();
+      await this.storage.put<Day>('day', { ...day, spent: day.spent + ask.worst });
+      await this.storage.put(`r:${id}`, ask.worst);
+      await this.storage.put<Client>(key, { hour, inHour: inHour + 1, inDay: seen.inDay + 1 });
+      return { ok: true, id };
+    });
+  }
+
+  /** Replaces what was set aside for a call by what it really cost. A call that never reports
+   *  back stays counted at its worst: the budget can be reached early, never exceeded unseen.
+   *  Settling twice, or after the day has ended, changes nothing. */
+  settle(id: string, cost: number): Promise<void> {
+    return this.oneAtATime(async () => {
+      const day = await this.today(this.now());
+      const setAside = await this.storage.get<number>(`r:${id}`);
+      if (setAside === undefined) return;
+      await this.storage.delete(`r:${id}`);
+      await this.storage.put<Day>('day', { ...day, spent: day.spent - setAside + cost });
+    });
+  }
+
+  /** The record of the current UTC day. The first request of a new day deletes the old one,
+   *  its salt and every client in it. */
+  private async today(now: number): Promise<Day> {
+    const date = new Date(now).toISOString().slice(0, 10);
+    const known = await this.storage.get<Day>('day');
+    if (known?.date === date) return known;
+    await this.storage.deleteAll();
+    const day: Day = { date, salt: crypto.randomUUID(), spent: 0 };
+    await this.storage.put('day', day);
+    // After deleteAll, which may also remove an alarm.
+    await this.storage.setAlarm((Math.floor(now / DAY_MS) + 1) * DAY_MS);
+    return day;
+  }
+
+  /** At the end of the day: forget it, also when no request comes to trigger that. */
+  forget(): Promise<void> {
+    return this.oneAtATime(async () => {
+      const day = await this.storage.get<Day>('day');
+      // An alarm that comes late must not delete the day that has already begun.
+      if (day && day.date !== new Date(this.now()).toISOString().slice(0, 10)) await this.storage.deleteAll();
+    });
+  }
+
+  /** Runs one operation after another, so that no step of one falls between two of another. */
+  private oneAtATime<T>(work: () => Promise<T>): Promise<T> {
+    const result = this.queue.then(work, work);
+    this.queue = result.catch(() => undefined);
+    return result;
+  }
+}
+
+/** Whole seconds until the current hour or UTC day ends, at least one. */
+const secondsLeft = (now: number, period: number): number => Math.max(1, Math.ceil((period - (now % period)) / 1000));
+
+/** The Durable Object around the book. Plain fetch instead of an RPC class, so that this file
+ *  needs nothing from Cloudflare's own modules and runs in Node as it is. */
+export class Ledger {
+  private readonly book: LedgerBook;
+
+  constructor(state: Pick<DurableObjectState, 'storage'>) {
+    this.book = new LedgerBook(state.storage);
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const { pathname } = new URL(request.url);
+    if (pathname === '/admit') return Response.json(await this.book.admit(await request.json<AdmitRequest>()));
+    if (pathname === '/settle') {
+      const { id, cost } = await request.json<{ id: string; cost: number }>();
+      await this.book.settle(id, cost);
+      return Response.json({ ok: true });
+    }
+    return new Response(null, { status: 404 });
+  }
+
+  alarm(): Promise<void> {
+    return this.book.forget();
+  }
+}
+
+/** The Worker's side: every request goes to the one ledger. Throws when it cannot be reached,
+ *  and the caller then spends nothing. */
+export class LedgerClient {
+  private readonly namespace: Pick<DurableObjectNamespace, 'idFromName' | 'get'>;
+
+  constructor(namespace: Pick<DurableObjectNamespace, 'idFromName' | 'get'>) {
+    this.namespace = namespace;
+  }
+
+  admit(ask: AdmitRequest): Promise<AdmitAnswer> {
+    return this.call<AdmitAnswer>('/admit', ask);
+  }
+
+  async settle(id: string, cost: number): Promise<void> {
+    await this.call('/settle', { id, cost });
+  }
+
+  private async call<T>(path: string, body: unknown): Promise<T> {
+    const stub = this.namespace.get(this.namespace.idFromName('ledger'));
+    const res = await stub.fetch(`https://ledger${path}`, { method: 'POST', body: JSON.stringify(body) });
+    if (!res.ok) throw new Error(`ledger answered ${res.status}`);
+    return res.json<T>();
+  }
+}

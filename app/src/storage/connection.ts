@@ -9,6 +9,15 @@ export class StorageUnavailable extends Error {
   }
 }
 
+/** Thrown when something was to be kept with a chat that is not stored (any more): it was
+ *  deleted, here or in another tab, while the work for it was still going on. */
+export class ChatMissing extends Error {
+  constructor() {
+    super('The chat is no longer stored on this device.');
+    this.name = 'ChatMissing';
+  }
+}
+
 /**
  * A lazily opened connection to RUMU's database. It reopens itself after it has been closed
  * (by `close()`, by delete-everything, or because another tab upgraded the schema).

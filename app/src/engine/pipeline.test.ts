@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ExportError } from '../core';
 import { unpack } from './compact';
-import { handleRequest, runAnalyze, runImport } from './pipeline';
+import { handleRequest, runAnalyze, runImport, runPrepare } from './pipeline';
 import { MAX_INPUT_BYTES, type EngineEvent, type ImportRequest } from './protocol';
 import { bytesOf, CHAT_TEXT, standInCore } from './stand-in-core.test-util';
 
@@ -148,6 +148,48 @@ describe('analyze pipeline', () => {
     const result = await runAnalyze(standInCore, { type: 'analyze', id: 2, messages: imported.messages, me: null }, () => undefined);
     expect(result.stats.people).toEqual({ A: 'Maya Ortiz', B: 'Leo Brandt' });
     expect(result.flags).toEqual([]);
+  });
+});
+
+describe('prepare pipeline', () => {
+  async function imported() {
+    const { emit } = collect();
+    const result = await runImport(standInCore, importText(CHAT_TEXT), emit);
+    const { stats } = await runAnalyze(standInCore, { type: 'analyze', id: 2, messages: result.messages, me: 'Leo Brandt' }, emit);
+    return { messages: result.messages, stats };
+  }
+
+  it('hands the unpacked messages, the stats and the choices to the core, and returns its request', async () => {
+    const { messages, stats } = await imported();
+    const seen: unknown[] = [];
+    const core = {
+      ...standInCore,
+      buildNarrativeRequest: (...args: Parameters<typeof standInCore.buildNarrativeRequest>) => {
+        seen.push(args);
+        return standInCore.buildNarrativeRequest(...args);
+      },
+    };
+    const { request } = runPrepare(core, { type: 'prepare', id: 3, messages, stats, me: 'Leo Brandt', lang: 'ja', sendNames: false });
+    expect(seen).toEqual([[unpack(messages), stats, { me: 'Leo Brandt', lang: 'ja', sendNames: false }]]);
+    expect(request.v).toBe(1);
+    expect(request.lang).toBe('ja');
+    expect(request.names).toEqual({ you: 'You', them: 'Them' });
+  });
+
+  it('answers a prepare request with one prepared event', async () => {
+    const { messages, stats } = await imported();
+    const { events, emit } = collect();
+    await handleRequest(standInCore, { type: 'prepare', id: 9, messages, stats, me: 'Leo Brandt', lang: 'en', sendNames: true }, emit);
+    expect(events.map((e) => e.type)).toEqual(['prepared']);
+    expect(events[0]).toMatchObject({ id: 9, result: { request: { names: { you: 'Leo Brandt', them: 'Maya Ortiz' } } } });
+  });
+
+  it('reports a core that throws as a failure, not a throw', async () => {
+    const { messages, stats } = await imported();
+    const { events, emit } = collect();
+    const core = { ...standInCore, buildNarrativeRequest: () => { throw new Error('boom'); } };
+    await handleRequest(core, { type: 'prepare', id: 9, messages, stats, me: 'Leo Brandt', lang: 'en', sendNames: false }, emit);
+    expect(events).toEqual([{ type: 'failed', id: 9, error: { code: 'unknown', detail: 'Error: boom' } }]);
   });
 });
 

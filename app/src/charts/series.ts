@@ -1,4 +1,4 @@
-import type { Stats, Who } from '../core';
+import type { MonthStats, PerPerson, Stats, Who } from '../core';
 
 // Turning the core's Stats into what the overview draws. Nothing is recomputed from messages
 // here: every number is one the core produced, added up or divided at most.
@@ -22,10 +22,11 @@ function nextMonth(ym: string): string {
 }
 
 /**
- * Text messages per month for each person, with every month between the first and the last
- * present: a month in which nobody wrote is a real gap and is drawn as one.
+ * One number per month for each person, with every month between the first and the last
+ * present: a month in which nobody wrote is a real gap and is drawn as one. `pick` says which
+ * of the core's monthly numbers to read.
  */
-export function monthlySeries(stats: Stats): Point[] {
+export function monthlyOf(stats: Stats, pick: (month: MonthStats) => PerPerson<number> | undefined): Point[] {
   const months = [...stats.months].sort();
   const first = months[0];
   const last = months[months.length - 1];
@@ -33,12 +34,23 @@ export function monthlySeries(stats: Stats): Point[] {
   const out: Point[] = [];
   // Bounded so a corrupt date can never loop for long: 100 years of months.
   for (let ym = first, guard = 0; ym <= last && guard < 1200; ym = nextMonth(ym), guard++) {
-    const count = stats.monthly[ym]?.count;
+    const month = stats.monthly[ym];
+    const count = month ? pick(month) : undefined;
     const you = count?.[YOU] ?? 0;
     const them = count?.[THEM] ?? 0;
     out.push({ key: ym, you, them, total: you + them });
   }
   return out;
+}
+
+/** Text messages per month for each person. */
+export function monthlySeries(stats: Stats): Point[] {
+  return monthlyOf(stats, (month) => month.count);
+}
+
+/** Conversations each person started, per month (the core's `init`). */
+export function startsSeries(stats: Stats): Point[] {
+  return monthlyOf(stats, (month) => month.init);
 }
 
 /** Text messages per hour of the day, 0 to 23, for each person. */
@@ -50,6 +62,11 @@ export function hourlySeries(stats: Stats): Point[] {
     out.push({ key: String(h), you, them, total: you + them });
   }
   return out;
+}
+
+/** The keys of the first and the last point ('' for an empty series): "from … to …" in a description. */
+export function ends(series: readonly Point[]): { first: string; last: string } {
+  return { first: series[0]?.key ?? '', last: series[series.length - 1]?.key ?? '' };
 }
 
 /** The point with the highest total; the earliest one wins a tie. Undefined if all are zero. */

@@ -13,9 +13,9 @@ describe('first run', () => {
     expect(container.querySelector('h1')!.textContent).toBe('See what your chat actually says.');
     const facts = Array.from(container.querySelectorAll('.facts li')).map((li) => li.textContent);
     expect(facts).toEqual([
-      'Your chat is read here, on this device. It is not uploaded.',
+      'Your chat is read and counted here, on this device. RUMU sends nothing on its own.',
       'No account, no analytics, no ads.',
-      'The other person never agreed to this. So their messages stay here too.',
+      'The other person never agreed to this. So their messages stay here too, unless you see the exact text and agree to send it for a written report.',
       'You can delete everything at any time, in Settings.',
     ]);
     // The promise comes before the form in reading order.

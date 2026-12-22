@@ -1,0 +1,31 @@
+# The backend's checks. Nothing here talks to Cloudflare or to the model provider, and no
+# secret is used: deploying is a manual step of the owner (docs/BACKEND.md).
+name: backend
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Type check and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck -w backend
+      - name: Tests (unit, ledger, privacy, dev server, parity)
+        run: npm test -w backend

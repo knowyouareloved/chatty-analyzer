@@ -1,16 +1,22 @@
 import { useEffect } from 'react';
 import { I18nProvider } from './i18n';
+import { RunnerProvider } from './narrator/RunnerContext';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
-import { navigate, useRoute, type Route } from './router';
+import { navigate, routeHref, useRoute, type Route } from './router';
 import { Chats } from './screens/Chats';
+import { Consent } from './screens/Consent';
 import { Import } from './screens/Import';
+import { Narrative } from './screens/Narrative';
 import { NoStorage, NotFound } from './screens/NotFound';
 import { Overview, OverviewEmpty } from './screens/Overview';
+import { Report } from './screens/Report';
 import { Settings } from './screens/Settings';
 import { Welcome } from './screens/Welcome';
 import { Who } from './screens/Who';
 import { ServicesProvider, type Services } from './services';
 import { SessionProvider, useBoot, useSession } from './session';
+import { Crash } from './shell/Crash';
+import type { Language } from './storage';
 
 /** Replace the current address with another, once, after render. */
 function Redirect({ to }: { to: Route }) {
@@ -53,6 +59,24 @@ function Screens() {
       if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
       return <Overview key={chat.id} chat={chat} />;
     }
+    case 'report': {
+      const chat = byId(route.chatId);
+      if (!chat) return <NotFound />;
+      if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
+      return <Report key={`${chat.id}/${route.part}`} chat={chat} part={route.part} />;
+    }
+    case 'narrative': {
+      const chat = byId(route.chatId);
+      if (!chat) return <NotFound />;
+      if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
+      return <Narrative key={chat.id} chat={chat} />;
+    }
+    case 'consent': {
+      const chat = byId(route.chatId);
+      if (!chat) return <NotFound />;
+      if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
+      return <Consent key={chat.id} chat={chat} />;
+    }
     case 'chats':
       return <Chats />;
     case 'settings':
@@ -60,6 +84,16 @@ function Screens() {
     case 'not-found':
       return <NotFound />;
   }
+}
+
+/** The screens, with a plain message instead of a blank page if one of them breaks. */
+function Guarded({ lang }: { lang: Language }) {
+  const route = useRoute();
+  return (
+    <Crash lang={lang} resetKey={routeHref(route)}>
+      <Screens />
+    </Crash>
+  );
 }
 
 function Booted({ pwa }: { pwa: boolean }) {
@@ -75,8 +109,10 @@ function Booted({ pwa }: { pwa: boolean }) {
   return (
     <SessionProvider session={boot.session}>
       <I18nProvider lang={boot.session.lang}>
-        {pwa && <UpdatePrompt />}
-        <Screens />
+        <RunnerProvider>
+          {pwa && <UpdatePrompt />}
+          <Guarded lang={boot.session.lang} />
+        </RunnerProvider>
       </I18nProvider>
     </SessionProvider>
   );

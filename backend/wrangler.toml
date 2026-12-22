@@ -1,0 +1,45 @@
+# RUMU backend on Cloudflare Workers. How to deploy it, step by step: docs/BACKEND.md.
+# Nothing secret belongs in this file. The model key is set with `wrangler secret put`.
+name = "rumu-backend"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+# The ledger: how much was spent today, and how often each (hashed) client asked.
+[[durable_objects.bindings]]
+name = "LEDGER"
+class_name = "Ledger"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Ledger"]
+
+# Keep our own log lines (numbers and fixed words, see src/log.ts). Do not keep Cloudflare's
+# automatic record of each request, which includes its address and headers.
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
+
+[vars]
+# "off" stops all narratives; the app then says that the feature is unavailable.
+NARRATIVE = "on"
+# Web origins that may use this backend, separated by commas. Exactly scheme and host: no path,
+# no slash at the end. GitHub Pages serves the app under /rumu/, but its origin has no path.
+ALLOWED_ORIGINS = "https://knowyouareloved.github.io"
+MODEL = "claude-sonnet-5-6"
+MODEL_API_VERSION = "2026-10-21"
+MAX_OUTPUT_TOKENS = "12000"
+UPSTREAM_TIMEOUT_MS = "120000"
+# US dollars per million tokens for MODEL, from the provider's price list. While these are
+# empty the backend refuses every narrative with budget_exhausted.
+PRICE_INPUT_USD_PER_MTOK = ""
+PRICE_OUTPUT_USD_PER_MTOK = ""
+# The most that may be spent per day (UTC), all users together.
+DAILY_BUDGET_USD = "1"
+# How often one client (one network address) may ask.
+CLIENT_PER_HOUR = "5"
+CLIENT_PER_DAY = "15"

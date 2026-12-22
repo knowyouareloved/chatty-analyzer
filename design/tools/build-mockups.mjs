@@ -2,26 +2,9 @@
 // three languages stay in step. The output is plain HTML that links only tokens.css and base.css.
 // Usage: node design/tools/build-mockups.mjs
 // The words here are copies of docs/PRODUCT.md section 6; PRODUCT.md is the source of truth.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { join, dirname } from 'node:path';
-
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const out = join(root, 'design', 'mockups');
-mkdirSync(out, { recursive: true });
-
-// ---------------------------------------------------------------- icons and brand, inlined
-const icons = Object.fromEntries(
-  readdirSync(join(root, 'design', 'icons')).map((f) => [
-    f.replace('.svg', ''),
-    readFileSync(join(root, 'design', 'icons', f), 'utf8').trim(),
-  ]),
-);
-const icon = (name) => icons[name];
-const wordmark = readFileSync(join(root, 'design', 'brand', 'wordmark.svg'), 'utf8')
-  .replace(/<!--[\s\S]*?-->\s*/g, '')
-  .replace('<svg ', '<svg class="topbar__mark" ')
-  .trim();
+import { readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { backBar, copy, esc, fmt, icon, out, page, stacked, stats, topbar, wordmark } from './mockup-lib.mjs';
 
 // ---------------------------------------------------------------- words
 const T = {
@@ -32,8 +15,7 @@ const T = {
       headline: 'See what your chat actually says.',
       lead: 'RUMU reads a WhatsApp or LINE chat you export and gives you an honest read of it, numbers first. No account.',
       promise: 'What stays on this device',
-      items: ['Your chat is read here, on this device. It is not uploaded.', 'No account, no analytics, no ads.', 'The other person never agreed to this. So their messages stay here too.', 'You can delete everything at any time, in Settings.'],
-      check: 'I am 17 or older.', note: 'RUMU is for people aged 17 and over.', start: 'Start',
+            check: 'I am 17 or older.', note: 'RUMU is for people aged 17 and over.', start: 'Start',
     },
     imp: {
       title: 'Add a chat', lead: 'Export a chat from WhatsApp or LINE, then choose the file here.',
@@ -77,8 +59,8 @@ const T = {
     },
     set: {
       title: 'Settings', language: 'Language', data: 'Your data', stored: (n) => `${n} chats on this device`,
-      del: 'Delete everything', delMeta: 'Removes every chat and every number from this device.',
-      delTitle: 'Delete everything?', delBody: 'Every chat and every number RUMU worked out will be removed from this device. This cannot be undone.',
+      del: 'Delete everything',
+      delTitle: 'Delete everything?',
       delYes: 'Delete everything', delNo: 'Keep my chats', about: 'About', version: 'Version 0.1.0', age: 'For ages 17 and over',
     },
   },
@@ -89,8 +71,7 @@ const T = {
       headline: 'Mira lo que tu chat dice de verdad.',
       lead: 'RUMU lee un chat de WhatsApp o LINE que tú exportas y te lo cuenta con honestidad, con los números por delante. Sin cuenta.',
       promise: 'Lo que se queda en este dispositivo',
-      items: ['Tu chat se lee aquí, en este dispositivo. No se sube a ningún sitio.', 'Sin cuenta, sin analíticas, sin anuncios.', 'La otra persona no dio permiso para esto. Por eso sus mensajes también se quedan aquí.', 'Puedes borrarlo todo cuando quieras, en Ajustes.'],
-      check: 'Tengo 17 años o más.', note: 'RUMU es para personas de 17 años o más.', start: 'Empezar',
+            check: 'Tengo 17 años o más.', note: 'RUMU es para personas de 17 años o más.', start: 'Empezar',
     },
     imp: {
       title: 'Añade un chat', lead: 'Exporta un chat desde WhatsApp o LINE y elige aquí el archivo.',
@@ -134,8 +115,8 @@ const T = {
     },
     set: {
       title: 'Ajustes', language: 'Idioma', data: 'Tus datos', stored: (n) => `${n} chats en este dispositivo`,
-      del: 'Borrar todo', delMeta: 'Elimina todos los chats y todos los números de este dispositivo.',
-      delTitle: '¿Borrar todo?', delBody: 'Se eliminarán de este dispositivo todos los chats y todos los números que RUMU calculó. No se puede deshacer.',
+      del: 'Borrar todo',
+      delTitle: '¿Borrar todo?',
       delYes: 'Borrar todo', delNo: 'Conservar mis chats', about: 'Acerca de', version: 'Versión 0.1.0', age: 'Para mayores de 17 años',
     },
   },
@@ -146,8 +127,7 @@ const T = {
       headline: 'そのトーク、数字で見てみよう。',
       lead: 'WhatsAppやLINEのトーク履歴を読み込んで、やりとりを数字で正直に見せます。アカウント登録はいりません。',
       promise: 'この端末から出ないもの',
-      items: ['トークはこの端末の中で読み込みます。どこにもアップロードしません。', 'アカウントも、アクセス解析も、広告もありません。', '相手はこのことに同意していません。だから相手のメッセージも、ここから出しません。', '設定から、いつでもすべて削除できます。'],
-      check: '17歳以上です。', note: 'RUMUは17歳以上の方向けです。', start: 'はじめる',
+            check: '17歳以上です。', note: 'RUMUは17歳以上の方向けです。', start: 'はじめる',
     },
     imp: {
       title: 'トークを追加', lead: 'WhatsAppかLINEでトーク履歴を書き出して、そのファイルを選んでください。',
@@ -191,87 +171,31 @@ const T = {
     },
     set: {
       title: '設定', language: '言語', data: 'データ', stored: (n) => `この端末に${n}件のトーク`,
-      del: 'すべて削除', delMeta: 'すべてのトークと集計結果を、この端末から消します。',
-      delTitle: 'すべて削除しますか？', delBody: 'すべてのトークと集計結果がこの端末から消えます。元に戻せません。',
+      del: 'すべて削除',
+      delTitle: 'すべて削除しますか？',
       delYes: 'すべて削除', delNo: '残しておく', about: 'このアプリについて', version: 'バージョン 0.1.0', age: '17歳以上対象',
     },
   },
 };
 
-// ---------------------------------------------------------------- sample numbers (the fictional chat)
-const stats = JSON.parse(readFileSync(join(root, 'reference', 'examples', 'sample_stats.json'), 'utf8'));
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const fmt = (t) => ({
-  n: (x) => new Intl.NumberFormat(t.locale).format(x),
-  date: (iso) => new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso.slice(0, 10) + 'T00:00:00Z')),
-  month: (ym) => new Intl.DateTimeFormat(t.locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(ym + '-01T00:00:00Z')),
-  mon: (ym) => new Intl.DateTimeFormat(t.locale, { month: 'short', timeZone: 'UTC' }).format(new Date(ym + '-01T00:00:00Z')),
-  hour: (h) => `${String(h).padStart(2, '0')}:00`,
-});
-
-// ---------------------------------------------------------------- charts, drawn by hand
-// A bar with a round top (the pen) and a flat foot.
-function bar(x, y, w, h, cls, round = true) {
-  if (h <= 0) return '';
-  const r = round ? Math.min(w / 2, h) : 0;
-  return `<path class="${cls}" d="M${x} ${y + h}V${y + r}a${r} ${r} 0 0 1 ${r}-${r}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}V${y + h}z"/>`;
-}
-function niceMax(v) {
-  const p = 10 ** Math.floor(Math.log10(v));
-  return [1, 1.2, 1.6, 2, 3, 4, 5, 6, 8, 10].map((m) => m * p).find((m) => m >= v);
-}
-function stacked({ a, b, labels, alt, id, tickEvery }) {
-  const W = 320, H = 172, left = 34, right = 2, top = 8, bottom = 22;
-  const plotW = W - left - right, plotH = H - top - bottom;
-  const max = niceMax(Math.max(...a.map((v, i) => v + b[i])));
-  const step = plotW / a.length, bw = Math.max(3, Math.min(14, step - 3));
-  const y = (v) => top + plotH - (v / max) * plotH;
-  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="${id}"><title id="${id}">${esc(alt)}</title>`;
-  for (const g of [0, max / 2, max]) {
-    s += `<line class="grid" x1="${left}" x2="${W - right}" y1="${y(g)}" y2="${y(g)}"/>`;
-    s += `<text class="axis" x="${left - 6}" y="${y(g) + 4}" text-anchor="end">${g >= 1000 ? +(g / 1000).toFixed(1) + 'k' : g}</text>`;
-  }
-  a.forEach((va, i) => {
-    const x = +(left + i * step + (step - bw) / 2).toFixed(2);
-    const ha = (va / max) * plotH, hb = (b[i] / max) * plotH, gap = hb > 0 && ha > 0 ? 1.5 : 0;
-    s += bar(x, +(top + plotH - ha).toFixed(2), bw, +ha.toFixed(2), 'mark-a', hb <= 0);
-    s += bar(x, +(top + plotH - ha - hb).toFixed(2), bw, +(hb - gap).toFixed(2), 'mark-b');
-    if (i % tickEvery === 0) s += `<text class="axis" x="${(x + bw / 2).toFixed(2)}" y="${H - 6}" text-anchor="middle">${esc(labels[i])}</text>`;
-  });
-  return s + '</svg>';
-}
-
-// ---------------------------------------------------------------- page pieces
-function page(lang, title, body, { nav = -1, script = '' } = {}) {
-  const t = T[lang];
-  const items = ['overview', 'chats', 'settings'].map((name, i) =>
-    `<a class="nav__item" href="${name}.${lang}.html"${i === nav ? ' aria-current="page"' : ''}>${icon(name)}<span>${t.nav[i]}</span></a>`).join('\n      ');
-  return `<!doctype html>
-<html lang="${lang}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<title>${esc(title)} · RUMU mockup</title>
-<link rel="stylesheet" href="../tokens.css">
-<link rel="stylesheet" href="../base.css">
-</head>
-<body>
-<div class="app${nav >= 0 ? ' app--with-nav' : ''}">
-${body}
-${nav >= 0 ? `  <nav class="nav" aria-label="${t.navLabel}">
-      ${items}
-  </nav>\n` : ''}</div>
-${script}</body>
-</html>
-`;
-}
-const topbar = (inner) => `  <header class="topbar">${inner}</header>`;
-const backBar = (t) => topbar(`<button class="icon-btn icon-btn--back" type="button" aria-label="${t.back}">${icon('chevron')}</button>`);
-const promiseCard = (t) => `<section class="card card--sunk" aria-labelledby="promise">
+// the five rows at the end of the overview: four report screens and the written report
+const reportList = (w, lang) => {
+  const row = (href, title, meta) => `<li><a class="row" href="${href}.${lang}.html"><span class="row__body"><span class="row__title">${esc(title)}</span><span class="row__meta">${esc(meta)}</span></span><span class="row__trail">${icon('chevron')}</span></a></li>`;
+  return `<section class="stack stack--tight" aria-labelledby="report-list">
+        <h2 id="report-list">${esc(w['report.title'])}</h2>
+        <p class="small muted">${esc(w['report.lead'])}</p>
+        <ul class="list">
+          ${['balance', 'rhythm', 'warmth', 'words'].map((name) => row(`report-${name}`, w[`report.${name}`], w[`report.${name}.meta`])).join('\n          ')}
+        </ul>
+        <ul class="list">
+          ${row('written-offer', w['narr.title'], w['narr.pitch'])}
+        </ul>
+      </section>`;
+};
+const promiseCard = (t, w) => `<section class="card card--sunk" aria-labelledby="promise">
         <h2 class="label" id="promise">${t.first.promise}</h2>
         <ul class="facts">
-          ${['device', 'no-eye', 'person', 'trash'].map((ic, i) => `<li>${icon(ic)}<span>${t.first.items[i]}</span></li>`).join('\n          ')}
+          ${['device', 'no-eye', 'person', 'trash'].map((ic, i) => `<li>${icon(ic)}<span>${w[`promise.${['read', 'none', 'other', 'delete'][i]}`]}</span></li>`).join('\n          ')}
         </ul>
       </section>`;
 
@@ -283,7 +207,7 @@ const screens = {
         <h1 class="display">${t.first.headline}</h1>
         <p class="lead muted">${t.first.lead}</p>
       </div>
-      ${promiseCard(t)}
+      ${promiseCard(t, copy[lang])}
     </div>
     <form class="page__footer">
       <label class="check"><input type="checkbox" name="age" aria-describedby="age-note"><span><strong>${t.first.check}</strong><br><span class="small muted" id="age-note">${t.first.note}</span></span></label>
@@ -445,6 +369,7 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
         ${charts}
         </div>
       </div>
+      ${reportList(copy[lang], lang)}
       <p class="small muted">${o.foot}</p>
     </div>
   </main>`, { nav: 0 });
@@ -491,10 +416,16 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
         <h2 class="label">${s.data}</h2>
         <ul class="list">
           <li><div class="row"><span class="row__lead" aria-hidden="true">${icon('device')}</span><span class="row__body"><span class="row__title">${s.stored(3)}</span><span class="row__meta">${t.chats.local}</span></span></div></li>
-          <li><button class="row row--danger" type="button" aria-haspopup="dialog"><span class="row__lead" aria-hidden="true">${icon('trash')}</span><span class="row__body"><span class="row__title">${s.del}</span><span class="row__meta">${s.delMeta}</span></span></button></li>
+          <li><button class="row row--danger" type="button" aria-haspopup="dialog"><span class="row__lead" aria-hidden="true">${icon('trash')}</span><span class="row__body"><span class="row__title">${s.del}</span><span class="row__meta">${copy[lang]['settings.delete.meta']}</span></span></button></li>
         </ul>
       </section>
-      ${promiseCard(t)}
+      <section class="stack stack--tight">
+        <h2 class="label">${copy[lang]['settings.narr.title']}</h2>
+        <ul class="list">
+          <li><div class="row"><span class="row__body"><span class="row__title">${esc(t.them)}</span><span class="row__meta">${esc(copy[lang]['settings.consent.on'].replace('{date}', fmt(t).date('2026-03-02')))}</span></span><button class="btn btn--small" type="button" aria-haspopup="dialog">${copy[lang]['settings.consent.revoke']}</button></div></li>
+        </ul>
+      </section>
+      ${promiseCard(t, copy[lang])}
       <section class="stack stack--tight">
         <h2 class="label">${s.about}</h2>
         <ul class="list">
@@ -504,14 +435,14 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
       </section>
     </div>
   </main>
-${v === 'delete' ? `  <dialog class="dialog" aria-labelledby="del-title" aria-describedby="del-body">
-    <h2 class="dialog__title" id="del-title">${s.delTitle}</h2>
-    <p class="dialog__body" id="del-body">${s.delBody}</p>
+${v ? `  <dialog class="dialog" aria-labelledby="del-title" aria-describedby="del-body">
+    <h2 class="dialog__title" id="del-title">${v === 'revoke' ? copy[lang]['settings.consent.revoke.title'] : s.delTitle}</h2>
+    <p class="dialog__body" id="del-body">${copy[lang][v === 'revoke' ? 'settings.consent.revoke.body' : 'settings.delete.body']}</p>
     <div class="dialog__actions">
-      <button class="btn btn--block" type="button" autofocus>${s.delNo}</button>
-      <button class="btn btn--danger btn--block" type="button">${s.delYes}</button>
+      <button class="btn btn--block" type="button" autofocus>${v === 'revoke' ? copy[lang]['settings.consent.revoke.no'] : s.delNo}</button>
+      <button class="btn btn--danger btn--block" type="button">${v === 'revoke' ? copy[lang]['settings.consent.revoke.yes'] : s.delYes}</button>
     </div>
-  </dialog>` : ''}`, { nav: 2, script: v === 'delete' ? '<script>document.querySelector("dialog").showModal();</script>\n' : '' });
+  </dialog>` : ''}`, { nav: 2, script: v ? '<script>document.querySelector("dialog").showModal();</script>\n' : '' });
   },
 };
 
@@ -519,7 +450,7 @@ ${v === 'delete' ? `  <dialog class="dialog" aria-labelledby="del-title" aria-de
 const variants = [
   ['first-run'], ['import'], ['import', 'error'], ['import', 'paste'], ['import', 'how'], ['progress'],
   ['which-one'], ['which-one', 'dates'], ['overview'], ['overview', 'empty'],
-  ['chats'], ['chats', 'empty'], ['settings'], ['settings', 'delete'],
+  ['chats'], ['chats', 'empty'], ['settings'], ['settings', 'delete'], ['settings', 'revoke'],
 ];
 const written = [];
 for (const lang of Object.keys(T)) {
@@ -531,8 +462,8 @@ for (const lang of Object.keys(T)) {
 }
 
 // the contact sheet: every screen in a phone frame
-const frames = (lang) => variants.map(([name, v]) => {
-  const file = `${name}${v ? '-' + v : ''}.${lang}.html`;
+const section2 = (lang) => readdirSync(out).filter((f) => /^(report|consent|written)/.test(f) && f.endsWith(`.${lang}.html`));
+const frames = (lang) => [...variants.map(([name, v]) => `${name}${v ? '-' + v : ''}.${lang}.html`), ...section2(lang)].map((file) => {
   return `<figure class="phone"><div class="phone__body"><iframe src="${file}" title="${file}" loading="lazy"></iframe></div><figcaption><a href="${file}">${file}</a></figcaption></figure>`;
 }).join('\n    ');
 writeFileSync(join(out, 'index.html'), `<!doctype html>
@@ -541,7 +472,7 @@ writeFileSync(join(out, 'index.html'), `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>RUMU section 1 mockups</title>
+<title>RUMU mockups</title>
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="frame.css">
@@ -549,7 +480,7 @@ writeFileSync(join(out, 'index.html'), `<!doctype html>
 <body>
 <main class="sheet-page">
   <header class="stack stack--tight">
-    <h1>RUMU section 1 mockups</h1>
+    <h1>RUMU mockups</h1>
     <p class="muted">Every screen at 390 × 844, built only from <code>tokens.css</code> and <code>base.css</code>. They follow your system theme. Open one on its own to resize it.</p>
   </header>
   ${Object.keys(T).map((lang) => `<h2 lang="${lang}">${{ en: 'English', es: 'Español', ja: '日本語' }[lang]}</h2>

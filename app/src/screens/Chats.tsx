@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { splitAtSeparator } from '../i18n/split';
 import { useI18n } from '../i18n';
+import { useRunner } from '../narrator/RunnerContext';
 import { chatTitle, initial } from '../overview/chatNames';
 import { routeHref } from '../router';
 import { useServices } from '../services';
@@ -18,6 +19,7 @@ export function Chats() {
   const { t, f } = useI18n();
   const { storage } = useServices();
   const session = useSession();
+  const runner = useRunner();
   const [doomed, setDoomed] = useState<ChatRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -28,6 +30,8 @@ export function Chats() {
     setDeleting(true);
     setFailed(false);
     try {
+      // A report being written for this chat is abandoned with it.
+      runner?.forget(doomed.id);
       await storage.deleteChat(doomed.id);
       if (session.settings.lastChatId === doomed.id) await session.setSetting('lastChatId', undefined);
       await session.refreshChats();

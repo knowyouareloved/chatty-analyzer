@@ -65,7 +65,11 @@ jobs:
           npm install --no-audit --no-fund playwright@1
           npx playwright install --with-deps ${{ matrix.engine }}
           echo "PLAYWRIGHT_PATH=$RUNNER_TEMP/pw/node_modules/playwright" >> "$GITHUB_ENV"
-      - name: First run, sample chat, overview, reload, delete everything
+      # Two halves: the deployed-as-is build with no backend (first run, sample chat, report
+      # screens, reload, delete everything, nothing sent anywhere), then a second build made by
+      # the test itself against backend/dev-server.mjs (consent, exactly one POST equal to the
+      # preview, faulty narrators withheld, no other origin).
+      - name: Browser test, without and with a narrator backend
         run: node app/tests/smoke.mjs
         env:
           RUMU_SMOKE_ENGINES: ${{ matrix.engine }}

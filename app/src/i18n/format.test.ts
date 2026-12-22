@@ -112,3 +112,22 @@ describe('dates do not move with the time zone of the device', () => {
     }
   });
 });
+
+describe('weekdays', () => {
+  it('names the days Monday first, long and short, in each language', () => {
+    expect(formatters('en').weekday(1)).toBe('Monday');
+    expect(formatters('en').weekday(7)).toBe('Sunday');
+    expect(formatters('en').weekdayShort(6)).toBe('Sat');
+    expect(formatters('es').weekday(6)).toBe('sábado');
+    expect(formatters('ja').weekday(3)).toBe('水曜日');
+    expect(formatters('ja').weekdayShort(3)).toBe('水');
+  });
+});
+
+describe('dateTime', () => {
+  it('writes the day and the time of a message as exported, with no time zone shift', () => {
+    expect(formatters('en').dateTime('2025-04-03T16:11:15')).toBe('3 Apr 2025 16:11');
+    expect(formatters('ja').dateTime('2025-04-03T00:05:00')).toBe('2025年4月3日 00:05');
+    expect(formatters('en').dateTime('2025-04-03')).toBe('3 Apr 2025');
+  });
+});

@@ -1,0 +1,27 @@
+{
+  "name": "@rumu/backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RUMU backend: a Cloudflare Worker that asks a language model for the narrative and keeps nothing.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "deploy:check": "npx --yes wrangler@4.176.2 deploy --dry-run",
+    "deploy": "npx --yes wrangler@4.176.2 deploy"
+  },
+  "dependencies": {
+    "@rumu/core": "*"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/node": "^22.10.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

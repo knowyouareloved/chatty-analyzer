@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { referenceStats } from '../core';
 import { unpack } from './compact';
 import { runAnalyze, runImport } from './pipeline';
 import { realCore } from './real-core';
@@ -35,8 +36,11 @@ describe('the pipeline with the real core, on the sample chat', () => {
       { type: 'analyze', id: 2, messages: imported.messages, me: 'Leo Brandt' },
       () => undefined,
     );
-    expect(JSON.parse(JSON.stringify(analyzed.stats))).toEqual(reference);
-    expect(JSON.stringify(analyzed.stats)).toBe(JSON.stringify(reference));
+    // `derived` is RUMU's addition; everything the Python reference defines is identical.
+    expect(analyzed.stats.derived).toBeDefined();
+    const same = referenceStats(analyzed.stats);
+    expect(JSON.parse(JSON.stringify(same))).toEqual(reference);
+    expect(JSON.stringify(same)).toBe(JSON.stringify(reference));
   });
 
   it('puts the other person second when "me" is Maya, with the same totals', async () => {

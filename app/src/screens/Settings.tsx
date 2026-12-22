@@ -1,25 +1,67 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import pkg from '../../package.json';
 import { LANGUAGE_NAMES, LANGUAGES, useI18n } from '../i18n';
+import { useRunner } from '../narrator/RunnerContext';
+import { chatTitle } from '../overview/chatNames';
 import { navigate } from '../router';
 import { useServices } from '../services';
 import { useSession } from '../session';
 import { Page } from '../shell/Page';
 import { PromiseCard } from '../shell/Promise';
+import type { ConsentRecord } from '../storage';
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { SegmentedChoice } from '../ui/SegmentedChoice';
 import { Sheet } from '../ui/Sheet';
 
-/** Settings (PRODUCT.md 6.7): the promise again, language, and the one destructive action. */
+/** Settings (PRODUCT.md 6.7 and 8.15): the promise again, language, the agreements given for
+ *  written reports (each can be taken back), and the one destructive action. */
 export function Settings() {
   const { t, f, lang } = useI18n();
   const { storage } = useServices();
   const session = useSession();
+  const runner = useRunner();
   const [asking, setAsking] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [failed, setFailed] = useState(false);
+  // The chats the user has agreed to send part of, and the one being asked about.
+  const [consents, setConsents] = useState<readonly ConsentRecord[] | null>(null);
+  const [revoking, setRevoking] = useState<ConsentRecord | null>(null);
+  const [revokeBusy, setRevokeBusy] = useState(false);
+  const [revoked, setRevoked] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    storage
+      .listConsents()
+      .then((list) => {
+        if (alive) setConsents(list);
+      })
+      .catch(() => {
+        if (alive) setConsents([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [storage]);
+
+  async function revoke(record: ConsentRecord) {
+    setRevokeBusy(true);
+    try {
+      // A request this agreement started may still be on its way: it is abandoned, and its
+      // answer is not kept. (What has already left cannot be called back, as the dialog says.)
+      runner?.forget(record.chatId);
+      await storage.deleteConsent(record.chatId);
+      setConsents((list) => (list ?? []).filter((c) => c.chatId !== record.chatId));
+      setRevoked(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      setRevokeBusy(false);
+      setRevoking(null);
+    }
+  }
 
   const n = session.chats.length;
   const stored =
@@ -29,6 +71,9 @@ export function Settings() {
     setDeleting(true);
     setFailed(false);
     try {
+      // Before storage is emptied: a report still being written must not arrive afterwards
+      // and put part of a chat back.
+      runner?.forget();
       await storage.deleteEverything();
       session.reset();
       // Back to the very beginning; the first-run screen confirms that everything is gone.
@@ -90,6 +135,38 @@ export function Settings() {
           </ul>
         </section>
 
+        <section className="stack stack--tight" aria-labelledby="settings-narr">
+          <h2 className="label" id="settings-narr">
+            {t('settings.narr.title')}
+          </h2>
+          {revoked && <Banner tone="good" title={t('settings.consent.revoke.done')} />}
+          {consents !== null &&
+            (consents.length === 0 ? (
+              <p className="small muted">{t('settings.consent.none')}</p>
+            ) : (
+              <ul className="list">
+                {consents.map((record) => {
+                  const chat = session.chats.find((c) => c.id === record.chatId);
+                  return (
+                    <li key={record.chatId} data-consent-chat={record.chatId}>
+                      <div className="row">
+                        <span className="row__body">
+                          <span className="row__title">{chat ? chatTitle(chat) : record.chatId}</span>
+                          <span className="row__meta">
+                            {t('settings.consent.on', { date: f.date(new Date(record.agreedAt).toISOString()) })}
+                          </span>
+                        </span>
+                        <button className="btn btn--small" type="button" aria-haspopup="dialog" onClick={() => setRevoking(record)}>
+                          {t('settings.consent.revoke')}
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ))}
+        </section>
+
         <PromiseCard />
 
         <section className="stack stack--tight" aria-labelledby="settings-about">
@@ -137,6 +214,26 @@ export function Settings() {
         }
       >
         <p>{t('settings.delete.body')}</p>
+      </Sheet>
+
+      <Sheet
+        open={revoking !== null}
+        variant="dialog"
+        title={t('settings.consent.revoke.title')}
+        busy={revokeBusy}
+        onClose={() => setRevoking(null)}
+        actions={
+          <>
+            <Button block onClick={() => setRevoking(null)} disabled={revokeBusy} autoFocus>
+              {t('settings.consent.revoke.no')}
+            </Button>
+            <Button variant="danger" block onClick={() => revoking && void revoke(revoking)} busy={revokeBusy}>
+              {t('settings.consent.revoke.yes')}
+            </Button>
+          </>
+        }
+      >
+        <p>{t('settings.consent.revoke.body')}</p>
       </Sheet>
     </Page>
   );

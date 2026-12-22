@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { chatRecord, compact, statsFixture } from '../storage/fixtures.test-util';
-import { renderScreen, testServices } from '../test/app';
+import { useRunner } from '../narrator/RunnerContext';
+import type { Runner } from '../narrator/runner';
+import { chatRecord, compact, narrativeFixture, requestFixture, statsFixture } from '../storage/fixtures.test-util';
+import { renderScreen, testNarrator, testServices } from '../test/app';
 import { click, settle } from '../test/render';
 import { Chats } from './Chats';
 
@@ -59,6 +61,43 @@ describe('chats screen, with chats', () => {
     expect(container.querySelector('.badge')!.textContent).toBe('Ejemplo');
   });
 
+  it('deleting a chat abandons the report being written for it, and no other', async () => {
+    const aborted: string[] = [];
+    const releases: (() => void)[] = [];
+    const narrator = testNarrator({
+      write: (body, signal) => {
+        signal?.addEventListener('abort', () => aborted.push(body));
+        return new Promise((resolve) => releases.push(() => resolve({ narrative: narrativeFixture(), model: 'late' })));
+      },
+    });
+    const services = testServices({ narrator });
+    for (const id of ['one', 'two']) await services.storage.saveChat(answered(id), compact());
+    const grab: { runner: Runner | null } = { runner: null };
+    function Grab() {
+      grab.runner = useRunner();
+      return null;
+    }
+    const view = renderScreen(<><Grab /><Chats /></>, { services, chats: [answered('one'), answered('two')] });
+    const request = (who: string) => ({ ...requestFixture(), names: { you: 'You', them: who } });
+    const runs = [
+      grab.runner!.start('one', request('first'), { sendNames: false, remember: true }),
+      grab.runner!.start('two', request('second'), { sendNames: false, remember: true }),
+    ];
+    await settle();
+    click(view.container.querySelector('.chat-item__delete'));
+    click(view.container.querySelectorAll('dialog button')[1]!);
+    await settle(6);
+    expect(aborted.map((b) => JSON.parse(b).names.them)).toEqual(['first']);
+    for (const release of releases) release();
+    await Promise.all(runs);
+    await settle();
+    expect(await services.storage.getNarrative('one')).toBeUndefined();
+    expect(await services.storage.getConsent('one')).toBeUndefined();
+    expect(await services.storage.getNarrative('two')).toBeDefined();
+    expect(grab.runner!.get('one')).toEqual({ state: 'idle' });
+    expect(grab.runner!.get('two').state).toBe('done');
+  });
+
   it('deletes one chat only after confirmation, and only that chat', async () => {
     const services = testServices();
     for (const id of ['one', 'two']) {
@@ -73,7 +112,7 @@ describe('chats screen, with chats', () => {
     expect(dialog.open).toBe(true);
     expect(dialog.querySelector('.dialog__title')!.textContent).toBe('Delete this chat?');
     expect(dialog.querySelector('.dialog__body')!.textContent).toBe(
-      'The chat and its numbers will be removed from this device. This cannot be undone.',
+      'The chat, its numbers and any written report will be removed from this device. This cannot be undone.',
     );
     expect((await services.storage.listChats()).length).toBe(2);
     const buttons = Array.from(dialog.querySelectorAll('button'));

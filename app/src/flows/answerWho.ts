@@ -51,5 +51,9 @@ export async function answerWho(
   // Saving without the text drops it: it was only kept to answer the date question.
   await storage.saveChat(next, messages);
   await storage.saveStats({ chatId: chat.id, me, stats, flags, computedAt: Date.now() });
+  // A report written while "you" was someone else (or the dates were read the other way
+  // round) describes a different chat: it goes. The agreement needs no clearing: it only
+  // ever covers the exact text it was given for, and that text has now changed.
+  if (chat.me !== me || next.dateOrder !== chat.dateOrder) await storage.deleteNarrative(chat.id);
   return next;
 }

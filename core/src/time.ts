@@ -29,7 +29,8 @@ export function daysBetween(fromDay: string, toDay: string): number {
   return Math.round((dayNumber(toDay) - dayNumber(fromDay)) / 86_400_000);
 }
 
-function dayNumber(day: string): number {
+/** The day as ms since 1970-01-01 (as if UTC). */
+export function dayNumber(day: string): number {
   const date = new Date(Date.UTC(2000, Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10))));
   date.setUTCFullYear(Number(day.slice(0, 4)));
   return date.getTime();

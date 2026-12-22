@@ -18,6 +18,8 @@ export interface Formatters {
   percent(share: number): string;
   /** 'YYYY-MM-DD' or a full ISO time -> "10 Jan 2025". */
   date(iso: string): string;
+  /** A full ISO time -> "3 Apr 2025 16:11": the day and the wall-clock time as exported. */
+  dateTime(iso: string): string;
   /** The same without the year, for ranges inside one sentence ("31 Jul"). */
   dayMonth(iso: string): string;
   /** 'YYYY-MM' -> "May 2025". */
@@ -26,6 +28,10 @@ export interface Formatters {
   monthShort(ym: string): string;
   /** 'YYYY-MM' -> "2025" (chart axis, under January). */
   year(ym: string): string;
+  /** 1 (Monday) .. 7 (Sunday) -> "Saturday". */
+  weekday(day: number): string;
+  /** 1 (Monday) .. 7 (Sunday) -> "Sat" (chart axis). */
+  weekdayShort(day: number): string;
   /** 0..23 -> "14:00". */
   hour(h: number): string;
   /** 0..23 -> the label under a bar: "00", "06", "12", "18". */
@@ -58,6 +64,10 @@ export function formatters(lang: Language): Formatters {
   const month = new Intl.DateTimeFormat(dateLocale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const monthShort = new Intl.DateTimeFormat(dateLocale, { month: 'short', timeZone: 'UTC' });
   const year = new Intl.DateTimeFormat(dateLocale, { year: 'numeric', timeZone: 'UTC' });
+  const weekday = new Intl.DateTimeFormat(dateLocale, { weekday: 'long', timeZone: 'UTC' });
+  const weekdayShort = new Intl.DateTimeFormat(dateLocale, { weekday: 'short', timeZone: 'UTC' });
+  // 1 January 2024 was a Monday.
+  const dayOfWeek = (day: number) => new Date(Date.UTC(2024, 0, ((((Math.trunc(day) - 1) % 7) + 7) % 7) + 1));
 
   // DESIGN's mockups write hours the same way in all three languages: 24-hour, "14:00".
   const hour = (h: number): string => {
@@ -70,10 +80,13 @@ export function formatters(lang: Language): Formatters {
     decimal: (n) => decimal.format(n),
     percent: (share) => percent.format(share),
     date: (iso) => date.format(utcDate(iso)),
+    dateTime: (iso) => (iso.length >= 16 ? `${date.format(utcDate(iso))} ${iso.slice(11, 16)}` : date.format(utcDate(iso))),
     dayMonth: (iso) => dayMonth.format(utcDate(iso)),
     month: (ym) => month.format(utcDate(`${ym}-01`)),
     monthShort: (ym) => monthShort.format(utcDate(`${ym}-01`)),
     year: (ym) => year.format(utcDate(`${ym}-01`)),
+    weekday: (day) => weekday.format(dayOfWeek(day)),
+    weekdayShort: (day) => weekdayShort.format(dayOfWeek(day)),
     hour,
     hourTick: (h) => String(((Math.trunc(h) % 24) + 24) % 24).padStart(2, '0'),
     compact: (n) => {

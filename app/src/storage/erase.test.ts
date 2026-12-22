@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { getChat, listChats, saveChat } from './chats';
 import { Connection } from './connection';
 import { deleteChat, deleteEverything } from './erase';
-import { chatRecord, compact, statsFixture } from './fixtures.test-util';
+import { getConsent, saveConsent } from './consents';
+import { chatRecord, compact, narrativeRecord, statsFixture } from './fixtures.test-util';
+import { getNarrative, saveNarrative } from './narratives';
 import { getMessages } from './messages';
 import { requestToPromise } from './idb';
 import { ALL_STORES, DB_NAME } from './schema';
@@ -16,6 +18,8 @@ async function seeded() {
   for (const id of ['one', 'two']) {
     await saveChat(c, chatRecord(id), compact());
     await saveStats(c, { chatId: id, me: null, stats: statsFixture(), flags: [], computedAt: 1 });
+    await saveConsent(c, { chatId: id, agreedAt: 5, sendNames: false, request: '{}' });
+    await saveNarrative(c, narrativeRecord(id));
   }
   await setSetting(c, 'language', 'es');
   await setSetting(c, 'ageConfirmedAt', 42);
@@ -33,6 +37,16 @@ describe('deleting one chat', () => {
     expect((await listChats(c)).map((x) => x.id)).toEqual(['two']);
     expect(await getMessages(c, 'two')).toBeDefined();
     expect(await getStats(c, 'two')).toBeDefined();
+    await c.close();
+  });
+
+  it('removes the consent given for it and its written report, and only those', async () => {
+    const { c } = await seeded();
+    await deleteChat(c, 'one');
+    expect(await getConsent(c, 'one')).toBeUndefined();
+    expect(await getNarrative(c, 'one')).toBeUndefined();
+    expect(await getConsent(c, 'two')).toBeDefined();
+    expect(await getNarrative(c, 'two')).toBeDefined();
     await c.close();
   });
 
@@ -63,6 +77,8 @@ describe('deleting everything', () => {
     expect(await getMessages(c, 'one')).toBeUndefined();
     expect(await getStats(c, 'two')).toBeUndefined();
     expect(await getSettings(c)).toEqual({});
+    expect(await getConsent(c, 'one')).toBeUndefined();
+    expect(await getNarrative(c, 'two')).toBeUndefined();
     await c.close();
   });
 
@@ -89,7 +105,7 @@ describe('deleting everything', () => {
     for (const name of ALL_STORES) {
       left[name] = await requestToPromise(stubborn.transaction(name, 'readonly').objectStore(name).count());
     }
-    expect(left).toEqual({ chats: 0, messages: 0, stats: 0, settings: 0 });
+    expect(left).toEqual({ chats: 0, messages: 0, stats: 0, settings: 0, consents: 0, narratives: 0 });
     stubborn.close();
     expect(await listChats(c)).toEqual([]);
     expect(await getSettings(c)).toEqual({});

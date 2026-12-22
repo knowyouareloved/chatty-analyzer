@@ -243,6 +243,8 @@ button { cursor: pointer; }
 .section-head > .legend { flex: none; flex-wrap: nowrap; }
 @media (min-width: 60rem) {
   .topbar, .page--wide { max-width: var(--page-max-wide); }
+  /* a back button lines up with the column it belongs to */
+  .topbar:has(> .icon-btn--back):has(+ .page:not(.page--wide)) { max-width: var(--page-max); }
   .page--wide .cols {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -1071,6 +1073,7 @@ textarea.field__input {
   flex-direction: column;
   gap: var(--space-1);
 }
+.page-head > .lead { margin-top: var(--space-2); }
 .page-head__row {
   display: flex;
   align-items: center;
@@ -1123,3 +1126,332 @@ textarea.field__input {
 :lang(ja) .inline-note { line-height: 1.7; }
 .inline-note svg { width: 1.25rem; height: 1.25rem; }
 :lang(ja) .inline-note svg { margin-top: 0.15rem; }
+
+/* ================================================================ 17. Report screens
+   .report         sections on one screen; two columns from 60rem when there are enough of them
+   .fact           the main fact of a section as a sentence, under its title, above the chart
+   .notice         one line that links back to the safety card; the only other user of --warn-*
+   .pager          previous / next report screen, by name */
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.report > * { min-width: 0; }
+@media (min-width: 60rem) {
+  .report {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .report > .report__wide { grid-column: 1 / -1; }
+}
+.fact {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+}
+:lang(ja) .fact { font-size: var(--text-md); line-height: var(--leading-ja-body); }
+.notice {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) 1.25rem;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  border: var(--stroke) solid var(--warn-line);
+  border-radius: var(--radius-md);
+  background: var(--warn-surface);
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-decoration: none;
+}
+:lang(ja) .notice { line-height: 1.7; }
+.notice:hover { text-decoration: underline; }
+.notice svg { width: 1.25rem; height: 1.25rem; color: var(--warn-text); }
+/* a few figures, each with a line that says what it counts. The term comes first in the markup
+   (<dt>), but the number is shown first, as in a stat tile. */
+.figures { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; }
+.figures > div { display: flex; flex-direction: column; }
+.figures dt { order: 1; }
+.figures dd + dd { order: 2; }
+.figures dt + dd {
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-tight);
+  font-variant-numeric: tabular-nums;
+}
+.pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.pager > .pager__next { grid-column: 2; justify-content: flex-end; text-align: end; }
+.pager > .pager__prev { justify-content: flex-start; text-align: start; }
+.pager__prev svg { transform: scaleX(-1); }
+[dir="rtl"] .pager__prev svg { transform: none; }
+[dir="rtl"] .pager__next svg { transform: scaleX(-1); }
+
+/* More chart marks (see DESIGN-SYSTEM.md, "Report charts").
+   .line-b is dashed as well as persimmon, so two lines never rely on colour alone.
+   .dot-a is filled, .dot-b is a ring. .half is the 50% line, cut out of the bars. */
+.chart .line-b { stroke-dasharray: 5 5; }
+.chart .dot-a { fill: var(--person-a); }
+.chart .dot-b { fill: var(--surface); stroke: var(--person-b); stroke-width: var(--stroke-pen); }
+.chart .half { stroke: var(--surface); stroke-width: var(--stroke-pen); }
+.legend__key--line { height: var(--stroke-pen); }
+.legend__key--b.legend__key--line {
+  background: repeating-linear-gradient(90deg, var(--person-b) 0 5px, transparent 5px 8px);
+}
+
+/* The table under a chart: <details class="chart-table"><summary>…</summary>
+   <div class="chart-table__scroll"><table>…. The summary reads as a link; the table scrolls
+   sideways inside its own box, never the page. */
+.chart-table > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-strong);
+  cursor: pointer;
+}
+.chart-table__scroll {
+  max-height: 20rem;
+  overflow: auto;
+  margin-top: var(--space-2);
+  border: var(--stroke) solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.chart-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-variant-numeric: tabular-nums;
+}
+.chart-table th, .chart-table td {
+  padding: var(--space-2);
+  text-align: end;
+  font-weight: var(--weight-regular);
+  white-space: nowrap;
+}
+.chart-table th:first-child { text-align: start; white-space: normal; }
+.chart-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-sunk);
+  font-weight: var(--weight-strong);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.chart-table tbody tr + tr > * { border-top: var(--stroke) solid var(--line); }
+
+/* ================================================================ 18. Ledger and ranked lists
+   .ledger         one row per phrase: the phrase, both counts, and two pen strokes under them.
+                   Set --v (0..100, share of the largest count in the whole ledger) on each bar;
+                   a count of zero has no bar.
+                   The bars are decoration (aria-hidden): the counts are printed.
+   .ranks / .rank  what one person uses most: an <ol>, entry left, count right */
+.ledger { display: flex; flex-direction: column; }
+.ledger__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-3);
+}
+.ledger__row + .ledger__row { border-top: var(--stroke) solid var(--line); }
+/* The phrase and its "only you" note are two items: when both do not fit, the note moves to the
+   next line whole instead of the phrase breaking in the middle. */
+.ledger__phrase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  font-weight: var(--weight-strong);
+  overflow-wrap: anywhere;
+}
+.ledger__counts {
+  display: flex;
+  gap: var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+.ledger__counts > * { min-width: 2.5rem; text-align: end; }
+.ledger__bars {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ledger__bar {
+  width: calc(var(--v, 0) * 1%);
+  min-width: 0.375rem;
+  height: 0.375rem;
+  border-radius: var(--radius-full);
+  background: var(--person-a);
+}
+.ledger__bar--b { background: var(--person-b); }
+.ledger__only {
+  font-weight: var(--weight-regular);
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--text-muted);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+.ranks { display: flex; flex-direction: column; }
+.rank {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+}
+.rank > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.rank > :last-child { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ranks--emoji .rank { font-size: var(--text-lg); line-height: var(--leading-lg); }
+.ranks--emoji .rank > :last-child { font-size: var(--text-md); }
+
+/* ================================================================ 19. Words from the chat
+   .msg            a message shown as written: a pen stroke in the writer's colour, the writer
+                   and date, then the text. Used for longest messages, the consent screen and the
+                   quotes a paragraph rests on. Not a chat bubble: this is evidence, not a chat.
+                   The stroke takes the -text colours: --person-b is under 3:1 in a well.
+   .msg__why       consent screen: why this one was picked
+   .mask           a part that was covered up before sending
+   .raw            the numbers exactly as sent (JSON), in a box that scrolls */
+.msg {
+  position: relative;
+  padding-inline-start: var(--space-4);
+}
+.msg::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.25rem;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: var(--radius-full);
+  background: var(--person-a-text);
+}
+.msg--them::before { background: var(--person-b-text); }
+.msg__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+:lang(ja) .msg__meta { line-height: 1.7; }
+.msg__who { font-weight: var(--weight-strong); }
+.msg__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.msg__why {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--text-muted);
+}
+.mask {
+  padding: 0 0.25em;
+  border-radius: var(--radius-xs);
+  background: var(--surface-sunk);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+.raw {
+  max-height: 18rem;
+  margin: 0;
+  padding: var(--space-3);
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  white-space: pre;
+  tab-size: 2;
+}
+
+/* ================================================================ 20. Consent and the written report
+   .choice--wrap     a radio row whose title is a sentence, so it wraps instead of truncating
+   .choices          the fieldset around them, with a visible legend
+   .answer           agree / not now: two buttons of the same size, side by side when they fit
+   .prose            the written report: a measure for reading, more air between paragraphs
+   .rests            <details> under a paragraph: the numbers and quotes it rests on
+   .claim            one number: its plain name and its value */
+.choice--wrap .choice__title {
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  white-space: normal;
+}
+:lang(ja) .choice--wrap .choice__title { line-height: 1.6; }
+/* no second line: the title takes both rows, so it stays centred on the radio mark */
+.choice--wrap .choice__title:only-child { grid-row: 1 / span 2; }
+.choices > legend { margin-bottom: var(--space-3); }
+.answer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--space-3);
+}
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  max-width: var(--measure);
+}
+.prose__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.prose__section > .label { color: var(--accent-text); }
+.para { display: flex; flex-direction: column; }
+.para > p + p { margin-top: var(--space-2); }
+.para > p:first-child { font-size: var(--text-lg); line-height: 1.6; }
+:lang(ja) .para > p:first-child { font-size: var(--text-md); line-height: 1.9; }
+.rests > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-strong);
+  cursor: pointer;
+  list-style: none;
+}
+.rests > summary::-webkit-details-marker { display: none; }
+.rests > summary svg {
+  width: 1rem;
+  height: 1rem;
+  transform: rotate(90deg);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.rests[open] > summary svg { transform: rotate(-90deg); }
+.rests__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
+}
+.claim {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.claim__name { font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--text-muted); }
+.claim__value { flex: none; font-weight: var(--weight-heavy); font-variant-numeric: tabular-nums; }

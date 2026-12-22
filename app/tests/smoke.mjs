@@ -11,7 +11,11 @@
 //   - the app opens offline once its shell is cached (Chromium and Firefox),
 //   - there are no console errors and no request to any other origin, and the page's content
 //     security policy refuses one when it is tried,
-//   - everything also works when the engine worker cannot start (in-process fallback).
+//   - everything also works when the engine worker cannot start (in-process fallback),
+//   - with no backend configured, the written report says so and nothing is ever sent.
+// Then it builds the app once more WITH a backend configured (backend/dev-server.mjs, started
+// here on a free port) and runs the consent and narrative flow against it: see narrative.mjs
+// for what that proves. RUMU_SMOKE_NARRATIVE=0 skips that second half.
 //
 // Playwright is not a dependency of the app. It is looked up at $PLAYWRIGHT_PATH, then
 // /opt/npm-tools/node_modules/playwright, then as an installed package. If it cannot be found
@@ -22,6 +26,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { Failure as NarrativeFailure, runNarrative } from './narrative.mjs';
 import { loadPlaywright } from './playwright.mjs';
 import { serve } from './serve.mjs';
 
@@ -33,6 +38,9 @@ const VIEWPORTS = [
 ];
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 const DIST = here('../dist');
+/** The second build, with a backend configured. Under node_modules so git never sees it. */
+const DIST_NARRATOR = here('../node_modules/.rumu-smoke-narrator');
+const NARRATIVE = process.env.RUMU_SMOKE_NARRATIVE !== '0';
 const SAMPLE = here('../../reference/examples/sample_chat.txt');
 const ME = 'Leo Brandt';
 /** Another origin (nothing listens there). The app must not be able to reach it. */
@@ -78,7 +86,15 @@ async function expectedFromCore() {
     const stats = core.computeStats(messages, { me: ME });
     const flags = core.findSafetyFlags(messages);
     const sum = (o) => Object.values(o ?? {}).reduce((a, b) => a + b, 0);
+    const ledger = Object.values(stats.lexicon)
+      .map((n) => [n.B ?? 0, n.A ?? 0])
+      .sort((x, y) => y[0] + y[1] - (x[0] + x[1]))[0];
     return {
+      // Exactly what the app must send for this chat when the user agrees with the defaults.
+      requestJson: JSON.stringify(core.buildNarrativeRequest(messages, stats, { me: ME, lang: 'en', sendNames: false })),
+      textSplit: `${stats.totals.text.B ?? 0}/${stats.totals.text.A ?? 0}`,
+      startsSplit: `${stats.totals.initiations.B ?? 0}/${stats.totals.initiations.A ?? 0}`,
+      ledgerTop: `${ledger[0]}/${ledger[1]}`,
       them: stats.people.A,
       flags: flags.map((f) => f.flag),
       raw: {
@@ -239,6 +255,32 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check(overflow <= 0, `the overview scrolls sideways by ${overflow}px`);
 
+    // No backend is configured in this build: the written report says so, offers nothing to
+    // press, and (checked at the end of this run) not one request goes anywhere else.
+    await page.locator('[data-part="narrative"]').click();
+    await page.locator('[data-narrative="unset"]').waitFor();
+    same(await page.locator('[data-narrative] .btn').count(), 0, 'buttons on the written report with no backend configured');
+    // A notice ("works offline", "new version ready") floats over the page. It must not lie
+    // on the back arrow: the first leaves after six seconds, the second stays until pressed.
+    const arrowFree = await page.evaluate(() => {
+      const notice = document.createElement('div');
+      notice.className = 'update';
+      notice.innerHTML = '<div class="banner"><div class="banner__body">A new version is ready.</div></div>';
+      document.body.append(notice);
+      const arrow = document.querySelector('.icon-btn--back');
+      const box = arrow.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      notice.remove();
+      return arrow.contains(hit);
+    });
+    check(arrowFree, 'a notice covers the back arrow: a press there does not go back');
+    check((await page.locator('main .banner').textContent()).includes('no writing service connected'), 'the reason the written report is unavailable is not given');
+    await page.goto(server.url + '#/chat/x/narrative/send');
+    await page.locator('h1').waitFor();
+    same(await page.locator('[data-agree]').count(), 0, 'an "agree and send" button with no backend configured');
+    await page.goto(server.url);
+    await readOverview(page);
+
     // Reload keeps the chat, with the same numbers.
     await page.reload();
     const again = await readOverview(page);
@@ -345,6 +387,52 @@ try {
   }
 } finally {
   await server.close();
+}
+
+// ---------------------------------------------------------------- with a narrator backend
+if (NARRATIVE && failed === 0 && ran > 0) {
+  const { rmSync } = await import('node:fs');
+  // The static server first (its origin is what the backend allows), then the backend (its
+  // origin is what the app is built to talk to), then the build.
+  const app = await serve(DIST_NARRATOR, '/rumu/');
+  const { startDevServer } = await import(here('../../backend/dev-server.mjs'));
+  const dev = await startDevServer({ port: 0, mode: 'ok', allowOrigin: app.origin });
+  try {
+    const { build } = await import('vite');
+    process.env.VITE_RUMU_API = dev.origin;
+    // The Vite dev server that loaded the core above left NODE_ENV at "development"; this has
+    // to be the same production build that is deployed.
+    process.env.NODE_ENV = 'production';
+    await build({ root: here('..'), mode: 'production', logLevel: 'error', build: { outDir: DIST_NARRATOR, emptyOutDir: true } });
+    delete process.env.VITE_RUMU_API;
+    const narrated = { requestJson: expected.requestJson, share: expected.textSplit, starts: expected.startsSplit, ledgerTop: expected.ledgerTop, them: expected.them };
+    for (const name of ENGINES) {
+      let browser;
+      try {
+        browser = await playwright[name].launch();
+      } catch {
+        continue; // already reported above
+      }
+      for (const viewport of VIEWPORTS) {
+        const label = `${name.padEnd(8)} ${viewport.name.padEnd(8)} consent and narrative`;
+        const started = Date.now();
+        ran++;
+        dev.setMode('ok');
+        try {
+          const counts = await runNarrative(browser, { app, dev, expected: narrated, viewport: { width: viewport.width, height: viewport.height } });
+          console.log(`ok       ${label}  ${Date.now() - started} ms  (${counts.posts} POSTs, one per agreement or retry; ${counts.health} health checks)`);
+        } catch (error) {
+          failed++;
+          console.error(`FAILED   ${label}\n         ${error instanceof NarrativeFailure ? error.message : (error?.stack ?? error)}`);
+        }
+      }
+      await browser.close();
+    }
+  } finally {
+    await dev.close();
+    await app.close();
+    rmSync(DIST_NARRATOR, { recursive: true, force: true });
+  }
 }
 console.log(`${ran - failed}/${ran} runs passed; expected numbers from the core: ${JSON.stringify(expected.raw)}`);
 process.exit(failed > 0 || ran === 0 ? (OPTIONAL && ran === 0 ? 0 : 1) : 0);

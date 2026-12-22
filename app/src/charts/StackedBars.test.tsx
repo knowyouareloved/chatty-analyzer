@@ -64,4 +64,19 @@ describe('StackedBars', () => {
     expect(startY(you)).toBe(150);
     expect(startY(them)).toBeLessThan(startY(you));
   });
+
+  it('can use a fixed axis and cut a half-way line through every bar that exists', () => {
+    const shares = [
+      { key: 'a', you: 49, them: 51, total: 100 },
+      { key: 'b', you: 0, them: 0, total: 0 },
+    ];
+    const c = render(
+      <StackedBars id="s" series={shares} ticks={new Set()} tickLabel={String} axisLabel={(v) => `${v}%`} alt="Shares." axisTop={100} half />,
+    ).container;
+    expect(Array.from(c.querySelectorAll('text.axis[text-anchor="end"]')).map((t) => t.textContent)).toEqual(['0%', '50%', '100%']);
+    expect(c.querySelectorAll('[data-key="a"] line.half')).toHaveLength(1);
+    expect(c.querySelectorAll('[data-key="b"] line.half')).toHaveLength(0);
+    const line = c.querySelector('line.half')!;
+    expect(line.getAttribute('y1')).toBe('79');
+  });
 });

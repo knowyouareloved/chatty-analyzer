@@ -109,6 +109,9 @@ WCAG 2 ratios from `design/tools/contrast.mjs`. Text pairs must reach 4.5:1, edg
 | `--focus` on `--surface` | focus ring on a card (min 3) | 9.09 | 8.52 |
 | `--warn-line` on `--warn-surface` | safety card edge (min 3) | 3.66 | 3.51 |
 | `--accent` on `--surface-sunk` | progress fill on its track (min 3) | 7.55 | 9.75 |
+| `--accent-text` on `--surface-sunk` | link in a banner or well | 7.55 | 9.75 |
+| `--person-a-text` on `--surface-sunk` | "you" name and stroke by a quote in a well | 9.47 | 9.75 |
+| `--person-b-text` on `--surface-sunk` | "them" name and stroke by a quote in a well | 5.17 | 8.30 |
 
 `--line` is decorative (it separates things that are already separated by space) and is not
 held to 3:1. Anything that must be seen to be used takes `--line-strong`.
@@ -207,7 +210,7 @@ Class names are flat BEM. The markup for each is in the comment above its block 
 | Component | Classes | States | Rules |
 | --- | --- | --- | --- |
 | Layout | `.app`, `.app--with-nav`, `.topbar`, `.page`, `.page--wide` + `.cols`, `.page__footer`, `.stack` (`--gap`), `.cluster`, `.section-head`, `.page-head` | | One column, max 34 rem. Only the overview uses `.page--wide`. Step screens put their action in `.page__footer`, which pads the bottom safe area. |
-| Button | `.btn`, `--primary`, `--quiet`, `--danger`, `--block`, `--small`; `.icon-btn` | hover, active, focus-visible, disabled / `aria-disabled`, `aria-busy` | One primary per screen. Danger only in a confirm dialog or the settings danger row. Labels are verbs. An icon button needs `aria-label`. |
+| Button | `.btn`, `--primary`, `--quiet`, `--danger`, `--block`, `--small`; `.icon-btn` | hover, active, focus-visible, disabled / `aria-disabled`, `aria-busy` | One primary per screen (none on the consent screen). Danger only in a confirm dialog or the settings danger row. Labels are verbs. An icon button needs `aria-label`. |
 | Card | `.card`, `--sunk`, `--warn`; `.card__label`, `.card__title`, `.card__actions`; `.facts`, `.facts--count` | | One idea per card. `--sunk` is the privacy promise. `--warn` is the safety card and nothing else. |
 | List row | `.list`, `.row`, `.row--danger`; `.row__lead`, `__body`, `__title`, `__meta`, `__trail`; `.empty` | hover, active, focus-visible (when the row is an `a` or `button`) | Titles are one line and truncate; meta may wrap. A row that does nothing is a `div`, not a button. |
 | Stat tile | `.stats`, `.stat`, `.stat--wide`; `.stat__value`, `__unit`, `__label`, `__split` (`--a`), `__legend` | | One number, one plain label. The split stroke is decoration: the same shares are printed under it as text. |
@@ -221,6 +224,11 @@ Class names are flat BEM. The markup for each is in the comment above its block 
 | Banner | `.banner`, `--good`, `--bad`; `.banner__title`, `__action` | | A sign and words. `role="status"` for good, `role="alert"` for bad. Says what happened and what to do. |
 | Disclosure | `.disclosure`, `.disclosure__body` | open | Help most people will not need. Native `<details>`. |
 | Charts | `.chart`, `.mark-a`, `.mark-b`, `.mark`, `.mark--peak`, `.line-a`, `.line-b`, `.grid`, `.axis`; `.legend`, `.legend__key`, `--b` | | See below. |
+| Report screen | `.report` (+ `.report__wide`), `.fact`, `.figures`, `.notice`, `.pager` | hover, focus-visible | One card per section. `.fact` is the main fact as a sentence, above the chart. `.notice` links back to the safety card. |
+| Ledger, ranked list | `.ledger`, `__row`, `__phrase`, `__only`, `__counts`, `__bars`, `__bar` (`--b`, `--v`); `.pair`, `.ranks` (`--emoji`), `.rank` | | See "Report charts". Entries are list items with their counts printed. |
+| Message | `.msg` (`--them`), `__meta`, `__who`, `__text`, `__why`; `.mask`; `.raw` | | Words from the chat, as written: a stroke in the writer's colour, never a bubble. `.mask` wraps `[phone]`, `[email]`, `[link]`. `.raw` is the numbers as JSON and needs `tabindex="0"` so it can be scrolled from the keyboard. |
+| Consent | `.choices`, `.choice--wrap`, `.answer` | as the radio row and button | `.answer` holds two plain `.btn`s of equal size: this is the one screen with no primary button. |
+| Written report | `.prose`, `.prose__section`, `.para`, `.rests`, `.rests__body`, `.claim` (`__name`, `__value`) | open | Sections in the checker's order, safety first. `.rests` is a native `<details>` under each paragraph. |
 | Text helpers | `.display`, `.lead`, `.small`, `.muted`, `.label`, `.mono`, `.num`, `.nowrap`, `.you`, `.them`, `.visually-hidden` | | `.you` / `.them` colour a name the same as its chart mark. |
 
 ### The safety-first card
@@ -229,7 +237,8 @@ Class names are flat BEM. The markup for each is in the comment above its block 
 red, because it is information to take seriously and not an error; it has a ring-and-stroke
 mark, a small label, a plain title, and one row per topic with its count and dates. No
 animation, no emoji, no buttons in section 1. Do not reuse `--warn-*` for anything else, or it
-stops meaning "read this first".
+stops meaning "read this first". The one exception is `.notice`, the line on each report screen that
+links back to this card: it says the same thing.
 
 ### Charts
 
@@ -243,6 +252,91 @@ the SVG's `<title>` so a screen reader gets it. `design/tools/build-mockups.mjs`
 Draw at the size the chart is shown (set the `viewBox` width from the measured width) rather
 than scaling one drawing up: in the 1280 px mockup the axis text grows with the chart, which
 is tolerable in a mockup and not wanted in the app.
+
+### Report charts
+
+Reference drawings: `shares`, `paired`, `lines`, `stacked` in `design/tools/mockup-lib.mjs`; seen in
+`design/mockups/report-*.html`. Rules that hold for all of them:
+
+- **Colour.** You = `--person-a`, always first (bottom, left, top row). Them = `--person-b`. No third
+  data colour. Grid `--chart-grid`, axis text `--chart-axis` at 11 px. Each pair also differs by
+  position, line style or printed number, never by colour alone.
+- **Frame.** Height 172 px at any width; margins 34 left, 2 right, 8 top, 22 bottom; three gridlines.
+  Drawn at the measured width, smallest supported 240 px (a 320 px phone, less gutter and card).
+- **Slot** means plot width divided by the number of months, days or hours. A 390 px phone has a plot
+  of about 270 px: 18 px a slot for 15 months, 7.5 px for 3 years. Every chart below says what it
+  does when slots get narrow. Nothing scrolls sideways and no month is dropped or merged in silence.
+- **Month labels.** Every third month, then every sixth, then January only (as the year), whichever is the first to
+  leave 28 px between labels.
+- **No hover-only information.** There is no tooltip; exact values are in the table.
+- **Description.** The SVG is `role="img"` with a `<title>` filled from the key named below: what kind
+  of chart, of what, from when to when, who, and the main fact. Marks and axis text are
+  `aria-hidden`. The caption under the chart gives the same fact to everyone.
+- **Table.** `.chart-table` under the caption, one row per slot, columns named below, first column a
+  `<th scope="row">`. Values are the raw numbers, not the rounded axis.
+- **Too little data.** One rule, in `app/src/charts/thin.ts`, for the overview and the report alike.
+  Fewer than 3 months with a text message: `report.thin.*` in place of every chart with a slot per
+  month (messages, your share, who starts, warmth). Fewer than 50 text messages in the chat:
+  `report.thin.*` in place of the hour, weekday and share charts. The card keeps its title; what can
+  be said in words stays (the whole-chat sentences `share.fact`, `starts.fact`, `warmth.total`), and
+  there is no table under a chart that is not drawn. Lists (ledger, words, emoji, longest messages)
+  have no lower limit: they print their counts.
+- **Motion.** None is needed. If bars grow in, once, `--dur-slow`, and not under reduced motion.
+
+**Your share, month by month** (`share.month.*`). One bar per month, always full height: your share
+from the bottom, theirs above, 1.5 px between. Axis 0%, 50%, 100%. The half line is the 50%
+gridline, cut through the bars in `--surface` (`.half`), so it shows on both colours in both themes.
+Bars 3 to 14 px. A month with no text messages is an empty slot, not 50/50. The first and last
+months may be partial; the table shows how many messages stand behind each share if there is room
+for a fourth column (`chart.col.total`). Narrow: bars shrink to 3 px, which fits 7 years at
+390 px; beyond that the gap between bars goes to 0.
+Description `share.month.alt`. Table: month, you, them (both in %).
+
+**Who starts, month by month** (`starts.month.*`). Two bars per month side by side, you left, them
+right, 1.5 px apart, 5 px between months, each 3 to 10 px with a round top. Side by side because the
+question is which is taller. A zero has no bar. Narrow: under 12 px a slot, use the stacked bars of
+"Messages per month" with the same data; the description says "bar chart" so it stays true, and the
+caption already answers which one is larger more often. Description `starts.month.alt`. Table: month, you,
+them, total. Above it, the whole-chat split uses the `.stat__split` stroke with both counts printed.
+
+**Warmth over time** (`warmth.*`). Two lines, because the counts are small and the shape over time is
+the point. You: solid, filled dots (`.line-a`, `.dot-a`). Them: dashed 5-5, ring dots (`.line-b`,
+`.dot-b`); the legend keys repeat the line style (`.legend__key--line`). Straight segments, never
+smoothed: a curve would invent months. Yours is drawn last, on top. Axis from 0, whole numbers only,
+top at least 2. A month with messages but none of the phrases is a real 0; a month with no messages
+at all breaks the line. Narrow: under 12 px a slot the dots go and the lines stay; one lone month
+between two breaks keeps its dot. All zeros: no chart, `warmth.none.*`. The section always ends with
+`warmth.counts` and `warmth.note`, which are part of the chart, not optional help. Description
+`warmth.alt`. Table: month, you, them, total.
+
+**Day of the week** (`rhythm.week.*`). Seven stacked bars, Monday first, 3 to 24 px wide, short `Intl`
+day names under every bar (they fit at 240 px in all three languages). Counts text messages, like the
+hour and month charts (`derived.weekdays`); `rhythm.week.explain` says so. If only totals per day are
+known (numbers stored by section 1 that could not be counted again), draw one bar in `--text-muted`
+(`.mark`) with no legend and no you/them columns, leave the names out of the description, and use
+`rhythm.week.explain.all`, because those totals count every kind of message. Never split a total by the overall share. Description `rhythm.week.alt`.
+Table: day, you, them, total.
+
+**The phrase ledger** (`ledger.*`). HTML, not SVG: a `<ul class="ledger">`, one row per phrase.
+
+- First line: the phrase, then your count, then theirs, in the two text colours and always in that
+  order, at least 2.5 rem each and right-aligned so digits line up. Each count has a visually hidden
+  name in front of it; or give the row `ledger.row.alt` as its label.
+- Under it two strokes, 6 px high, 3 px apart, yours on top. Length is the count divided by the
+  largest single count in the whole ledger (not in the row), so rows compare with each other;
+  minimum 6 px for a count of 1. A zero has no stroke and prints 0. When one side is 0, `ledger.only.*`
+  follows the phrase in small muted text.
+- Sorted by the two counts together; ties keep the order of the lexicon. Eight rows, then a button with
+  `aria-expanded`; expanding does not reorder and moves focus nowhere.
+- Narrow: the phrase wraps; counts and strokes never do. Nothing is truncated.
+- The strokes are decoration (`aria-hidden`): every number is printed, so the list is its own
+  table and gets no second one. `ledger.alt` labels the list.
+
+Most used words and emoji (`.ranks`) follow the same thinking without strokes: two ordered lists side
+by side, count at the right. Emoji are followed by U+FE0F so a heart is drawn as an emoji.
+
+What was considered and left out: a heat map of hour by weekday (needs a colour scale, unreadable at
+240 px), a donut for the share (two numbers do not need a circle), a single "warmth score" (rule 2).
 
 ## 8. Brand (`design/brand/`)
 
@@ -264,7 +358,7 @@ Do: give the mark clear space of one stroke width on every side; use the wordmar
 Do not: recolour the two arches, swap which one is in front, add a gradient or shadow, set the
 name in capitals inside the interface (running text says "RUMU"; the wordmark is lower case).
 
-`design/icons/` holds 17 interface icons drawn the same way: 24 px grid, 2 px round stroke,
+`design/icons/` holds 18 interface icons drawn the same way: 24 px grid, 2 px round stroke,
 no fills, `currentColor`. Inline them so they take the text colour. New icons follow the same
 rules; if a meaning cannot be drawn in three or four strokes it probably wants a word instead.
 
@@ -275,10 +369,15 @@ rules; if a meaning cannot be drawn in three or four strokes it probably wants a
 
 `first-run`, `import`, `import-error`, `import-paste`, `import-how`, `progress`, `which-one`,
 `which-one-dates`, `overview`, `overview-empty`, `chats`, `chats-empty`, `settings`,
-`settings-delete`.
+`settings-delete`, `settings-revoke`; for section 2 `report-balance`, `report-rhythm`,
+`report-warmth`, `report-words`, `report-thin` (a chat that is too short), `consent`,
+`consent-numbers`, `written-offer`, `written-offline`, `written-sending`, `written-error`, `written`.
 
 They link only `tokens.css` and `base.css` (the contact sheet adds `frame.css` for the phone
-bezel). They are generated by `node design/tools/build-mockups.mjs` from one description per
+bezel). The section-2 screens come from `node design/tools/build-report-mockups.mjs` (run it first), which
+takes every interface word from `docs/PRODUCT.md` by key; the messages and the written report in them
+are fiction from `design/tools/report-samples.mjs`. The rest come from
+`node design/tools/build-mockups.mjs`, from one description per
 screen so the three languages cannot drift; the words are copies of `docs/PRODUCT.md`, which
 stays the source of truth. The numbers are the fictional sample chat in `reference/examples/`.
 
