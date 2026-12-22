@@ -138,3 +138,29 @@ describe('checker: characters that could show the reader something else than was
   });
 });
 
+describe('checker: the headline', () => {
+  const sections = [{ id: 'summary', paragraphs: [para()] }];
+  const headline = (h: unknown): { headline: string; dropped: boolean } => {
+    const r = check({ v: 1, lang: 'en', headline: h, sections });
+    return { headline: r.narrative.headline, dropped: r.headlineDropped };
+  };
+  it('keeps a plain headline, trimmed', () => {
+    expect(headline('  One jacket and a long year ')).toEqual({ headline: 'One jacket and a long year', dropped: false });
+  });
+  it('keeps a number that an accepted paragraph backs', () => {
+    expect(headline('11,739 messages later')).toEqual({ headline: '11,739 messages later', dropped: false });
+  });
+  it.each([
+    ['a number nothing backs', 'Fourteen months, 63 rounds'], ['a number in words', 'Fourteen months'], ['quoted words', 'The year of "lol"'],
+    ['not a string', 42], ['missing', undefined], ['empty', '   '], ['too long', 'x'.repeat(CHECK_LIMITS.headline + 1)], ['a line break', 'One\nTwo words'],
+    ['a direction override', 'A \u202egnol\u202c year'],
+  ])('drops a headline with %s, and keeps the paragraphs', (_name, h) => {
+    expect(headline(h)).toEqual({ headline: '', dropped: true });
+    expect(check({ v: 1, lang: 'en', headline: h, sections }).ok).toBe(true);
+  });
+  it('does not let a number backed only by a refused paragraph into the headline', () => {
+    const r = check({ v: 1, lang: 'en', headline: '63 times', sections: [{ id: 'summary', paragraphs: [para(), { text: 'You said it 63 times!', claims: [stat('lexicon.not that deep.B', 64)] }] }] });
+    expect(r.headlineDropped).toBe(true);
+  });
+});
+
