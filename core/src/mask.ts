@@ -9,6 +9,9 @@
 export const MASK_EMAIL = '[email]';
 export const MASK_LINK = '[link]';
 export const MASK_PHONE = '[phone]';
+/** The three marks, and a pattern that finds them in an excerpt (for highlighting). */
+export const MASK_TOKENS: readonly string[] = [MASK_EMAIL, MASK_LINK, MASK_PHONE];
+export const MASK_PATTERN = /\[(?:email|link|phone)\]/g;
 
 const EMAIL = /[\p{L}\p{N}._%+-]+[@＠][\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
 

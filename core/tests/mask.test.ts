@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { maskPrivate } from '../src/mask';
+import { MASK_PATTERN, MASK_TOKENS, maskPrivate } from '../src/mask';
 import { rand } from './helpers/gen';
 
 describe('maskPrivate: e-mail addresses', () => {
@@ -73,5 +73,13 @@ describe('maskPrivate: properties', () => {
       expect(() => maskPrivate(text)).not.toThrow();
     }
     expect(maskPrivate('just a normal message, nothing here')).toBe('just a normal message, nothing here');
+  });
+});
+
+describe('mask tokens', () => {
+  it('MASK_PATTERN finds exactly the three marks', () => {
+    const masked = maskPrivate('a@b.com, https://x.io and +34 612 345 678 [not a mask]');
+    expect(masked.match(MASK_PATTERN)).toEqual(['[email]', '[link]', '[phone]']);
+    expect([...MASK_TOKENS].sort()).toEqual(['[email]', '[link]', '[phone]']);
   });
 });
