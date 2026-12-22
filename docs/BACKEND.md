@@ -87,3 +87,37 @@ whether a known address asked today; afterwards nobody can. People behind one sh
   its automatic record of each request, which would include addresses.
 - An origin check stops other web sites, not a program that lies about its origin. Such a
   program is held by the rate limit and the daily cap.
+
+## Costs
+
+Two settings hold the bill, and both fail closed.
+
+**The daily cap** (`DAILY_BUDGET_USD`, default 1, all users together, UTC days):
+
+1. Before a call, the most it can cost is set aside: `MAX_OUTPUT_TOKENS` at the output price,
+   plus one input token for every two bytes sent at the input price. If that does not fit in
+   what is left of today, the answer is `budget_exhausted` and nobody is called.
+2. After it, the real cost (the provider's own token counts times your prices) replaces that.
+3. If the answer never came (time limit, broken line), the provider may still charge, so the
+   worst case stays counted. If the provider refused with an error status, nothing is counted.
+
+So calls that run at the same moment cannot overspend together, and a crash can only make the
+cap bite early. The one way past it is a text that needs more than one token per two bytes: that
+call may cost more than was set aside, the real cost is counted, and the next one is refused.
+
+**Prices** (`PRICE_INPUT_USD_PER_MTOK`, `PRICE_OUTPUT_USD_PER_MTOK`) are dollars per million
+tokens for the model in `MODEL`, written with a point (`3` or `0.8`). They have no default,
+because a wrong guess would make the cap wrong: until both are set, every request is refused.
+Copy them from the provider's price list, and **change them whenever you change `MODEL`**.
+
+An example with made-up round prices, $2 in and $10 out: a narrative that reads 6,000 tokens and
+writes 4,000 costs 6,000 × 2 + 4,000 × 10 = 52,000 millionths, about 5 cents. Before it, about
+14 cents are set aside (12,000 × 10 for the output, the rest for some 17 KB of input). With a cap of
+$1 that is up to 16 or 17 narratives a day, as long as 14 cents are still free when each starts. A cap
+smaller than one worst case refuses everything.
+
+**Per client**: `CLIENT_PER_HOUR` (5) and `CLIENT_PER_DAY` (15). Requests refused for their shape,
+for the budget or by this limit are not counted; calls that fail at the provider are.
+
+The cap is this Worker's own arithmetic. **Also set a monthly spend limit in the provider's
+console**: it is the only limit that holds if the key leaks or a price here is wrong.
