@@ -94,3 +94,21 @@ describe('checker: a claim on one person\'s number says whose it is', () => {
   });
 });
 
+describe('personOf', () => {
+  const stats = sampleRequest().stats;
+  it('reads the person from the A or B key of a path', () => {
+    expect(personOf('totals.text.A', stats)).toBe('them');
+    expect(personOf('hours.B.23', stats)).toBe('you');
+    expect(personOf('lexicon.haha / lol.B', stats)).toBe('you');
+    expect(personOf('totals.messages', stats)).toBeUndefined();
+    expect(personOf('silences.0.broken_by', stats)).toBeUndefined();
+    expect(personOf('lexicon.A team.x', stats)).toBeUndefined(); // a key that merely contains A
+  });
+  it('is unknown when the stats do not say who is who', () => {
+    expect(personOf('totals.text.A', {})).toBe('unknown');
+    expect(personOf('totals.text.A', null)).toBe('unknown');
+    expect(personOf('totals.text.A', { who: { A: 'me' } })).toBe('unknown');
+    expect(personOf('totals.messages', null)).toBeUndefined();
+  });
+});
+
