@@ -41,3 +41,41 @@ describe('checker: a stat claim must point at a value that was sent', () => {
   });
 });
 
+describe('checker: a stat claim must give the sent value', () => {
+  it.each([
+    ['off by one', 'totals.messages', 11740],
+    ['another stat\'s value', 'totals.text.A', 4696],
+    ['a negative', 'totals.messages', -11739],
+    ['a rounded thousand', 'totals.messages', 11700],
+    ['a whole number given with a fraction', 'totals.messages', 11739.4],
+    ['a number as different text', 'totals.messages', 'many'],
+    ['two numbers in a string', 'totals.messages', '11739 or 4696'],
+    ['a string for a date that is not the date', 'totals.record_day.0', '2025-05-25'],
+    ['a number where a date was sent', 'totals.record_day.0', 2025],
+  ])('refuses %s', (_name, path, value) => {
+    expect(verdict('Something true-sounding.', [stat(path, value)])).toBe('stat-wrong');
+  });
+  it('accepts a number sent back as text, with separators', () => {
+    for (const value of ['11739', '11,739', '11.739', '11 739', ' 11739 ', '１１７３９']) {
+      expect(verdict('Many messages.', [stat('totals.messages', value)]), value).toBeUndefined();
+    }
+  });
+  it('accepts a date as the string that was sent', () => {
+    expect(verdict('Your record day was 24 May 2025.', [stat('totals.record_day.0', '2025-05-24')])).toBeUndefined();
+  });
+  it('accepts a share as the share or as its percentage, to the app\'s rounding', () => {
+    for (const value of [0.588, 58.8, 59, '58.8%', '59%', '59 %']) expect(verdict('They write more.', [stat('shares.text.A', value)]), String(value)).toBeUndefined();
+    for (const value of [0.59, 0.6, 58, 60, 58.9, 5.88]) expect(verdict('They write more.', [stat('shares.text.A', value)]), String(value)).toBe('stat-wrong');
+    expect(verdict('Late.', [stat('totals.late_night_share', 11.3)])).toBeUndefined();
+    expect(verdict('Late.', [stat('totals.late_night_share', 11)])).toBeUndefined();
+  });
+  it('does not read a count as a percentage', () => {
+    expect(verdict('x', [stat('totals.days_active', 41100)])).toBe('stat-wrong');
+    expect(verdict('x', [stat('reply_median_min.A', 500)])).toBe('stat-wrong');
+  });
+  it('gives back the claim with the device\'s value, not the model\'s spelling', () => {
+    const result = check(one('They write 59% of the texts, 11,739 in all.', [stat('shares.text.A', '59%'), stat('totals.messages', '11,739')]));
+    expect(result.narrative.sections[0]?.paragraphs[0]?.claims).toEqual([stat('shares.text.A', 0.588), stat('totals.messages', 11739)]);
+  });
+});
+
