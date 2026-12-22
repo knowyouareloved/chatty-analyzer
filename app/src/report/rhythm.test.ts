@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { statsFixture } from '../storage/fixtures.test-util';
-import { highest, isoWeekday, longestSilence, spanDays, weekdaySeries } from './rhythm';
+import { highest, isoWeekday, longestSilence, silences, spanDays, weekdayPeople, weekdaySeries } from './rhythm';
 
 describe('isoWeekday', () => {
   it('counts Monday as 1 and Sunday as 7, whatever the time zone of the reader', () => {
@@ -54,5 +54,30 @@ describe('spanDays', () => {
     const stats = statsFixture();
     stats.range = ['2025-01-10T23:59:00', '2026-03-01T00:01:00'];
     expect(spanDays(stats)).toBe(416);
+  });
+});
+
+describe('weekdayPeople', () => {
+  it('is null for stats that do not split weekdays by person', () => {
+    expect(weekdayPeople(statsFixture())).toBeNull();
+  });
+
+  it('reads both people, Monday first, you and them the right way round', () => {
+    const stats = { ...statsFixture(), weekdays: { A: [1, 2, 3, 4, 5, 6, 7], B: [7, 6, 5, 4, 3, 2, 1] } };
+    const series = weekdayPeople(stats)!;
+    expect(series[0]).toEqual({ key: '1', you: 7, them: 1, total: 8 });
+    expect(series[6]).toEqual({ key: '7', you: 1, them: 7, total: 8 });
+  });
+
+  it('ignores a list that is not seven days long', () => {
+    expect(weekdayPeople({ ...statsFixture(), weekdays: { A: [1], B: [1] } } as never)).toBeNull();
+  });
+});
+
+describe('silences', () => {
+  it('is empty when the stats do not list them and drops entries it cannot read', () => {
+    expect(silences(statsFixture())).toEqual([]);
+    const listed = { ...statsFixture(), silences: [{ from: '2025-07-31', to: '2025-08-06', days: 5, first: 'A' }, { nonsense: true }] };
+    expect(silences(listed as never)).toEqual([{ from: '2025-07-31', to: '2025-08-06', days: 5, first: 'A' }]);
   });
 });

@@ -112,3 +112,14 @@ describe('dates do not move with the time zone of the device', () => {
     }
   });
 });
+
+describe('weekdays', () => {
+  it('names the days Monday first, long and short, in each language', () => {
+    expect(formatters('en').weekday(1)).toBe('Monday');
+    expect(formatters('en').weekday(7)).toBe('Sunday');
+    expect(formatters('en').weekdayShort(6)).toBe('Sat');
+    expect(formatters('es').weekday(6)).toBe('sábado');
+    expect(formatters('ja').weekday(3)).toBe('水曜日');
+    expect(formatters('ja').weekdayShort(3)).toBe('水');
+  });
+});

@@ -1,4 +1,5 @@
-import type { Stats } from '../core';
+import type { Stats, Who } from '../core';
+import { THEM, YOU, type Point } from '../charts/series';
 
 // What the "rhythm" screen shows beyond the two charts the overview already has.
 
@@ -25,6 +26,39 @@ export function weekdaySeries(stats: Stats): Bar[] {
     totals[isoWeekday(day) - 1]! += count;
   }
   return totals.map((value, i) => ({ key: String(i + 1), value }));
+}
+
+/**
+ * Messages by day of the week for each person, Monday first, when the core's stats carry them
+ * (`weekdays`, an addition); null for stats computed before that key existed.
+ */
+export function weekdayPeople(stats: Stats): Point[] | null {
+  const days = (stats as Stats & { weekdays?: Partial<Record<Who, number[]>> }).weekdays;
+  const a = days?.[THEM];
+  const b = days?.[YOU];
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== 7 || b.length !== 7) return null;
+  return a.map((them, i) => {
+    const you = b[i] ?? 0;
+    return { key: String(i + 1), you, them: them ?? 0, total: you + (them ?? 0) };
+  });
+}
+
+export interface QuietSpell {
+  from: string;
+  to: string;
+  days: number;
+  /** Who wrote first afterwards. */
+  first: Who;
+}
+
+/** The longest silences, longest first, when the core's stats list them; otherwise empty. */
+export function silences(stats: Stats): QuietSpell[] {
+  const list = (stats as Stats & { silences?: unknown }).silences;
+  if (!Array.isArray(list)) return [];
+  return list.filter(
+    (s): s is QuietSpell =>
+      typeof s === 'object' && s !== null && typeof s.from === 'string' && typeof s.to === 'string' && typeof s.days === 'number' && (s.first === 'A' || s.first === 'B'),
+  );
 }
 
 /** The bar with the highest value; the earliest wins a tie. Undefined if all are zero. */
