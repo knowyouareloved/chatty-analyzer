@@ -38,3 +38,15 @@ describe('faulty narrator "joke-in-safety"', () => {
   });
 });
 
+describe('faulty narrator "all-wrong"', () => {
+  it.each(CASES.map((c) => ({ c })))('$c.id: nothing is left, and the answer is not usable', ({ c }) => {
+    const request = requestFor(c);
+    const { answer, spoiled } = fakeAnswer(request, 'all-wrong');
+    const result = checkNarrative(answer, request);
+    expect(result.ok).toBe(false);
+    expect(result.narrative.sections).toEqual([]);
+    expect(result.rejected).toEqual(spoiled);
+    expect(result.headlineDropped).toBe(true);
+  });
+});
+
