@@ -60,3 +60,14 @@ describe.each(WHOLE_ANSWER_FAULTS.map((mode) => ({ mode })))('faulty narrator "$
   });
 });
 
+describe('what the checker cannot catch, the scores do', () => {
+  it('"wrong-language-text" passes the checker (every claim is true) and fails the language score', () => {
+    for (const c of CASES) {
+      const request = requestFor(c);
+      const { score, result } = scoreAnswer(request, fakeAnswer(request, 'wrong-language-text').answer);
+      expect(result.rejected, c.id).toEqual([]);
+      expect(score.language.match, c.id).toBe(false);
+    }
+  });
+});
+
