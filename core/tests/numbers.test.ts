@@ -54,3 +54,27 @@ describe('extractNumbers: thousands separators and decimal marks', () => {
   });
 });
 
+describe('extractNumbers: compact forms', () => {
+  it.each([
+    ['11.7k messages', 11700, 1000],
+    ['11.7K', 11700, 1000],
+    ['12 mil mensajes', 12000, 1000],
+    ['1.2万件', 12000, 10000],
+    ['3千回', 3000, 1000],
+    ['2 million', 2e6, 1e6],
+    ['2 millones', 2e6, 1e6],
+  ])('%s', (text, n, unit) => {
+    const { numbers } = extractNumbers(text);
+    expect(numbers[0]?.alts[0]).toEqual([{ n, unit }]);
+  });
+  it('reads 1万1739 exactly', () => {
+    expect(readings('1万1739件')).toEqual([[11739]]);
+  });
+  it('keeps both readings of a bare m', () => {
+    expect(readings('5 m')).toEqual([[5e6], [5]]);
+  });
+  it('does not take the k of a word', () => {
+    expect(readings('5 kisses')).toEqual([[5]]);
+  });
+});
+
