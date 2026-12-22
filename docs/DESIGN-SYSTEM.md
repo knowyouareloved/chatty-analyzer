@@ -109,6 +109,9 @@ WCAG 2 ratios from `design/tools/contrast.mjs`. Text pairs must reach 4.5:1, edg
 | `--focus` on `--surface` | focus ring on a card (min 3) | 9.09 | 8.52 |
 | `--warn-line` on `--warn-surface` | safety card edge (min 3) | 3.66 | 3.51 |
 | `--accent` on `--surface-sunk` | progress fill on its track (min 3) | 7.55 | 9.75 |
+| `--accent-text` on `--surface-sunk` | link in a banner or well | 7.55 | 9.75 |
+| `--person-a-text` on `--surface-sunk` | "you" name and stroke by a quote in a well | 9.47 | 9.75 |
+| `--person-b-text` on `--surface-sunk` | "them" name and stroke by a quote in a well | 5.17 | 8.30 |
 
 `--line` is decorative (it separates things that are already separated by space) and is not
 held to 3:1. Anything that must be seen to be used takes `--line-strong`.
@@ -221,6 +224,11 @@ Class names are flat BEM. The markup for each is in the comment above its block 
 | Banner | `.banner`, `--good`, `--bad`; `.banner__title`, `__action` | | A sign and words. `role="status"` for good, `role="alert"` for bad. Says what happened and what to do. |
 | Disclosure | `.disclosure`, `.disclosure__body` | open | Help most people will not need. Native `<details>`. |
 | Charts | `.chart`, `.mark-a`, `.mark-b`, `.mark`, `.mark--peak`, `.line-a`, `.line-b`, `.grid`, `.axis`; `.legend`, `.legend__key`, `--b` | | See below. |
+| Report screen | `.report` (+ `.report__wide`), `.fact`, `.figures`, `.notice`, `.pager` | hover, focus-visible | One card per section. `.fact` is the main fact as a sentence, above the chart. `.notice` links back to the safety card. |
+| Ledger, ranked list | `.ledger`, `__row`, `__phrase`, `__only`, `__counts`, `__bars`, `__bar` (`--b`, `--v`); `.pair`, `.ranks` (`--emoji`), `.rank` | | See "Report charts". Entries are list items with their counts printed. |
+| Message | `.msg` (`--them`), `__meta`, `__who`, `__text`, `__why`; `.mask`; `.raw` | | Words from the chat, as written: a stroke in the writer's colour, never a bubble. `.mask` wraps `[phone]`, `[email]`, `[link]`. `.raw` is the numbers as JSON and needs `tabindex="0"` so it can be scrolled from the keyboard. |
+| Consent | `.choices`, `.choice--wrap`, `.answer` | as the radio row and button | `.answer` holds two plain `.btn`s of equal size: this is the one screen with no primary button. |
+| Written report | `.prose`, `.prose__section`, `.para`, `.rests`, `.rests__body`, `.claim` (`__name`, `__value`) | open | Sections in the checker's order, safety first. `.rests` is a native `<details>` under each paragraph. |
 | Text helpers | `.display`, `.lead`, `.small`, `.muted`, `.label`, `.mono`, `.num`, `.nowrap`, `.you`, `.them`, `.visually-hidden` | | `.you` / `.them` colour a name the same as its chart mark. |
 
 ### The safety-first card
@@ -229,7 +237,8 @@ Class names are flat BEM. The markup for each is in the comment above its block 
 red, because it is information to take seriously and not an error; it has a ring-and-stroke
 mark, a small label, a plain title, and one row per topic with its count and dates. No
 animation, no emoji, no buttons in section 1. Do not reuse `--warn-*` for anything else, or it
-stops meaning "read this first".
+stops meaning "read this first". The one exception is `.notice`, the line on each report screen that
+links back to this card: it says the same thing.
 
 ### Charts
 
