@@ -1312,6 +1312,7 @@ textarea.field__input {
    .msg            a message shown as written: a pen stroke in the writer's colour, the writer
                    and date, then the text. Used for longest messages, the consent screen and the
                    quotes a paragraph rests on. Not a chat bubble: this is evidence, not a chat.
+                   The stroke takes the -text colours: --person-b is under 3:1 in a well.
    .msg__why       consent screen: why this one was picked
    .mask           a part that was covered up before sending
    .raw            the numbers exactly as sent (JSON), in a box that scrolls */
@@ -1326,9 +1327,9 @@ textarea.field__input {
   inset-inline-start: 0;
   width: 3px;
   border-radius: var(--radius-full);
-  background: var(--person-a);
+  background: var(--person-a-text);
 }
-.msg--them::before { background: var(--person-b); }
+.msg--them::before { background: var(--person-b-text); }
 .msg__meta {
   display: flex;
   flex-wrap: wrap;

@@ -91,6 +91,9 @@ const PAIRS = [
   ['--focus', '--surface', UI, 'focus ring on a card'],
   ['--warn-line', '--warn-surface', UI, 'safety card edge'],
   ['--accent', '--surface-sunk', UI, 'progress fill on its track'],
+  ['--accent-text', '--surface-sunk', TEXT, 'link in a banner or well'],
+  ['--person-a-text', '--surface-sunk', TEXT, 'person A name and stroke by a quote in a well'],
+  ['--person-b-text', '--surface-sunk', TEXT, 'person B name and stroke by a quote in a well'],
 ];
 
 for (const [theme, vars] of [['light', lightVars], ['dark', darkVars]]) {
