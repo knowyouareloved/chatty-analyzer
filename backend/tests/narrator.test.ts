@@ -45,6 +45,9 @@ describe('the fake narrator: quotes', () => {
   it('copies words from a message without its numbers or line breaks', () => {
     expect(quotable('call me at 555 123 when you can')).toBe('when you can');
     expect(quotable('hi\nthere you')).toBe('there you');
+    expect(quotable('ok 5')).toBe('');
+    expect(quotable('ok')).toBe('ok');
+    expect(quotable('she said "never again" to me')).toBe('never again');
     expect(quotable('2024')).toBe('');
     expect([...quotable('😀'.repeat(80))]).toHaveLength(60);
   });

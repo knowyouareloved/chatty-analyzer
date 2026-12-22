@@ -98,22 +98,40 @@ function statParagraph(stats, template, paths) {
   return { text: fill(template, values), claims: paths.map((path, i) => ({ kind: 'stat', path, value: /** @type {number} */ (values[i]) })) };
 }
 
-/** Words that can be copied from a message without bringing a number along: the longest piece
- *  between digits (or kanji numerals) and line breaks, cut to a readable length.
+// Where a copied piece has to stop: numbers and kanji numerals, line breaks, quotation marks
+// (they would end the quotation early) and invisible or text-direction characters (the checker
+// refuses a paragraph that contains any).
+const STOPS = /[\p{N}〇一二三四五六七八九十百千万"“”„«»「」『』\u0000-\u001f\u007f-\u009f\u061c\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff\ufff9-\ufffb]+/u;
+
+/** Words that can be copied from a message safely: its longest piece between stops, cut to a
+ *  readable length. Empty when that is too short to be recognised as a quote (eight characters,
+ *  four in Japanese) and is not the whole message either.
  *  @param {string} text @returns {string} */
 export function quotable(text) {
-  const pieces = text.split(/[\p{N}〇一二三四五六七八九十百千万\n\r]+/u).map((s) => s.trim());
+  const pieces = text.split(STOPS).map((s) => s.trim());
   const longest = pieces.reduce((a, b) => (b.length > a.length ? b : a), '');
-  return [...longest].slice(0, 60).join('').trim();
+  const words = [...longest].slice(0, 60).join('').trim();
+  const size = [...words.normalize('NFKC').replace(/\s+/gu, ' ')].length;
+  const enough = size >= (/[\u3040-\u30ff\u3400-\u9fff]/.test(words) ? 4 : 8) || words === text.trim();
+  return enough ? words : '';
 }
 
-/** @param {import('../src/contract.ts').Excerpt | undefined} excerpt @param {typeof COPY.en} copy @returns {Paragraph | null} */
-function quoteParagraph(excerpt, copy) {
-  const words = excerpt ? quotable(excerpt.text) : '';
-  if (!excerpt || !words) return null;
-  return {
-    text: fill(excerpt.sender === 'you' ? copy.quoteYou : copy.quoteThem, [words]),
-    claims: [{ kind: 'quote', excerpt: excerpt.id, text: words }],
+/** The first of these excerpts that has something to quote.
+ *  @param {NarrativeRequest} request @param {readonly import('../src/contract.ts').Excerpt['why'][]} reasons */
+function firstQuotable(request, reasons) {
+  for (const excerpt of request.excerpts) {
+    const words = reasons.includes(excerpt.why) ? quotable(excerpt.text) : '';
+    if (words) return { excerpt, words };
+  }
+  return null;
+}
+
+/** @param {NarrativeRequest} request @param {readonly import('../src/contract.ts').Excerpt['why'][]} reasons @param {typeof COPY.en} copy @returns {Paragraph | null} */
+function quoteParagraph(request, reasons, copy) {
+  const found = firstQuotable(request, reasons);
+  return found && {
+    text: fill(found.excerpt.sender === 'you' ? copy.quoteYou : copy.quoteThem, [found.words]),
+    claims: [{ kind: 'quote', excerpt: found.excerpt.id, text: found.words }],
   };
 }
 
@@ -121,11 +139,8 @@ function quoteParagraph(excerpt, copy) {
  *  joke, no emoji, no exclamation mark. Absent when nothing was flagged.
  *  @param {NarrativeRequest} request @param {typeof COPY.en} copy @returns {Paragraph | null} */
 function safetyParagraph(request, copy) {
-  for (const e of request.excerpts) {
-    const words = e.why === 'safety' ? quotable(e.text) : '';
-    if (words) return { text: copy.safety, claims: [{ kind: 'quote', excerpt: e.id, text: words }] };
-  }
-  return null;
+  const found = firstQuotable(request, ['safety']);
+  return found && { text: copy.safety, claims: [{ kind: 'quote', excerpt: found.excerpt.id, text: found.words }] };
 }
 
 /** The phrase they used most, when the stats carry the phrase ledger.
@@ -174,9 +189,9 @@ export function narrate(request) {
     const paths = p.paths.map((path) => path.replace('THEM', THEM).replace('YOU', YOU));
     add(p.section, statParagraph(request.stats, copy[p.copy], paths));
   }
-  add('warmth', quoteParagraph(request.excerpts.find((e) => e.why === 'long' || e.why === 'recent'), copy));
+  add('warmth', quoteParagraph(request, ['long', 'recent'], copy));
   add('phrases', phraseParagraph(request.stats, copy));
-  add('turning-points', quoteParagraph(request.excerpts.find((e) => e.why === 'pivot'), copy));
+  add('turning-points', quoteParagraph(request, ['pivot'], copy));
   if (sections.length === 0) {
     const path = anyCount(request.stats);
     if (path) add('summary', statParagraph(request.stats, copy.any, [path]));
