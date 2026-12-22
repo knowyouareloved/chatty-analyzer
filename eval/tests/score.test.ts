@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CASES } from '../src/chats';
 import { fakeAnswer, honestNarrative } from '../src/fake';
 import { requestFor } from '../src/requests';
-import { detectLanguage, scoreAnswer } from '../src/score';
+import { detectLanguage, proseSpeaker, scoreAnswer } from '../src/score';
 
 const byId = (id: string) => requestFor(CASES.find((c) => c.id === id)!);
 
@@ -87,5 +87,38 @@ describe('scoreAnswer', () => {
     // a refusal nobody planted counts as collateral
     const spoiledElsewhere = fakeAnswer(request, 'unclaimed-number').answer;
     expect(scoreAnswer(request, spoiledElsewhere, []).score.faults).toEqual({ planted: 0, caught: 0, missed: 0, collateral: 1 });
+  });
+});
+
+describe('proseSpeaker: who the sentence says wrote the quote', () => {
+  const plain = { you: 'You', them: 'Them' };
+  it.each([
+    ['en', 'On 22 November 2025 you wrote: "lost 400 on the match lol".', 'lost 400 on the match lol', 'you'],
+    ['en', 'They answered with "thats rent money" within a minute.', 'thats rent money', 'them'],
+    ['en', 'You asked a question. She wrote back: "not now".', 'not now', 'them'],
+    ['en', 'When they went quiet, you sent "hello??" twice.', 'hello??', 'you'],
+    ['en', '"not now", they wrote.', 'not now', 'them'],
+    ['es', 'El 3 de mayo escribiste: «perdí 200 en las apuestas».', 'perdí 200 en las apuestas', 'you'],
+    ['es', 'La otra persona respondió «ese dinero era del viaje».', 'ese dinero era del viaje', 'them'],
+    ['es', 'Ella te dijo «no quería».', 'no quería', 'them'],
+    ['ja', '2025年3月2日、あなたはこう書きました：「またパチンコで3万負けた」。', 'またパチンコで3万負けた', 'you'],
+    ['ja', '相手は「それ旅行のお金だよね」と返しました。', 'それ旅行のお金だよね', 'them'],
+    ['ja', '「今から行く」とあなたは書きました。', '今から行く', 'you'],
+  ] as const)('%s: %s', (lang, text, quote, expected) => {
+    expect(proseSpeaker(text, quote, lang, plain)).toBe(expected);
+  });
+  it('knows the names when they were sent', () => {
+    expect(proseSpeaker('Dana wrote: "see you at 7".', 'see you at 7', 'en', { you: 'Jo Park', them: 'Dana' })).toBe('them');
+    expect(proseSpeaker('Jo Park wrote: "see you at 7".', 'see you at 7', 'en', { you: 'Jo Park', them: 'Dana' })).toBe('you');
+    expect(proseSpeaker('Dana wrote: "see you at 7".', 'see you at 7', 'en', plain)).toBe('unknown');
+  });
+  it('says unknown rather than guess', () => {
+    expect(proseSpeaker('On that day there is a message that matters here.', 'lost 400', 'en', plain)).toBe('unknown'); // the words are not in the text
+    expect(proseSpeaker('Someone wrote "lost 400".', 'lost 400', 'en', plain)).toBe('unknown');
+    expect(proseSpeaker('', '', 'en', plain)).toBe('unknown');
+  });
+  it('can be fooled: it reads the nearest word, not the grammar', () => {
+    // "you" is nearest to the quote, but the writer is "they". Documented in the README.
+    expect(proseSpeaker('They wrote to you: "come home".', 'come home', 'en', plain)).toBe('you');
   });
 });

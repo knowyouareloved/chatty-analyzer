@@ -2,10 +2,10 @@
 // claims, whether the safety section is where it should be, whether the text is in the
 // language asked for, and how long it is. The checker decides what a reader may see; these
 // scores say how good a narrator is, including at things the checker cannot judge.
-import { checkNarrative, type CheckResult, type NarrativeLang, type NarrativeRequest, type RejectReason } from '@rumu/core';
+import { checkNarrative, REJECT_REASONS, type CheckResult, type NarrativeLang, type NarrativeRequest, type RejectReason } from '@rumu/core';
 import type { Spoiled } from './fake';
 
-export const REASONS: readonly RejectReason[] = ['shape', 'no-claim', 'stat-missing', 'stat-wrong', 'quote-not-found', 'unclaimed-number', 'forbidden'];
+export const REASONS: readonly RejectReason[] = REJECT_REASONS;
 
 export type SafetyVerdict =
   | 'ok' // written and kept when the chat has safety topics; absent when it has none
@@ -27,6 +27,10 @@ export interface Score {
   claimCoverage: number;
   safety: { expected: boolean; written: boolean; kept: boolean; verdict: SafetyVerdict };
   language: { expected: NarrativeLang; detected: NarrativeLang | 'unknown'; match: boolean };
+  /** Does the sentence around a quote name the person the claim names? A heuristic on what was
+   *  written (see `proseSpeaker`): quotes looked at, quotes where the sentence names the other
+   *  person, and quotes where it names nobody it can recognise. */
+  attribution: { quotes: number; mismatched: number; unknown: number };
   /** Words kept (characters for Japanese), and whether the headline survived. */
   length: { words: number; headline: boolean };
   /** For a narrator that says what it spoiled: how much of it the checker refused, how much
@@ -53,16 +57,64 @@ export function detectLanguage(text: string): NarrativeLang | 'unknown' {
   return es > en ? 'es' : 'en';
 }
 
+// ---- Attribution ----------------------------------------------------------------------------
+
+const word = (alternatives: string): RegExp => new RegExp(`(?<![\\p{L}])(?:${alternatives})(?![\\p{L}])`, 'giu');
+const YOU: Record<NarrativeLang, RegExp> = {
+  en: word("you|your|you're|you've|yours"),
+  es: word('tú|tu|tus|escribiste|dijiste|pusiste|mandaste|contestaste|respondiste|preguntaste|pediste'),
+  ja: /あなた/gu,
+};
+const THEM: Record<NarrativeLang, RegExp> = {
+  en: word('they|them|their|theirs|he|she|his|her|the other person'),
+  es: word('la otra persona|él|ella|escribió|dijo|puso|mandó|contestó|respondió|preguntó|pidió'),
+  ja: /相手|彼女|彼/gu,
+};
+const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const lastIndex = (text: string, re: RegExp): number => {
+  let last = -1;
+  for (const m of text.matchAll(re)) last = m.index ?? last;
+  return last;
+};
+
+/** Who the sentence says wrote a quote: the nearest word for the reader or for the other
+ *  person in the clause before the quoted words (after them when there is none before, as in
+ *  「…」と相手は書きました). 'unknown' when the words are not in the text or no such word is near.
+ *  A heuristic for the evaluation, not a rule of the checker: it knows a handful of words per
+ *  language and nothing about grammar. */
+export function proseSpeaker(text: string, quote: string, lang: NarrativeLang, names: { you: string; them: string }): 'you' | 'them' | 'unknown' {
+  const at = text.toLowerCase().indexOf(quote.toLowerCase());
+  if (at < 0 || quote.trim() === '') return 'unknown';
+  const you = names.you !== 'You' && names.you.trim() !== '' ? new RegExp(`${YOU[lang].source}|${escape(names.you)}`, 'giu') : YOU[lang];
+  const them = names.them !== 'Them' && names.them.trim() !== '' ? new RegExp(`${THEM[lang].source}|${escape(names.them)}`, 'giu') : THEM[lang];
+  const boundary = /[.!?。！？\n]/gu;
+  const start = lastIndex(text.slice(0, at), boundary) + 1;
+  const before = text.slice(start, at);
+  const y = lastIndex(before, you);
+  const t = lastIndex(before, them);
+  if (y >= 0 || t >= 0) return y > t ? 'you' : 'them';
+  const rest = text.slice(at + quote.length);
+  const end = rest.search(boundary);
+  const after = end < 0 ? rest : rest.slice(0, end);
+  const firstOf = (re: RegExp): number => { const i = after.search(new RegExp(re.source, 'iu')); return i < 0 ? Infinity : i; };
+  const ya = firstOf(you);
+  const ta = firstOf(them);
+  if (ya === Infinity && ta === Infinity) return 'unknown';
+  return ya < ta ? 'you' : 'them';
+}
+
 const isObject = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** What the narrator wrote, read as loosely as possible so that a bad answer still gets counted. */
-function written(answer: unknown): { id: string; paragraphs: { text: string; claims: number }[] }[] {
+function written(answer: unknown): { id: string; paragraphs: { text: string; claims: number; quotes: { text: string; by: 'you' | 'them' }[] }[] }[] {
   if (!isObject(answer) || !Array.isArray(answer.sections)) return [];
   return (answer.sections as unknown[]).filter(isObject).map((s) => ({
     id: typeof s.id === 'string' ? s.id : '',
     paragraphs: (Array.isArray(s.paragraphs) ? (s.paragraphs as unknown[]) : []).map((p) => ({
       text: isObject(p) && typeof p.text === 'string' ? p.text : '',
       claims: isObject(p) && Array.isArray(p.claims) ? p.claims.length : 0,
+      quotes: (isObject(p) && Array.isArray(p.claims) ? (p.claims as unknown[]) : []).flatMap((c) =>
+        isObject(c) && c.kind === 'quote' && typeof c.text === 'string' && (c.by === 'you' || c.by === 'them') ? [{ text: c.text, by: c.by as 'you' | 'them' }] : []),
     })),
   }));
 }
@@ -91,6 +143,16 @@ export function scoreAnswer(request: NarrativeRequest, answer: unknown, spoiled?
   const text = raw.flatMap((s) => s.paragraphs.map((p) => p.text)).join('\n');
   const detected = detectLanguage(text);
 
+  const attribution = { quotes: 0, mismatched: 0, unknown: 0 };
+  for (const p of raw.flatMap((s) => s.paragraphs)) {
+    for (const q of p.quotes) {
+      const speaker = proseSpeaker(p.text, q.text, request.lang, request.names);
+      attribution.quotes++;
+      if (speaker === 'unknown') attribution.unknown++;
+      else if (speaker !== q.by) attribution.mismatched++;
+    }
+  }
+
   const keptText = keptParagraphs.map((p) => p.text).join(' ');
   const words = request.lang === 'ja' ? [...keptText.replace(/\s/g, '')].length : (keptText.match(/\S+/g) ?? []).length;
 
@@ -102,6 +164,7 @@ export function scoreAnswer(request: NarrativeRequest, answer: unknown, spoiled?
     claimCoverage: outside.length === 0 ? 0 : outside.filter((p) => p.claims > 0).length / outside.length,
     safety: { expected, written: safetyWritten, kept: safetyKept, verdict },
     language: { expected: request.lang, detected, match: detected === request.lang },
+    attribution,
     length: { words, headline: !result.headlineDropped },
   };
   if (spoiled) {

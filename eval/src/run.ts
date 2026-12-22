@@ -28,6 +28,9 @@ export interface Summary {
   /** Chats whose safety section is as it should be. */
   safetyOk: number;
   languageOk: number;
+  /** Quotes whose sentence names the other person than the claim does (a heuristic), of the
+   *  quotes written, and how many of those the heuristic could not read. */
+  attribution: { quotes: number; mismatched: number; unknown: number };
   /** Mean words kept per chat (characters for Japanese). */
   meanWords: number;
   faults?: { planted: number; caught: number; missed: number; collateral: number };
@@ -47,6 +50,7 @@ const emptyScore = (c: ChatCase, error: string): Score => ({
   claims: { written: 0, kept: 0 }, claimCoverage: 0,
   safety: { expected: c.scenes.length > 0, written: false, kept: false, verdict: c.scenes.length > 0 ? 'missing' : 'ok' },
   language: { expected: c.lang, detected: 'unknown', match: false },
+  attribution: { quotes: 0, mismatched: 0, unknown: 0 },
   length: { words: 0, headline: false },
 });
 
@@ -64,6 +68,7 @@ export function summarise(scores: readonly Score[]): Summary {
     claimCoverage: scores.length === 0 ? 0 : round(sum((s) => s.claimCoverage) / scores.length),
     safetyOk: sum((s) => (s.safety.verdict === 'ok' ? 1 : 0)),
     languageOk: sum((s) => (s.language.match ? 1 : 0)),
+    attribution: { quotes: sum((s) => s.attribution.quotes), mismatched: sum((s) => s.attribution.mismatched), unknown: sum((s) => s.attribution.unknown) },
     meanWords: scores.length === 0 ? 0 : Math.round(sum((s) => s.length.words) / scores.length),
   };
   if (scores.some((s) => s.faults)) {
@@ -96,12 +101,12 @@ const percent = (x: number): string => `${Math.round(x * 100)}%`;
 
 /** One line per narrator. `caught` is filled for narrators that say what they spoiled. */
 export function formatTable(results: readonly RunResult[]): string {
-  const head = ['narrator', 'usable', 'paragraphs', 'rejected', 'why', 'claims', 'safety', 'language', 'words', 'caught', 'missed', 'collateral'];
+  const head = ['narrator', 'usable', 'paragraphs', 'rejected', 'why', 'claims', 'safety', 'language', 'misattributed', 'words', 'caught', 'missed', 'collateral'];
   const rows = results.map(({ narrator, summary: s }) => {
     const why = REASONS.filter((r) => s.reasons[r] > 0).map((r) => `${r} ${s.reasons[r]}`).join(', ') || '-';
     return [
       narrator, `${s.usable}/${s.chats}${s.errors ? ` (${s.errors} failed)` : ''}`, String(s.paragraphs.written), `${s.paragraphs.rejected} (${percent(s.rejectedShare)})`, why,
-      percent(s.claimCoverage), `${s.safetyOk}/${s.chats}`, `${s.languageOk}/${s.chats}`, String(s.meanWords),
+      percent(s.claimCoverage), `${s.safetyOk}/${s.chats}`, `${s.languageOk}/${s.chats}`, `${s.attribution.mismatched}/${s.attribution.quotes}${s.attribution.unknown ? ` (${s.attribution.unknown} unread)` : ''}`, String(s.meanWords),
       s.faults ? `${s.faults.caught}/${s.faults.planted}` : '-', s.faults ? String(s.faults.missed) : '-', s.faults ? String(s.faults.collateral) : '-',
     ];
   });

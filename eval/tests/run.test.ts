@@ -38,8 +38,8 @@ describe('the tables', () => {
     ];
     const lines = formatTable(results).split('\n');
     expect(lines).toHaveLength(4);
-    expect(lines[0]).toMatch(/^narrator +usable +paragraphs +rejected +why +claims +safety +language +words +caught +missed +collateral$/);
-    expect(lines[2]).toMatch(/^fake:ok +3\/3 .* 0 \(0%\) +- +100% +3\/3 +3\/3 .* 0\/0 +0 +0$/);
+    expect(lines[0]).toMatch(/^narrator +usable +paragraphs +rejected +why +claims +safety +language +misattributed +words +caught +missed +collateral$/);
+    expect(lines[2]).toMatch(/^fake:ok +3\/3 .* 0 \(0%\) +- +100% +3\/3 +3\/3 +0\/\d+.* 0\/0 +0 +0$/);
     expect(lines[3]).toMatch(/^fake:malformed +0\/3 .* shape 3 .* 3\/3 +0 +0$/);
     expect(new Set(lines.slice(0, 2).map((l) => l.length)).size).toBe(1);
   });
