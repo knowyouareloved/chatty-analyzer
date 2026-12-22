@@ -77,3 +77,23 @@ describe('checker: numbers written as words', () => {
   });
 });
 
+describe('checker: percentages and shares', () => {
+  it.each(['They wrote 58.8% of the texts.', 'They wrote 59% of the texts.', 'They wrote 59 percent of the texts.', 'Escribió el 58,8 % de los mensajes.', '相手が58.8％を書きました。', '相手が５９パーセントを書きました。'])(
+    'accepts "%s"', (text) => expect(verdict(text, share)).toBeUndefined(),
+  );
+  it.each(['They wrote 60% of the texts.', 'They wrote 58% of the texts.', 'They wrote 5.88% of the texts.', 'They wrote 6割.', 'They wrote 588 of every 1,000.', 'Nearly 2/3 of the texts.', 'They wrote fifty-nine percent... or sixty.'])(
+    'refuses "%s"', (text) => expect(verdict(text, share)).toBe('unclaimed-number'),
+  );
+  it('does not let a count pass as a percentage of itself', () => {
+    expect(verdict('You said it 6,300% more.', deep)).toBe('unclaimed-number');
+    expect(verdict('You said it 0.63 times.', deep)).toBe('unclaimed-number');
+  });
+  it('accepts a decimal stat to one decimal', () => {
+    const avg = [stat('monthly.2025-01.avg_len.A', 10.5)];
+    expect(verdict('Their messages averaged 10.5 characters in January 2025.', avg)).toBeUndefined();
+    expect(verdict('Sus mensajes: 10,5 caracteres de media en enero de 2025.', avg, 'summary', withLang('es'))).toBeUndefined();
+    expect(verdict('Their messages averaged 11 characters.', avg)).toBe('unclaimed-number');
+    expect(verdict('Their messages averaged 10 characters.', avg)).toBe('unclaimed-number');
+  });
+});
+
