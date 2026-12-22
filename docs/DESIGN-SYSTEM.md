@@ -264,7 +264,7 @@ Do: give the mark clear space of one stroke width on every side; use the wordmar
 Do not: recolour the two arches, swap which one is in front, add a gradient or shadow, set the
 name in capitals inside the interface (running text says "RUMU"; the wordmark is lower case).
 
-`design/icons/` holds 17 interface icons drawn the same way: 24 px grid, 2 px round stroke,
+`design/icons/` holds 18 interface icons drawn the same way: 24 px grid, 2 px round stroke,
 no fills, `currentColor`. Inline them so they take the text colour. New icons follow the same
 rules; if a meaning cannot be drawn in three or four strokes it probably wants a word instead.
 
