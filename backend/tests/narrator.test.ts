@@ -20,6 +20,14 @@ describe('the fake narrator: numbers', () => {
     expect(narrate(sampleRequest())).toEqual(n);
   });
 
+  it('knows which of A and B is the reader', () => {
+    const stats = { totals: { text: { A: 10, B: 20 } }, lexicon: { goodnight: { A: 1, B: 2 } } };
+    const texts = (who?: object) => narrate(sampleRequest({ stats: { ...stats, ...(who ? { who } : {}) } })).sections.flatMap((s) => s.paragraphs.map((p) => p.text));
+    expect(texts({ A: 'you', B: 'them' })).toEqual(expect.arrayContaining(['They wrote 20 texts and you wrote 10.', '“goodnight” came up 2 times from them.']));
+    expect(texts({ A: 'them', B: 'you' })).toEqual(expect.arrayContaining(['They wrote 10 texts and you wrote 20.', '“goodnight” came up 1 times from them.']));
+    expect(texts()).toEqual(texts({ A: 'them', B: 'you' }));
+  });
+
   it('leaves out a paragraph whose numbers were not sent', () => {
     const request = sampleRequest({ stats: { totals: { messages: 5 } }, excerpts: [] });
     expect(sectionIds(narrate(request))).toEqual(['summary', 'closing']);

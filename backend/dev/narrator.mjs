@@ -71,11 +71,18 @@ const COPY = {
 const STAT_PARAGRAPHS = [
   { section: 'summary', copy: 'messages', paths: ['totals.messages'] },
   { section: 'summary', copy: 'days', paths: ['totals.days_active'] },
-  { section: 'balance', copy: 'texts', paths: ['totals.text.A', 'totals.text.B'] },
-  { section: 'balance', copy: 'starts', paths: ['totals.initiations.A', 'totals.initiations.B'] },
+  { section: 'balance', copy: 'texts', paths: ['totals.text.THEM', 'totals.text.YOU'] },
+  { section: 'balance', copy: 'starts', paths: ['totals.initiations.THEM', 'totals.initiations.YOU'] },
   { section: 'rhythm', copy: 'streak', paths: ['totals.longest_streak_days'] },
   { section: 'rhythm', copy: 'silence', paths: ['totals.longest_silence_days'] },
 ];
+
+/** Which letter each person has in the stats. The core says it in stats.who; without it B is the
+ *  reader, as in the statistics themselves. @param {unknown} stats */
+function letters(stats) {
+  const [you, them] = statAt(stats, 'who.A') === 'you' ? ['A', 'B'] : ['B', 'A'];
+  return { YOU: you, THEM: them };
+}
 
 /** @param {unknown} v @returns {v is number} */
 const isCount = (v) => typeof v === 'number' && Number.isInteger(v);
@@ -126,13 +133,14 @@ function safetyParagraph(request, copy) {
 function phraseParagraph(stats, copy) {
   const ledger = statAt(stats, 'lexicon');
   if (typeof ledger !== 'object' || ledger === null) return null;
+  const { THEM } = letters(stats);
   let best = '';
   let most = 0;
   for (const label of Object.keys(ledger)) {
-    const count = statAt(stats, `lexicon.${label}.A`);
+    const count = statAt(stats, `lexicon.${label}.${THEM}`);
     if (!/[.\p{N}]/u.test(label) && isCount(count) && count > most) [best, most] = [label, count];
   }
-  return best ? { text: fill(copy.phrase, [best, most]), claims: [{ kind: 'stat', path: `lexicon.${best}.A`, value: most }] } : null;
+  return best ? { text: fill(copy.phrase, [best, most]), claims: [{ kind: 'stat', path: `lexicon.${best}.${THEM}`, value: most }] } : null;
 }
 
 /** The first whole number anywhere in the stats: the last resort for an unusual request.
@@ -161,7 +169,11 @@ export function narrate(request) {
   };
 
   add('safety', safetyParagraph(request, copy));
-  for (const p of STAT_PARAGRAPHS) add(p.section, statParagraph(request.stats, copy[p.copy], p.paths));
+  const { YOU, THEM } = letters(request.stats);
+  for (const p of STAT_PARAGRAPHS) {
+    const paths = p.paths.map((path) => path.replace('THEM', THEM).replace('YOU', YOU));
+    add(p.section, statParagraph(request.stats, copy[p.copy], paths));
+  }
   add('phrases', phraseParagraph(request.stats, copy));
   add('warmth', quoteParagraph(request.excerpts.find((e) => e.why === 'long' || e.why === 'recent'), copy));
   add('turning-points', quoteParagraph(request.excerpts.find((e) => e.why === 'pivot'), copy));
