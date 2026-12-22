@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { ChartCard, peopleTable } from '../charts/ChartCard';
 import { Lines } from '../charts/Lines';
-import { monthTicks, peak, THEM } from '../charts/series';
+import { ends, monthTicks, peak, THEM } from '../charts/series';
 import { Thin } from '../charts/Thin';
 import { tooFewMonths } from '../charts/thin';
 import type { Stats } from '../core';
@@ -68,8 +68,8 @@ export function WarmthSection({ stats }: { stats: Stats }) {
         axisLabel={f.compact}
         alt={t('warmth.alt', {
           ...whole,
-          from: f.month(series[0]!.key),
-          to: f.month(series[series.length - 1]!.key),
+          from: f.month(ends(series).first),
+          to: f.month(ends(series).last),
           month: f.month(best.key),
           n: f.int(best.total),
         })}

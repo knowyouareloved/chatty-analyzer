@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { ChartCard, peopleTable } from '../charts/ChartCard';
-import { monthTicks, startsSeries, THEM, YOU } from '../charts/series';
+import { ends, monthTicks, startsSeries, THEM, YOU } from '../charts/series';
 import { StackedBars } from '../charts/StackedBars';
 import type { Stats } from '../core';
 import { useI18n } from '../i18n';
@@ -91,8 +91,8 @@ export function ShareMonthChart({ stats }: { stats: Stats }) {
         alt={t('share.month.alt', {
           ...words,
           name: isolate(name),
-          from: f.month(series[0]!.key),
-          to: f.month(series[series.length - 1]!.key),
+          from: f.month(ends(series).first),
+          to: f.month(ends(series).last),
         })}
       />
     </ChartCard>
@@ -149,7 +149,7 @@ export function StartsMonthChart({ stats }: { stats: Stats }) {
         tickLabel={f.monthShort}
         axisLabel={f.compact}
         paired
-        alt={t('starts.month.alt', { ...words, from: f.month(series[0]!.key), to: f.month(series[series.length - 1]!.key) })}
+        alt={t('starts.month.alt', { ...words, from: f.month(ends(series).first), to: f.month(ends(series).last) })}
       />
     </ChartCard>
   );

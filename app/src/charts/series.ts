@@ -64,6 +64,11 @@ export function hourlySeries(stats: Stats): Point[] {
   return out;
 }
 
+/** The keys of the first and the last point ('' for an empty series): "from … to …" in a description. */
+export function ends(series: readonly Point[]): { first: string; last: string } {
+  return { first: series[0]?.key ?? '', last: series[series.length - 1]?.key ?? '' };
+}
+
 /** The point with the highest total; the earliest one wins a tie. Undefined if all are zero. */
 export function peak(series: readonly Point[]): Point | undefined {
   let best: Point | undefined;

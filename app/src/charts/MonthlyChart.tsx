@@ -2,7 +2,7 @@ import type { Stats } from '../core';
 import { useI18n } from '../i18n';
 import { isolate } from '../overview/chatNames';
 import { ChartCard, peopleTable } from './ChartCard';
-import { monthlySeries, monthTicks, peak, THEM } from './series';
+import { ends, monthlySeries, monthTicks, peak, THEM } from './series';
 import { StackedBars } from './StackedBars';
 import { Thin } from './Thin';
 import { tooFewMonths } from './thin';
@@ -15,8 +15,7 @@ export function MonthlyChart({ stats, textOnly }: { stats: Stats; /** Add the li
   const best = peak(series);
   if (!best || tooFewMonths(stats)) return <Thin id="chart-month" title={t('chart.month.title')} />;
   const name = stats.people[THEM];
-  const first = series[0]!.key;
-  const last = series[series.length - 1]!.key;
+  const { first, last } = ends(series);
   return (
     <ChartCard
       id="chart-month"
