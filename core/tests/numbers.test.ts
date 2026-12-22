@@ -92,3 +92,28 @@ describe('extractNumbers: dates and times', () => {
   ])('%s', (text, expected) => expect(first(text)).toEqual(expected));
 });
 
+describe('extractNumbers: English words', () => {
+  it.each([
+    ['sixty-three times', [63]],
+    ['sixty three times', [63]],
+    ['eleven thousand seven hundred and thirty-nine messages', [11739]],
+    ['two hundred and eight days', [208]],
+    ['a hundred times', [100]],
+    ['a thousand and one nights', [1001]],
+    ['nineteen', [19]],
+    ['five days, four nights', [5, 4]],
+    ['one two three', [2, 3]],
+    ['twice as long', [2]],
+    ['hundreds of messages', [100]],
+    ['dozens of times, a dozen calls', [12, 12]],
+    ['zero replies', [0]],
+    ['Three Hundred', [300]],
+    ['a five-day silence', [5]],
+    ['forty-something', [40]],
+  ])('%s', (text, expected) => expect(first(text)).toEqual(expected));
+  it.each([
+    'one of you always starts', 'no one', 'one-sided', 'the two of you', 'you two', 'two of them know', 'someone', 'once upon a time',
+    'the double-texting', 'half the time', 'a first step', 'a second chance', 'tension', 'often', 'a lot', 'none',
+  ])('finds no number in "%s"', (text) => expect(first(text)).toEqual([]));
+});
+
