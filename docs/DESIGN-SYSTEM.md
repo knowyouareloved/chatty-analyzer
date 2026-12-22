@@ -311,6 +311,27 @@ draw one bar in `--text-muted` (`.mark`) with no legend and no you/them columns,
 out of the description. Never split a total by the overall share. Description `rhythm.week.alt`.
 Table: day, you, them, total.
 
+**The phrase ledger** (`ledger.*`). HTML, not SVG: a `<ul class="ledger">`, one row per phrase.
+
+- First line: the phrase, then your count, then theirs, in the two text colours and always in that
+  order, at least 2.5 rem each and right-aligned so digits line up. Each count has a visually hidden
+  name in front of it; or give the row `ledger.row.alt` as its label.
+- Under it two strokes, 6 px high, 3 px apart, yours on top. Length is the count divided by the
+  largest single count in the whole ledger (not in the row), so rows compare with each other;
+  minimum 6 px for a count of 1. A zero has no stroke and prints 0. When one side is 0, `ledger.only.*`
+  follows the phrase in small muted text.
+- Sorted by the two counts together; ties keep the order of the lexicon. Eight rows, then a button with
+  `aria-expanded`; expanding does not reorder and moves focus nowhere.
+- Narrow: the phrase wraps; counts and strokes never do. Nothing is truncated.
+- The strokes are decoration (`aria-hidden`): every number is printed, so the list is its own
+  table and gets no second one. `ledger.alt` labels the list.
+
+Most used words and emoji (`.ranks`) follow the same thinking without strokes: two ordered lists side
+by side, count at the right. Emoji are followed by U+FE0F so a heart is drawn as an emoji.
+
+What was considered and left out: a heat map of hour by weekday (needs a colour scale, unreadable at
+240 px), a donut for the share (two numbers do not need a circle), a single "warmth score" (rule 2).
+
 ## 8. Brand (`design/brand/`)
 
 | File | Use |
