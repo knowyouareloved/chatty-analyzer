@@ -93,3 +93,21 @@ describe('property: every accepted claim is true', () => {
   });
 });
 
+describe('property: changing a claimed number in the text gets the paragraph refused', () => {
+  it('any other whole number in place of the claimed one is an unclaimed number', () => {
+    const request = sampleRequest();
+    const paths = wholeNumberPaths(request.stats).filter(([p]) => !p.startsWith('hours') && !p.startsWith('top_emoji'));
+    for (const seed of SEEDS) {
+      const r = rand(seed);
+      const [path, value] = r.pick(paths);
+      let other = value + 1 + r.below(50);
+      if (r.chance(0.3)) other = value * 10 + r.below(10);
+      const text = (n: number): string => `The count is ${n.toLocaleString(r.pick(['en-US', 'es-ES', 'ja-JP', 'de-CH', 'fr-FR']))} in all.`;
+      const claims = [{ kind: 'stat', path, value }];
+      const good = checkNarrative({ v: 1, lang: 'en', headline: 'x', sections: [{ id: 'summary', paragraphs: [{ text: text(value), claims }] }] }, request);
+      expect(good.rejected, `seed ${seed} ${path} ${text(value)}`).toEqual([]);
+      const bad = checkNarrative({ v: 1, lang: 'en', headline: 'x', sections: [{ id: 'summary', paragraphs: [{ text: text(other), claims }] }] }, request);
+      expect(bad.rejected, `seed ${seed} ${path} ${text(other)}`).toEqual([{ section: 'summary', index: 0, reason: 'unclaimed-number' }]);
+    }
+  });
+});
