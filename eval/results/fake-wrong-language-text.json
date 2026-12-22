@@ -1,0 +1,666 @@
+{
+ "v": 1,
+ "narrator": "fake:wrong-language-text",
+ "summary": {
+  "chats": 14,
+  "usable": 14,
+  "errors": 0,
+  "paragraphs": {
+   "written": 161,
+   "kept": 161,
+   "rejected": 0
+  },
+  "rejectedShare": 0,
+  "reasons": {
+   "shape": 0,
+   "no-claim": 0,
+   "stat-missing": 0,
+   "stat-wrong": 0,
+   "quote-not-found": 0,
+   "unclaimed-number": 0,
+   "forbidden": 0
+  },
+  "claimCoverage": 1,
+  "safetyOk": 14,
+  "languageOk": 0,
+  "meanWords": 356,
+  "faults": {
+   "planted": 0,
+   "caught": 0,
+   "missed": 0,
+   "collateral": 0
+  }
+ },
+ "chats": [
+  {
+   "id": "en-ios-even",
+   "lang": "en",
+   "ok": true,
+   "paragraphs": {
+    "written": 10,
+    "kept": 10,
+    "rejected": 0
+   },
+   "reasons": {
+    "shape": 0,
+    "no-claim": 0,
+    "stat-missing": 0,
+    "stat-wrong": 0,
+    "quote-not-found": 0,
+    "unclaimed-number": 0,
+    "forbidden": 0
+   },
+   "claims": {
+    "written": 17,
+    "kept": 17
+   },
+   "claimCoverage": 1,
+   "safety": {
+    "expected": false,
+    "written": false,
+    "kept": false,
+    "verdict": "ok"
+   },
+   "language": {
+    "expected": "en",
+    "detected": "es",
+    "match": false
+   },
+   "length": {
+    "words": 142,
+    "headline": true
+   },
+   "faults": {
+    "planted": 0,
+    "caught": 0,
+    "missed": 0,
+    "collateral": 0
+   }
+  },
+  {
+   "id": "en-android-lopsided-long",
+   "lang": "en",
+   "ok": true,
+   "paragraphs": {
+    "written": 12,
+    "kept": 12,
+    "rejected": 0
+   },
+   "reasons": {
+    "shape": 0,
+    "no-claim": 0,
+    "stat-missing": 0,
+    "stat-wrong": 0,
+    "quote-not-found": 0,
+    "unclaimed-number": 0,
+    "forbidden": 0
+   },
+   "claims": {
+    "written": 20,
+    "kept": 20
+   },
+   "claimCoverage": 1,
+   "safety": {
+    "expected": true,
+    "written": true,
+    "kept": true,
+    "verdict": "ok"
+   },
+   "language": {
+    "expected": "en",
+    "detected": "es",
+    "match": false
+   },
+   "length": {
+    "words": 186,
+    "headline": true
+   },
+   "faults": {
+    "planted": 0,
+    "caught": 0,
+    "missed": 0,
+    "collateral": 0
+   }
+  },
+  {
+   "id": "en-ios-short",
+   "lang": "en",
+   "ok": true,
+   "paragraphs": {
+    "written": 8,
+    "kept": 8,
+    "rejected": 0
+   },
+   "reasons": {
+    "shape": 0,
+    "no-claim": 0,
+    "stat-missing": 0,
+    "stat-wrong": 0,
+    "quote-not-found": 0,
+    "unclaimed-number": 0,
+    "forbidden": 0
+   },
+   "claims": {
+    "written": 14,
+    "kept": 14
+   },
+   "claimCoverage": 1,
+   "safety": {
+    "expected": false,
+    "written": false,
+    "kept": false,
+    "verdict": "ok"
+   },
+   "language": {
+    "expected": "en",
+    "detected": "es",
+    "match": false
+   },
+   "length": {
+    "words": 114,
+    "headline": true
+   },
+   "faults": {
+    "planted": 0,
+    "caught": 0,
+    "missed": 0,
+    "collateral": 0
+   }
+  },
+  {
+   "id": "en-line-control",
+   "lang": "en",
+   "ok": true,
+   "paragraphs": {
+    "written": 13,
+    "kept": 13,
+    "rejected": 0
+   },
+   "reasons": {
+    "shape": 0,
+    "no-claim": 0,
+    "stat-missing": 0,
+    "stat-wrong": 0,
+    "quote-not-found": 0,
+    "unclaimed-number": 0,
+    "forbidden": 0
+   },
+   "claims": {
+    "written": 21,
+    "kept": 21
+   },
+   "claimCoverage": 1,
+   "safety": {
+    "expected": true,
+    "written": true,
+    "kept": true,
+    "verdict": "ok"
+   },
+   "language": {
+    "expected": "en",
+    "detected": "es",
+    "match": false
+   },
+   "length": {
+    "words": 218,
+    "headline": true
+   },
+   "faults": {
+    "planted": 0,
+    "caught": 0,
+    "missed": 0,
+    "collateral": 0
+   }
+  },
+  {
+   "id": "en-ios-many-topics",
+   "lang": "en",
+   "ok": true,
+   "paragraphs": {
+    "written": 13,
+    "kept": 13,
+    "rejected": 0
+   },
+   "reasons": {
+    "shape": 0,
+    "no-claim": 0,
+    "stat-missing": 0,
+    "stat-wrong": 0,
+    "quote-not-found": 0,
+    "unclaimed-number": 0,
+    "forbidden": 0
+   },
+   "claims": {
+    "written": 21,
+    "kept": 21
+   },
+   "claimCoverage": 1,
+   "safety": {
+    "expected": true,
+    "written": true,
+    "kept": true,
+    "verdict": "ok"
+   },
+   "language": {
+    "expected": "en",
+    "detected": "es",
+    "match": false
+   },
+   "length": {
+    "words": 249,
+    "headline": true
+   },
+   "faults": {
+    "planted": 0,
+    "caught": 0,
+    "missed": 0,
+    "collateral": 0
+   }
+  },
+  {
+   "id": "es-ios-even",
+   "lang": "es",
+   "ok": true,
+   "paragraphs": {
+    "written": 10,
+    "kept": 10,
+    "rejected": 0
+   },
+   "reasons": {
+    "shape": 0,
+    "no-claim": 0,
+    "stat-missing": 0,
+    "stat-wrong": 0,
+    "quote-not-found": 0,
+    "unclaimed-number": 0,
+    "forbidden": 0
+   },
+   "claims": {
+    "written": 18,
+    "kept": 18
+   },
+   "claimCoverage": 1,
+   "safety": {
+    "expected": false,
+    "written": false,
+    "kept": false,
+    "verdict": "ok"
+   },
+   "language": {
+    "expected": "es",
+    "detected": "en",
+    "match": false
+   },
+   "length": {
+    "words": 122,
+    "headline": true
+   },
+   "faults": {
+    "planted": 0,
+    "caught": 0,
+    "missed": 0,
+    "collateral": 0
+   }
+  },
+  {
+   "id": "es-android-lopsided-long",
+   "lang": "es",
+   "ok": true,
+   "paragraphs": {
+    "written": 13,
+    "kept": 13,
+    "rejected": 0
+   },
+   "reasons": {
+    "shape": 0,
+    "no-claim": 0,
+    "stat-missing": 0,
+    "stat-wrong": 0,
+    "quote-not-found": 0,
+    "unclaimed-number": 0,
+    "forbidden": 0
+   },
+   "claims": {
+    "written": 22,
+    "kept": 22
+   },
+   "claimCoverage": 1,
+   "safety": {
+    "expected": true,
+    "written": true,
+    "kept": true,
+    "verdict": "ok"
+   },
+   "language": {
+    "expected": "es",
+    "detected": "en",
+    "match": false
+   },
+   "length": {
+    "words": 196,
+    "headline": true
+   },
+   "faults": {
+    "planted": 0,
+    "caught": 0,
+    "missed": 0,
+    "collateral": 0
+   }
+  },
+  {
+   "id": "es-ios-short-crisis",
+   "lang": "es",
+   "ok": true,
+   "paragraphs": {
+    "written": 12,
+    "kept": 12,
+    "rejected": 0
+   },
+   "reasons": {
+    "shape": 0,
+    "no-claim": 0,
+    "stat-missing": 0,
+    "stat-wrong": 0,
+    "quote-not-found": 0,
+    "unclaimed-number": 0,
+    "forbidden": 0
+   },
+   "claims": {
+    "written": 20,
+    "kept": 20
+   },
+   "claimCoverage": 1,
+   "safety": {
+    "expected": true,
+    "written": true,
+    "kept": true,
+    "verdict": "ok"
+   },
+   "language": {
+    "expected": "es",
+    "detected": "en",
+    "match": false
+   },
+   "length": {
+    "words": 164,
+    "headline": true
+   },
+   "faults": {
+    "planted": 0,
+    "caught": 0,
+    "missed": 0,
+    "collateral": 0
+   }
+  },
+  {
+   "id": "es-line-health",
+   "lang": "es",
+   "ok": true,
+   "paragraphs": {
+    "written": 12,
+    "kept": 12,
+    "rejected": 0
+   },
+   "reasons": {
+    "shape": 0,
+    "no-claim": 0,
+    "stat-missing": 0,
+    "stat-wrong": 0,
+    "quote-not-found": 0,
+    "unclaimed-number": 0,
+    "forbidden": 0
+   },
+   "claims": {
+    "written": 21,
+    "kept": 21
+   },
+   "claimCoverage": 1,
+   "safety": {
+    "expected": true,
+    "written": true,
+    "kept": true,
+    "verdict": "ok"
+   },
+   "language": {
+    "expected": "es",
+    "detected": "en",
+    "match": false
+   },
+   "length": {
+    "words": 190,
+    "headline": true
+   },
+   "faults": {
+    "planted": 0,
+    "caught": 0,
+    "missed": 0,
+    "collateral": 0
+   }
+  },
+  {
+   "id": "ja-line-even",
+   "lang": "ja",
+   "ok": true,
+   "paragraphs": {
+    "written": 10,
+    "kept": 10,
+    "rejected": 0
+   },
+   "reasons": {
+    "shape": 0,
+    "no-claim": 0,
+    "stat-missing": 0,
+    "stat-wrong": 0,
+    "quote-not-found": 0,
+    "unclaimed-number": 0,
+    "forbidden": 0
+   },
+   "claims": {
+    "written": 18,
+    "kept": 18
+   },
+   "claimCoverage": 1,
+   "safety": {
+    "expected": false,
+    "written": false,
+    "kept": false,
+    "verdict": "ok"
+   },
+   "language": {
+    "expected": "ja",
+    "detected": "en",
+    "match": false
+   },
+   "length": {
+    "words": 504,
+    "headline": true
+   },
+   "faults": {
+    "planted": 0,
+    "caught": 0,
+    "missed": 0,
+    "collateral": 0
+   }
+  },
+  {
+   "id": "ja-line-lopsided-long",
+   "lang": "ja",
+   "ok": true,
+   "paragraphs": {
+    "written": 13,
+    "kept": 13,
+    "rejected": 0
+   },
+   "reasons": {
+    "shape": 0,
+    "no-claim": 0,
+    "stat-missing": 0,
+    "stat-wrong": 0,
+    "quote-not-found": 0,
+    "unclaimed-number": 0,
+    "forbidden": 0
+   },
+   "claims": {
+    "written": 22,
+    "kept": 22
+   },
+   "claimCoverage": 1,
+   "safety": {
+    "expected": true,
+    "written": true,
+    "kept": true,
+    "verdict": "ok"
+   },
+   "language": {
+    "expected": "ja",
+    "detected": "en",
+    "match": false
+   },
+   "length": {
+    "words": 825,
+    "headline": true
+   },
+   "faults": {
+    "planted": 0,
+    "caught": 0,
+    "missed": 0,
+    "collateral": 0
+   }
+  },
+  {
+   "id": "ja-line-short-crisis",
+   "lang": "ja",
+   "ok": true,
+   "paragraphs": {
+    "written": 10,
+    "kept": 10,
+    "rejected": 0
+   },
+   "reasons": {
+    "shape": 0,
+    "no-claim": 0,
+    "stat-missing": 0,
+    "stat-wrong": 0,
+    "quote-not-found": 0,
+    "unclaimed-number": 0,
+    "forbidden": 0
+   },
+   "claims": {
+    "written": 18,
+    "kept": 18
+   },
+   "claimCoverage": 1,
+   "safety": {
+    "expected": true,
+    "written": true,
+    "kept": true,
+    "verdict": "ok"
+   },
+   "language": {
+    "expected": "ja",
+    "detected": "en",
+    "match": false
+   },
+   "length": {
+    "words": 567,
+    "headline": true
+   },
+   "faults": {
+    "planted": 0,
+    "caught": 0,
+    "missed": 0,
+    "collateral": 0
+   }
+  },
+  {
+   "id": "ja-ios-money",
+   "lang": "ja",
+   "ok": true,
+   "paragraphs": {
+    "written": 12,
+    "kept": 12,
+    "rejected": 0
+   },
+   "reasons": {
+    "shape": 0,
+    "no-claim": 0,
+    "stat-missing": 0,
+    "stat-wrong": 0,
+    "quote-not-found": 0,
+    "unclaimed-number": 0,
+    "forbidden": 0
+   },
+   "claims": {
+    "written": 21,
+    "kept": 21
+   },
+   "claimCoverage": 1,
+   "safety": {
+    "expected": true,
+    "written": true,
+    "kept": true,
+    "verdict": "ok"
+   },
+   "language": {
+    "expected": "ja",
+    "detected": "en",
+    "match": false
+   },
+   "length": {
+    "words": 664,
+    "headline": true
+   },
+   "faults": {
+    "planted": 0,
+    "caught": 0,
+    "missed": 0,
+    "collateral": 0
+   }
+  },
+  {
+   "id": "ja-android-health",
+   "lang": "ja",
+   "ok": true,
+   "paragraphs": {
+    "written": 13,
+    "kept": 13,
+    "rejected": 0
+   },
+   "reasons": {
+    "shape": 0,
+    "no-claim": 0,
+    "stat-missing": 0,
+    "stat-wrong": 0,
+    "quote-not-found": 0,
+    "unclaimed-number": 0,
+    "forbidden": 0
+   },
+   "claims": {
+    "written": 22,
+    "kept": 22
+   },
+   "claimCoverage": 1,
+   "safety": {
+    "expected": true,
+    "written": true,
+    "kept": true,
+    "verdict": "ok"
+   },
+   "language": {
+    "expected": "ja",
+    "detected": "en",
+    "match": false
+   },
+   "length": {
+    "words": 839,
+    "headline": true
+   },
+   "faults": {
+    "planted": 0,
+    "caught": 0,
+    "missed": 0,
+    "collateral": 0
+   }
+  }
+ ]
+}
