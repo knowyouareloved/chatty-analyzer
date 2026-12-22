@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import type { Language } from '../storage/records';
 import { formatters, type Formatters } from './format';
-import { translator, type Translate } from './translate';
+import { sentences, translator, type Translate } from './translate';
 
 export { LANGUAGE_NAMES, LANGUAGES, browserLanguages, pickLanguage } from './language';
 export type { Formatters } from './format';
@@ -13,12 +13,14 @@ export interface I18n {
   t: Translate;
   /** Numbers and dates for the interface language. */
   f: Formatters;
+  /** Sentences joined into one paragraph the way the language writes them. */
+  join: (...parts: string[]) => string;
 }
 
 const Context = createContext<I18n | null>(null);
 
 export function makeI18n(lang: Language): I18n {
-  return { lang, t: translator(lang), f: formatters(lang) };
+  return { lang, t: translator(lang), f: formatters(lang), join: (...parts) => sentences(lang, ...parts) };
 }
 
 /**

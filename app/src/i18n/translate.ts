@@ -14,6 +14,12 @@ export function fill(template: string, params?: Params): string {
   );
 }
 
+/** Two or more sentences as one paragraph: a space between them, except in Japanese, where
+ *  the full-width full stop already carries the gap. */
+export function sentences(lang: Language, ...parts: string[]): string {
+  return parts.join(lang === 'ja' ? '' : ' ');
+}
+
 export type Translate = (key: Key, params?: Params) => string;
 
 export function translator(lang: Language): Translate {

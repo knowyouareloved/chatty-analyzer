@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LANGUAGE_NAMES, pickLanguage } from './language';
-import { fill, tableFor, translator } from './translate';
+import { fill, sentences, tableFor, translator } from './translate';
 
 describe('pickLanguage', () => {
   it.each([
@@ -47,5 +47,13 @@ describe('the string tables', () => {
   it('give a count of exactly one its own wording', () => {
     expect(tableFor('en')['me.count.one']).toBe('1 message');
     expect(tableFor('ja')['stat.none']).toBe('メッセージが少ないため、わかりません。');
+  });
+});
+
+describe('sentences', () => {
+  it('puts a space between two sentences, but not after a Japanese full stop', () => {
+    expect(sentences('en', 'One.', 'Two.')).toBe('One. Two.');
+    expect(sentences('es', 'Uno.', 'Dos.')).toBe('Uno. Dos.');
+    expect(sentences('ja', '送ります。', '読んでください。')).toBe('送ります。読んでください。');
   });
 });

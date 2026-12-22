@@ -32,7 +32,7 @@ type Preview =
  * Nothing is sent from here until "Agree and send" is pressed, and then exactly once.
  */
 export function Consent({ chat }: { chat: ChatRecord }) {
-  const { t, f, lang } = useI18n();
+  const { t, f, lang, join } = useI18n();
   const services = useServices();
   const { narrator } = services;
   const runner = useRunner();
@@ -195,17 +195,13 @@ export function Consent({ chat }: { chat: ChatRecord }) {
             </div>
             <p className="inline-note">
               <Icon name="info" />
-              <span>
-                {t('consent.masked')} {t('consent.masked.miss')}
-              </span>
+              <span>{join(t('consent.masked'), t('consent.masked.miss'))}</span>
             </p>
           </section>
         )}
 
         <div className="stack" style={{ '--gap': 'var(--space-3)' } as React.CSSProperties}>
-          <p className="small muted">
-            {t('consent.once')} {t('consent.remember')}
-          </p>
+          <p className="small muted">{join(t('consent.once'), t('consent.remember'))}</p>
           {/* The one screen with no primary button: both answers look the same. */}
           <div className="answer">
             <a className="btn" href={routeHref(back)}>

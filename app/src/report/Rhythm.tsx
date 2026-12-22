@@ -52,7 +52,7 @@ export function WeekSection({ stats }: { stats: Stats }) {
  * silence is described, never interpreted.
  */
 export function QuietSection({ stats }: { stats: Stats }) {
-  const { t, f } = useI18n();
+  const { t, f, join } = useI18n();
   const name = stats.people[THEM];
   const days = (n: number) => t(n === 1 ? 'unit.days.one' : 'unit.days');
   const silence = longestSilence(stats);
@@ -82,7 +82,7 @@ export function QuietSection({ stats }: { stats: Stats }) {
           </dd>
           <dd className="small muted">
             {silence
-              ? `${t('silence.explain')} ${t('silence.fact', { from: f.date(silence.from), to: f.date(silence.to) })}`
+              ? join(t('silence.explain'), t('silence.fact', { from: f.date(silence.from), to: f.date(silence.to) }))
               : t('silence.none')}
           </dd>
         </div>
