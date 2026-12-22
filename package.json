@@ -3,11 +3,12 @@
   "private": true,
   "description": "RUMU: a private texting coach that knows your actual chat.",
   "license": "MIT",
-  "workspaces": ["core", "app", "backend"],
+  "workspaces": ["core", "app", "backend", "eval"],
   "engines": { "node": ">=22" },
   "scripts": {
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "build": "npm run build --workspaces --if-present"
+    "build": "npm run build --workspaces --if-present",
+    "eval": "npm run eval -w eval"
   }
 }
