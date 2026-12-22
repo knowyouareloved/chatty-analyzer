@@ -10,7 +10,7 @@ import { runEval } from '../src/run';
 // A stand-in for the backend with the contract's route and answers, on this machine only.
 let server: Server;
 let api = '';
-const seen: { url: string; method: string; mode: string | undefined; type: string | undefined; body: string }[] = [];
+const seen: { url: string; method: string; mode: string | undefined; type: string | undefined; body: string; origin?: string }[] = [];
 
 beforeAll(async () => {
   server = createServer((req, res) => {
@@ -18,7 +18,8 @@ beforeAll(async () => {
     req.on('data', (chunk: Buffer) => (body += chunk.toString('utf8')));
     req.on('end', () => {
       const mode = req.headers['x-rumu-mode'] as string | undefined;
-      seen.push({ url: req.url ?? '', method: req.method ?? '', mode, type: req.headers['content-type'], body });
+      seen.push({ url: req.url ?? '', method: req.method ?? '', mode, type: req.headers['content-type'], body, ...(req.headers.origin ? { origin: req.headers.origin } : {}) });
+      if (mode === 'needs-origin' && !req.headers.origin) return void (res.writeHead(403, { 'content-type': 'application/json' }), res.end(JSON.stringify({ error: { code: 'origin_not_allowed', message: 'no' } })));
       const send = (status: number, text: string): void => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(text); };
       if (mode === 'rate_limited') return send(429, JSON.stringify({ error: { code: 'rate_limited', message: 'slow down', retry_after_s: 60 } }));
       if (mode === 'malformed') return send(200, '{"v":1,"narrative":{"v":1,"lang":"e');
@@ -40,6 +41,12 @@ describe('httpNarrator', () => {
     const answer = await httpNarrator(api + '/')(requestFor(c));
     expect(answer).toEqual(fakeAnswer(requestFor(c), 'ok').answer);
     expect(seen).toEqual([{ url: '/v1/narrative', method: 'POST', mode: undefined, type: 'application/json', body: JSON.stringify(requestFor(c)) }]);
+  });
+  it('presents the configured origin, which a deployed Worker asks for, and none otherwise', async () => {
+    await expect(httpNarrator(api, { mode: 'needs-origin' })(requestFor(c))).rejects.toThrow('HTTP 403: origin_not_allowed');
+    seen.length = 0;
+    await httpNarrator(api, { mode: 'needs-origin', origin: 'https://app.example' })(requestFor(c));
+    expect(seen[0]?.origin).toBe('https://app.example');
   });
   it('passes a mode to the dev server and scores what comes back', async () => {
     const result = await runEval({ name: 'http:wrong-number', narrate: httpNarrator(api, { mode: 'wrong-number' }) }, [c]);

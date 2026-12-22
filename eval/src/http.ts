@@ -5,6 +5,9 @@ import type { Narrator } from './fake';
 export interface HttpNarratorOptions {
   /** Sent as the `x-rumu-mode` header: the dev server's switch for its faulty modes. */
   mode?: string;
+  /** Sent as the `Origin` header. The Worker refuses a POST without one (only the app may
+   *  ask), so a run against a deployment presents an origin from its ALLOWED_ORIGINS. */
+  origin?: string;
   /** Give up after this many milliseconds (default 120,000). */
   timeoutMs?: number;
   fetch?: typeof fetch;
@@ -19,6 +22,7 @@ export function httpNarrator(api: string, opts: HttpNarratorOptions = {}): Narra
   return async (request) => {
     const headers: Record<string, string> = { 'content-type': 'application/json' };
     if (opts.mode) headers['x-rumu-mode'] = opts.mode;
+    if (opts.origin) headers.origin = opts.origin;
     const response = await send(url, { method: 'POST', headers, body: JSON.stringify(request), signal: AbortSignal.timeout(opts.timeoutMs ?? 120_000) });
     const text = await response.text();
     let body: unknown;

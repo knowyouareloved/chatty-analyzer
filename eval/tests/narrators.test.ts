@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FAKE_MODES } from '../src/fake';
-import { narratorsFromEnv, resultFile } from '../src/narrators';
+import { evalOrigin, narratorsFromEnv, resultFile } from '../src/narrators';
 
 describe('narratorsFromEnv', () => {
   it('measures every fake mode when no backend is named', () => {
@@ -17,6 +17,21 @@ describe('narratorsFromEnv', () => {
   it('names the run and splits it by dev-server mode', () => {
     expect(narratorsFromEnv({ RUMU_EVAL_API: 'http://localhost:8787', RUMU_EVAL_NAME: 'prompt-v2' }).map((n) => n.name)).toEqual(['prompt-v2']);
     expect(narratorsFromEnv({ RUMU_EVAL_API: 'http://localhost:8787', RUMU_EVAL_MODES: 'ok, wrong-number,,joke-in-safety' }).map((n) => n.name)).toEqual(['backend:ok', 'backend:wrong-number', 'backend:joke-in-safety']);
+  });
+});
+
+describe('evalOrigin', () => {
+  it('takes an exact origin and nothing else', () => {
+    expect(evalOrigin(undefined)).toBeUndefined();
+    expect(evalOrigin('  ')).toBeUndefined();
+    expect(evalOrigin(' https://knowyouareloved.github.io ')).toBe('https://knowyouareloved.github.io');
+    expect(evalOrigin('http://localhost:5173')).toBe('http://localhost:5173');
+    for (const wrong of ['https://knowyouareloved.github.io/', 'https://knowyouareloved.github.io/rumu', 'knowyouareloved.github.io', 'ftp://x.example', 'https://*.example']) {
+      expect(() => evalOrigin(wrong), wrong).toThrow('RUMU_EVAL_ORIGIN');
+    }
+  });
+  it('stops a run with a wrong origin before anything is sent', () => {
+    expect(() => narratorsFromEnv({ RUMU_EVAL_API: 'http://localhost:8787', RUMU_EVAL_ORIGIN: 'https://a.example/' })).toThrow('RUMU_EVAL_ORIGIN');
   });
 });
 
