@@ -1,16 +1,19 @@
 import type { CompactMessages } from '../engine/compact';
 import { getChat, listChats, saveChat, updateChat } from './chats';
 import { Connection } from './connection';
+import { deleteConsent, getConsent, listConsents, saveConsent } from './consents';
 import { deleteChat, deleteEverything, type EraseResult } from './erase';
 import { getMessages, getRawText } from './messages';
-import type { ChatRecord, Settings, StatsRecord } from './records';
+import { deleteNarrative, getNarrative, saveNarrative } from './narratives';
+import type { ChatRecord, ConsentRecord, NarrativeRecord, Settings, StatsRecord } from './records';
 import { getSettings, setSetting } from './settings';
 import { getStats, saveStats } from './stats';
 
 export { StorageUnavailable } from './connection';
 export type { EraseResult } from './erase';
 export { newId } from './records';
-export type { ChatRecord, Language, Settings, StatsRecord } from './records';
+export { consentCovers } from './consents';
+export type { ChatRecord, ConsentRecord, Language, NarrativeRecord, Settings, StatsRecord } from './records';
 
 /** Everything the app does with on-device storage. Screens depend on this interface, so
  *  tests can hand them an in-memory database. */
@@ -23,6 +26,15 @@ export interface Storage {
   getRawText(chatId: string): Promise<string | undefined>;
   saveStats(record: StatsRecord): Promise<void>;
   getStats(chatId: string): Promise<StatsRecord | undefined>;
+  /** The agreement to send a chat's request to the narrator, if the user gave one. */
+  getConsent(chatId: string): Promise<ConsentRecord | undefined>;
+  listConsents(): Promise<ConsentRecord[]>;
+  saveConsent(record: ConsentRecord): Promise<void>;
+  deleteConsent(chatId: string): Promise<void>;
+  /** The written report of a chat, if one was made and passed the check. */
+  getNarrative(chatId: string): Promise<NarrativeRecord | undefined>;
+  saveNarrative(record: NarrativeRecord): Promise<void>;
+  deleteNarrative(chatId: string): Promise<void>;
   getSettings(): Promise<Settings>;
   setSetting<K extends keyof Settings>(name: K, value: Settings[K]): Promise<void>;
   deleteChat(chatId: string): Promise<void>;
@@ -50,6 +62,13 @@ export function createStorage(factory: IDBFactory = globalThis.indexedDB, option
     getRawText: (chatId) => getRawText(c, chatId),
     saveStats: (record) => saveStats(c, record),
     getStats: (chatId) => getStats(c, chatId),
+    getConsent: (chatId) => getConsent(c, chatId),
+    listConsents: () => listConsents(c),
+    saveConsent: (record) => saveConsent(c, record),
+    deleteConsent: (chatId) => deleteConsent(c, chatId),
+    getNarrative: (chatId) => getNarrative(c, chatId),
+    saveNarrative: (record) => saveNarrative(c, record),
+    deleteNarrative: (chatId) => deleteNarrative(c, chatId),
     getSettings: () => getSettings(c),
     setSetting: (name, value) => setSetting(c, name, value),
     deleteChat: (chatId) => deleteChat(c, chatId),

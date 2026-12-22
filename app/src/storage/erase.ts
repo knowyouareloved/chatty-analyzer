@@ -3,12 +3,16 @@ import { requestToPromise } from './idb';
 import type { SettingRecord } from './records';
 import { ALL_STORES, STORES } from './schema';
 
-/** Delete one chat: its summary, its messages and its stats, in one transaction. */
+/** Delete one chat: its summary, its messages, its stats, the consent given for it and its
+ *  written report, in one transaction. */
 export function deleteChat(c: Connection, chatId: string): Promise<void> {
-  return c.run([STORES.chats, STORES.messages, STORES.stats, STORES.settings], 'readwrite', async (tx) => {
+  const stores = [STORES.chats, STORES.messages, STORES.stats, STORES.consents, STORES.narratives, STORES.settings];
+  return c.run(stores, 'readwrite', async (tx) => {
     tx.objectStore(STORES.chats).delete(chatId);
     tx.objectStore(STORES.messages).delete(chatId);
     tx.objectStore(STORES.stats).delete(chatId);
+    tx.objectStore(STORES.consents).delete(chatId);
+    tx.objectStore(STORES.narratives).delete(chatId);
     // Do not leave a pointer to a chat that no longer exists.
     const settings = tx.objectStore(STORES.settings);
     const last = await requestToPromise<SettingRecord | undefined>(settings.get('lastChatId'));
@@ -24,7 +28,8 @@ export interface EraseResult {
 }
 
 /**
- * Delete everything RUMU has stored on this device: chats, messages, stats and settings.
+ * Delete everything RUMU has stored on this device: chats, messages, stats, consents,
+ * written reports and settings.
  * First every store is emptied in one transaction (all or nothing), then the database itself
  * is removed. If another tab blocks the removal the data is still gone.
  */
