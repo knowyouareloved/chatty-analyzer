@@ -534,7 +534,8 @@ for each `lexicon` label: `baby / babe` → `phrase.baby`, `mi amor / amor` → 
 ### 8.8 Words, emoji, longest messages, calls
 
 Words and emoji are ranked lists, not charts: a real `<ol>` with the count beside each entry, so
-they need no separate table. The top 10 words and 8 emoji per person. When the chat has Japanese,
+they need no separate table. The top 10 words and 8 emoji per person. A word is listed only
+when it was used at least twice; a person with none gets `words.none`. When the chat has Japanese,
 `ja.top_words` are listed too and `words.explain.ja` replaces `words.explain`.
 
 | Key | English | Español | 日本語 |

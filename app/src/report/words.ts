@@ -16,9 +16,14 @@ export interface TwoLists {
   them: Ranked[];
 }
 
+/** A word has to be used this often to be listed: in a chat of a few lines every word has
+ *  been said once, and a list of all of them under "most used" says nothing true. */
+export const WORD_MIN_COUNT = 2;
+
 /** Each person's most used words, in the core's order. Japanese content words follow the rest. */
 export function topWords(stats: Stats, limit = 10): TwoLists {
-  const of = (who: Who) => [...ranked(stats.top_words[who], limit), ...ranked(stats.ja?.top_words[who], limit)];
+  const often = (pairs: readonly [string, number][] | undefined) => ranked(pairs, limit).filter((w) => w.count >= WORD_MIN_COUNT);
+  const of = (who: Who) => [...often(stats.top_words[who]), ...often(stats.ja?.top_words[who])];
   return { you: of(YOU), them: of(THEM) };
 }
 

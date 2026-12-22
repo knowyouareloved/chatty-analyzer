@@ -12,6 +12,14 @@ describe('topWords', () => {
     });
   });
 
+  it('does not call a word said once "most used"', () => {
+    // A chat of a few lines: every word has been said exactly once. None of them stands out.
+    const stats = statsFixture();
+    stats.top_words = { A: [['pasta', 1], ['hiii', 1]], B: [['ya', 2], ['bus', 1]] };
+    stats.ja = { affection: {}, sorry: {}, monthly: {}, lexicon: {}, top_words: { A: [['映画', 1]], B: [] } };
+    expect(topWords(stats)).toEqual({ you: [{ item: 'ya', count: 2 }], them: [] });
+  });
+
   it('adds Japanese content words after the others', () => {
     const stats = statsFixture();
     stats.top_words = { A: [['pasta', 3]], B: [] };
