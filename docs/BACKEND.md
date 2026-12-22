@@ -112,7 +112,7 @@ Copy them from the provider's price list, and **change them whenever you change 
 
 An example with made-up round prices, $2 in and $10 out: a narrative that reads 6,000 tokens and
 writes 4,000 costs 6,000 × 2 + 4,000 × 10 = 52,000 millionths, about 5 cents. Before it, about
-14 cents are set aside (12,000 × 10 for the output, the rest for some 17 KB of input). With a cap of
+14 cents are set aside (12,000 × 10 for the output, the rest for some 18 KB of prompt and request). With a cap of
 $1 that is up to 17 narratives a day, as long as 14 cents are still free when each starts. A cap
 smaller than one worst case refuses everything.
 
@@ -251,3 +251,6 @@ curl "http://127.0.0.1:8787/v1/narrative?mode=rate_limited" -H 'Content-Type: ap
 
 `--help` lists the modes. `parity.test.ts` sends the same requests to the dev server and to the
 Worker and compares the answers, so what the app's tests see is what the Worker does.
+`checker.test.ts` and `faults.test.ts` run the fake narrator through the core's `checkNarrative` on every
+sample chat: the true narrative passes whole, and each fault is refused for its own reason. That says
+the checker and the dev server agree; how often a real model passes is for the evaluation to measure.
