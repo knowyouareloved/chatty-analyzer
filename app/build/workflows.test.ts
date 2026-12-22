@@ -50,3 +50,22 @@ describe('every workflow', () => {
     for (const v of versions) expect(v).toBe('22');
   });
 });
+
+describe('the narrator backend in the workflows', () => {
+  it('is given to the deployed build as a repository variable, never as a secret', () => {
+    const build = job(workflow('deploy.yml'), 'build');
+    expect(build).toMatch(/run: npm run build -w app\s*\n\s+env:\s*\n\s+VITE_RUMU_API: \$\{\{ vars\.VITE_RUMU_API \}\}/);
+    expect(workflow('deploy.yml')).not.toMatch(/secrets\./);
+  });
+
+  it('is not configured for the build the checks upload: that one must send nothing', () => {
+    expect(job(workflow('app.yml'), 'check')).not.toContain('VITE_RUMU_API');
+  });
+
+  it('runs the browser test, which builds its own copy against the dev backend', () => {
+    const smoke = job(workflow('app.yml'), 'smoke');
+    expect(smoke).toContain('run: node app/tests/smoke.mjs');
+    // The dev backend is plain Node from this repository: no deploy, no key.
+    expect(smoke).not.toMatch(/ANTHROPIC|wrangler/i);
+  });
+});
