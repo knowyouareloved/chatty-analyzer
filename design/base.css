@@ -1262,7 +1262,16 @@ textarea.field__input {
   padding-block: var(--space-3);
 }
 .ledger__row + .ledger__row { border-top: var(--stroke) solid var(--line); }
-.ledger__phrase { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
+/* The phrase and its "only you" note are two items: when both do not fit, the note moves to the
+   next line whole instead of the phrase breaking in the middle. */
+.ledger__phrase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  font-weight: var(--weight-strong);
+  overflow-wrap: anywhere;
+}
 .ledger__counts {
   display: flex;
   gap: var(--space-3);
@@ -1284,7 +1293,6 @@ textarea.field__input {
 }
 .ledger__bar--b { background: var(--person-b); }
 .ledger__only {
-  margin-inline-start: var(--space-2);
   font-weight: var(--weight-regular);
   white-space: nowrap;
   font-size: var(--text-xs);
