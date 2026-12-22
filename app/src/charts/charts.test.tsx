@@ -136,7 +136,7 @@ describe('ChartCard', () => {
     }
     expect(c.querySelectorAll('.legend__key--line')).toHaveLength(2);
     const quiet = Array.from(c.querySelectorAll('section > p.small.muted')).map((p) => p.textContent);
-    expect(quiet).toEqual(['Most: May.', 'Text only.', 'A low count proves nothing.']);
+    expect(quiet).toEqual(['What is counted.', 'Most: May.', 'Text only.', 'A low count proves nothing.']);
     expect(c.querySelector('details')!.nextElementSibling!.textContent).toBe('A low count proves nothing.');
   });
 });

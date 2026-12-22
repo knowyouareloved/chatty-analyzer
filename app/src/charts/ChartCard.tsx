@@ -61,25 +61,23 @@ export function ChartCard({ id, title, themName, explain, fact, lines, caption, 
   const key = lines ? 'legend__key legend__key--line' : 'legend__key';
   return (
     <section className="card" aria-labelledby={titleId}>
-      <div className="stack stack--tight">
-        <h2 className="card__title" id={titleId}>
-          {title}
-        </h2>
-        {explain && <p className="small muted">{explain}</p>}
-        {fact && <p className="fact">{fact}</p>}
-        {themName !== undefined && (
-          <ul className="legend" aria-hidden="true">
-            <li className="legend__item">
-              <span className={key} />
-              {t('common.you')}
-            </li>
-            <li className="legend__item">
-              <span className={`${key} legend__key--b`} />
-              <span className="legend__name">{themName}</span>
-            </li>
-          </ul>
-        )}
-      </div>
+      <h2 className="card__title" id={titleId}>
+        {title}
+      </h2>
+      {explain && <p className="small muted">{explain}</p>}
+      {fact && <p className="fact">{fact}</p>}
+      {themName !== undefined && (
+        <ul className="legend" aria-hidden="true">
+          <li className="legend__item">
+            <span className={key} />
+            {t('common.you')}
+          </li>
+          <li className="legend__item">
+            <span className={`${key} legend__key--b`} />
+            <span className="legend__name">{themName}</span>
+          </li>
+        </ul>
+      )}
       {children}
       {caption && <p className="small muted">{caption}</p>}
       {notes?.map((note) => (
