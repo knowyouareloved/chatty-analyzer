@@ -124,3 +124,10 @@ describe('checker: dates and times', () => {
   });
 });
 
+describe('checker: digits it cannot read', () => {
+  it('refuses a paragraph with digits of another script', () => {
+    expect(verdict('You said it ٦٣ times.', deep)).toBe('unclaimed-number');
+    expect(verdict('You said it ६३ times.', deep)).toBe('unclaimed-number');
+    expect(verdict('You said it ๖๓ times.', deep)).toBe('unclaimed-number');
+  });
+});
