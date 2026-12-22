@@ -97,3 +97,37 @@ describe('hostile input: checkNarrative never throws', () => {
   });
 });
 
+describe('hostile input: size', () => {
+  const request = sampleRequest();
+  const timed = (value: unknown): number => {
+    const t0 = performance.now();
+    checkNarrative(value, request);
+    return performance.now() - t0;
+  };
+  it('a million sections, a million paragraphs or a million claims are cut off, not processed', () => {
+    const p = { text: 'You sent 11,739 messages.', claims: [{ kind: 'stat', path: 'totals.messages', value: 11739 }] };
+    expect(timed({ v: 1, lang: 'en', headline: 'x', sections: new Array(1_000_000).fill({ id: 'summary', paragraphs: [p] }) })).toBeLessThan(2000);
+    expect(timed({ v: 1, lang: 'en', headline: 'x', sections: [{ id: 'summary', paragraphs: new Array(1_000_000).fill(p) }] })).toBeLessThan(2000);
+    expect(timed({ v: 1, lang: 'en', headline: 'x', sections: [{ id: 'summary', paragraphs: [{ text: 'x', claims: new Array(1_000_000).fill(p.claims[0]) }] }] })).toBeLessThan(2000);
+  });
+  it('very long strings are refused by length before anything reads them', () => {
+    const big = '9 '.repeat(5_000_000);
+    expect(timed({ v: 1, lang: 'en', headline: big, sections: [{ id: 'summary', paragraphs: [{ text: big, claims: [{ kind: 'stat', path: big, value: big }, { kind: 'quote', excerpt: big, text: big }] }] }] })).toBeLessThan(2000);
+  });
+  it('text built to make a pattern backtrack stays fast', () => {
+    const claims = [{ kind: 'stat', path: 'totals.messages', value: 11739 }];
+    for (const unit of ['1,', '1.', '1 ', '"', '「', 'one ', 'ha', 'a-', '十', '1万', '(', '1:', '1/', '11,739 ', 'w']) {
+      const text = unit.repeat(Math.floor(1500 / [...unit].length));
+      expect(timed({ v: 1, lang: 'en', headline: text.slice(0, 200), sections: [{ id: 'safety', paragraphs: [{ text, claims }] }] }), unit).toBeLessThan(1000);
+    }
+  });
+  it('a full-size narrative of the largest allowed paragraphs is checked quickly', () => {
+    const text = ('You sent 11,739 messages. ' + 'They wrote "lost 400 on the match lol". ').repeat(22);
+    const p = { text, claims: [{ kind: 'stat', path: 'totals.messages', value: 11739 }, { kind: 'quote', excerpt: 'm9424', text: 'lost 400 on the match lol' }] };
+    const sections = SECTION_IDS.map((id) => ({ id, paragraphs: new Array(12).fill(p) }));
+    const t0 = performance.now();
+    const result = checkNarrative({ v: 1, lang: 'en', headline: 'x', sections }, request);
+    expect(performance.now() - t0).toBeLessThan(3000);
+    expect(result.rejected).toEqual([]);
+  });
+});
