@@ -17,6 +17,10 @@ export const provisionalEn = {
   'chart.month.caption.one': 'Busiest month: {month}, 1 message.',
   'stat.none': 'Not enough messages to say.',
   'loading': 'Loading',
+  // The report passed the check but the device refused to store it (storage full). PRODUCT.md
+  // 8.12 has no row for this; asked on the board.
+  'narr.err.not_saved.title': 'The report could not be saved on this device.',
+  'narr.err.not_saved.body': 'Free up some space, or delete a chat you no longer need, then try again.',
 } as const;
 
 export type ProvisionalKey = keyof typeof provisionalEn;
@@ -32,6 +36,8 @@ export const provisionalEs: Record<ProvisionalKey, string> = {
   'chart.month.caption.one': 'Mes con más mensajes: {month}, 1.',
   'stat.none': 'No hay mensajes suficientes para saberlo.',
   'loading': 'Cargando',
+  'narr.err.not_saved.title': 'El informe no se pudo guardar en este dispositivo.',
+  'narr.err.not_saved.body': 'Libera espacio o borra un chat que ya no necesites, y vuelve a intentarlo.',
 };
 
 export const provisionalJa: Record<ProvisionalKey, string> = {
@@ -45,4 +51,6 @@ export const provisionalJa: Record<ProvisionalKey, string> = {
   'chart.month.caption.one': 'いちばん多かった月：{month}（1件）',
   'stat.none': 'メッセージが少ないため、わかりません。',
   'loading': '読み込み中',
+  'narr.err.not_saved.title': 'レポートをこの端末に保存できませんでした。',
+  'narr.err.not_saved.body': '空き容量を増やすか、不要なトークを削除してから、もう一度お試しください。',
 };
