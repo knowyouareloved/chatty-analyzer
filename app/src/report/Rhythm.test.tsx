@@ -74,6 +74,7 @@ describe('day of the week', () => {
     expect(c.querySelectorAll('tbody tr')[5]!.textContent).toBe('Saturday203050');
     expect(c.querySelector('[data-key="6"] .mark-a')).not.toBeNull();
     expect(c.querySelectorAll('svg ~ p.small.muted')[1]!.textContent).toContain('Text messages only.');
+    expect(c.textContent).not.toContain('Every message in the chat');
   });
 
   it('says so instead of drawing seven bars for a handful of messages', () => {
