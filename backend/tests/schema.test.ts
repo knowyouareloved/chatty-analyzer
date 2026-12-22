@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { narrativeJsonSchema } from '../src/core.ts';
 import { toProviderSchema } from '../src/schema.ts';
 
 describe('toProviderSchema', () => {
@@ -32,5 +33,9 @@ describe('toProviderSchema', () => {
   it('does not change the schema it was given', () => {
     const schema = Object.freeze({ type: 'object', properties: Object.freeze({}) });
     expect(toProviderSchema(schema)).toEqual({ type: 'object', properties: {}, additionalProperties: false });
+  });
+
+  it("loses nothing of the core's schema", () => {
+    expect(toProviderSchema(narrativeJsonSchema)).toEqual(narrativeJsonSchema);
   });
 });

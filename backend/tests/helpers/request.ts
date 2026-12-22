@@ -1,7 +1,10 @@
 // A small, fictional, valid request. Tests change one thing at a time.
 import type { NarrativeRequest } from '../../src/contract.ts';
 
-export function sampleRequest(change: Partial<NarrativeRequest> = {}): NarrativeRequest {
+/** Stats are loose here: the backend does not know their keys, and small ones read better. */
+type Change = Partial<Omit<NarrativeRequest, 'stats'>> & { stats?: Record<string, unknown> };
+
+export function sampleRequest(change: Change = {}): NarrativeRequest {
   return {
     v: 1,
     lang: 'en',
@@ -16,5 +19,5 @@ export function sampleRequest(change: Partial<NarrativeRequest> = {}): Narrative
       { id: 'e2', iso: '2025-06-02T09:00:00', sender: 'you', text: 'good morning sunshine', why: 'recent' },
     ],
     ...change,
-  };
+  } as unknown as NarrativeRequest;
 }

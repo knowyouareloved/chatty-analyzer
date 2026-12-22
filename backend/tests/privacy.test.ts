@@ -14,13 +14,13 @@ const MARKER = 'zebra-umbrella-41';
 const ADDRESS = '203.0.113.77';
 const KEY = 'sk-secret-key';
 
-const marked: NarrativeRequest = {
+const marked = {
   v: 1,
   lang: 'en',
   names: { you: `${MARKER} you`, them: `${MARKER} them` },
   stats: { totals: { messages: 3 }, [`${MARKER} key`]: { A: `${MARKER} value` } },
   excerpts: [{ id: `${MARKER}-id`, iso: '2025-03-01T10:00:00', sender: 'you', text: `i said ${MARKER}`, why: 'safety' }],
-};
+} as unknown as NarrativeRequest;
 const written = modelMessage({ content: [{ type: 'text', text: JSON.stringify({ headline: MARKER }) }] });
 
 const METHODS = ['log', 'info', 'warn', 'error', 'debug', 'trace', 'table', 'dir'] as const;
