@@ -4,7 +4,7 @@ import { validate } from './helpers/jsonschema';
 
 const good = {
   v: 1, lang: 'es', headline: 'Un chat', sections: [
-    { id: 'balance', paragraphs: [{ text: 'Escribes más.', claims: [{ kind: 'stat', path: 'totals.text.B', value: 40 }, { kind: 'quote', excerpt: 'm3', text: 'hola' }] }] },
+    { id: 'balance', paragraphs: [{ text: 'Escribes más.', claims: [{ kind: 'stat', path: 'totals.text.B', value: 40 }, { kind: 'quote', excerpt: 'm3', text: 'hola', by: 'them' }] }] },
   ],
 };
 
@@ -29,9 +29,16 @@ describe('narrativeJsonSchema', () => {
     ['a paragraph without claims', { ...good, sections: [{ id: 'summary', paragraphs: [{ text: 'x' }] }] }],
     ['a claim of an unknown kind', { ...good, sections: [{ id: 'summary', paragraphs: [{ text: 'x', claims: [{ kind: 'vibe', text: 'x' }] }] }] }],
     ['a stat claim with an object value', { ...good, sections: [{ id: 'summary', paragraphs: [{ text: 'x', claims: [{ kind: 'stat', path: 'a', value: {} }] }] }] }],
-    ['a quote claim with an extra key', { ...good, sections: [{ id: 'summary', paragraphs: [{ text: 'x', claims: [{ kind: 'quote', excerpt: 'm1', text: 'x', path: 'a' }] }] }] }],
+    ['a quote claim that does not say who wrote it', { ...good, sections: [{ id: 'summary', paragraphs: [{ text: 'x', claims: [{ kind: 'quote', excerpt: 'm1', text: 'x' }] }] }] }],
+    ['a quote claim by somebody else', { ...good, sections: [{ id: 'summary', paragraphs: [{ text: 'x', claims: [{ kind: 'quote', excerpt: 'm1', text: 'x', by: 'A' }] }] }] }],
+    ['a stat claim about an unknown person', { ...good, sections: [{ id: 'summary', paragraphs: [{ text: 'x', claims: [{ kind: 'stat', path: 'a.B', value: 1, of: 'B' }] }] }] }],
+    ['a quote claim with an extra key', { ...good, sections: [{ id: 'summary', paragraphs: [{ text: 'x', claims: [{ kind: 'quote', excerpt: 'm1', text: 'x', by: 'you', path: 'a' }] }] }] }],
   ])('refuses %s', (_name, value) => {
     expect(validate(narrativeJsonSchema, value)).not.toEqual([]);
+  });
+  it('accepts a stat claim with and without `of`', () => {
+    for (const of of ['you', 'them', 'both']) expect(validate(narrativeJsonSchema, { ...good, sections: [{ id: 'summary', paragraphs: [{ text: 'x', claims: [{ kind: 'stat', path: 'a.B', value: 1, of }] }] }] })).toEqual([]);
+    expect(validate(narrativeJsonSchema, { ...good, sections: [{ id: 'summary', paragraphs: [{ text: 'x', claims: [{ kind: 'stat', path: 'a', value: 1 }] }] }] })).toEqual([]);
   });
   it('uses only keywords structured output supports', () => {
     const allowed = new Set(['type', 'properties', 'required', 'enum', 'anyOf', 'items', 'additionalProperties', 'description']);

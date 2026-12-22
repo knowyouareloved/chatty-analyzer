@@ -13,8 +13,18 @@ export function sampleRequest(): NarrativeRequest {
 }
 export const withLang = (lang: 'en' | 'es' | 'ja'): NarrativeRequest => ({ ...sampleRequest(), lang });
 
-export const stat = (path: string, value: number | string): Claim => ({ kind: 'stat', path, value });
-export const quote = (excerpt: string, text: string): Claim => ({ kind: 'quote', excerpt, text });
+/** A stat claim. For a path with an A or B key, `of` defaults to the right person of the
+ *  sample request (A is them, B is you); pass null to leave it out. */
+export function stat(path: string, value: number | string, of?: 'you' | 'them' | 'both' | null): Claim {
+  const key = path.split('.').filter((k) => k === 'A' || k === 'B').at(-1);
+  const whose = of === undefined ? (key === 'A' ? 'them' : key === 'B' ? 'you' : undefined) : of ?? undefined;
+  return whose === undefined ? { kind: 'stat', path, value } : { kind: 'stat', path, value, of: whose };
+}
+/** A quote claim. `by` defaults to the sender of that excerpt in the sample request ('them'
+ *  for an id the sample request does not have). */
+export function quote(excerpt: string, text: string, by?: 'you' | 'them'): Claim {
+  return { kind: 'quote', excerpt, text, by: by ?? sampleRequest().excerpts.find((e) => e.id === excerpt)?.sender ?? 'them' };
+}
 
 /** Excerpt ids of the sample request used in the tests. */
 export const BET = 'm9424'; // you: "lost 400 on the match lol", 2025-11-22T14:31:24

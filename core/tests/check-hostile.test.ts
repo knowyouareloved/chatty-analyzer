@@ -25,7 +25,7 @@ function expectSound(result: CheckResult): void {
 
 const ATOMS: unknown[] = [null, undefined, true, false, 0, 1, -1, 1.5, Number.NaN, Infinity, 1e308, '', 'x', 'summary', 'safety', 'stat', 'quote', 'totals.messages', 'm9424',
   '__proto__', 'constructor', 'toString', 'lost 400 on the match lol', '11,739', '\u202e', '😀', 'a'.repeat(3000), [], {}, 1n, Symbol('s'), () => 1, new Date(0), /x/, new Map(), new Set([1])];
-const KEYS = ['v', 'lang', 'headline', 'sections', 'id', 'paragraphs', 'text', 'claims', 'kind', 'path', 'value', 'excerpt', '__proto__', 'constructor', 'length', '0', 'toString'];
+const KEYS = ['by', 'of', 'v', 'lang', 'headline', 'sections', 'id', 'paragraphs', 'text', 'claims', 'kind', 'path', 'value', 'excerpt', '__proto__', 'constructor', 'length', '0', 'toString'];
 
 function junk(r: Rand, depth: number): unknown {
   const roll = r.below(10);
@@ -49,7 +49,7 @@ function shapedJunk(r: Rand): unknown {
       paragraphs: r.chance(0.1) ? junk(r, 1) : Array.from({ length: r.below(4) }, () => (r.chance(0.3) ? junk(r, 2) : {
         text: r.chance(0.8) ? String(r.pick(ATOMS.filter((a) => typeof a === 'string'))) + ' ok' : junk(r, 0),
         claims: r.chance(0.2) ? junk(r, 2) : Array.from({ length: r.below(4) }, () => (r.chance(0.3) ? junk(r, 1) : {
-          kind: r.pick(['stat', 'quote', junk(r, 0)]), path: junk(r, 0), value: junk(r, 0), excerpt: junk(r, 0), text: junk(r, 0),
+          kind: r.pick(['stat', 'quote', junk(r, 0)]), path: junk(r, 0), value: junk(r, 0), excerpt: junk(r, 0), text: junk(r, 0), by: r.pick(['you', 'them', junk(r, 0)]), of: r.pick(['you', 'both', undefined, junk(r, 0)]),
         })),
       })),
     })),
@@ -68,7 +68,7 @@ describe('hostile input: checkNarrative never throws', () => {
     }
   });
   it('500 pieces of junk as the request', () => {
-    const narrative = { v: 1, lang: 'en', headline: 'x', sections: [{ id: 'summary', paragraphs: [{ text: 'You sent 11,739 messages.', claims: [{ kind: 'stat', path: 'totals.messages', value: 11739 }, { kind: 'quote', excerpt: 'm9424', text: 'lost 400 on the match lol' }] }] }] };
+    const narrative = { v: 1, lang: 'en', headline: 'x', sections: [{ id: 'summary', paragraphs: [{ text: 'You sent 11,739 messages.', claims: [{ kind: 'stat', path: 'totals.messages', value: 11739 }, { kind: 'quote', excerpt: 'm9424', text: 'lost 400 on the match lol', by: 'you' }] }] }] };
     for (let seed = 0; seed < 500; seed++) {
       const r = rand(seed);
       const request = (seed % 2 ? { v: 1, lang: 'en', names: junk(r, 1), stats: junk(r, 4), excerpts: junk(r, 3) } : junk(r, 4)) as NarrativeRequest;
@@ -123,7 +123,7 @@ describe('hostile input: size', () => {
   });
   it('a full-size narrative of the largest allowed paragraphs is checked quickly', () => {
     const text = ('You sent 11,739 messages. ' + 'They wrote "lost 400 on the match lol". ').repeat(22);
-    const p = { text, claims: [{ kind: 'stat', path: 'totals.messages', value: 11739 }, { kind: 'quote', excerpt: 'm9424', text: 'lost 400 on the match lol' }] };
+    const p = { text, claims: [{ kind: 'stat', path: 'totals.messages', value: 11739 }, { kind: 'quote', excerpt: 'm9424', text: 'lost 400 on the match lol', by: 'you' }] };
     const sections = SECTION_IDS.map((id) => ({ id, paragraphs: new Array(12).fill(p) }));
     const t0 = performance.now();
     const result = checkNarrative({ v: 1, lang: 'en', headline: 'x', sections }, request);

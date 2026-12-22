@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { checkNarrative, SECTION_IDS, statAt, type Claim, type Narrative, type NarrativeRequest, type SectionId } from '../src/index';
+import { checkNarrative, personOf, SECTION_IDS, statAt, type Claim, type Narrative, type NarrativeRequest, type SectionId } from '../src/index';
 import { rand, type Rand } from './helpers/gen';
-import { sampleRequest } from './helpers/narr';
+import { quote, sampleRequest, stat } from './helpers/narr';
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => 7000 + i);
 
@@ -22,18 +22,18 @@ function honest(r: Rand, request: NarrativeRequest): Narrative {
       let text = 'Here is something.';
       if (r.chance(0.7)) {
         const [path, value] = r.pick(paths);
-        claims.push({ kind: 'stat', path, value });
+        claims.push(stat(path, value));
         text += ` The count is ${r.chance(0.5) ? value.toLocaleString('en-US') : value}.`;
       }
       if (claims.length === 0 || r.chance(0.4)) {
         const e = r.pick(request.excerpts);
-        claims.push({ kind: 'quote', excerpt: e.id, text: e.text });
+        claims.push(quote(e.id, e.text));
         text += ' Someone wrote something.';
       }
       return { text, claims };
     }),
   }));
-  if (sections.length === 0) sections.push({ id: 'summary', paragraphs: [{ text: 'Someone wrote something.', claims: [{ kind: 'quote', excerpt: request.excerpts[0]!.id, text: request.excerpts[0]!.text }] }] });
+  if (sections.length === 0) sections.push({ id: 'summary', paragraphs: [{ text: 'Someone wrote something.', claims: [quote(request.excerpts[0]!.id, request.excerpts[0]!.text)] }] });
   return { v: 1, lang: request.lang, headline: 'A chat between you', sections };
 }
 
@@ -77,14 +77,18 @@ describe('property: every accepted claim is true', () => {
         const [path, value] = r.pick(paths);
         const e = r.pick(request.excerpts);
         const claim: Claim = r.chance(0.5)
-          ? { kind: 'stat', path: r.chance(0.8) ? path : path + '.x', value: r.chance(0.5) ? value : value + r.below(3) }
-          : { kind: 'quote', excerpt: r.chance(0.8) ? e.id : 'm1', text: r.chance(0.5) ? e.text : e.text.slice(0, 1 + r.below(12)) + (r.chance(0.5) ? '' : 'x') };
+          ? { ...stat(r.chance(0.8) ? path : path + '.x', r.chance(0.5) ? value : value + r.below(3)), ...(r.chance(0.2) ? { of: r.pick(['you', 'them', 'both'] as const) } : {}) }
+          : quote(r.chance(0.8) ? e.id : 'm1', r.chance(0.5) ? e.text : e.text.slice(0, 1 + r.below(12)) + (r.chance(0.5) ? '' : 'x'), r.chance(0.8) ? e.sender : r.pick(['you', 'them'] as const));
         return { text: 'Here is something.', claims: [claim] };
       });
       const result = checkNarrative({ v: 1, lang: 'en', headline: 'x', sections: [{ id: 'summary', paragraphs }] }, request);
       for (const p of result.narrative.sections.flatMap((s) => s.paragraphs)) {
         for (const c of p.claims) {
-          if (c.kind === 'stat') expect(statAt(request.stats, c.path), `seed ${seed}`).toBe(c.value);
+          if (c.kind === 'stat') {
+            expect(statAt(request.stats, c.path), `seed ${seed}`).toBe(c.value);
+            expect(c.of, `seed ${seed}`).toBe(personOf(c.path, request.stats) ?? c.of);
+            if (c.of !== undefined && personOf(c.path, request.stats) === undefined) expect(c.of).toBe('both');
+          } else if (request.excerpts.find((e) => e.id === c.excerpt)?.sender !== c.by) throw new Error(`seed ${seed}: wrong speaker accepted`);
           else expect(request.excerpts.find((e) => e.id === c.excerpt)?.text.toLowerCase(), `seed ${seed}`).toContain(c.text.toLowerCase().trim());
         }
       }
@@ -103,7 +107,7 @@ describe('property: changing a claimed number in the text gets the paragraph ref
       let other = value + 1 + r.below(50);
       if (r.chance(0.3)) other = value * 10 + r.below(10);
       const text = (n: number): string => `The count is ${n.toLocaleString(r.pick(['en-US', 'es-ES', 'ja-JP', 'de-CH', 'fr-FR']))} in all.`;
-      const claims = [{ kind: 'stat', path, value }];
+      const claims = [stat(path, value)];
       const good = checkNarrative({ v: 1, lang: 'en', headline: 'x', sections: [{ id: 'summary', paragraphs: [{ text: text(value), claims }] }] }, request);
       expect(good.rejected, `seed ${seed} ${path} ${text(value)}`).toEqual([]);
       const bad = checkNarrative({ v: 1, lang: 'en', headline: 'x', sections: [{ id: 'summary', paragraphs: [{ text: text(other), claims }] }] }, request);

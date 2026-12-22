@@ -10,10 +10,30 @@ export type NarrativeLang = 'en' | 'es' | 'ja';
 export const SECTION_IDS = ['safety', 'summary', 'balance', 'rhythm', 'warmth', 'phrases', 'turning-points', 'closing'] as const;
 export type SectionId = 'summary' | 'balance' | 'rhythm' | 'warmth' | 'phrases' | 'turning-points' | 'safety' | 'closing';
 
-/** What a paragraph rests on: a number (or date) in the sent stats, or words from an excerpt. */
+/** The reader or the other person. */
+export type Side = 'you' | 'them';
+
+/** What a paragraph rests on: a number (or date) in the sent stats, or words from an excerpt.
+ *  Each claim also says WHO it is about, so that "you" and "they" cannot be swapped unnoticed. */
 export type Claim =
-  | { kind: 'stat'; /** Dot path into the sent stats, e.g. "totals.messages". */ path: string; value: number | string }
-  | { kind: 'quote'; /** Excerpt id. */ excerpt: string; /** Words copied from it. */ text: string };
+  | {
+      kind: 'stat';
+      /** Dot path into the sent stats, e.g. "totals.messages" or "reply_median_min.A". */
+      path: string;
+      value: number | string;
+      /** Whose number this is. Required when the path names one person (it has an A or B
+       *  key): 'you' or 'them', as `stats.who` says. Otherwise optional, and only 'both'. */
+      of?: Side | 'both';
+    }
+  | {
+      kind: 'quote';
+      /** Excerpt id. */
+      excerpt: string;
+      /** Words copied from it. */
+      text: string;
+      /** Who wrote them: the excerpt's `sender`. */
+      by: Side;
+    };
 
 export interface Paragraph {
   text: string;
@@ -54,7 +74,11 @@ export interface NarrativeRequest {
   excerpts: Excerpt[];
 }
 
-export type RejectReason = 'shape' | 'no-claim' | 'stat-missing' | 'stat-wrong' | 'quote-not-found' | 'unclaimed-number' | 'forbidden';
+export type RejectReason =
+  | 'shape' | 'no-claim' | 'stat-missing' | 'stat-wrong' | 'stat-wrong-person' | 'quote-not-found' | 'quote-wrong-speaker' | 'unclaimed-number' | 'forbidden';
+
+/** Every reason, in the order the rules are applied. */
+export const REJECT_REASONS: readonly RejectReason[] = ['shape', 'no-claim', 'stat-missing', 'stat-wrong', 'stat-wrong-person', 'quote-not-found', 'quote-wrong-speaker', 'unclaimed-number', 'forbidden'];
 
 export interface Rejection {
   section: SectionId;

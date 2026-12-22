@@ -44,8 +44,8 @@ describe('checker: a quote claim must be words from that excerpt', () => {
     expect(verdict('x', [quote(BET, '   ')])).toBe('quote-not-found');
     expect(verdict('x', [quote(BET, 'lost 400')])).toBeUndefined(); // eight characters
     const short: NarrativeRequest = { ...sampleRequest(), excerpts: [{ id: 'm1', iso: '2025-01-01T10:00:00', sender: 'you', why: 'recent', text: 'relax' }] };
-    expect(verdict('x', [quote('m1', 'relax')], 'summary', short)).toBeUndefined();
-    expect(verdict('x', [quote('m1', 'rela')], 'summary', short)).toBe('quote-not-found');
+    expect(verdict('x', [quote('m1', 'relax', 'you')], 'summary', short)).toBeUndefined();
+    expect(verdict('x', [quote('m1', 'rela', 'you')], 'summary', short)).toBe('quote-not-found');
   });
   it('lets a Japanese quote be four characters', () => {
     const ja: NarrativeRequest = { ...sampleRequest(), lang: 'ja', excerpts: [{ id: 'm1', iso: '2025-01-01T10:00:00', sender: 'them', why: 'safety', text: 'ごめん、もう消えたい。。' }] };

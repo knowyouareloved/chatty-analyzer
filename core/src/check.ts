@@ -9,13 +9,16 @@
 //   no-claim          every paragraph outside `closing` rests on at least one claim
 //   stat-missing      a stat claim's path leads to a number or a string in the SENT stats
 //   stat-wrong        ... and its value is that number, to the rounding the app displays
+//   stat-wrong-person a claim on one person's number (a path with an A or B key) says whose it
+//                     is (`of`), and that is who `stats.who` says; other claims say 'both' or nothing
 //   quote-not-found   a quote claim's words are in that excerpt (case, width and whitespace
 //                     folded); anything the text puts in quotation marks is in a quoted excerpt
+//   quote-wrong-speaker  a quote claim names its writer (`by`), and that is the excerpt's sender
 //   unclaimed-number  every number in the text is backed by one of the paragraph's claims
 //   forbidden         a `safety` section when the request carries no safety flag; emoji,
 //                     exclamation marks or laughter in a `safety` paragraph
 // What this can and cannot guarantee is written down in core/README.md.
-import { SECTION_IDS, type CheckResult, type Claim, type Excerpt, type Narrative, type NarrativeLang, type NarrativeRequest, type Paragraph, type RejectReason, type Rejection, type SectionId } from './narrative';
+import { SECTION_IDS, type CheckResult, type Claim, type Excerpt, type Narrative, type NarrativeLang, type NarrativeRequest, type Paragraph, type RejectReason, type Rejection, type SectionId, type Side } from './narrative';
 import { extractNumbers, type Num } from './numbers';
 
 export const CHECK_LIMITS = {
@@ -59,6 +62,17 @@ export function statAt(stats: unknown, path: string): number | string | undefine
     }
   }
   return typeof node === 'string' || (typeof node === 'number' && Number.isFinite(node)) ? node : undefined;
+}
+
+/** Whose number a path leads to: 'you' or 'them' when the path has an A or B key (the per-
+ *  person slots of the stats), as `stats.who` says; undefined for a number about both. A path
+ *  with a person key in stats that do not say who is who belongs to nobody ('unknown'), so no
+ *  claim on it can pass. */
+export function personOf(path: string, stats: unknown): Side | 'unknown' | undefined {
+  const key = path.split('.').filter((k) => k === 'A' || k === 'B').at(-1);
+  if (key === undefined) return undefined;
+  const who = isObject(stats) && isObject(stats.who) ? stats.who[key] : undefined;
+  return who === 'you' || who === 'them' ? who : 'unknown';
 }
 
 const near = (a: number, b: number): boolean => Math.abs(a - b) < 1e-9;
@@ -171,11 +185,13 @@ function checkParagraph(p: unknown, section: SectionId, ctx: Context): Checked {
     if (c.kind === 'stat') {
       if (typeof c.path !== 'string' || c.path === '' || c.path.length > CHECK_LIMITS.path) return no('shape');
       if (!(typeof c.value === 'string' ? c.value.length <= CHECK_LIMITS.path : typeof c.value === 'number' && Number.isFinite(c.value))) return no('shape');
+      if (c.of !== undefined && c.of !== 'you' && c.of !== 'them' && c.of !== 'both') return no('shape');
     } else if (c.kind === 'quote') {
       if (typeof c.excerpt !== 'string' || typeof c.text !== 'string' || c.excerpt.length > CHECK_LIMITS.path || c.text.length > CHECK_LIMITS.quote) return no('shape');
+      if (c.by !== 'you' && c.by !== 'them') return no('shape');
     } else return no('shape');
   }
-  const raw = p.claims as ({ kind: 'stat'; path: string; value: number | string } | { kind: 'quote'; excerpt: string; text: string })[];
+  const raw = p.claims as ({ kind: 'stat'; path: string; value: number | string; of?: Side | 'both' } | { kind: 'quote'; excerpt: string; text: string; by: Side })[];
   if (raw.length === 0 && section !== 'closing') return no('no-claim');
 
   const claims: Claim[] = [];
@@ -188,8 +204,10 @@ function checkParagraph(p: unknown, section: SectionId, ctx: Context): Checked {
       if (sent === undefined) return no('stat-missing');
       const share = isSharePath(c.path);
       if (!sameValue(c.value, sent, share)) return no('stat-wrong');
+      const whose = personOf(c.path, ctx.stats);
+      if (whose === undefined ? c.of !== undefined && c.of !== 'both' : c.of !== whose) return no('stat-wrong-person');
       // The accepted claim carries the device's value, never the model's spelling of it.
-      claims.push({ kind: 'stat', path: c.path, value: sent });
+      claims.push(c.of === undefined ? { kind: 'stat', path: c.path, value: sent } : { kind: 'stat', path: c.path, value: sent, of: c.of });
       if (typeof sent === 'number') cover.values.push({ s: sent, share });
       else addDateParts(sent, cover.exact);
       for (const key of c.path.split('.')) {
@@ -201,7 +219,8 @@ function checkParagraph(p: unknown, section: SectionId, ctx: Context): Checked {
     } else {
       const excerpt = ctx.excerpts.get(c.excerpt);
       if (excerpt === undefined || !quoteFound(c.text, excerpt.text)) return no('quote-not-found');
-      claims.push({ kind: 'quote', excerpt: c.excerpt, text: c.text });
+      if (c.by !== excerpt.sender) return no('quote-wrong-speaker');
+      claims.push({ kind: 'quote', excerpt: c.excerpt, text: c.text, by: c.by });
       quoted.push(foldQuote(excerpt.text));
       addDateParts(excerpt.iso, cover.exact);
       for (const found of extractNumbers(c.text, ctx.lang).numbers) for (const alt of found.alts) for (const num of alt) cover.exact.add(num.n);
