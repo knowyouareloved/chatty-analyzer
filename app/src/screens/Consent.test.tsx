@@ -48,6 +48,11 @@ describe('consent screen', () => {
     ]);
   });
 
+  it('keeps focus on the heading once the preview has replaced the loading line', async () => {
+    const { container } = await show();
+    expect(document.activeElement).toBe(container.querySelector('h1'));
+  });
+
   it('sends nothing by being opened: no health check, no request', async () => {
     const { narrator } = await show();
     expect(narrator!.healthChecks).toBe(0);

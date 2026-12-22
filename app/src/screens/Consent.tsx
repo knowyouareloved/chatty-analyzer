@@ -82,16 +82,20 @@ export function Consent({ chat }: { chat: ChatRecord }) {
     );
   }
 
+  // While the request is worked out, the frame and the heading are already the final ones:
+  // focus moved to the heading when the screen opened, and it has to stay on a living element.
   if (preview.state === 'loading') {
     return (
       <Page title={title} back={back}>
-        <div className="page-head">
-          <h1>{title}</h1>
-          <p className="lead muted">{t('consent.lead')}</p>
+        <div className="stack" style={{ '--gap': 'var(--space-6)' } as React.CSSProperties} data-consent="loading">
+          <div className="page-head">
+            <h1>{title}</h1>
+            <p className="lead muted">{t('consent.lead')}</p>
+          </div>
+          <p className="muted" role="status">
+            {t('loading')}
+          </p>
         </div>
-        <p className="muted" role="status">
-          {t('loading')}
-        </p>
       </Page>
     );
   }
