@@ -22,6 +22,7 @@ export function testServices(over: Partial<Services> = {}): Services {
     storage: createStorage(new IDBFactory()),
     engine: testEngine(),
     loadSample: async () => CHAT_TEXT,
+    narrator: null,
     ...over,
   };
 }
