@@ -74,3 +74,45 @@ describe('stats.derived on the sample chat', () => {
   });
 });
 
+describe('stats.derived: edges and parity', () => {
+  it('handles a chat of one day', () => {
+    const messages = chat([['2025-01-01T10:00:00', 'Ana', 'hi'], ['2025-01-01T10:01:00', 'Ben', 'hey']]);
+    const d = computeStats(messages, { me: 'Ben' }).derived!;
+    expect(d).toEqual({
+      both: { text: 2, initiations: 1 }, shares: { text: { A: 0.5, B: 0.5 }, initiations: { A: 1, B: 0 } }, avg_len: { A: 2, B: 3 },
+      weekdays: { A: [0, 0, 1, 0, 0, 0, 0], B: [0, 0, 1, 0, 0, 0, 0] }, starts_weekdays: { A: [0, 0, 1, 0, 0, 0, 0], B: [0, 0, 0, 0, 0, 0, 0] }, streaks: [], silences: [],
+    });
+  });
+  it('has empty shares when there are no text messages', () => {
+    const messages: Message[] = [
+      { iso: '2025-01-01T10:00:00', ts: Date.parse('2025-01-01T10:00:00Z'), sender: 'Ana', text: '<Media omitted>', kind: 'media' },
+      { iso: '2025-01-03T10:00:00', ts: Date.parse('2025-01-03T10:00:00Z'), sender: 'Ben', text: '<Media omitted>', kind: 'media' },
+    ];
+    const d = computeStats(messages).derived!;
+    expect(d.shares.text).toEqual({});
+    expect(d.avg_len).toEqual({});
+    expect(d.silences).toEqual([{ from: '2025-01-01', to: '2025-01-03', days: 1, broken_by: expect.stringMatching(/^[AB]$/) }]);
+  });
+  it('is consistent with the totals on generated chats', () => {
+    for (let seed = 0; seed < 40; seed++) {
+      const messages = genMessages(seed, { count: 120 });
+      let stats;
+      try { stats = computeStats(messages); } catch { continue; } // fewer than two people
+      const d = stats.derived!;
+      expect(d.both.text, `seed ${seed}`).toBe((stats.totals.text.A ?? 0) + (stats.totals.text.B ?? 0));
+      if (d.silences[0]) expect([d.silences[0].from, d.silences[0].to], `seed ${seed}`).toEqual(stats.totals.longest_silence);
+      else expect(stats.totals.longest_silence_days, `seed ${seed}`).toBe(0);
+      expect(d.streaks[0]?.days ?? 1, `seed ${seed}`).toBe(stats.totals.longest_streak_days);
+    }
+  });
+  it('changes no reference number: the golden stats are byte-identical without it', () => {
+    const repo = (path: string): URL => new URL(`../../${path}`, import.meta.url);
+    const cases = JSON.parse(readFileSync(repo('core/tests/golden/manifest.json'), 'utf8')) as { name: string; chat: string; dateOrder: 'dmy' | 'mdy'; me: string | null }[];
+    for (const c of cases) {
+      const parsed = parseChat(readExport(new Uint8Array(readFileSync(repo(c.chat))), c.chat).text, { dateOrder: c.dateOrder });
+      const stats = computeStats(parsed.messages, { me: c.me ?? undefined });
+      expect(stats.derived, c.name).toBeDefined();
+      expect(JSON.stringify(referenceStats(stats)), c.name).toBe(readFileSync(repo(`core/tests/golden/${c.name}.stats.json`), 'utf8'));
+    }
+  });
+});
