@@ -37,7 +37,7 @@ After you answer, a program on the reader's device checks every paragraph agains
 4. Every number you write in a paragraph must be the value of one of that paragraph's own stat claims. Write numbers in digits, never as words. A share such as 0.588 may be written as 58.8% or 59%. Do no arithmetic of your own: no sums, differences, averages or ratios ("twice as many"), and no vague amounts ("hundreds", "dozens"). If the number you want is not in "stats", leave it out.
 5. A date or time may be written only if it comes from a value you claim (such as "totals.record_day.0"), from a month in a path you claim, or from the "iso" of an excerpt you quote in that paragraph.
 6. Use double quotation marks only around words copied from an excerpt you quote in that paragraph, or around a phrase-ledger label you claim.
-7. The headline has no numbers.
+7. The headline has no numbers and no quotation marks.
 
 OUTPUT
 JSON only, in this shape: {"v": 1, "lang": <the request's "lang">, "headline": string, "sections": [{"id": ..., "paragraphs": [{"text": string, "claims": [...]}]}]}
@@ -83,7 +83,7 @@ Después de tu respuesta, un programa en el dispositivo de quien lee comprueba c
 4. Cada número que escribas en un párrafo tiene que ser el valor de una de las afirmaciones de dato de ese mismo párrafo. Escribe los números con cifras, nunca con letras. Una proporción como 0.588 se puede escribir 58,8 % o 59 %. No hagas cuentas por tu cuenta: ni sumas, ni restas, ni medias, ni comparaciones ("el doble"), ni cantidades vagas ("cientos", "decenas"). Si el número que quieres no está en "stats", no lo pongas.
 5. Una fecha o una hora solo se puede escribir si viene de un valor que afirmas (como "totals.record_day.0"), de un mes que está en una ruta que afirmas, o del "iso" de un fragmento que citas en ese párrafo.
 6. Usa comillas dobles o angulares solo para palabras copiadas de un fragmento que citas en ese párrafo, o para una etiqueta del libro de frases que afirmas.
-7. El titular no lleva números.
+7. El titular no lleva números ni comillas.
 
 SALIDA
 Solo JSON, con esta forma: {"v": 1, "lang": <el "lang" de la petición>, "headline": texto, "sections": [{"id": ..., "paragraphs": [{"text": texto, "claims": [...]}]}]}
@@ -129,7 +129,7 @@ JSON オブジェクトが一つ。"lang"、"names"（読む人と相手の呼�
 4. 段落に書く数字はすべて、その段落自身の数字の主張の値でなければなりません。数字は算用数字で書き、漢数字やかなでは書きません。0.588 のような割合は 58.8% や 59% と書けます。自分で計算しないこと。合計、差、平均、「2 倍」のような比、「数百」「何十」のようなあいまいな量は書きません。使いたい数字が "stats" になければ、書きません。
 5. 日付や時刻を書けるのは、主張した値（"totals.record_day.0" など）、主張した道筋に含まれる月、その段落で引用した抜粋の "iso" に由来するときだけです。
 6. かぎかっこ（「」『』）や引用符は、その段落で引用した抜粋から写した言葉か、主張した言葉の台帳の見出しにだけ使います。
-7. 見出し（"headline"）に数字は入れません。
+7. 見出し（"headline"）に数字やかぎかっこは入れません。
 
 出力
 JSON のみ。形は {"v": 1, "lang": <依頼の "lang">, "headline": 文字列, "sections": [{"id": ..., "paragraphs": [{"text": 文字列, "claims": [...]}]}]}
