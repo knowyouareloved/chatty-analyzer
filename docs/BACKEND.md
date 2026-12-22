@@ -113,7 +113,7 @@ Copy them from the provider's price list, and **change them whenever you change 
 An example with made-up round prices, $2 in and $10 out: a narrative that reads 6,000 tokens and
 writes 4,000 costs 6,000 × 2 + 4,000 × 10 = 52,000 millionths, about 5 cents. Before it, about
 14 cents are set aside (12,000 × 10 for the output, the rest for some 17 KB of input). With a cap of
-$1 that is up to 16 or 17 narratives a day, as long as 14 cents are still free when each starts. A cap
+$1 that is up to 17 narratives a day, as long as 14 cents are still free when each starts. A cap
 smaller than one worst case refuses everything.
 
 **Per client**: `CLIENT_PER_HOUR` (5) and `CLIENT_PER_DAY` (15). Requests refused for their shape,
