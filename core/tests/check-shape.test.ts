@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { CHECK_LIMITS, checkNarrative, SECTION_IDS, type NarrativeRequest } from '../src/index';
+import { BET, check, one, quote, sampleRequest, stat, verdict } from './helpers/narr';
+
+const total = [stat('totals.messages', 11739)];
+const para = (text = 'You two sent 11,739 messages.'): unknown => ({ text, claims: total });
+
+describe('checker: the whole answer', () => {
+  it.each([
+    ['null', null], ['undefined', undefined], ['a string', '{"v":1}'], ['a number', 1], ['an array', []], ['an empty object', {}],
+    ['a wrong version', { v: 2, lang: 'en', headline: 'x', sections: [] }],
+    ['a version as text', { v: '1', lang: 'en', headline: 'x', sections: [] }],
+    ['no sections', { v: 1, lang: 'en', headline: 'x' }],
+    ['sections that are not a list', { v: 1, lang: 'en', headline: 'x', sections: { 0: {} } }],
+    ['another language than was asked for', { v: 1, lang: 'es', headline: 'x', sections: [{ id: 'summary', paragraphs: [para()] }] }],
+    ['an error object from the backend', { error: { code: 'refused', message: 'no' } }],
+  ])('refuses %s as a whole', (_name, value) => {
+    const result = check(value);
+    expect(result).toEqual({ ok: false, narrative: { v: 1, lang: 'en', headline: '', sections: [] }, rejected: [{ section: 'summary', index: -1, reason: 'shape' }], headlineDropped: true });
+  });
+  it('is not ok when only a closing is left', () => {
+    const result = check({ v: 1, lang: 'en', headline: 'x', sections: [{ id: 'summary', paragraphs: [{ text: 'You sent 5 messages.', claims: total }] }, { id: 'closing', paragraphs: [{ text: 'Be kind.', claims: [] }] }] });
+    expect(result.ok).toBe(false);
+    expect(result.narrative.sections.map((s) => s.id)).toEqual(['closing']);
+    expect(result.headlineDropped).toBe(true);
+  });
+  it('is ok with one true paragraph', () => {
+    expect(check(one('You two sent 11,739 messages.', total))).toMatchObject({ ok: true, rejected: [], headlineDropped: false });
+  });
+  it('puts the sections in reading order, safety first, whatever order they came in', () => {
+    const sections = [...SECTION_IDS].reverse().map((id) => ({ id, paragraphs: [{ text: 'They asked about the rent.', claims: [quote(BET, 'lost 400 on the match lol')] }] }));
+    expect(check({ v: 1, lang: 'en', headline: 'x', sections }).narrative.sections.map((s) => s.id)).toEqual([...SECTION_IDS]);
+  });
+  it('leaves out a section with nothing left in it', () => {
+    const result = check({ v: 1, lang: 'en', headline: 'x', sections: [{ id: 'balance', paragraphs: [{ text: 'No claims here.', claims: [] }] }, { id: 'summary', paragraphs: [para()] }, { id: 'rhythm', paragraphs: [] }] });
+    expect(result.narrative.sections.map((s) => s.id)).toEqual(['summary']);
+    expect(result.rejected).toEqual([{ section: 'balance', index: 0, reason: 'no-claim' }]);
+  });
+  it('reports the index the model gave, not the index after dropping', () => {
+    const result = check({ v: 1, lang: 'en', headline: 'x', sections: [{ id: 'summary', paragraphs: [para(), para('You sent 7 messages.'), para(), { text: 'Nothing behind this.', claims: [] }] }] });
+    expect(result.rejected).toEqual([{ section: 'summary', index: 1, reason: 'unclaimed-number' }, { section: 'summary', index: 3, reason: 'no-claim' }]);
+    expect(result.narrative.sections[0]?.paragraphs).toHaveLength(2);
+  });
+});
+
