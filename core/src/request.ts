@@ -2,7 +2,8 @@
 // device. The consent screen renders this object; the request body is this object.
 //
 // Excerpts are chosen with the reasoning of buildExcerpts (the reference's excerpts.md): the
-// moments around safety flags first, then the months where the chat changed most, the longest
+// moments around safety flags first (the flagged message as 'safety', its neighbours as
+// 'context'), then the months where the chat changed most, the longest
 // messages, and where the two are now. Unlike the reference document, which runs to thousands
 // of lines, the request is small on purpose: every excerpt is one message the user can read
 // before agreeing, so the defaults are 60 messages and 6,000 characters.
@@ -49,8 +50,11 @@ const RECENT = 30;
 /** The share of the excerpts each reason may take before the others have had their turn.
  *  Safety rounds up and the two middle ones round down, so with room for only four messages
  *  two are about safety and two are the latest. */
-const QUOTA: Record<ExcerptWhy, number> = { safety: 0.5, pivot: 0.2, long: 0.1, recent: 1 };
-const quotaOf = (why: ExcerptWhy, max: number): number => (why === 'safety' ? Math.ceil(max * QUOTA[why]) : Math.floor(max * QUOTA[why]));
+type Share = Exclude<ExcerptWhy, 'context'>;
+const QUOTA: Record<Share, number> = { safety: 0.5, pivot: 0.2, long: 0.1, recent: 1 };
+const quotaOf = (why: Share, max: number): number => (why === 'safety' ? Math.ceil(max * QUOTA[why]) : Math.floor(max * QUOTA[why]));
+/** A flagged message and the lines around it take from one share. */
+const shareOf = (why: ExcerptWhy): Share => (why === 'context' ? 'safety' : why);
 
 const clampInt = (value: unknown, fallback: number, max: number): number => {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
@@ -86,9 +90,12 @@ function candidates(messages: readonly Message[], text: readonly number[], stats
       const pos = list[round];
       if (pos === undefined) continue;
       out.push([text[pos] as number, 'safety']);
+      // A neighbour is "safety" only when it raises a flag itself. Otherwise it is context:
+      // the reader of the consent screen must not be told a harmless line is a serious one.
+      const around = (i: number): [number, ExcerptWhy] => [i, flagsOfText((messages[i] as Message).text).length > 0 ? 'safety' : 'context'];
       for (let d = 1; d <= SAFETY_CONTEXT; d++) {
-        if (pos - d >= 0) out.push([text[pos - d] as number, 'safety']);
-        if (pos + d < text.length) out.push([text[pos + d] as number, 'safety']);
+        if (pos - d >= 0) out.push(around(text[pos - d] as number));
+        if (pos + d < text.length) out.push(around(text[pos + d] as number));
       }
     }
   }
@@ -119,20 +126,20 @@ export function buildNarrativeRequest(messages: readonly Message[], stats: Stats
   });
 
   const chosen = new Map<number, Excerpt>();
-  const taken: Record<ExcerptWhy, number> = { safety: 0, pivot: 0, long: 0, recent: 0 };
+  const taken: Record<Share, number> = { safety: 0, pivot: 0, long: 0, recent: 0 };
   let chars = 0;
   const all = candidates(messages, text, stats);
   // First pass with the quotas, second pass fills whatever room is left.
   for (const quota of [true, false]) {
     for (const [i, why] of all) {
       if (chosen.size >= maxExcerpts) break;
-      if (chosen.has(i) || (quota && taken[why] >= quotaOf(why, maxExcerpts))) continue;
+      if (chosen.has(i) || (quota && taken[shareOf(why)] >= quotaOf(shareOf(why), maxExcerpts))) continue;
       const m = messages[i] as Message;
       const masked = cpSlice(maskPrivate(m.text), EXCERPT_MAX_CHARS);
       const n = cpLength(masked);
       if (masked.trim() === '' || chars + n > maxChars) continue;
       chosen.set(i, { id: excerptId(i), iso: m.iso, sender: m.sender === youName ? 'you' : 'them', text: masked, why });
-      taken[why]++;
+      taken[shareOf(why)]++;
       chars += n;
     }
   }

@@ -50,9 +50,12 @@ export interface Narrative {
   sections: Section[];
 }
 
-/** Why an excerpt was chosen: around a safety flag, from a month where things changed, one of
- *  the longest messages, or one of the latest. */
-export type ExcerptWhy = 'safety' | 'pivot' | 'long' | 'recent';
+/** Why an excerpt was chosen: it raises a safety flag itself, it is one of the two messages
+ *  before or after one that does (there so the moment can be read, not flagged itself), it
+ *  is from a month where things changed, one of the longest messages, or one of the latest. */
+export type ExcerptWhy = 'safety' | 'context' | 'pivot' | 'long' | 'recent';
+/** Every reason, for whoever validates a request. */
+export const EXCERPT_WHYS: readonly ExcerptWhy[] = ['safety', 'context', 'pivot', 'long', 'recent'];
 
 /** One message from the chat, as it would be sent. */
 export interface Excerpt {

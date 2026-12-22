@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildNarrativeRequest, computeStats, type NarrativeRequest } from '../src/index';
+import { buildNarrativeRequest, computeStats, findSafetyFlags, type NarrativeRequest } from '../src/index';
 import { chat, sample } from './helpers/sample';
 
 const opts = { me: 'Leo Brandt', lang: 'en', sendNames: false } as const;
@@ -23,12 +23,28 @@ describe('buildNarrativeRequest: the sample chat', () => {
   it('includes the moment around the safety flag, marked as such', () => {
     const bet = request.excerpts.find((e) => e.text === 'lost 400 on the match lol');
     expect(bet).toMatchObject({ sender: 'you', why: 'safety' });
-    const around = request.excerpts.filter((e) => e.why === 'safety').map((e) => e.text);
-    expect(around).toContain('400?? leo thats rent money');
+  });
+  it('gives the lines around a flagged message their own reason, never "safety"', () => {
+    const flagged = (text: string): boolean => findSafetyFlags([{ ts: 0, iso: '2025-01-01T00:00:00', sender: 'x', text, kind: 'text' }]).length > 0;
+    const safety = request.excerpts.filter((e) => e.why === 'safety');
+    const context = request.excerpts.filter((e) => e.why === 'context');
+    expect(safety.length).toBeGreaterThan(0);
+    expect(context.length).toBeGreaterThan(0);
+    // Only a message that raises a flag itself is called a serious topic.
+    for (const e of safety) expect(flagged(e.text), e.text).toBe(true);
+    for (const e of context) expect(flagged(e.text), e.text).toBe(false);
+    // A context line sits within two text messages of a flagged one.
+    const ids = request.excerpts.map((e) => Number(e.id.slice(1)));
+    for (const e of context) {
+      const at = Number(e.id.slice(1));
+      const near = safety.some((f) => messages.slice(Math.min(at, Number(f.id.slice(1))), Math.max(at, Number(f.id.slice(1)))).filter((m) => m.kind === 'text').length <= 2);
+      expect(near, e.text).toBe(true);
+    }
+    expect(ids).toEqual([...ids].sort((a, b) => a - b));
   });
   it('includes long messages, pivot months and the latest messages', () => {
     const whys = new Set(request.excerpts.map((e) => e.why));
-    expect(whys).toEqual(new Set(['safety', 'pivot', 'long', 'recent']));
+    expect(whys).toEqual(new Set(['safety', 'context', 'pivot', 'long', 'recent']));
     expect(request.excerpts.at(-1)?.iso).toBe(stats.range[1]);
     expect(request.excerpts.some((e) => e.text.startsWith('you laughed when i told you'))).toBe(true);
   });

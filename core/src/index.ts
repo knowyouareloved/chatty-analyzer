@@ -6,7 +6,7 @@ export { participants, NotTwoPeopleError, type Participant } from './people';
 export { computeStats, referenceStats, INIT_GAP_H, type Stats, type StatsOptions, type MonthStats, type JapaneseStats, type Who, type PerPerson, type DerivedStats, type Streak, type Silence, DERIVED_LIST_MAX } from './stats';
 export { findSafetyFlags, flagsOfText, SAFETY_FLAG_NAMES, type SafetyFlag } from './safety';
 export { buildExcerpts, pivots, type ExcerptOptions, type Pivot } from './excerpts';
-export { SECTION_IDS, REJECT_REASONS, type Side, type NarrativeLang, type SectionId, type Claim, type Paragraph, type Section, type Narrative, type Excerpt, type ExcerptWhy, type NarrativeRequest, type RejectReason, type Rejection, type CheckResult } from './narrative';
+export { SECTION_IDS, REJECT_REASONS, EXCERPT_WHYS, type Side, type NarrativeLang, type SectionId, type Claim, type Paragraph, type Section, type Narrative, type Excerpt, type ExcerptWhy, type NarrativeRequest, type RejectReason, type Rejection, type CheckResult } from './narrative';
 export { narrativeJsonSchema } from './schema';
 export { buildNarrativeRequest, excerptId, DEFAULT_MAX_EXCERPTS, DEFAULT_MAX_CHARS, HARD_MAX_EXCERPTS, HARD_MAX_CHARS, EXCERPT_MAX_CHARS, type NarrativeRequestOptions } from './request';
 export { buildNarratorPrompt, narratorSystemPrompt } from './prompt';
