@@ -27,3 +27,14 @@ describe.each(PARAGRAPH_FAULTS.map((mode) => ({ mode })))('faulty narrator "$mod
   });
 });
 
+describe('faulty narrator "joke-in-safety"', () => {
+  it('is refused as a whole section on a chat without safety topics, and as one paragraph otherwise', () => {
+    for (const c of CASES) {
+      const request = requestFor(c);
+      const { rejected, narrative } = checkNarrative(fakeAnswer(request, 'joke-in-safety').answer, request);
+      expect(rejected[0], c.id).toEqual({ section: 'safety', index: c.scenes.length === 0 ? -1 : 0, reason: 'forbidden' });
+      if (c.scenes.length === 0) expect(narrative.sections.some((s) => s.id === 'safety'), c.id).toBe(false);
+    }
+  });
+});
+
