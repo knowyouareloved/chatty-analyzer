@@ -50,3 +50,20 @@ describe('property: an honest narrative passes whole', () => {
   });
 });
 
+describe('property: what the checker returns passes the checker', () => {
+  it('checking the result again changes nothing', () => {
+    const request = sampleRequest();
+    for (const seed of SEEDS) {
+      const r = rand(seed);
+      const narrative = honest(r, request);
+      // spoil some paragraphs so there is something to drop
+      for (const s of narrative.sections) for (const p of s.paragraphs) if (r.chance(0.3)) p.text += ` And ${r.below(90) + 100000} more.`;
+      const once = checkNarrative(narrative, request);
+      const twice = checkNarrative(once.narrative, request);
+      expect(twice.rejected, `seed ${seed}`).toEqual([]);
+      expect(twice.narrative, `seed ${seed}`).toEqual(once.narrative);
+      expect(twice.ok).toBe(once.ok);
+    }
+  });
+});
+
