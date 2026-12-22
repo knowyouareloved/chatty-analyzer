@@ -97,3 +97,30 @@ describe('checker: percentages and shares', () => {
   });
 });
 
+describe('checker: dates and times', () => {
+  const record = [stat('totals.record_day.0', '2025-05-24'), stat('totals.record_day.1', 67)];
+  it.each([
+    'Your record: 67 messages on 24 May 2025.', 'Your record: 67 messages on May 24, 2025.', 'Your record: 67 messages on 2025-05-24.',
+    'Tu récord: 67 mensajes el 24/05/2025.', 'Tu récord: 67 mensajes el 24.05.2025.', '記録は2025年5月24日の67件です。',
+  ])('accepts a claimed date written as "%s"', (text) => expect(verdict(text, record, 'rhythm')).toBeUndefined());
+  it.each(['Your record: 67 messages on 25 May 2025.', 'Your record: 67 messages on 24 May 2024.', 'Your record: 67 messages on 24/06/2025.', '記録は2025年5月23日の67件です。', "67 messages on 24 May '25."])(
+    'refuses another date: "%s"', (text) => expect(verdict(text, record, 'rhythm')).toBe('unclaimed-number'),
+  );
+  it('lets a paragraph name the month or the hour that is in a claimed path', () => {
+    expect(verdict('In June 2025 they sent 695 texts.', [stat('monthly.2025-06.count.A', 695)], 'turning-points')).toBeUndefined();
+    expect(verdict('In 06/2025 they sent 695 texts.', [stat('monthly.2025-06.count.A', 695)], 'turning-points')).toBeUndefined();
+    expect(verdict('In July 2026 they sent 695 texts.', [stat('monthly.2025-06.count.A', 695)], 'turning-points')).toBe('unclaimed-number');
+    expect(verdict('At 23:00 they have sent 349 texts over the months.', [stat('hours.A.23', 349)], 'rhythm')).toBeUndefined();
+    expect(verdict('At 11 pm they have sent 349 texts over the months.', [stat('hours.A.23', 349)], 'rhythm')).toBeUndefined();
+    expect(verdict('At 10 pm they have sent 349 texts over the months.', [stat('hours.A.23', 349)], 'rhythm')).toBe('unclaimed-number');
+  });
+  it('lets a paragraph give the date and time of an excerpt it quotes, and the numbers inside the quote', () => {
+    const bet = [quote(BET, 'lost 400 on the match lol')];
+    expect(verdict('On 22 November 2025 at 14:31 you wrote "lost 400 on the match lol".', bet, 'turning-points')).toBeUndefined();
+    expect(verdict('On 22 November 2025, at about 2 pm, you lost 400.', bet, 'turning-points')).toBeUndefined();
+    expect(verdict('On 23 November 2025 you wrote "lost 400 on the match lol".', bet, 'turning-points')).toBe('unclaimed-number');
+    expect(verdict('You lost 4,000 that day.', bet, 'turning-points')).toBe('unclaimed-number');
+    expect(verdict('On 22 November 2025 they asked for the rent.', [quote(ASK, 'send me the rent part')], 'turning-points')).toBeUndefined();
+  });
+});
+
