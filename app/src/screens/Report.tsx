@@ -2,6 +2,7 @@ import { ShareMonthChart, ShareSection, StartsMonthChart, StartsSection } from '
 import { HourSection, MonthSection, QuietSection, WeekSection } from '../report/Rhythm';
 import { ReportPage } from '../report/ReportPage';
 import { LedgerSection, WarmthSection } from '../report/Warmth';
+import { CallsSection, EmojiSection, LongestSection, WordsSection } from '../report/Words';
 import type { ReportPart } from '../router';
 import type { ChatRecord } from '../storage';
 
@@ -36,8 +37,15 @@ export function Report({ chat, part }: { chat: ChatRecord; part: ReportPart }) {
                 <LedgerSection stats={stats} />
               </>
             );
-          default:
-            return null;
+          case 'words':
+            return (
+              <>
+                <WordsSection stats={stats} />
+                <EmojiSection stats={stats} />
+                <LongestSection stats={stats} />
+                <CallsSection stats={stats} />
+              </>
+            );
         }
       }}
     </ReportPage>

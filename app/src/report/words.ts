@@ -35,7 +35,7 @@ export interface LongMessage {
 }
 
 /** Each person's longest messages, longest first. */
-export function longestMessages(stats: Stats, limit = 3): { you: LongMessage[]; them: LongMessage[] } {
+export function longestMessages(stats: Stats, limit = 5): { you: LongMessage[]; them: LongMessage[] } {
   const of = (who: Who) =>
     (stats.longest_messages[who] ?? []).slice(0, limit).map(([length, iso, text]) => ({ length, iso, text }));
   return { you: of(YOU), them: of(THEM) };
