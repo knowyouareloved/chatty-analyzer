@@ -1,4 +1,4 @@
-import type { Connection } from './connection';
+import { ChatMissing, type Connection } from './connection';
 import { requestToPromise } from './idb';
 import type { ConsentRecord } from './records';
 import { STORES } from './schema';
@@ -6,6 +6,16 @@ import { STORES } from './schema';
 /** Remember that the user agreed to send exactly this request for this chat. */
 export function saveConsent(c: Connection, record: ConsentRecord): Promise<void> {
   return c.run(STORES.consents, 'readwrite', (tx) => {
+    tx.objectStore(STORES.consents).put(record);
+  });
+}
+
+/** The same, but only for a chat that is still stored (see saveNarrativeForChat): an
+ *  agreement for a deleted chat would be an agreement nobody can see or take back. */
+export function saveConsentForChat(c: Connection, record: ConsentRecord): Promise<void> {
+  return c.run([STORES.chats, STORES.consents], 'readwrite', async (tx) => {
+    const chat = await requestToPromise<unknown>(tx.objectStore(STORES.chats).get(record.chatId));
+    if (chat === undefined) throw new ChatMissing();
     tx.objectStore(STORES.consents).put(record);
   });
 }

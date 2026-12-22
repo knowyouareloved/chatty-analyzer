@@ -1,15 +1,15 @@
 import type { CompactMessages } from '../engine/compact';
 import { getChat, listChats, saveChat, updateChat } from './chats';
 import { Connection } from './connection';
-import { deleteConsent, getConsent, listConsents, saveConsent } from './consents';
+import { deleteConsent, getConsent, listConsents, saveConsentForChat } from './consents';
 import { deleteChat, deleteEverything, type EraseResult } from './erase';
 import { getMessages, getRawText } from './messages';
-import { deleteNarrative, getNarrative, saveNarrative } from './narratives';
+import { deleteNarrative, getNarrative, saveNarrativeForChat } from './narratives';
 import type { ChatRecord, ConsentRecord, NarrativeRecord, Settings, StatsRecord } from './records';
 import { getSettings, setSetting } from './settings';
 import { getStats, saveStats } from './stats';
 
-export { StorageUnavailable } from './connection';
+export { ChatMissing, StorageUnavailable } from './connection';
 export type { EraseResult } from './erase';
 export { newId } from './records';
 export { consentCovers } from './consents';
@@ -29,10 +29,12 @@ export interface Storage {
   /** The agreement to send a chat's request to the narrator, if the user gave one. */
   getConsent(chatId: string): Promise<ConsentRecord | undefined>;
   listConsents(): Promise<ConsentRecord[]>;
+  /** Rejects with ChatMissing when the chat is not stored: nothing is kept for a deleted chat. */
   saveConsent(record: ConsentRecord): Promise<void>;
   deleteConsent(chatId: string): Promise<void>;
   /** The written report of a chat, if one was made and passed the check. */
   getNarrative(chatId: string): Promise<NarrativeRecord | undefined>;
+  /** Rejects with ChatMissing when the chat is not stored. */
   saveNarrative(record: NarrativeRecord): Promise<void>;
   deleteNarrative(chatId: string): Promise<void>;
   getSettings(): Promise<Settings>;
@@ -64,10 +66,10 @@ export function createStorage(factory: IDBFactory = globalThis.indexedDB, option
     getStats: (chatId) => getStats(c, chatId),
     getConsent: (chatId) => getConsent(c, chatId),
     listConsents: () => listConsents(c),
-    saveConsent: (record) => saveConsent(c, record),
+    saveConsent: (record) => saveConsentForChat(c, record),
     deleteConsent: (chatId) => deleteConsent(c, chatId),
     getNarrative: (chatId) => getNarrative(c, chatId),
-    saveNarrative: (record) => saveNarrative(c, record),
+    saveNarrative: (record) => saveNarrativeForChat(c, record),
     deleteNarrative: (chatId) => deleteNarrative(c, chatId),
     getSettings: () => getSettings(c),
     setSetting: (name, value) => setSetting(c, name, value),
