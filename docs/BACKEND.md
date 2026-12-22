@@ -121,3 +121,81 @@ for the budget or by this limit are not counted; calls that fail at the provider
 
 The cap is this Worker's own arithmetic. **Also set a monthly spend limit in the provider's
 console**: it is the only limit that holds if the key leaks or a price here is wrong.
+
+## Deploying it
+
+For the owner; about half an hour the first time. Everything runs from the `backend/` folder.
+Wrangler is Cloudflare's command-line tool. It is fetched by `npx` when needed and is not a
+dependency, because it weighs some 330 MB that no test needs.
+
+**1. Accounts.** A Cloudflare account (cloudflare.com), and one in the provider's console
+(platform.claude.com) with some credit. In the provider's console set a **monthly spend limit**
+first, then create an API key for this backend alone.
+
+**2. Prices.** In `backend/wrangler.toml` set the two `PRICE_…` values from the provider's price
+list for the model in `MODEL`, and `DAILY_BUDGET_USD` to what you accept losing on a bad day.
+Check that `ALLOWED_ORIGINS` is the app's origin: scheme and host, no path, no slash at the end.
+For `https://knowyouareloved.github.io/rumu/` that is `https://knowyouareloved.github.io`.
+Pages of your other projects on `github.io` share that origin and could call the backend too.
+
+**3. Log in and deploy.**
+
+```bash
+cd backend
+npm run deploy:check                   # builds, uploads nothing
+npx wrangler@4.176.2 login             # opens the browser
+npm run deploy                         # prints the address: https://rumu-backend.<your-name>.workers.dev
+```
+
+**4. The key.** It is typed into wrangler's hidden prompt and kept encrypted by Cloudflare. Do not
+put it in a file, a commit, a chat or a GitHub variable.
+
+```bash
+npx wrangler@4.176.2 secret put ANTHROPIC_API_KEY
+```
+
+**5. Test it with curl**, before the app knows about it. Put your address in `API`:
+
+```bash
+API=https://rumu-backend.<your-name>.workers.dev
+ORIGIN=https://knowyouareloved.github.io
+
+curl -i $API/v1/health
+# 200 {"ok":true,"v":1}     503: a setting is missing (step 2 or 4)
+
+curl -i -H 'Origin: https://example.org' $API/v1/health
+# 403 origin_not_allowed
+
+curl -i -H "Origin: $ORIGIN" -H 'Content-Type: application/json' $API/v1/narrative -d '{
+  "v":1, "lang":"en", "names":{"you":"You","them":"Them"},
+  "stats":{"totals":{"messages":1200,"text":{"A":700,"B":500}}},
+  "excerpts":[{"id":"m1","iso":"2025-03-01T10:00:00","sender":"them","text":"good luck today, call me after","why":"recent"}]
+}'
+# 200 with a narrative. This one costs a few cents.
+```
+
+If the last one fails, `npx wrangler@4.176.2 tail` shows the Worker's log lines while you repeat it.
+`upstream_status` is the provider's own status: 400 means that it did not accept the request (see
+[Verify on the first deploy](#verify-on-the-first-deploy)), 401 a wrong key, 404 a wrong model name.
+
+**6. Connect the app.** The app learns the address when it is built, from `VITE_RUMU_API` (no
+slash at the end), and allows exactly that origin in its content security policy. On GitHub:
+Settings → Secrets and variables → Actions → Variables → New repository variable, name
+`VITE_RUMU_API`, value your address. Then run the `deploy` workflow again. It is an address, not a
+secret. Locally: `VITE_RUMU_API=https://… npm run build -w app`.
+
+**Later changes.** Edit `wrangler.toml` and run `npm run deploy`. Values edited in Cloudflare's
+dashboard are overwritten by the next deploy. To replace the key, repeat step 4, then delete
+the old key in the provider's console.
+
+## Turning it off
+
+From fastest to most thorough:
+
+- **Pause:** set `NARRATIVE = "off"` in `wrangler.toml` and `npm run deploy`. The health check then
+  fails and the app says that the narrative is unavailable. Everything else in the app works.
+- **Cut the money:** disable the API key in the provider's console. This works even if you cannot
+  reach Cloudflare. The app shows `upstream_failed`.
+- **Remove the feature:** delete the `VITE_RUMU_API` variable on GitHub and run the `deploy` workflow.
+  The app then contains no address to send anything to.
+- **Remove the backend:** `npx wrangler@4.176.2 delete` deletes the Worker with its ledger and secret.
