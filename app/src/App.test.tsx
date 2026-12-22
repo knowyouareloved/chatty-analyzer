@@ -122,3 +122,60 @@ describe('app routing', () => {
     expect(h1(view.container)).toBe('RUMU cannot store anything in this browser.');
   });
 });
+
+describe('app routing: the report and the written report', () => {
+  it.each([
+    ['#/chat/one/balance', 'Balance'],
+    ['#/chat/one/rhythm', 'Rhythm'],
+    ['#/chat/one/warmth', 'Warmth'],
+    ['#/chat/one/words', 'Words'],
+  ])('opens %s as the %s screen of the stored chat', async (hash, title) => {
+    const { container } = await boot(hash, withChat());
+    expect(h1(container)).toBe(title);
+    expect(container.querySelector('.page-head p')!.textContent).toBe('You and Maya Ortiz');
+    expect(container.querySelectorAll('.report > section').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('gets from the overview to a report screen and back by links alone', async () => {
+    const { container } = await boot('#/chat/one', withChat());
+    window.location.hash = container.querySelector('[data-part="warmth"]')!.getAttribute('href')!;
+    await settle(4);
+    expect(h1(container)).toBe('Warmth');
+    window.location.hash = container.querySelector('.icon-btn--back')!.getAttribute('href')!;
+    await settle(4);
+    expect(h1(container)).toBe('You and Maya Ortiz');
+  });
+
+  it('opens the written report\'s screen, which says there is no writing service in this build', async () => {
+    const { container } = await boot('#/chat/one/narrative', withChat());
+    expect(h1(container)).toBe('The written report');
+    expect(container.querySelector('main .banner')!.textContent).toContain('no writing service connected');
+  });
+
+  it('never shows a consent screen when nothing could be sent: it leads back', async () => {
+    const { container } = await boot('#/chat/one/narrative/send', withChat());
+    expect(window.location.hash).toBe('#/chat/one/narrative');
+    expect(container.querySelector('[data-agree]')).toBeNull();
+  });
+
+  it('asks "which one is you" first for a chat that never answered it, on every one of these addresses', async () => {
+    for (const hash of ['#/chat/one/balance', '#/chat/one/narrative', '#/chat/one/narrative/send']) {
+      const { unmount } = await boot(hash, withChat({ me: null, meAnswered: false }));
+      expect(window.location.hash, hash).toBe('#/chat/one/you');
+      unmount();
+    }
+  });
+
+  it('says there is nothing at the address of a chat that does not exist', async () => {
+    for (const hash of ['#/chat/ghost/rhythm', '#/chat/ghost/narrative', '#/chat/ghost/narrative/send', '#/chat/one/nonsense']) {
+      const { container, unmount } = await boot(hash, withChat());
+      expect(h1(container), hash).toBe('There is nothing at this address.');
+      unmount();
+    }
+  });
+
+  it('keeps all of it behind the age gate', async () => {
+    const { container } = await boot('#/chat/one/narrative/send');
+    expect(h1(container)).toBe('See what your chat actually says.');
+  });
+});
