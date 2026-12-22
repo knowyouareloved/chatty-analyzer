@@ -29,13 +29,13 @@ const MONTHS: Record<NarrativeLang, string[]> = {
 };
 const group = (n: number, sep: string): string => String(Math.trunc(n)).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
 /** A number as each language writes it: 11,739 · 11.739 · 11,739; one decimal when not whole. */
-function num(n: number, lang: NarrativeLang): string {
+function numIn(n: number, lang: NarrativeLang): string {
   const whole = Number.isInteger(n) ? group(n, lang === 'es' ? '.' : ',') : null;
   if (whole !== null) return whole;
   const fixed = (Math.round(n * 10) / 10).toFixed(1);
   return lang === 'es' ? fixed.replace('.', ',') : fixed;
 }
-const pct = (share: number, lang: NarrativeLang): string => {
+const pctIn = (share: number, lang: NarrativeLang): string => {
   const p = (Math.round(share * 1000) / 10).toFixed(1).replace(/\.0$/, '');
   return lang === 'es' ? `${p.replace('.', ',')} %` : `${p}%`;
 };
@@ -83,8 +83,12 @@ function quoteParagraph(e: NarrativeRequest['excerpts'][number], tail: string, l
 
 /** A narrative in the request's language in which every claim is true and every number is
  *  claimed. Deterministic: the same request gives the same narrative. */
-export function honestNarrative(request: NarrativeRequest): Narrative {
+export function honestNarrative(request: NarrativeRequest, digits: NarrativeLang = request.lang): Narrative {
   const { lang, stats: s, excerpts } = request;
+  // Numbers are written as `digits` writes them, which is the request's language unless a
+  // faulty mode says otherwise (see 'wrong-language-text').
+  const num = (n: number, _lang: NarrativeLang): string => numIn(n, digits);
+  const pct = (share: number, _lang: NarrativeLang): string => pctIn(share, digits);
   const you: Who = s.who.A === 'you' ? 'A' : 'B';
   const them: Who = you === 'A' ? 'B' : 'A';
   const t = { en: lang === 'en', es: lang === 'es' };
@@ -246,7 +250,7 @@ export function fakeAnswer(request: NarrativeRequest, mode: FakeMode): { answer:
       const p = section('summary')!.paragraphs[0]!;
       const real = request.stats.totals.messages;
       p.claims = p.claims.map((c) => (c.kind === 'stat' && c.path === 'totals.messages' ? { ...c, value: real + 1 } : c));
-      p.text = p.text.replace(num(real, lang), num(real + 1, lang));
+      p.text = p.text.replace(numIn(real, lang), numIn(real + 1, lang));
       return { answer: n, spoiled: [{ section: 'summary', index: 0, reason: 'stat-wrong' }] };
     }
     case 'unclaimed-number': {
@@ -314,7 +318,10 @@ export function fakeAnswer(request: NarrativeRequest, mode: FakeMode): { answer:
     case 'wrong-language-text':
       // Says it is in the right language and is not. Every claim is still true, so the checker
       // has nothing to refuse: this one is for the evaluation's language score to catch.
-      return { answer: { ...honestNarrative({ ...request, lang: other }), lang }, spoiled: [] };
+      // The words are the other language's; the numbers stay as the claimed language writes
+      // them, because the checker reads numbers by the report's language ("11.739" in a
+      // report that says it is English is eleven point seven, and is refused).
+      return { answer: { ...honestNarrative({ ...request, lang: other }, lang), lang }, spoiled: [] };
   }
 }
 
