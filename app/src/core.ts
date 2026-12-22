@@ -9,7 +9,3 @@ export type CoreApi = Pick<
   typeof Core,
   'parseChat' | 'readExport' | 'participants' | 'computeStats' | 'findSafetyFlags' | 'buildNarrativeRequest'
 >;
-
-// Until CORE's checker is in this branch (see core-stand-in.ts). A local name wins over the
-// star export above, so removing this line is the whole switch.
-export { checkNarrative } from './core-stand-in';

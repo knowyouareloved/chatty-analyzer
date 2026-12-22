@@ -42,6 +42,7 @@ export function WeekSection({ stats }: { stats: Stats }) {
       title={t('rhythm.week.title')}
       explain={t('rhythm.week.explain')}
       themName={people ? name : undefined}
+      notes={people ? [t('report.textonly')] : undefined}
       caption={t('rhythm.week.caption', { day: day(best.key), n: f.int(best.value) })}
       table={
         people

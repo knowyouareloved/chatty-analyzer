@@ -149,7 +149,7 @@ describe('written report: while it is being written', () => {
     await runner!.start('one', request, { sendNames: false, remember: true });
     await settle();
     expect(state(container)).toBe('done');
-    expect(container.querySelector('h1')!.textContent).toBe('Three messages, two days.');
+    expect(container.querySelector('h1')!.textContent).toBe('A short chat that opens warmly.');
     expect(await services.storage.getNarrative('one')).toBeDefined();
   });
 });
@@ -250,7 +250,7 @@ describe('written report: reading and deleting it', () => {
     const { container, narrator } = await show({ record: true });
     expect(state(container)).toBe('done');
     expect(container.querySelector('.page-head p')!.textContent).toBe('Written on 2 Mar 2026');
-    expect(container.querySelector('h1')!.textContent).toBe('Three messages, two days.');
+    expect(container.querySelector('h1')!.textContent).toBe('A short chat that opens warmly.');
     expect(container.querySelector('.prose')).not.toBeNull();
     // Reading a stored report asks nothing of the service.
     expect(narrator!.healthChecks).toBe(0);

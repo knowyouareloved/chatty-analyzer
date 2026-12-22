@@ -85,11 +85,11 @@ export function narrativeFixture(): Narrative {
   return {
     v: 1,
     lang: 'en',
-    headline: 'Three messages, two days.',
+    headline: 'A short chat that opens warmly.',
     sections: [
       {
         id: 'summary',
-        paragraphs: [{ text: 'You two exchanged 3 messages.', claims: [{ kind: 'stat', path: 'totals.messages', value: 3 }] }],
+        paragraphs: [{ text: 'There are 3 messages in this chat.', claims: [{ kind: 'stat', path: 'totals.messages', value: 3 }] }],
       },
       {
         id: 'warmth',

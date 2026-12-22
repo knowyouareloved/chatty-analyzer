@@ -1,10 +1,25 @@
 import { describe, expect, it } from 'vitest';
+import type { Stats } from '../core';
 import { I18nProvider } from '../i18n';
 import type { Language } from '../storage';
 import { statsFixture } from '../storage/fixtures.test-util';
 import { render } from '../test/render';
 import { richStats } from './fixtures.test-util';
 import { HourSection, MonthSection, QuietSection, WeekSection } from './Rhythm';
+
+const withDerived = (over: Partial<NonNullable<Stats['derived']>>): Stats => ({
+  ...richStats(),
+  derived: {
+    both: { text: 0, initiations: 0 },
+    shares: { text: {}, initiations: {} },
+    avg_len: {},
+    weekdays: { A: [0, 0, 0, 0, 0, 0, 0], B: [0, 0, 0, 0, 0, 0, 0] },
+    starts_weekdays: { A: [0, 0, 0, 0, 0, 0, 0], B: [0, 0, 0, 0, 0, 0, 0] },
+    streaks: [],
+    silences: [],
+    ...over,
+  },
+});
 
 const show = (ui: React.ReactElement, lang: Language = 'en') => render(<I18nProvider lang={lang}>{ui}</I18nProvider>).container;
 
@@ -49,7 +64,7 @@ describe('day of the week', () => {
   });
 
   it('stacks you and them when the stats do', () => {
-    const stats = { ...richStats(), weekdays: { A: [10, 10, 10, 10, 10, 30, 10], B: [5, 5, 5, 5, 5, 20, 5] } };
+    const stats = withDerived({ weekdays: { A: [10, 10, 10, 10, 10, 30, 10], B: [5, 5, 5, 5, 5, 20, 5] } });
     const c = show(<WeekSection stats={stats} />);
     expect(c.querySelector('.legend')!.textContent).toBe('YouMaya Ortiz');
     expect(c.querySelector('svg + p')!.textContent).toBe('Busiest day: Saturday, 50 messages.');
@@ -103,8 +118,13 @@ describe('streaks and silences', () => {
 
   it('lists the longest silences, with who wrote first afterwards, only when the stats carry them', () => {
     expect(show(<QuietSection stats={richStats()} />).querySelector('details')).toBeNull();
-    const stats = { ...richStats(), silences: [{ from: '2025-02-20', to: '2025-02-26', days: 5, first: 'A' }, { from: '2025-03-01', to: '2025-03-04', days: 2, first: 'B' }] };
-    const c = show(<QuietSection stats={stats as never} />);
+    const stats = withDerived({
+      silences: [
+        { from: '2025-02-20', to: '2025-02-26', days: 5, broken_by: 'A' },
+        { from: '2025-03-01', to: '2025-03-04', days: 2, broken_by: 'B' },
+      ],
+    });
+    const c = show(<QuietSection stats={stats} />);
     expect(c.querySelector('summary')!.textContent).toBe('The longest silences');
     expect(Array.from(c.querySelectorAll('thead th')).map((th) => th.textContent)).toEqual(['Last message before', 'Next message', 'Quiet days']);
     expect(Array.from(c.querySelectorAll('tbody tr')).map((tr) => tr.textContent)).toEqual([

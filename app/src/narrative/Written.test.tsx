@@ -32,7 +32,7 @@ describe('written report', () => {
   it('shows the sections in the fixed order under RUMU\'s own headings, with the model\'s text', () => {
     const c = show(narrativeRecord('one'));
     expect(Array.from(c.querySelectorAll('.prose h2')).map((h) => h.textContent)).toEqual(['In short', 'The warmth', 'To close']);
-    expect(c.querySelector('[data-section="summary"] .para > p')!.textContent).toBe('You two exchanged 3 messages.');
+    expect(c.querySelector('[data-section="summary"] .para > p')!.textContent).toBe('There are 3 messages in this chat.');
   });
 
   it('puts the safety section first, whatever order the model used', () => {

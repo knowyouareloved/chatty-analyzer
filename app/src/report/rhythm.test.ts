@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Stats } from '../core';
 import { statsFixture } from '../storage/fixtures.test-util';
 import { highest, isoWeekday, longestSilence, silences, spanDays, weekdayPeople, weekdaySeries } from './rhythm';
 
@@ -57,27 +58,41 @@ describe('spanDays', () => {
   });
 });
 
+const derived = (over: Partial<NonNullable<Stats['derived']>>): Stats => ({
+  ...statsFixture(),
+  derived: {
+    both: { text: 3, initiations: 2 },
+    shares: { text: {}, initiations: {} },
+    avg_len: {},
+    weekdays: { A: [0, 0, 0, 0, 0, 0, 0], B: [0, 0, 0, 0, 0, 0, 0] },
+    starts_weekdays: { A: [0, 0, 0, 0, 0, 0, 0], B: [0, 0, 0, 0, 0, 0, 0] },
+    streaks: [],
+    silences: [],
+    ...over,
+  },
+});
+
 describe('weekdayPeople', () => {
-  it('is null for stats that do not split weekdays by person', () => {
+  it('is null for stats stored before the core derived weekdays', () => {
     expect(weekdayPeople(statsFixture())).toBeNull();
   });
 
   it('reads both people, Monday first, you and them the right way round', () => {
-    const stats = { ...statsFixture(), weekdays: { A: [1, 2, 3, 4, 5, 6, 7], B: [7, 6, 5, 4, 3, 2, 1] } };
-    const series = weekdayPeople(stats)!;
+    const series = weekdayPeople(derived({ weekdays: { A: [1, 2, 3, 4, 5, 6, 7], B: [7, 6, 5, 4, 3, 2, 1] } }))!;
     expect(series[0]).toEqual({ key: '1', you: 7, them: 1, total: 8 });
     expect(series[6]).toEqual({ key: '7', you: 1, them: 7, total: 8 });
   });
 
   it('ignores a list that is not seven days long', () => {
-    expect(weekdayPeople({ ...statsFixture(), weekdays: { A: [1], B: [1] } } as never)).toBeNull();
+    expect(weekdayPeople(derived({ weekdays: { A: [1], B: [1] } }))).toBeNull();
   });
 });
 
 describe('silences', () => {
-  it('is empty when the stats do not list them and drops entries it cannot read', () => {
+  it('is empty without derived numbers, and otherwise says who wrote first afterwards', () => {
     expect(silences(statsFixture())).toEqual([]);
-    const listed = { ...statsFixture(), silences: [{ from: '2025-07-31', to: '2025-08-06', days: 5, first: 'A' }, { nonsense: true }] };
-    expect(silences(listed as never)).toEqual([{ from: '2025-07-31', to: '2025-08-06', days: 5, first: 'A' }]);
+    expect(silences(derived({ silences: [{ from: '2025-07-31', to: '2025-08-06', days: 5, broken_by: 'A' }] }))).toEqual([
+      { from: '2025-07-31', to: '2025-08-06', days: 5, first: 'A' },
+    ]);
   });
 });

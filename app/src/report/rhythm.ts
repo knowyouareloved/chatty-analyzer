@@ -29,11 +29,11 @@ export function weekdaySeries(stats: Stats): Bar[] {
 }
 
 /**
- * Messages by day of the week for each person, Monday first, when the core's stats carry them
- * (`weekdays`, an addition); null for stats computed before that key existed.
+ * Text messages by day of the week for each person, Monday first, from the core's derived
+ * numbers; null for stats computed before those existed.
  */
 export function weekdayPeople(stats: Stats): Point[] | null {
-  const days = (stats as Stats & { weekdays?: Partial<Record<Who, number[]>> }).weekdays;
+  const days = stats.derived?.weekdays;
   const a = days?.[THEM];
   const b = days?.[YOU];
   if (!Array.isArray(a) || !Array.isArray(b) || a.length !== 7 || b.length !== 7) return null;
@@ -51,14 +51,9 @@ export interface QuietSpell {
   first: Who;
 }
 
-/** The longest silences, longest first, when the core's stats list them; otherwise empty. */
+/** The longest silences, longest first, from the core's derived numbers; empty without them. */
 export function silences(stats: Stats): QuietSpell[] {
-  const list = (stats as Stats & { silences?: unknown }).silences;
-  if (!Array.isArray(list)) return [];
-  return list.filter(
-    (s): s is QuietSpell =>
-      typeof s === 'object' && s !== null && typeof s.from === 'string' && typeof s.to === 'string' && typeof s.days === 'number' && (s.first === 'A' || s.first === 'B'),
-  );
+  return (stats.derived?.silences ?? []).map((s) => ({ from: s.from, to: s.to, days: s.days, first: s.broken_by }));
 }
 
 /** The bar with the highest value; the earliest wins a tie. Undefined if all are zero. */
