@@ -6,6 +6,7 @@ import { Chats } from './screens/Chats';
 import { Import } from './screens/Import';
 import { NoStorage, NotFound } from './screens/NotFound';
 import { Overview, OverviewEmpty } from './screens/Overview';
+import { Report } from './screens/Report';
 import { Settings } from './screens/Settings';
 import { Welcome } from './screens/Welcome';
 import { Who } from './screens/Who';
@@ -53,7 +54,12 @@ function Screens() {
       if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
       return <Overview key={chat.id} chat={chat} />;
     }
-    case 'report':
+    case 'report': {
+      const chat = byId(route.chatId);
+      if (!chat) return <NotFound />;
+      if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
+      return <Report key={`${chat.id}/${route.part}`} chat={chat} part={route.part} />;
+    }
     case 'narrative':
     case 'consent':
       return <NotFound />;
