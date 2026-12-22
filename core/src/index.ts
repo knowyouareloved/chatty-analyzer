@@ -10,5 +10,7 @@ export { SECTION_IDS, type NarrativeLang, type SectionId, type Claim, type Parag
 export { narrativeJsonSchema } from './schema';
 export { buildNarrativeRequest, excerptId, DEFAULT_MAX_EXCERPTS, DEFAULT_MAX_CHARS, HARD_MAX_EXCERPTS, HARD_MAX_CHARS, EXCERPT_MAX_CHARS, type NarrativeRequestOptions } from './request';
 export { buildNarratorPrompt, narratorSystemPrompt } from './prompt';
+export { checkNarrative, CHECK_LIMITS, foldQuote, statAt, sameNumber } from './check';
+export { extractNumbers } from './numbers';
 export { maskPrivate, MASK_EMAIL, MASK_LINK, MASK_PHONE, MASK_TOKENS, MASK_PATTERN } from './mask';
 export { buildSentStats, SENT_MONTHS_MAX, SENT_EMOJI_MAX, type SentStats } from './sent';
