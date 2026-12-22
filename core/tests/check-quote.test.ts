@@ -60,3 +60,34 @@ describe('checker: a quote claim must be words from that excerpt', () => {
   });
 });
 
+describe('checker: words in quotation marks must be copied words', () => {
+  const backed = [quote(BET, 'lost 400 on the match lol')];
+  it('accepts quoted words that are in a quoted excerpt', () => {
+    expect(verdict('You wrote "lost 400 on the match lol" and moved on.', backed)).toBeUndefined();
+    expect(verdict('You wrote “on the match” and moved on.', backed)).toBeUndefined();
+    expect(verdict('Escribiste «lost 400 on the match lol».', backed)).toBeUndefined();
+    expect(verdict('You wrote "lost 400 on the match lol," and moved on.', backed)).toBeUndefined(); // comma inside the marks
+  });
+  it('refuses quoted words nobody wrote, even next to a true claim', () => {
+    expect(verdict('You wrote "I always win" that day.', backed)).toBe('quote-not-found');
+    expect(verdict('They said "you never listen".', [stat('totals.messages', 11739)])).toBe('quote-not-found');
+    expect(verdict('相手は「もう無理」と書きました。', backed)).toBe('quote-not-found');
+    expect(verdict('Dijo «ya no puedo más».', backed)).toBe('quote-not-found');
+    expect(verdict('They said „never again“.', backed)).toBe('quote-not-found');
+    expect(verdict('They said 『never again』.', backed)).toBe('quote-not-found');
+  });
+  it('refuses real words from an excerpt the paragraph does not claim', () => {
+    expect(verdict('They answered "400?? leo thats rent money".', backed)).toBe('quote-not-found');
+    expect(verdict('They answered "400?? leo thats rent money".', [...backed, quote(RENT, '400?? leo thats rent money')])).toBeUndefined();
+  });
+  it('lets a claimed ledger label stand in quotation marks', () => {
+    expect(verdict('You typed "not that deep" 63 times.', [stat('lexicon.not that deep.B', 63)])).toBeUndefined();
+    expect(verdict('You typed "lol" a lot.', [stat('lexicon.haha / lol.B', 523)])).toBeUndefined();
+    expect(verdict('You typed "not that serious" 63 times.', [stat('lexicon.not that deep.B', 63)])).toBe('quote-not-found');
+    expect(verdict('You typed "not that deep" a lot.', [stat('totals.messages', 11739)])).toBe('quote-not-found');
+  });
+  it('leaves apostrophes and single quotation marks alone', () => {
+    expect(verdict("It's theirs, and that's 'fine'.", [stat('totals.messages', 11739)])).toBeUndefined();
+  });
+});
+
