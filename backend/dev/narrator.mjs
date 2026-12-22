@@ -174,8 +174,8 @@ export function narrate(request) {
     const paths = p.paths.map((path) => path.replace('THEM', THEM).replace('YOU', YOU));
     add(p.section, statParagraph(request.stats, copy[p.copy], paths));
   }
-  add('phrases', phraseParagraph(request.stats, copy));
   add('warmth', quoteParagraph(request.excerpts.find((e) => e.why === 'long' || e.why === 'recent'), copy));
+  add('phrases', phraseParagraph(request.stats, copy));
   add('turning-points', quoteParagraph(request.excerpts.find((e) => e.why === 'pivot'), copy));
   if (sections.length === 0) {
     const path = anyCount(request.stats);
