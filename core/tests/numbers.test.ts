@@ -117,3 +117,33 @@ describe('extractNumbers: English words', () => {
   ])('finds no number in "%s"', (text) => expect(first(text)).toEqual([]));
 });
 
+describe('extractNumbers: Spanish words', () => {
+  it.each([
+    ['sesenta y tres veces', [63]],
+    ['once mil setecientos treinta y nueve mensajes', [11739]],
+    ['doscientos ocho días', [208]],
+    ['dieciséis', [16]],
+    ['veintidós', [22]],
+    ['veintiún días', [21]],
+    ['cien veces', [100]],
+    ['ciento cinco', [105]],
+    ['mil gracias', [1000]],
+    ['dos mil', [2000]],
+    ['un millón', [1e6]],
+    ['quinientas veces', [500]],
+    ['cientos de mensajes', [100]],
+    ['once veces', [11]],
+    ['tres o cuatro', [3, 4]],
+    ['cero respuestas', [0]],
+  ])('%s', (text, expected) => expect(first(text, 'es')).toEqual(expected));
+  it.each(['una vez más', 'un mensaje', 'los dos', 'las dos', 'ustedes dos', 'ten cuidado', 'el doble', 'la mitad', 'la media', 'siempre'])(
+    'finds no number in "%s"', (text) => expect(first(text, 'es')).toEqual([]),
+  );
+  it('"once" is eleven only in Spanish, "ten" is ten only outside Spanish', () => {
+    expect(first('once', 'en')).toEqual([]);
+    expect(first('once', 'es')).toEqual([11]);
+    expect(first('ten', 'en')).toEqual([10]);
+    expect(first('ten', 'es')).toEqual([]);
+  });
+});
+
