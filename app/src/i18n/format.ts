@@ -18,6 +18,8 @@ export interface Formatters {
   percent(share: number): string;
   /** 'YYYY-MM-DD' or a full ISO time -> "10 Jan 2025". */
   date(iso: string): string;
+  /** A full ISO time -> "3 Apr 2025 16:11": the day and the wall-clock time as exported. */
+  dateTime(iso: string): string;
   /** The same without the year, for ranges inside one sentence ("31 Jul"). */
   dayMonth(iso: string): string;
   /** 'YYYY-MM' -> "May 2025". */
@@ -78,6 +80,7 @@ export function formatters(lang: Language): Formatters {
     decimal: (n) => decimal.format(n),
     percent: (share) => percent.format(share),
     date: (iso) => date.format(utcDate(iso)),
+    dateTime: (iso) => (iso.length >= 16 ? `${date.format(utcDate(iso))} ${iso.slice(11, 16)}` : date.format(utcDate(iso))),
     dayMonth: (iso) => dayMonth.format(utcDate(iso)),
     month: (ym) => month.format(utcDate(`${ym}-01`)),
     monthShort: (ym) => monthShort.format(utcDate(`${ym}-01`)),

@@ -123,3 +123,11 @@ describe('weekdays', () => {
     expect(formatters('ja').weekdayShort(3)).toBe('水');
   });
 });
+
+describe('dateTime', () => {
+  it('writes the day and the time of a message as exported, with no time zone shift', () => {
+    expect(formatters('en').dateTime('2025-04-03T16:11:15')).toBe('3 Apr 2025 16:11');
+    expect(formatters('ja').dateTime('2025-04-03T00:05:00')).toBe('2025年4月3日 00:05');
+    expect(formatters('en').dateTime('2025-04-03')).toBe('3 Apr 2025');
+  });
+});
