@@ -60,6 +60,11 @@ them):
   `{ japanese: true }`.
 - `stats.line_call_minutes`: LINE writes call lengths as `3:21`, which the reference's
   `N min` pattern does not read.
+- `stats.derived`: numbers the report screens show that the reference leaves to the reader.
+  Always present, always the last key: `both` (sums) and `shares` (0 to 1, three decimals) of
+  texts and starts, `avg_len`, `weekdays` and `starts_weekdays` (Monday first), `streaks`
+  (`{ from, to, days }`) and `silences` (`{ from, to, days, broken_by }`), the five longest of
+  each. The first streak and silence are the ones in `totals`.
 - Safety flags in Japanese (`findSafetyFlags` only; the excerpts keep the reference's check).
 - Date order inferred from the whole export; `linesRead` / `linesUnparsed`.
 
