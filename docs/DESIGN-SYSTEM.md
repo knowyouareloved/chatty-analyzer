@@ -278,6 +278,22 @@ Reference drawings: `shares`, `paired`, `lines`, `stacked` in `design/tools/mock
   than 50 text messages in the chat: `report.thin.*` in place of the share, weekday and hour charts.
 - **Motion.** None is needed. If bars grow in, once, `--dur-slow`, and not under reduced motion.
 
+**Your share, month by month** (`share.month.*`). One bar per month, always full height: your share
+from the bottom, theirs above, 1.5 px between. Axis 0%, 50%, 100%. The half line is the 50%
+gridline, cut through the bars in `--surface` (`.half`), so it shows on both colours in both themes.
+Bars 3 to 14 px. A month with no text messages is an empty slot, not 50/50. The first and last
+months may be partial; the table shows how many messages stand behind each share if there is room
+for a fourth column (`chart.col.total`). Narrow: bars shrink to 3 px, which fits 7 years at
+390 px; beyond that the gap between bars goes to 0.
+Description `share.month.alt`. Table: month, you, them (both in %).
+
+**Who starts, month by month** (`starts.month.*`). Two bars per month side by side, you left, them
+right, 1.5 px apart, 5 px between months, each 3 to 10 px with a round top. Side by side because the
+question is which is taller. A zero has no bar. Narrow: under 12 px a slot, use the stacked bars of
+"Messages per month" with the same data; the description says "bar chart" so it stays true, and the
+caption already answers which one is larger more often. Description `starts.month.alt`. Table: month, you,
+them, total. Above it, the whole-chat split uses the `.stat__split` stroke with both counts printed.
+
 ## 8. Brand (`design/brand/`)
 
 | File | Use |
