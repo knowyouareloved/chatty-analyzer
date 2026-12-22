@@ -43,3 +43,36 @@ describe('checker: the whole answer', () => {
   });
 });
 
+describe('checker: sections', () => {
+  const wrap = (sections: unknown): unknown => ({ v: 1, lang: 'en', headline: 'x', sections });
+  it.each([
+    ['an unknown id', [{ id: 'gossip', paragraphs: [para()] }]],
+    ['an id of the wrong type', [{ id: 7, paragraphs: [para()] }]],
+    ['an id that is a property of every object', [{ id: 'constructor', paragraphs: [para()] }]],
+    ['a section that is not an object', ['summary']],
+    ['null', [null]],
+  ])('refuses %s', (_name, sections) => {
+    expect(check(wrap(sections))).toMatchObject({ ok: false, rejected: [{ section: 'summary', index: -1, reason: 'shape' }] });
+  });
+  it('refuses paragraphs that are not a list', () => {
+    expect(check(wrap([{ id: 'rhythm', paragraphs: 'x' }])).rejected).toEqual([{ section: 'rhythm', index: -1, reason: 'shape' }]);
+  });
+  it('refuses the second section with an id already used, and keeps the first', () => {
+    const result = check(wrap([{ id: 'summary', paragraphs: [para()] }, { id: 'summary', paragraphs: [para(), para()] }]));
+    expect(result.rejected).toEqual([{ section: 'summary', index: -1, reason: 'shape' }]);
+    expect(result.narrative.sections[0]?.paragraphs).toHaveLength(1);
+  });
+  it('reads at most the limit of paragraphs and reports the rest once', () => {
+    const many = Array.from({ length: 5000 }, () => para());
+    const result = check(wrap([{ id: 'summary', paragraphs: many }]));
+    expect(result.narrative.sections[0]?.paragraphs).toHaveLength(CHECK_LIMITS.paragraphs);
+    expect(result.rejected).toEqual([{ section: 'summary', index: CHECK_LIMITS.paragraphs, reason: 'shape' }]);
+  });
+  it('reads at most the limit of sections', () => {
+    const many = Array.from({ length: 5000 }, () => ({ id: 'summary', paragraphs: [para()] }));
+    const result = check(wrap(many));
+    expect(result.rejected.length).toBe(CHECK_LIMITS.sections); // one for the overflow, the rest duplicates
+    expect(result.ok).toBe(true);
+  });
+});
+
