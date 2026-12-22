@@ -1,4 +1,4 @@
-import type { ChatSource, DateOrder, Participant, SafetyFlag, Stats } from '../core';
+import type { ChatSource, DateOrder, NarrativeLang, NarrativeRequest, Participant, SafetyFlag, Stats } from '../core';
 import type { CompactMessages } from './compact';
 
 // The typed message protocol between the page and the engine worker. The same request and
@@ -26,7 +26,21 @@ export interface AnalyzeRequest {
   me: string | null;
 }
 
-export type EngineRequest = ImportRequest | AnalyzeRequest;
+/** Work out exactly what would be sent to the narrator for a chat. Nothing is sent here: the
+ *  engine has no network. The result is what the consent screen shows. */
+export interface PrepareRequest {
+  type: 'prepare';
+  id: number;
+  messages: CompactMessages;
+  stats: Stats;
+  /** The participant the user said is them. */
+  me: string;
+  lang: NarrativeLang;
+  /** False (the default in the interface): the names are sent as "You" and "Them". */
+  sendNames: boolean;
+}
+
+export type EngineRequest = ImportRequest | AnalyzeRequest | PrepareRequest;
 
 /** The stages a job goes through, in order. Progress is reported per stage because the core's
  *  functions are single synchronous calls: the bar is honest about steps, not fake percent. */
@@ -60,6 +74,10 @@ export interface AnalyzeResult {
   flags: SafetyFlag[];
 }
 
+export interface PrepareResult {
+  request: NarrativeRequest;
+}
+
 /** Why a job failed, as something the UI can explain in the user's language. */
 export type EngineErrorCode =
   | 'unreadable-file' // not a .zip or .txt we can open
@@ -84,6 +102,7 @@ export type EngineEvent =
   | { type: 'progress'; id: number; stage: Stage; step: number; steps: number; messages?: number }
   | { type: 'imported'; id: number; result: ImportResult }
   | { type: 'analyzed'; id: number; result: AnalyzeResult }
+  | { type: 'prepared'; id: number; result: PrepareResult }
   | { type: 'failed'; id: number; error: EngineError };
 
 export class EngineFailure extends Error {
@@ -104,11 +123,11 @@ export const MAX_INPUT_BYTES = 64 * 1024 * 1024;
 export function isEngineEvent(value: unknown): value is EngineEvent {
   if (typeof value !== 'object' || value === null) return false;
   const t = (value as { type?: unknown }).type;
-  return t === 'ready' || t === 'progress' || t === 'imported' || t === 'analyzed' || t === 'failed';
+  return t === 'ready' || t === 'progress' || t === 'imported' || t === 'analyzed' || t === 'prepared' || t === 'failed';
 }
 
 export function isEngineRequest(value: unknown): value is EngineRequest {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as { type?: unknown; id?: unknown };
-  return (v.type === 'import' || v.type === 'analyze') && typeof v.id === 'number';
+  return (v.type === 'import' || v.type === 'analyze' || v.type === 'prepare') && typeof v.id === 'number';
 }

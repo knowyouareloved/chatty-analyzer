@@ -73,6 +73,17 @@ describe('engine client with a working worker', () => {
     engine.dispose();
   });
 
+  it('prepares the narrative request through the worker', async () => {
+    const worker = new FakeWorker();
+    const engine = createEngine({ spawn: () => worker, loadLocal: async () => localRunner });
+    const { messages } = await engine.importChat(textInput);
+    const { stats } = await engine.analyze(messages, 'Leo Brandt');
+    const { request } = await engine.prepare({ messages, stats, me: 'Leo Brandt', lang: 'es', sendNames: false });
+    expect(request).toMatchObject({ v: 1, lang: 'es', names: { you: 'You', them: 'Them' } });
+    expect(worker.posted.at(-1)).toMatchObject({ type: 'prepare', lang: 'es', sendNames: false });
+    expect(engine.mode).toBe('worker');
+  });
+
   it('rejects with a coded EngineFailure when the job fails', async () => {
     const engine = createEngine({ spawn: () => new FakeWorker(), loadLocal: async () => localRunner });
     const error = await engine.importChat({ kind: 'text', name: 'x', text: 'no chat here' }).catch((e: unknown) => e);

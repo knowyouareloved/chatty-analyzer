@@ -7,6 +7,8 @@ import {
   type EngineRequest,
   type ImportInput,
   type ImportResult,
+  type PrepareRequest,
+  type PrepareResult,
   type Stage,
 } from './protocol';
 
@@ -55,6 +57,8 @@ export type EngineMode = 'worker' | 'in-process';
 export interface Engine {
   importChat(input: ImportInput, options?: JobOptions & { dateOrder?: 'dmy' | 'mdy' }): Promise<ImportResult>;
   analyze(messages: CompactMessages, me: string | null, options?: JobOptions): Promise<AnalyzeResult>;
+  /** Work out exactly what would be sent to the narrator. Sends nothing. */
+  prepare(input: Omit<PrepareRequest, 'type' | 'id'>): Promise<PrepareResult>;
   /** Where jobs run right now. Starts as 'worker' when one could be spawned. */
   readonly mode: EngineMode;
   dispose(): void;
@@ -179,6 +183,7 @@ export function createEngine(options: EngineOptions): Engine {
       ),
     analyze: (messages, me, o) =>
       submit<AnalyzeResult>((id) => ({ type: 'analyze', id, messages, me }), o?.onProgress),
+    prepare: (input) => submit<PrepareResult>((id) => ({ type: 'prepare', id, ...input })),
     get mode(): EngineMode {
       return worker ? 'worker' : 'in-process';
     },

@@ -12,6 +12,8 @@ import {
   type EngineRequest,
   type ImportRequest,
   type ImportResult,
+  type PrepareRequest,
+  type PrepareResult,
   type Stage,
 } from './protocol';
 
@@ -158,6 +160,18 @@ export async function runAnalyze(
   return { stats, flags };
 }
 
+/** Build the narrative request for a chat: which excerpts, which numbers, which names. */
+export function runPrepare(core: CoreApi, request: PrepareRequest): PrepareResult {
+  const messages = unpack(request.messages);
+  return {
+    request: core.buildNarrativeRequest(messages, request.stats, {
+      me: request.me,
+      lang: request.lang,
+      sendNames: request.sendNames,
+    }),
+  };
+}
+
 /** Run one request to completion, reporting everything through `emit`. Never throws. */
 export async function handleRequest(
   core: CoreApi,
@@ -168,8 +182,10 @@ export async function handleRequest(
   try {
     if (request.type === 'import') {
       emit({ type: 'imported', id: request.id, result: await runImport(core, request, emit, pause) });
-    } else {
+    } else if (request.type === 'analyze') {
       emit({ type: 'analyzed', id: request.id, result: await runAnalyze(core, request, emit, pause) });
+    } else {
+      emit({ type: 'prepared', id: request.id, result: runPrepare(core, request) });
     }
   } catch (error) {
     emit({ type: 'failed', id: request.id, error: toEngineError(error) });
