@@ -140,13 +140,10 @@ describe('write', () => {
   });
 
   it('does not even start when it was stopped before', async () => {
-    const { calls, fetchFn } = recorder((_url, init) => {
-      if (init.signal?.aborted) throw new DOMException('aborted', 'AbortError');
-      return json(200, { v: 1, narrative: {} });
-    });
+    const { calls, fetchFn } = recorder(() => json(200, { v: 1, narrative: {} }));
     const stop = new AbortController();
     stop.abort();
     await expect(createNarrator('https://a.example', fetchFn).write(body, stop.signal)).rejects.toBeInstanceOf(NarratorStopped);
-    expect(calls).toHaveLength(1);
+    expect(calls).toHaveLength(0);
   });
 });

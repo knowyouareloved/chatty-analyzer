@@ -92,6 +92,7 @@ function isServerCode(value: unknown): value is ServerErrorCode {
 
 /** One fetch with a time limit and the caller's stop signal. */
 async function timed(fetchFn: FetchLike, url: string, init: RequestInit, ms: number, outer?: AbortSignal): Promise<Response> {
+  if (outer?.aborted) throw new NarratorStopped();
   const controller = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => {
@@ -99,7 +100,6 @@ async function timed(fetchFn: FetchLike, url: string, init: RequestInit, ms: num
     controller.abort();
   }, ms);
   const stop = () => controller.abort();
-  if (outer?.aborted) controller.abort();
   outer?.addEventListener('abort', stop, { once: true });
   try {
     return await fetchFn(url, { ...init, signal: controller.signal });
@@ -143,12 +143,7 @@ export function createNarrator(base: string, fetchFn: FetchLike = (input, init) 
         WRITE_TIMEOUT_MS,
         signal,
       );
-      let body: unknown;
-      try {
-        body = await readJson(response);
-      } catch {
-        body = undefined;
-      }
+      const body = await readJson(response);
       if (signal?.aborted) throw new NarratorStopped();
       if (!response.ok) {
         const error = (body as { error?: { code?: unknown; retry_after_s?: unknown } } | undefined)?.error;
