@@ -29,3 +29,11 @@ describe.each(CASES.map((c) => ({ c })))('the honest narrator on $c.id', ({ c })
   });
 });
 
+describe('the honest narrator: shape', () => {
+  it('matches the keys of narrativeJsonSchema', () => {
+    const n = honestNarrative(requestFor(CASES[0]!));
+    expect(Object.keys(n).sort()).toEqual([...narrativeJsonSchema.required].sort());
+    for (const s of n.sections) for (const p of s.paragraphs) expect(Object.keys(p).sort()).toEqual(['claims', 'text']);
+  });
+});
+
