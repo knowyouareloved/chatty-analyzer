@@ -46,7 +46,8 @@ function tools(lang) {
     const body = esc(text).replace(/\[(phone|email|link)\]/g, '<span class="mask">[$1]</span>');
     return `<div class="msg${who === 'them' ? ' msg--them' : ''}"><p class="msg__meta"><span class="msg__who ${who}">${who === 'them' ? esc(s.them) : t('common.you')}</span><span>${extra || date}</span></p><p class="msg__text">${body}</p>${why ? `<p class="msg__why">${why}</p>` : ''}</div>`;
   };
-  return { lang, w, s, f, t, raw, months, labels, col, names, range, legend, table, section, muted, msg };
+  const sp = lang === 'ja' ? '' : ' '; // between two sentences
+  return { lang, sp, w, s, f, t, raw, months, labels, col, names, range, legend, table, section, muted, msg };
 }
 
 const head = (x, title) => `<div class="page-head"><p class="mono muted">${x.t('overview.heading', x.names)}</p><h1>${title}</h1></div>`;
@@ -101,7 +102,7 @@ const screens = {
       x.section('week', t('rhythm.week.title'), [x.muted(t('rhythm.week.explain')), x.legend(), stacked({ ...week, labels: week.a.map((_, i) => dayName(i, 'short')), alt: raw('rhythm.week.alt', wk), id: 'week-alt', tickEvery: 1, maxBar: 24 }), x.muted(t('rhythm.week.caption', wk)), x.table(t('rhythm.week.title'), 'chart.col.day', week.a.map((v, i) => [dayName(i), f.n(v), f.n(week.b[i]), f.n(v + week.b[i])]))]),
       x.section('month', t('chart.month.title'), [x.legend(), stacked({ ...count, labels, alt: raw('chart.month.alt', mo), id: 'month-alt', tickEvery: 3 }), x.muted(t('chart.month.caption', mo)), x.muted(t('report.textonly')), x.table(t('chart.month.title'), 'chart.col.month', months.map((m, i) => [f.month(m), count.a[i], count.b[i], f.n(count.a[i] + count.b[i])]))]),
       x.section('quiet', t('quiet.title'), [
-        `<dl class="figures"><div><dt>${t('stat.streak')}</dt><dd>${T.longest_streak_days}<span class="stat__unit">${t('unit.days')}</span></dd><dd class="small muted">${t('streak.explain')}</dd></div><div><dt>${t('stat.silence')}</dt><dd>${T.longest_silence_days}<span class="stat__unit">${t('unit.days')}</span></dd><dd class="small muted">${t('silence.explain')}${x.lang === 'ja' ? '' : ' '}${t('silence.fact', { from: f.date(T.longest_silence[0]), to: f.date(T.longest_silence[1]) })}</dd></div><div><dt>${t('stat.days')}</dt><dd>${T.days_active}<span class="stat__unit">${t('unit.days')}</span></dd><dd class="small muted">${t('active.explain', { n: f.n(span) })}</dd></div></dl>`,
+        `<dl class="figures"><div><dt>${t('stat.streak')}</dt><dd>${T.longest_streak_days}<span class="stat__unit">${t('unit.days')}</span></dd><dd class="small muted">${t('streak.explain')}</dd></div><div><dt>${t('stat.silence')}</dt><dd>${T.longest_silence_days}<span class="stat__unit">${t('unit.days')}</span></dd><dd class="small muted">${t('silence.explain')}${x.sp}${t('silence.fact', { from: f.date(T.longest_silence[0]), to: f.date(T.longest_silence[1]) })}</dd></div><div><dt>${t('stat.days')}</dt><dd>${T.days_active}<span class="stat__unit">${t('unit.days')}</span></dd><dd class="small muted">${t('active.explain', { n: f.n(span) })}</dd></div></dl>`,
         x.table(t('silence.list.title'), 'chart.col.from', quiet, { cols: ['chart.col.to', 'chart.col.days'], open: false }).replace(t('chart.table.show'), t('silence.list.title')),
       ]),
     ]);
@@ -137,10 +138,92 @@ const screens = {
       x.section('calls', t('calls.title'), [`<p><strong>${t('calls.none.title')}</strong></p>`, x.muted(t('calls.none.body'))]),
     ]);
   },
+
+  // The whole page is the request: what, where, names, numbers, every message, then two equal buttons.
+  consent: (x, v = '') => {
+    const { t, s } = x, name = { name: s.them };
+    const real = { a: x.lang === 'ja' ? 'みさき' : 'Maya Ortiz', b: x.lang === 'ja' ? 'はると' : 'Leo Brandt' };
+    const plain = { a: 'You', b: 'Them' }; // the core sends these two words in every language
+    const json = JSON.stringify({ totals: stats.totals, reply_median_min: stats.reply_median_min, monthly: { '2025-06': stats.monthly['2025-06'] } }, null, 2);
+    return page(x.lang, x.w['consent.title'], `${backBar({ back: x.w['common.back'] })}
+  <main class="page">
+    <div class="stack" style="--gap: var(--space-6)">
+      <div class="page-head"><h1>${t('consent.title')}</h1><p class="lead muted">${t('consent.lead')}</p></div>
+      <ul class="facts">
+        <li>${icon('send')}<span>${t('consent.where', { host: 'api.rumu.example' })}</span></li>
+        <li>${icon('lock')}<span>${t('consent.keeps')}</span></li>
+        <li>${icon('person')}<span>${t('consent.other', name)}</span></li>
+      </ul>
+      <fieldset class="choices stack" style="--gap: var(--space-3)">
+        <legend class="label">${t('consent.names.title')}</legend>
+        <label class="choice choice--wrap"><input type="radio" name="names" checked><span class="choice__body"><span class="choice__title">${t('consent.names.plain', plain)}</span></span></label>
+        <label class="choice choice--wrap"><input type="radio" name="names"><span class="choice__body"><span class="choice__title">${t('consent.names.real')}</span><span class="choice__meta">${t('consent.names.real.meta', real)}</span></span></label>
+        <p class="small muted">${t('consent.names.note')}</p>
+      </fieldset>
+      ${x.section('what', t('consent.list.title'), [
+        `<ul class="facts facts--count"><li><span>${t('consent.item.lang', { lang: { en: 'English', es: 'Español', ja: '日本語' }[x.lang] })}</span></li><li><span>${t('consent.item.names', plain)}</span></li><li><span>${t('consent.item.stats')}</span><span class="small muted">${t('consent.item.stats.meta')}</span></li><li><span>${t('consent.item.excerpts', { n: s.excerpts.length })}</span></li></ul>`,
+        `<details class="rests"${v === 'numbers' ? ' open' : ''}><summary>${t('consent.stats.show')}${icon('chevron')}</summary><pre class="raw" tabindex="0">${esc(json)}</pre></details>`,
+      ])}
+      ${x.section('msgs', t('consent.excerpts.title'), [
+        x.muted(t('consent.excerpts.explain')),
+        `<div class="stack">${[...s.excerpts].sort((p, q) => (p[1] < q[1] ? -1 : 1)).map(([who, iso, text, why]) => x.msg(who, iso, text, { time: true, why: t(`consent.why.${why}`) })).join('\n        ')}</div>`,
+        `<p class="inline-note">${icon('no-eye')}<span>${t('consent.masked')}${x.sp}${t('consent.masked.miss')}</span></p>`,
+      ])}
+      <div class="stack" style="--gap: var(--space-3)">
+        <p class="small muted">${t('consent.once')}${x.sp}${t('consent.remember')}</p>
+        <div class="answer"><button class="btn" type="button">${t('consent.no')}</button><button class="btn" type="button">${t('consent.agree')}</button></div>
+      </div>
+    </div>
+  </main>`);
+  },
+
+  // The written report's own screen in each of its states.
+  written: (x, v) => {
+    const { t, s, f, names } = x;
+    const card = {
+      offer: () => `<p class="lead">${t('narr.pitch')}</p><p class="inline-note">${icon('lock')}<span>${t('narr.pitch.first')}</span></p><a class="btn btn--primary btn--block" href="consent.${x.lang}.html">${t('narr.go')}</a>`,
+      offline: () => `<p class="lead">${t('narr.pitch')}</p><div class="banner" role="status">${icon('info')}<p><strong class="banner__title">${t('narr.off.title')}</strong>${t('narr.off.offline')}</p></div><button class="btn btn--block" type="button">${t('narr.off.check')}</button>`,
+      sending: () => `<div class="progress progress--busy" role="progressbar" aria-label="${t('narr.sending.title')}"></div><ol class="steps" aria-live="polite"><li data-state="done">${icon('check')}<span>${t('narr.sending.step.send')}</span></li><li data-state="current">${icon('dot')}<span>${t('narr.sending.step.write')}</span></li><li data-state="waiting">${icon('ring')}<span>${t('narr.sending.step.check')}</span></li></ol><p class="inline-note">${icon('device')}<span>${t('narr.sending.note')}</span></p><button class="btn btn--quiet btn--block" type="button">${t('narr.sending.stop')}</button>`,
+      error: () => `<div class="banner banner--bad" role="alert">${icon('notice')}<p><strong class="banner__title">${t('narr.err.rate_limited.title')}</strong>${t('narr.err.rate_limited.body')}</p></div><p class="muted num">${t('narr.err.retry_in', { n: 4 })}</p><button class="btn btn--block" type="button" disabled>${t('narr.err.retry')}</button>`,
+    }[v];
+    if (card) return page(x.lang, x.w['narr.title'], `${backBar({ back: x.w['common.back'] })}
+  <main class="page">
+    <div class="stack" style="--gap: var(--space-5)">
+      ${head(x, v === 'sending' ? t('narr.sending.title') : t('narr.title'))}
+      ${card()}
+    </div>
+  </main>`);
+    const T = stats.totals, june = stats.monthly['2025-06'].count, who = { you: t('common.you'), them: esc(s.them) }, month = f.month('2025-06');
+    const claim = {
+      days: () => [t('src.days'), T.days_active], silence: () => [t('src.silence'), `${T.longest_silence_days} ${t('unit.days')}`],
+      'text.a': () => [t('src.text', { who: who.you }), f.n(T.text.A)], 'text.b': () => [t('src.text', { who: who.them }), f.n(T.text.B)],
+      'starts.a': () => [t('src.starts', { who: who.you }), T.initiations.A], 'starts.b': () => [t('src.starts', { who: who.them }), T.initiations.B],
+      'june.a': () => [t('src.month.text', { month, who: who.you }), june.A], 'june.b': () => [t('src.month.text', { month, who: who.them }), june.B],
+    };
+    const rests = (claims, open) => {
+      const quotes = claims.filter(([k]) => k === 'q').map(([, i]) => s.excerpts[i]), numbers = claims.filter(([k]) => k !== 'q');
+      return `<details class="rests"${open ? ' open' : ''}><summary>${t(open ? 'rests.hide' : 'rests.show')}${icon('chevron')}</summary><div class="rests__body">${numbers.length ? `<p class="label">${t('rests.stat')}</p>${numbers.map(([k]) => { const [label, value] = claim[k](); return `<p class="claim"><span class="claim__name">${label}</span><span class="claim__value">${value}</span></p>`; }).join('')}` : ''}${quotes.length ? `<p class="label">${t('rests.quote')}</p>${quotes.map(([w, iso, text]) => x.msg(w, iso, text)).join('')}` : ''}</div></details>`;
+    };
+    for (const [, , claims] of s.sections) for (const [k, value] of claims) if (k !== 'q' && !String(claim[k]()[1]).replace(/\D/g, '').startsWith(String(value))) throw new Error(`${x.lang}: ${k} is not ${value}`);
+    return page(x.lang, s.headline, `${backBar({ back: x.w['common.back'] })}
+  <main class="page">
+    <div class="stack" style="--gap: var(--space-6)">
+      <div class="page-head"><p class="mono muted">${t('narr.made', { date: f.date('2026-03-02') })}</p><h1>${esc(s.headline)}</h1></div>
+      <div class="banner" role="status">${icon('info')}<div class="stack stack--tight"><p>${t('narr.done')}</p><p>${t('narr.withheld', { n: 2 })}</p><details class="rests"><summary>${t('narr.why')}${icon('chevron')}</summary><ul class="stack stack--tight"><li>${t('narr.reject.stat_wrong')}: 1</li><li>${t('narr.reject.quote_not_found')}: 1</li></ul></details></div></div>
+      <div class="prose">
+        ${s.sections.map(([id, text, claims], i) => `<section class="prose__section" aria-labelledby="n-${id}"><h2 class="label" id="n-${id}">${t(`narr.section.${id}`)}</h2><div class="para"><p>${esc(text)}</p>${claims.length ? rests(claims, i === 0 || id === 'balance') : `<p class="small muted">${t('rests.closing')}</p>`}</div></section>`).join('\n        ')}
+      </div>
+      <p class="small muted">${t('narr.limits')}</p>
+      <div class="answer"><a class="btn" href="consent.${x.lang}.html">${t('narr.again')}</a><button class="btn btn--quiet" type="button">${t('narr.delete')}</button></div>
+    </div>
+  </main>`);
+  },
 };
 
 // ---------------------------------------------------------------- write
-const variants = [['report-balance'], ['report-rhythm'], ['report-warmth'], ['report-words']];
+const variants = [['report-balance'], ['report-rhythm'], ['report-warmth'], ['report-words'],
+  ['consent'], ['consent', 'numbers'],
+  ['written', 'offer'], ['written', 'offline'], ['written', 'sending'], ['written', 'error'], ['written']];
 let count = 0;
 for (const lang of ['en', 'es', 'ja']) {
   const x = tools(lang);

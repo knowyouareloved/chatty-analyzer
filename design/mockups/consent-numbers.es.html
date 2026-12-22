@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Antes de que nada salga de este dispositivo · RUMU mockup</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../base.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar"><button class="icon-btn icon-btn--back" type="button" aria-label="Atrás"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button></header>
+  <main class="page">
+    <div class="stack" style="--gap: var(--space-6)">
+      <div class="page-head"><h1>Antes de que nada salga de este dispositivo</h1><p class="lead muted">Para escribir el informe, RUMU tiene que enviar una parte de este chat. En esta página está todo lo que se enviaría.</p></div>
+      <ul class="facts">
+        <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13v4.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V13"/></svg><span>Va al servidor de RUMU en api.rumu.example, que lo pasa a un modelo de IA de Anthropic. No va a ningún otro sitio.</span></li>
+        <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>El servidor de RUMU no lo guarda. Anthropic lo trata según sus propias condiciones y puede conservarlo durante un tiempo limitado.</span></li>
+        <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Leo no ha dado su permiso para esto. Si crees que le molestaría, no lo envíes.</span></li>
+      </ul>
+      <fieldset class="choices stack" style="--gap: var(--space-3)">
+        <legend class="label">Nombres</legend>
+        <label class="choice choice--wrap"><input type="radio" name="names" checked><span class="choice__body"><span class="choice__title">Enviar “You” y “Them” en lugar de los nombres</span></span></label>
+        <label class="choice choice--wrap"><input type="radio" name="names"><span class="choice__body"><span class="choice__title">Enviar los nombres reales</span><span class="choice__meta">Maya Ortiz y Leo Brandt</span></span></label>
+        <p class="small muted">Los nombres escritos dentro de los mensajes se quedan como están, elijas lo que elijas.</p>
+      </fieldset>
+      <section class="card" aria-labelledby="what"><h2 class="card__title" id="what">Qué se enviaría</h2>
+        <ul class="facts facts--count"><li><span>El idioma del informe: Español</span></li><li><span>Los dos nombres: You y Them</span></li><li><span>Los números de este chat</span><span class="small muted">Recuentos y fechas, cuántas veces aparece cada frase de la lista de RUMU y los emojis que más se usan. No incluye la lista de palabras más usadas.</span></li><li><span>5 mensajes, que ves abajo tal como se enviarían</span></li></ul>
+        <details class="rests" open><summary>Ver los números tal como se envían<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></summary><pre class="raw" tabindex="0">{
+  &quot;totals&quot;: {
+    &quot;messages&quot;: 11739,
+    &quot;text&quot;: {
+      &quot;A&quot;: 6695,
+      &quot;B&quot;: 4696
+    },
+    &quot;initiations&quot;: {
+      &quot;A&quot;: 239,
+      &quot;B&quot;: 172
+    },
+    &quot;days_active&quot;: 411,
+    &quot;record_day&quot;: [
+      &quot;2025-05-24&quot;,
+      67
+    ],
+    &quot;longest_silence_days&quot;: 5,
+    &quot;longest_silence&quot;: [
+      &quot;2025-07-31&quot;,
+      &quot;2025-08-06&quot;
+    ],
+    &quot;longest_streak_days&quot;: 208,
+    &quot;late_night_share&quot;: 0.113
+  },
+  &quot;reply_median_min&quot;: {
+    &quot;A&quot;: 5,
+    &quot;B&quot;: 2
+  },
+  &quot;monthly&quot;: {
+    &quot;2025-06&quot;: {
+      &quot;count&quot;: {
+        &quot;A&quot;: 695,
+        &quot;B&quot;: 391
+      },
+      &quot;init&quot;: {
+        &quot;A&quot;: 19,
+        &quot;B&quot;: 11
+      },
+      &quot;avg_len&quot;: {
+        &quot;A&quot;: 10.3,
+        &quot;B&quot;: 5.2
+      },
+      &quot;affection&quot;: {
+        &quot;A&quot;: 10,
+        &quot;B&quot;: 6
+      },
+      &quot;sorry&quot;: {
+        &quot;B&quot;: 7
+      }
+    }
+  }
+}</pre></details></section>
+      <section class="card" aria-labelledby="msgs"><h2 class="card__title" id="msgs">Los mensajes que se enviarían</h2>
+        <p class="small muted">Solo estos. RUMU los elige porque ayudan a explicar los números.</p>
+        <div class="stack"><div class="msg"><p class="msg__meta"><span class="msg__who you">Tú</span><span>3 abr 2025 16:11</span></p><p class="msg__text">te reíste cuando te dije que me sentí fuera de lugar con tus amigos y me dolió mucho. no te pido que lo arregles todo, solo que me tomes en serio cuando te digo que algo me importa</p><p class="msg__why">De los más largos</p></div>
+        <div class="msg msg--them"><p class="msg__meta"><span class="msg__who them">Leo</span><span>19 jun 2025 22:04</span></p><p class="msg__text">número nuevo por cierto, es el <span class="mask">[phone]</span>. las fotos del lago están aquí <span class="mask">[link]</span></p><p class="msg__why">De un mes en que algo cambió</p></div>
+        <div class="msg msg--them"><p class="msg__meta"><span class="msg__who them">Leo</span><span>22 nov 2025 14:31</span></p><p class="msg__text">he perdido 400 en el partido jaja</p><p class="msg__why">Toca un tema serio</p></div>
+        <div class="msg"><p class="msg__meta"><span class="msg__who you">Tú</span><span>22 nov 2025 14:38</span></p><p class="msg__text">me pasas lo del alquiler antes de apostar nada más. te lo digo en serio</p><p class="msg__why">Toca un tema serio</p></div>
+        <div class="msg msg--them"><p class="msg__meta"><span class="msg__who them">Leo</span><span>27 feb 2026 17:32</span></p><p class="msg__text">yo también te quiero. qué orgullo lo de la entrevista</p><p class="msg__why">De los más recientes</p></div></div>
+        <p class="inline-note"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.2-6 9-6 9 6 9 6-3.2 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4.5 19.5l15-15"/></svg><span>Los teléfonos, correos y enlaces se sustituyen por [phone], [email] y [link] antes de enviar nada. A RUMU se le puede escapar alguno, así que léelo antes de aceptar.</span></p></section>
+      <div class="stack" style="--gap: var(--space-3)">
+        <p class="small muted">Se envía una vez, ahora. RUMU nunca envía nada en segundo plano. Esto vale solo para este chat. Puedes retirarlo en Ajustes.</p>
+        <div class="answer"><button class="btn" type="button">Ahora no</button><button class="btn" type="button">Aceptar y enviar</button></div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
