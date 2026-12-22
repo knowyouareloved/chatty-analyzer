@@ -253,6 +253,31 @@ Draw at the size the chart is shown (set the `viewBox` width from the measured w
 than scaling one drawing up: in the 1280 px mockup the axis text grows with the chart, which
 is tolerable in a mockup and not wanted in the app.
 
+### Report charts
+
+Reference drawings: `shares`, `paired`, `lines`, `stacked` in `design/tools/mockup-lib.mjs`; seen in
+`design/mockups/report-*.html`. Rules that hold for all of them:
+
+- **Colour.** You = `--person-a`, always first (bottom, left, top row). Them = `--person-b`. No third
+  data colour. Grid `--chart-grid`, axis text `--chart-axis` at 11 px. Each pair also differs by
+  position, line style or printed number, never by colour alone.
+- **Frame.** Height 172 px at any width; margins 34 left, 2 right, 8 top, 22 bottom; three gridlines.
+  Drawn at the measured width, smallest supported 240 px (a 320 px phone, less gutter and card).
+- **Slot** means plot width divided by the number of months, days or hours. A 390 px phone has a plot
+  of about 270 px: 18 px a slot for 15 months, 7.5 px for 3 years. Every chart below says what it
+  does when slots get narrow. Nothing scrolls sideways and no month is dropped or merged in silence.
+- **Month labels.** Every third month, then every sixth, then January only (as the year), whichever is the first to
+  leave 28 px between labels.
+- **No hover-only information.** There is no tooltip; exact values are in the table.
+- **Description.** The SVG is `role="img"` with a `<title>` filled from the key named below: what kind
+  of chart, of what, from when to when, who, and the main fact. Marks and axis text are
+  `aria-hidden`. The caption under the chart gives the same fact to everyone.
+- **Table.** `.chart-table` under the caption, one row per slot, columns named below, first column a
+  `<th scope="row">`. Values are the raw numbers, not the rounded axis.
+- **Too little data.** Fewer than 3 months: no month chart, only the fact sentence and the table. Fewer
+  than 50 text messages in the chat: `report.thin.*` in place of the share, weekday and hour charts.
+- **Motion.** None is needed. If bars grow in, once, `--dur-slow`, and not under reduced motion.
+
 ## 8. Brand (`design/brand/`)
 
 | File | Use |
