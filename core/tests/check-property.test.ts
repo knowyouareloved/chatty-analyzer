@@ -67,3 +67,29 @@ describe('property: what the checker returns passes the checker', () => {
   });
 });
 
+describe('property: every accepted claim is true', () => {
+  it('whatever is thrown at it, an accepted stat claim equals the sent value and an accepted quote is in its excerpt', () => {
+    const request = sampleRequest();
+    const paths = wholeNumberPaths(request.stats);
+    for (const seed of SEEDS) {
+      const r = rand(seed);
+      const paragraphs = Array.from({ length: 10 }, () => {
+        const [path, value] = r.pick(paths);
+        const e = r.pick(request.excerpts);
+        const claim: Claim = r.chance(0.5)
+          ? { kind: 'stat', path: r.chance(0.8) ? path : path + '.x', value: r.chance(0.5) ? value : value + r.below(3) }
+          : { kind: 'quote', excerpt: r.chance(0.8) ? e.id : 'm1', text: r.chance(0.5) ? e.text : e.text.slice(0, 1 + r.below(12)) + (r.chance(0.5) ? '' : 'x') };
+        return { text: 'Here is something.', claims: [claim] };
+      });
+      const result = checkNarrative({ v: 1, lang: 'en', headline: 'x', sections: [{ id: 'summary', paragraphs }] }, request);
+      for (const p of result.narrative.sections.flatMap((s) => s.paragraphs)) {
+        for (const c of p.claims) {
+          if (c.kind === 'stat') expect(statAt(request.stats, c.path), `seed ${seed}`).toBe(c.value);
+          else expect(request.excerpts.find((e) => e.id === c.excerpt)?.text.toLowerCase(), `seed ${seed}`).toContain(c.text.toLowerCase().trim());
+        }
+      }
+      expect(result.rejected.length + result.narrative.sections.flatMap((s) => s.paragraphs).length).toBe(10);
+    }
+  });
+});
+
