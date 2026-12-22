@@ -103,21 +103,28 @@ node backend/dev-server.mjs --port 8787 &
 RUMU_EVAL_API=http://localhost:8787 RUMU_EVAL_MODES=ok,wrong-number,joke-in-safety npm run eval
 
 # a real model behind the Worker (wrangler dev, or the deployed address)
-RUMU_EVAL_API=https://<your worker> RUMU_EVAL_NAME=prompt-v2 npm run eval
+RUMU_EVAL_API=https://<your worker> RUMU_EVAL_ORIGIN=https://<the app's origin> RUMU_EVAL_NAME=prompt-v2 npm run eval
 ```
 
 | Variable | Meaning |
 | --- | --- |
 | `RUMU_EVAL_API` | Base address of the backend. The run POSTs each request to `/v1/narrative`, as the app does. |
 | `RUMU_EVAL_NAME` | Name of the run, and of its file in `results/` (default `backend`). |
+| `RUMU_EVAL_ORIGIN` | The `Origin` header the run presents. The Worker answers a POST only from an origin in its `ALLOWED_ORIGINS`, so against a deployment this is the app's origin (for example `https://knowyouareloved.github.io`), written exactly: scheme and host, no path, no slash at the end. Not needed for the dev server. |
 | `RUMU_EVAL_MODES` | Comma-separated dev-server modes, sent as the `x-rumu-mode` header; one run each. |
 | `RUMU_EVAL_VERBOSE` | Also print the per-chat lines for the fakes (they are always printed for a backend). |
 
 Things to know before running it against a real model:
 
 - It sends 14 requests of 4 to 10 KB each. They cost what 14 narratives cost, and count
-  against the Worker's rate limit and daily spend cap; from a machine that is not a browser
-  the Worker must allow requests without an `Origin`, or the run's origin must be configured.
+  against the Worker's rate limit and daily spend cap. The default allowance is 5 an hour
+  and 15 a day per network, so for the day of a run raise `CLIENT_PER_HOUR` and
+  `CLIENT_PER_DAY` to at least 14 (and check `DAILY_BUDGET_USD`), or the run records
+  `HTTP 429: rate_limited` from the sixth chat on.
+- The Worker refuses a POST that names no origin, and that rule stays as it is: set
+  `RUMU_EVAL_ORIGIN` to an origin the Worker already allows. Nothing is opened for the run.
+  The rule was never what keeps a program out (a program can claim any origin); the rate
+  limit and the daily cap are.
 - The chats are fictional, so nothing private leaves the machine.
 - A real narrator does not say what it got wrong, so `caught / missed / collateral` are empty.
   What to read instead: `rejected` and `why` (how often the model breaks a claim rule, and

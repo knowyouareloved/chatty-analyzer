@@ -87,6 +87,8 @@ whether a known address asked today; afterwards nobody can. People behind one sh
   its automatic record of each request, which would include addresses.
 - An origin check stops other web sites, not a program that lies about its origin. Such a
   program is held by the rate limit and the daily cap.
+  The evaluation run is such a program, with permission: it presents the app's origin
+  (`RUMU_EVAL_ORIGIN`, see eval/README.md) and is counted like any other client.
 
 ## Costs
 
