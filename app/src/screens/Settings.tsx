@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import pkg from '../../package.json';
 import { LANGUAGE_NAMES, LANGUAGES, useI18n } from '../i18n';
+import { useRunner } from '../narrator/RunnerContext';
 import { chatTitle } from '../overview/chatNames';
 import { navigate } from '../router';
 import { useServices } from '../services';
@@ -20,6 +21,7 @@ export function Settings() {
   const { t, f, lang } = useI18n();
   const { storage } = useServices();
   const session = useSession();
+  const runner = useRunner();
   const [asking, setAsking] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -47,6 +49,9 @@ export function Settings() {
   async function revoke(record: ConsentRecord) {
     setRevokeBusy(true);
     try {
+      // A request this agreement started may still be on its way: it is abandoned, and its
+      // answer is not kept. (What has already left cannot be called back, as the dialog says.)
+      runner?.forget(record.chatId);
       await storage.deleteConsent(record.chatId);
       setConsents((list) => (list ?? []).filter((c) => c.chatId !== record.chatId));
       setRevoked(true);
@@ -66,6 +71,9 @@ export function Settings() {
     setDeleting(true);
     setFailed(false);
     try {
+      // Before storage is emptied: a report still being written must not arrive afterwards
+      // and put part of a chat back.
+      runner?.forget();
       await storage.deleteEverything();
       session.reset();
       // Back to the very beginning; the first-run screen confirms that everything is gone.

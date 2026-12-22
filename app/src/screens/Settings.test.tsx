@@ -1,8 +1,29 @@
+import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { chatRecord, compact, narrativeRecord, statsFixture } from '../storage/fixtures.test-util';
-import { renderScreen, testServices } from '../test/app';
+import { useRunner } from '../narrator/RunnerContext';
+import type { Runner } from '../narrator/runner';
+import { chatRecord, compact, narrativeFixture, narrativeRecord, requestFixture, statsFixture } from '../storage/fixtures.test-util';
+import { renderScreen, testNarrator, testServices } from '../test/app';
 import { click, settle } from '../test/render';
 import { Settings } from './Settings';
+
+/** Renders nothing; hands the test the app's runner, to start a request as "agree" would. */
+function Grab({ into }: { into: { runner: Runner | null } }) {
+  into.runner = useRunner();
+  return null;
+}
+/** A narrator whose answer arrives only when the test lets it, abort or no abort. */
+function heldNarrator() {
+  let release: () => void = () => undefined;
+  let aborted = false;
+  const narrator = testNarrator({
+    write: (_body, signal) => {
+      signal?.addEventListener('abort', () => (aborted = true));
+      return new Promise((resolve) => (release = () => resolve({ narrative: narrativeFixture(), model: 'late' })));
+    },
+  });
+  return { narrator, release: () => release(), aborted: () => aborted };
+}
 
 beforeEach(() => {
   window.history.replaceState(null, '', '#/settings');
@@ -179,5 +200,56 @@ describe('settings: written reports', () => {
     expect(section(container).querySelector('.banner--good')!.textContent).toBe('Taken back. RUMU will ask before sending anything from this chat.');
     expect(section(container).querySelector('li')).toBeNull();
     expect(section(container).textContent).toContain('You have not agreed to send anything from any chat.');
+  });
+});
+
+describe('settings: while a report is being written', () => {
+  /** The settings screen, opened after the request has gone out (so it lists the agreement). */
+  function Gate() {
+    const [open, setOpen] = useState(false);
+    return open ? <Settings /> : <button data-open onClick={() => setOpen(true)} />;
+  }
+  async function sending() {
+    const held = heldNarrator();
+    const services = testServices({ narrator: held.narrator });
+    const chat = chatRecord('one', { me: 'Leo Brandt', meAnswered: true });
+    await services.storage.saveChat(chat, compact());
+    const grab: { runner: Runner | null } = { runner: null };
+    const view = renderScreen(<><Grab into={grab} /><Gate /></>, { services, chats: [chat] });
+    const run = grab.runner!.start('one', requestFixture(), { sendNames: false, remember: true });
+    await settle();
+    expect(grab.runner!.get('one').state).toBe('sending');
+    click(view.container.querySelector('[data-open]'));
+    await settle();
+    const confirm = () => click(Array.from(view.container.querySelectorAll('dialog')).find((d) => d.open)!.querySelector('.btn--danger'));
+    const finish = async () => {
+      await settle(8);
+      held.release();
+      await run;
+      await settle();
+    };
+    return { ...view, held, runner: grab.runner!, services, confirm, finish };
+  }
+
+  it('delete everything also abandons the request: its late answer puts nothing back on the device', async () => {
+    const { container, held, runner, services, confirm, finish } = await sending();
+    click(container.querySelector('button.row--danger'));
+    confirm();
+    await finish();
+    expect(held.aborted()).toBe(true);
+    expect(runner.get('one')).toEqual({ state: 'idle' });
+    expect(await services.storage.getNarrative('one')).toBeUndefined();
+    expect(await services.storage.listConsents()).toEqual([]);
+  });
+
+  it('taking the agreement back abandons the request that agreement started', async () => {
+    const { container, held, runner, services, confirm, finish } = await sending();
+    click(container.querySelector('section[aria-labelledby="settings-narr"] li button'));
+    confirm();
+    await finish();
+    expect(held.aborted()).toBe(true);
+    expect(await services.storage.getConsent('one')).toBeUndefined();
+    expect(runner.get('one')).toEqual({ state: 'idle' });
+    expect(await services.storage.getNarrative('one')).toBeUndefined();
   });
 });

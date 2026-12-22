@@ -261,6 +261,7 @@ describe('written report: reading and deleting it', () => {
   it('uses its own title when the headline did not pass the check', async () => {
     const services = testServices({ narrator: testNarrator() });
     const chat = chatRecord('one', { me: 'Leo Brandt', meAnswered: true });
+    await services.storage.saveChat(chat, compact());
     await services.storage.saveNarrative(narrativeRecord('one', { headlineDropped: true }));
     const { container } = renderScreen(<Narrative chat={chat} />, { services });
     await settle();
