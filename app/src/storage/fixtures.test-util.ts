@@ -1,4 +1,4 @@
-import type { Message, Narrative, NarrativeRequest, Stats } from '../core';
+import { buildNarrativeRequest, type Message, type Narrative, type NarrativeRequest, type Stats } from '../core';
 import { pack } from '../engine/compact';
 import type { ChatRecord, NarrativeRecord } from './records';
 
@@ -67,12 +67,12 @@ export function statsFixture(a = 'Maya Ortiz', b = 'Leo Brandt'): Stats {
   };
 }
 
+/** A request as the core builds it for the three sample messages, with two fixed excerpts
+ *  (one of them carrying a mask) so tests can point at them. */
 export function requestFixture(over: Partial<NarrativeRequest> = {}): NarrativeRequest {
+  const built = buildNarrativeRequest(sampleMessages, statsFixture(), { me: 'Leo Brandt', lang: 'en', sendNames: false });
   return {
-    v: 1,
-    lang: 'en',
-    names: { you: 'You', them: 'Them' },
-    stats: { totals: { messages: 3, text: { A: 2, B: 1 }, days_active: 2 }, reply_median_min: { A: null, B: 45 } },
+    ...built,
     excerpts: [
       { id: 'm0', iso: '2025-01-10T11:11:00', sender: 'them', text: 'hiii', why: 'recent' },
       { id: 'm2', iso: '2025-01-11T09:00:00', sender: 'them', text: 'pasta? call me on [phone]', why: 'long' },

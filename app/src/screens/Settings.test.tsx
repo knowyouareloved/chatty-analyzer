@@ -73,7 +73,7 @@ describe('settings: delete everything', () => {
     expect(dialog.className).toBe('dialog');
     expect(dialog.querySelector('.dialog__title')!.textContent).toBe('Delete everything?');
     expect(dialog.querySelector('.dialog__body')!.textContent).toBe(
-      'Every chat and every number RUMU worked out will be removed from this device. This cannot be undone.',
+      'Every chat, every number and every written report will be removed from this device. This cannot be undone.',
     );
     const buttons = Array.from(dialog.querySelectorAll('button'));
     expect(buttons.map((b) => b.textContent)).toEqual(['Keep my chats', 'Delete everything']);

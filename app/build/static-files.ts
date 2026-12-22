@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
-import { narratorBase } from '../src/narrator/client';
+import { narratorBase } from '../src/narrator/client.ts';
 
 // Everything in the built app that is not bundled code: the fictional sample chat, the icons
 // DESIGN drew, the web manifest and the service worker. Each has exactly one source in the

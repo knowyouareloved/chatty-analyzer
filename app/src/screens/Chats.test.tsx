@@ -73,7 +73,7 @@ describe('chats screen, with chats', () => {
     expect(dialog.open).toBe(true);
     expect(dialog.querySelector('.dialog__title')!.textContent).toBe('Delete this chat?');
     expect(dialog.querySelector('.dialog__body')!.textContent).toBe(
-      'The chat and its numbers will be removed from this device. This cannot be undone.',
+      'The chat, its numbers and any written report will be removed from this device. This cannot be undone.',
     );
     expect((await services.storage.listChats()).length).toBe(2);
     const buttons = Array.from(dialog.querySelectorAll('button'));
