@@ -30,3 +30,23 @@ describe('runEval', () => {
 
 import { requestFor as requestOf } from '../src/requests';
 
+describe('the tables', () => {
+  it('print one aligned line per narrator', async () => {
+    const results = [
+      await runEval({ name: 'fake:ok', narrate: fakeNarrator('ok'), spoiled: () => [] }, few),
+      await runEval({ name: 'fake:malformed', narrate: fakeNarrator('malformed'), spoiled: (c) => fakeAnswer(requestOf(c), 'malformed').spoiled }, few),
+    ];
+    const lines = formatTable(results).split('\n');
+    expect(lines).toHaveLength(4);
+    expect(lines[0]).toMatch(/^narrator +usable +paragraphs +rejected +why +claims +safety +language +words +caught +missed +collateral$/);
+    expect(lines[2]).toMatch(/^fake:ok +3\/3 .* 0 \(0%\) +- +100% +3\/3 +3\/3 .* 0\/0 +0 +0$/);
+    expect(lines[3]).toMatch(/^fake:malformed +0\/3 .* shape 3 .* 3\/3 +0 +0$/);
+    expect(new Set(lines.slice(0, 2).map((l) => l.length)).size).toBe(1);
+  });
+  it('print one line per chat', async () => {
+    const result = await runEval({ name: 'fake:ok', narrate: fakeNarrator('ok') }, few);
+    const lines = formatChats(result).split('\n');
+    expect(lines).toHaveLength(2 + few.length);
+    expect(lines[2]).toMatch(/^en-ios-short +yes +\d+\/\d+ +0 +- +ok +en +\d+$/);
+  });
+});
