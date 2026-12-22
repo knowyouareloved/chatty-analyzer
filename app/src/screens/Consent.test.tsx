@@ -71,7 +71,7 @@ describe('consent screen', () => {
     const { container } = await show();
     expect(container.querySelector('[data-item="lang"]')!.textContent).toBe('The language of the report: English');
     expect(container.querySelector('[data-item="stats"]')!.textContent).toContain('The numbers from this chat');
-    expect(container.querySelector('[data-item="stats"] .small')!.textContent).toContain('Not your list of most used words.');
+    expect(container.querySelector('[data-item="stats"] .small')!.textContent).toContain('No list of your most used words, and no message text.');
     expect(container.querySelector('[data-item="excerpts"]')!.textContent).toBe('5 messages, shown below exactly as sent');
   });
 

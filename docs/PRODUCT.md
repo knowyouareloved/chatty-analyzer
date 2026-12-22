@@ -599,6 +599,10 @@ and the same style; nothing is pre-ticked, no colour or wording pushes. No jokes
 Agreement is for this chat and for this content. If what would be sent has changed since (new
 messages, other names, another language), show this screen again before sending.
 
+`consent.item.stats.meta` is a list of what `SentStats` holds (`core/src/sent.ts`) and must stay
+exact: when a key is added to or removed from what is sent, this row changes in the same commit.
+The three marks in `consent.masked` are the core's `MASK_TOKENS`, the same in every language.
+
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
 | `consent.title` | Before anything leaves this device | Antes de que nada salga de este dispositivo | 送信する前に確認してください |
@@ -614,7 +618,7 @@ messages, other names, another language), show this screen again before sending.
 | `consent.item.lang` | The language of the report: {lang} | El idioma del informe: {lang} | レポートの言語：{lang} |
 | `consent.item.names` | The two names: {a} and {b} | Los dos nombres: {a} y {b} | 2人の名前：{a}、{b} |
 | `consent.item.stats` | The numbers from this chat | Los números de este chat | このトークの集計結果 |
-| `consent.item.stats.meta` | Counts and dates, how often each phrase on RUMU’s list appears, and the emoji you both use most. Not your list of most used words. | Recuentos y fechas, cuántas veces aparece cada frase de la lista de RUMU y los emojis que más se usan. No incluye la lista de palabras más usadas. | 件数と日付、RUMUが数えているフレーズの回数、よく使う絵文字です。よく使う言葉の一覧は送りません。 |
+| `consent.item.stats.meta` | Counts, dates, shares, typical reply times, message lengths and call minutes; how often each phrase on RUMU’s list appears; the five emoji each of you uses most; and how often and when each serious topic comes up. No list of your most used words, and no message text. | Recuentos, fechas, porcentajes, tiempos de respuesta habituales, longitud de los mensajes y minutos de llamadas; cuántas veces aparece cada frase de la lista de RUMU; los cinco emojis que más usa cada persona; y cuántas veces y cuándo aparece cada tema serio. No incluye la lista de palabras más usadas ni el texto de ningún mensaje. | 件数、日付、割合、ふだんの返信時間、メッセージの長さ、通話時間（分）。RUMUのリストにある各フレーズの回数、それぞれがよく使う絵文字5つ、大切に扱いたいテーマごとの件数と日付。よく使う言葉のリストと、メッセージの本文は含みません。 |
 | `consent.item.excerpts` | {n} messages, shown below exactly as sent | {n} mensajes, que ves abajo tal como se enviarían | メッセージ{n}件（送る内容をそのまま下に表示） |
 | `consent.item.excerpts.one` | 1 message, shown below exactly as sent | 1 mensaje, que ves abajo tal como se enviaría | メッセージ1件（送る内容をそのまま下に表示） |
 | `consent.item.excerpts.none` | No messages, only the numbers | Ningún mensaje, solo los números | メッセージは送らず、集計結果だけを送ります |
