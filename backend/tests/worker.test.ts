@@ -142,3 +142,15 @@ describe('the log', () => {
     expect((await call({ method: 'OPTIONS' })).log).toEqual([]);
   });
 });
+
+describe('a person who leaves early', () => {
+  it('the work is handed to the runtime, and a failure in it is not left unhandled', async () => {
+    const kept: Promise<unknown>[] = [];
+    const worker = createWorker({ fetcher: (async () => { throw new Error('gone'); }) as unknown as typeof fetch, log: () => undefined, now: Date.now });
+    const request = new Request('https://api.example/v1/narrative', { method: 'POST', headers: { origin: APP, 'content-type': 'application/json' }, body: JSON.stringify(sampleRequest()) });
+    const res = await worker.fetch(request, { ...settings(), LEDGER: fakeLedger().namespace }, { waitUntil: (p) => { kept.push(p); } });
+    expect(res.status).toBe(502);
+    expect(kept).toHaveLength(1);
+    await expect(kept[0]).resolves.toBeUndefined();
+  });
+});

@@ -49,7 +49,7 @@ async function route(request: Request, env: Env, config: Config, deps: Deps, fac
 
 export function createWorker(deps: Deps) {
   return {
-    async fetch(request: Request, env: Env): Promise<Response> {
+    async fetch(request: Request, env: Env, ctx?: Pick<ExecutionContext, 'waitUntil'>): Promise<Response> {
       const started = deps.now();
       const facts: Partial<LogLine> = {};
       const respond = (response: Response, code: LogLine['code']): Response => {
@@ -65,7 +65,11 @@ export function createWorker(deps: Deps) {
         if (request.method === 'OPTIONS') {
           return new Response(null, { status: 204, headers: { ...headers, ...(allowed ? preflightHeaders(origin) : {}) } });
         }
-        return respond(Response.json(await route(request, env, config, deps, facts), { headers }), 'ok');
+        const work = route(request, env, config, deps, facts);
+        // If the person closes the page, finish anyway for as long as the runtime allows, so
+        // that the ledger learns the real cost instead of keeping the worst case.
+        ctx?.waitUntil(work.catch(() => undefined));
+        return respond(Response.json(await work, { headers }), 'ok');
       } catch (e) {
         const error = e instanceof ApiError ? e : new ApiError('upstream_failed', 'Something went wrong here.', { status: 500 });
         // The kind of failure is logged, not its message, which could carry text from outside.
