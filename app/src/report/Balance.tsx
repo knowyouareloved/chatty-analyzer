@@ -124,7 +124,7 @@ export function StartsSection({ stats }: { stats: Stats }) {
   );
 }
 
-/** Who starts, month by month. */
+/** Who starts, month by month: side by side, because the question is which bar is taller. */
 export function StartsMonthChart({ stats }: { stats: Stats }) {
   const i18n = useI18n();
   const { t, f } = i18n;
@@ -148,6 +148,7 @@ export function StartsMonthChart({ stats }: { stats: Stats }) {
         ticks={monthTicks(series)}
         tickLabel={f.monthShort}
         axisLabel={f.compact}
+        paired
         alt={t('starts.month.alt', { ...words, from: f.month(series[0]!.key), to: f.month(series[series.length - 1]!.key) })}
       />
     </ChartCard>

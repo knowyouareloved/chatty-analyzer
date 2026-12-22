@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { barSlot, flatBar, FRAME, frameFor, linePath, looseAxis, niceAxis, roundTopBar, stackedBar, xCentre, yFor } from './scale';
+import { barSlot, fitsPairs, flatBar, FRAME, frameFor, linePath, looseAxis, niceAxis, pairedBars, roundTopBar, stackedBar, xCentre, yFor } from './scale';
 
 describe('niceAxis', () => {
   it.each([
@@ -113,6 +113,30 @@ describe('stackedBar', () => {
 
   it('draws nothing for an empty month', () => {
     expect(stackedBar(3, 15, 0, 0, 1200)).toEqual({ you: null, them: null });
+  });
+});
+
+describe('pairedBars', () => {
+  const x0 = (path: string) => Number(/^M([\d.]+) /.exec(path)![1]);
+
+  it('puts you on the left and them on the right, 1.5 apart, each at most 10 wide', () => {
+    const frame = frameFor(360);
+    const pair = pairedBars(0, 6, 10, 20, 20, frame);
+    expect(x0(pair.them!) - x0(pair.you!)).toBeCloseTo(11.5);
+    expect(pair.you).toContain('a5 5 0 0 1 5 -5');
+  });
+
+  it('never draws a bar thinner than 3, and leaves a zero out', () => {
+    const frame = frameFor(240);
+    const pair = pairedBars(2, 17, 4, 0, 10, frame);
+    expect(pair.them).toBeNull();
+    expect(pair.you).toContain('a1.5 1.5 0 0 1 1.5 -1.5');
+  });
+
+  it('fits only while a slot is at least 12 wide', () => {
+    expect(fitsPairs(15, frameFor(320))).toBe(true); // 18.9 a slot
+    expect(fitsPairs(24, frameFor(320))).toBe(false); // 11.8 a slot
+    expect(fitsPairs(36, frameFor(390))).toBe(false);
   });
 });
 
