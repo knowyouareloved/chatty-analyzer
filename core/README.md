@@ -115,7 +115,9 @@ A paragraph is kept only if all of this holds; the first rule that fails is the 
 | `no-claim` | Outside `closing`, at least one claim. |
 | `stat-missing` | A stat claim's path leads to a number or a string in the stats that were SENT (own properties only; not to Stats keys that stayed on the device). |
 | `stat-wrong` | Its value is that value. Whole numbers exactly; other numbers to one decimal; a share (0.588) also as its percentage with one decimal or none (58.8, 59). On a rounding tie both neighbours pass. |
+| `stat-wrong-person` | A claim on one person's number (a path with an `A` or `B` key, such as `totals.text.A`) must say whose it is: `of: 'you'` or `'them'`, and that must be who `stats.who` says. Leaving `of` out there is refused too. A claim on a number about both people may say `of: 'both'` or nothing. |
 | `quote-not-found` | A quote claim's words are in that excerpt after folding case, character width, whitespace and the style of quotation marks; at least 8 characters (4 in Japanese) unless it is the whole message. Anything the text itself puts in double quotation marks, guillemets or kagikakko is in an excerpt the paragraph quotes, or is a phrase-ledger label it claims. |
+| `quote-wrong-speaker` | A quote claim must say who wrote the words (`by: 'you'` or `'them'`; missing is `shape`), and that must be the excerpt's `sender`. |
 | `unclaimed-number` | Every number in the text is backed by the paragraph's own claims: digits in any grouping (1,234 / 1.234 / 1 234 / 1'234), full-width digits, compact forms (11.7k, 1.2万), and numbers spelled out in English, Spanish and Japanese. Dates and times may be written out when they come from a claimed date, a month or hour in a claimed path, or the time of a quoted excerpt. Digits of other scripts are refused. |
 | `forbidden` | A `safety` section when the request has no safety flag and no safety excerpt. In a `safety` paragraph: emoji, emoticons, exclamation marks, written laughter (outside copied words). |
 
@@ -131,6 +133,8 @@ For every paragraph it returns:
 - every stat claim names a value that is in the request, and states it correctly;
 - every quote claim, and every span in double quotation marks, is text from an excerpt in the
   request (up to the folding above);
+- every quote claim names the person who really wrote that excerpt, and every claim on one
+  person's number names the person `stats.who` gives that number to;
 - every number it can read in the text is one of the paragraph's claimed values, or a part
   of a claimed or quoted date and time, or a number inside the quoted words;
 - a safety section exists only when the device found a safety flag, and has none of the
@@ -148,8 +152,15 @@ changes nothing (property tests in `tests/check-property.test.ts`, hostile input
 - **That a number is used for what it measures.** "You apologised 63 times" passes if 63 is
   the claimed count of another phrase. Likewise a number equal to a part of a claimed date
   (24 from 2025-05-24) can be used as a count.
-- **Who said it.** A quote is checked against the excerpt, not against the sentence's "you
-  wrote" or "they wrote".
+- **Who the sentence says it was.** Every quote claim names its writer (`by`) and every claim
+  on one person's number names its owner (`of`), and both are checked against the request, so
+  a narrator can no longer attach a quote or a count to the wrong person IN ITS CLAIMS. The
+  app shows the true sender beside each quote, taken from the excerpt. What is still not
+  checked is the prose: a paragraph whose claim says `by: 'them'` while its sentence says "you
+  wrote" passes. Deciding who a sentence is about needs grammar, in three languages. `eval/`
+  has a heuristic score for it (`proseSpeaker`), which is not a checker rule because it gives
+  false alarms: it reads "one of you wrote" and "they wrote to you" as the reader speaking.
+  Nothing at all looks at whether the prose gives a per-person NUMBER to the right person.
 - **Claims without numbers or quotation marks.** Comparisons in words ("far more", "almost
   never"), paraphrased speech and anything about feelings are not checked.
 - **Tone.** A joke in a safety paragraph that uses no emoji, exclamation mark or "lol" passes.
