@@ -71,6 +71,95 @@ help pages and the open-source parsers `line-chat-parser` and `linelog2py`). The
 `src/line.ts`. When a real export disagrees, the real export is right: add it (anonymised) as
 a fixture and fix the parser.
 
+## The narrative: request, prompt and checker
+
+Section 2 adds a written narrative from a language model. The core still reaches no network;
+it builds what would be sent, the instructions for the writer, and the check of what comes back.
+
+```ts
+import { buildNarrativeRequest, buildNarratorPrompt, checkNarrative, narrativeJsonSchema } from '@rumu/core';
+
+const request = buildNarrativeRequest(chat.messages, stats, { me, lang: 'en', sendNames: false });
+// show `request` to the user: it is exactly the body that would be sent
+const { system, user } = buildNarratorPrompt(request);       // used by the backend
+const { ok, narrative, rejected, headlineDropped } = checkNarrative(answer, request);
+```
+
+| Function | What it gives |
+| --- | --- |
+| `buildNarrativeRequest(messages, stats, { me, lang, sendNames, maxExcerpts?, maxChars? })` | `{ v, lang, names, stats, excerpts }`. Names are `You` / `Them` unless `sendNames`. At most 60 excerpts and 6,000 characters by default (hard caps 200 and 20,000; one excerpt is cut at 400). |
+| `buildSentStats(messages, stats, me)` | The part of the stats that is sent. What is left out and why is at the top of `src/sent.ts`. |
+| `maskPrivate(text)` | Phone numbers, e-mail addresses and links replaced by `[phone]`, `[email]`, `[link]`. |
+| `buildNarratorPrompt(request)` | `{ system, user }` in the request's language. The system text is fixed; the user text is one line and the request as JSON. |
+| `narrativeJsonSchema` | JSON Schema of `Narrative` for structured output. |
+| `checkNarrative(answer, request)` | `{ ok, narrative, rejected, headlineDropped }`. Takes `unknown`, never throws. |
+| `extractNumbers(text, lang)` | Every number a sentence states, in every reading its glyphs allow. |
+
+Excerpts are chosen like the reference's `excerpts.md` (around safety flags, in the months
+where the chat changed most, the longest messages, the latest ones), but each is a single
+message with an id (`m` + its position in the chat) so that a quote can point at it.
+
+### What the checker checks
+
+A paragraph is kept only if all of this holds; the first rule that fails is the reason in
+`rejected` (`src/check.ts`, one test file per rule in `tests/check-*.test.ts`).
+
+| Reason | Rule |
+| --- | --- |
+| `shape` | Right types; at most 1,500 characters and 12 claims; no control, zero-width or text-direction characters. Sections: known ids, each once, at most 12 paragraphs. |
+| `no-claim` | Outside `closing`, at least one claim. |
+| `stat-missing` | A stat claim's path leads to a number or a string in the stats that were SENT (own properties only; not to Stats keys that stayed on the device). |
+| `stat-wrong` | Its value is that value. Whole numbers exactly; other numbers to one decimal; a share (0.588) also as its percentage with one decimal or none (58.8, 59). On a rounding tie both neighbours pass. |
+| `quote-not-found` | A quote claim's words are in that excerpt after folding case, character width, whitespace and the style of quotation marks; at least 8 characters (4 in Japanese) unless it is the whole message. Anything the text itself puts in double quotation marks, guillemets or kagikakko is in an excerpt the paragraph quotes, or is a phrase-ledger label it claims. |
+| `unclaimed-number` | Every number in the text is backed by the paragraph's own claims: digits in any grouping (1,234 / 1.234 / 1 234 / 1'234), full-width digits, compact forms (11.7k, 1.2万), and numbers spelled out in English, Spanish and Japanese. Dates and times may be written out when they come from a claimed date, a month or hour in a claimed path, or the time of a quoted excerpt. Digits of other scripts are refused. |
+| `forbidden` | A `safety` section when the request has no safety flag and no safety excerpt. In a `safety` paragraph: emoji, emoticons, exclamation marks, written laughter (outside copied words). |
+
+The headline has no claims, so it is dropped (`headlineDropped`, headline `''`) when it has a
+number no accepted paragraph backs, quotation marks, or, next to a safety section, anything
+the safety rule forbids. Accepted stat claims come back with the device's value, not the
+model's spelling of it. Sections come back in reading order, safety first.
+
+### What the checker guarantees
+
+For every paragraph it returns:
+
+- every stat claim names a value that is in the request, and states it correctly;
+- every quote claim, and every span in double quotation marks, is text from an excerpt in the
+  request (up to the folding above);
+- every number it can read in the text is one of the paragraph's claimed values, or a part
+  of a claimed or quoted date and time, or a number inside the quoted words;
+- a safety section exists only when the device found a safety flag, and has none of the
+  mechanical marks of a joke.
+
+It never throws and never returns a paragraph it did not check; checking its own result again
+changes nothing (property tests in `tests/check-property.test.ts`, hostile input in
+`tests/check-hostile.test.ts`).
+
+### What the checker cannot guarantee
+
+- **That a sentence follows from its claim.** "They are losing interest" with a true message
+  count attached passes. The checker verifies the evidence, not the reasoning. This is the
+  prompt's job and the evaluation's (`eval/`).
+- **That a number is used for what it measures.** "You apologised 63 times" passes if 63 is
+  the claimed count of another phrase. Likewise a number equal to a part of a claimed date
+  (24 from 2025-05-24) can be used as a count.
+- **Who said it.** A quote is checked against the excerpt, not against the sentence's "you
+  wrote" or "they wrote".
+- **Claims without numbers or quotation marks.** Comparisons in words ("far more", "almost
+  never"), paraphrased speech and anything about feelings are not checked.
+- **Tone.** A joke in a safety paragraph that uses no emoji, exclamation mark or "lol" passes.
+  So does cruelty, a diagnosis of the other person, or advice that should not be given.
+- **Every way of writing a number.** Not read: a lone "one" / "un" / "una" / 一 and "the two
+  of you" / "los dos" / 二人 (far more often not a count); ordinals in words ("third");
+  "half", "double", "couple", "few"; hiragana numerals (ふたつ); Roman numerals; Japanese
+  single numerals before a word that is not in the counter list; number words of other
+  languages. Words that are read on purpose although vague: "twice", "dozens", "hundreds",
+  "cientos", 数百.
+- **The language.** The `lang` field must match the request; whether the text really is in
+  that language is measured by the evaluation.
+- **Names.** When names were not sent, a name the model picked up from inside an excerpt is
+  not removed.
+
 ## Commands
 
 ```
