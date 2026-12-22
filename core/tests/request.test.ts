@@ -87,7 +87,7 @@ describe('buildNarrativeRequest: limits', () => {
     for (let i = 0; i < 400; i++) lines.push([`2025-01-${String(1 + (i % 28)).padStart(2, '0')}T10:00:00`, i % 2 ? 'Ana' : 'Ben', '😀'.repeat(120)]);
     const many = chat(lines).sort((a, b) => a.ts - b.ts);
     const r = buildNarrativeRequest(many, computeStats(many, { me: 'Ben' }), { me: 'Ben', lang: 'ja', sendNames: true, maxExcerpts: 1e6, maxChars: 1e9 });
-    expect(r.excerpts.length).toBeGreaterThan(100);
+    expect(r.excerpts.length).toBe(38); // every candidate: the 8 longest and the 30 latest
     expect(new TextEncoder().encode(JSON.stringify(r)).length).toBeLessThan(128 * 1024);
   });
   it('falls back to the defaults for limits that are not numbers', () => {
