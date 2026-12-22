@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest';
+import { checkNarrative } from '@rumu/core';
+import { CASES } from '../src/chats';
+import { FAKE_MODES, fakeAnswer, type FakeMode } from '../src/fake';
+import { requestFor } from '../src/requests';
+import { scoreAnswer } from '../src/score';
+
+// The point of the harness: for every chat of the set and every way the fake narrator can go
+// wrong, the checker refuses exactly what was spoiled, and nothing that was not.
+
+const PARAGRAPH_FAULTS: readonly FakeMode[] = ['wrong-number', 'unclaimed-number', 'invented-quote', 'no-claim', 'joke-in-safety'];
+const WHOLE_ANSWER_FAULTS: readonly FakeMode[] = ['wrong-shape', 'wrong-language', 'malformed'];
+
+describe.each(PARAGRAPH_FAULTS.map((mode) => ({ mode })))('faulty narrator "$mode"', ({ mode }) => {
+  it.each(CASES.map((c) => ({ c })))('$c.id: the spoiled paragraph is refused for the right reason, the rest is kept', ({ c }) => {
+    const request = requestFor(c);
+    const { answer, spoiled } = fakeAnswer(request, mode);
+    const result = checkNarrative(answer, request);
+    expect(spoiled).toHaveLength(1);
+    expect(result.rejected).toEqual(spoiled);
+    expect(result.ok).toBe(true);
+    // what is left is the honest narrative minus the spoiled paragraph
+    const honest = checkNarrative(fakeAnswer(request, 'ok').answer, request).narrative;
+    const count = (n: typeof honest): number => n.sections.reduce((k, s) => k + s.paragraphs.length, 0);
+    const added = mode === 'invented-quote' || (mode === 'joke-in-safety' && c.scenes.length === 0) ? 0 : 1;
+    expect(count(result.narrative)).toBe(count(honest) - added);
+  });
+});
+
