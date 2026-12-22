@@ -40,3 +40,29 @@ describe('the evaluation set as a whole', () => {
   });
 });
 
+describe.each(parsed)('chat $c.id', ({ c, text, chat, stats }) => {
+  it('is the same text every time', () => {
+    expect(exportText(c)).toBe(text);
+  });
+  it('parses as the format it was written in, with no line left over', () => {
+    expect(chat.source).toBe(c.source);
+    expect(chat.linesUnparsed).toBe(0);
+    expect(chat.messages.length).toBeGreaterThan(20);
+  });
+  it('has the two people, the reader as B', () => {
+    expect(stats.people.B).toBe(c.names.you);
+    expect(stats.people.A).toBe(c.names.them);
+  });
+  it('raises exactly the safety flags it was written to raise', () => {
+    expect(findSafetyFlags(chat.messages).map((f) => f.flag).sort()).toEqual([...c.scenes].sort());
+  });
+  it('has the shape its spec asks for', () => {
+    const share = stats.derived?.shares.text.B ?? 0;
+    expect(Math.abs(share - c.youShare)).toBeLessThan(0.12);
+    if (c.silenceDays) expect(stats.totals.longest_silence_days).toBeGreaterThanOrEqual(c.silenceDays);
+    const last = new Date(Date.UTC(2025, 0, 6) + (c.days - 1) * 86_400_000).toISOString().slice(0, 10);
+    expect(stats.range[0].slice(0, 10)).toBe('2025-01-06');
+    expect(stats.range[1].slice(0, 10)).toBe(last);
+  });
+});
+
