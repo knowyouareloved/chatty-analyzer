@@ -15,6 +15,10 @@ describe('niceAxis', () => {
     [1, 2, 1],
     [100, 100, 50],
     [45000, 50000, 25000],
+    [24, 30, 15], // not 40: a chart whose tallest bar is 24 must not be half empty
+    [21, 30, 15],
+    [240, 300, 150],
+    [2700, 3000, 1500],
   ])('max %i -> top %i, middle %i', (max, top, mid) => {
     expect(niceAxis(max)).toEqual({ top, mid });
   });
@@ -26,6 +30,10 @@ describe('niceAxis', () => {
       expect(Number.isInteger(mid)).toBe(true);
       expect(top).toBe(mid * 2);
     }
+  });
+
+  it('never leaves more than two fifths of the chart above the tallest bar', () => {
+    for (let max = 4; max < 20000; max += 1) expect(max / niceAxis(max).top, String(max)).toBeGreaterThan(0.6);
   });
 
   it('gives a usable axis for an empty chart', () => {

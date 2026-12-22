@@ -1,7 +1,7 @@
 // The arithmetic behind the hand-drawn charts. Pure functions, no DOM.
 
 /** Steps a y-axis may use, as multiples of a power of ten. */
-const NICE = [1, 2, 2.5, 3, 4, 5, 6, 8, 10];
+const NICE = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 
 /**
  * A y-axis with exactly three gridlines (0, middle, top) whose labels are round numbers:
