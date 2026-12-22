@@ -4,6 +4,7 @@ import { THEM } from '../charts/series';
 import { useI18n } from '../i18n';
 import { isolate } from '../overview/chatNames';
 import { HeadlineTiles } from '../overview/HeadlineTiles';
+import { ReportList } from '../overview/ReportList';
 import { SafetyCard } from '../overview/SafetyCard';
 import { routeHref } from '../router';
 import { useStatsRecord } from '../report/useStatsRecord';
@@ -33,7 +34,8 @@ export function OverviewEmpty() {
 
 /**
  * The honest read (PRODUCT.md 6.5). The order is fixed: safety card (if any flags), headline
- * numbers, messages per month, time of day, footnote.
+ * numbers, messages per month, time of day, footnote, then the way into the full report and
+ * the written one.
  */
 export function Overview({ chat }: { chat: ChatRecord }) {
   const { t, f } = useI18n();
@@ -86,6 +88,7 @@ export function Overview({ chat }: { chat: ChatRecord }) {
           </div>
         </div>
         <p className="small muted">{t('overview.footnote')}</p>
+        <ReportList chatId={chat.id} />
       </div>
     </Page>
   );

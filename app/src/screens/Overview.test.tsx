@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SafetyFlag, Stats } from '../core';
-import { chatRecord, compact, statsFixture } from '../storage/fixtures.test-util';
+import { chatRecord, compact, narrativeRecord, statsFixture } from '../storage/fixtures.test-util';
 import { renderScreen, testServices } from '../test/app';
 import { settle } from '../test/render';
 import { Overview, OverviewEmpty } from './Overview';
@@ -46,7 +46,7 @@ describe('overview', () => {
 
   it('keeps the fixed order: numbers, month chart, hour chart, footnote', async () => {
     const { container } = await show();
-    const order = ['.stats', '#chart-month-title', '#chart-hour-title', 'p.small.muted:last-child'].map((sel) =>
+    const order = ['.stats', '#chart-month-title', '#chart-hour-title', 'main > .stack > p.small.muted', '#report-list-title'].map((sel) =>
       container.querySelector(sel),
     );
     for (const el of order) expect(el).not.toBeNull();
@@ -77,6 +77,7 @@ describe('overview', () => {
       'Parts of this chat deserve to be taken seriously.',
       'Messages per month',
       'Time of day',
+      'The full report',
     ]);
   });
 
@@ -98,6 +99,45 @@ describe('overview', () => {
     const view = renderScreen(<Overview chat={chat} />, { services });
     await settle();
     expect(view.container.querySelector('[role="alert"]')!.textContent).toContain('This file could not be read.');
+  });
+});
+
+describe('overview: the way into the report', () => {
+  it('lists the four screens of the full report under "counted on this device"', async () => {
+    const { container } = await show();
+    const section = container.querySelector('section[aria-labelledby="report-list-title"]')!;
+    expect(section.querySelector('h2 + p')!.textContent).toBe('Everything here was counted on this device.');
+    const rows = Array.from(section.querySelectorAll('ul.list')[0]!.querySelectorAll('a.row'));
+    expect(rows.map((a) => [a.querySelector('.row__title')!.textContent, a.getAttribute('href')])).toEqual([
+      ['Balance', '#/chat/one/balance'],
+      ['Rhythm', '#/chat/one/rhythm'],
+      ['Warmth', '#/chat/one/warmth'],
+      ['Words', '#/chat/one/words'],
+    ]);
+    expect(rows[0]!.querySelector('.row__meta')!.textContent).toBe('Who writes more, who starts');
+  });
+
+  it('keeps the written report in a list of its own, described as what it is', async () => {
+    const { container } = await show();
+    const lists = container.querySelectorAll('section[aria-labelledby="report-list-title"] ul.list');
+    expect(lists).toHaveLength(2);
+    const row = lists[1]!.querySelector('a.row')!;
+    expect(row.getAttribute('href')).toBe('#/chat/one/narrative');
+    expect(row.querySelector('.row__title')!.textContent).toBe('The written report');
+    expect(row.querySelector('.row__meta')!.textContent).toBe(
+      'An AI writes about this chat in plain words. RUMU checks its numbers and quotes against your chat before showing it.',
+    );
+  });
+
+  it('says when the written report was made once there is one', async () => {
+    const services = testServices();
+    const chat = chatRecord('one', { me: 'Leo Brandt', meAnswered: true });
+    await services.storage.saveChat(chat, compact());
+    await services.storage.saveStats({ chatId: 'one', me: 'Leo Brandt', stats: chartable(), flags: [], computedAt: 1 });
+    await services.storage.saveNarrative(narrativeRecord('one', { createdAt: Date.UTC(2025, 2, 9, 12) }));
+    const { container } = renderScreen(<Overview chat={chat} />, { services });
+    await settle();
+    expect(container.querySelector('[data-part="narrative"] .row__meta')!.textContent).toBe('Written on 9 Mar 2025');
   });
 });
 
