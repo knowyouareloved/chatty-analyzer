@@ -1,11 +1,11 @@
 import type { PerPerson, Stats } from '../core';
 import { monthlyOf, THEM, YOU, type Point } from '../charts/series';
 
-// What the "warmth" screen shows: the lexicon's affection and apology phrases per month, and
+// What the "warmth" screen shows: the lexicon's affection phrases per month, and
 // the phrase ledger (who says what, how often). Every count is the core's; Japanese phrases
 // live in their own keys (`stats.ja`) and are added to the English and Spanish ones here.
 
-function withJapanese(stats: Stats, base: Point[], which: 'affection' | 'sorry'): Point[] {
+function withJapanese(stats: Stats, base: Point[], which: 'affection'): Point[] {
   const ja = stats.ja?.monthly;
   if (!ja) return base;
   return base.map((p) => {
@@ -19,11 +19,6 @@ function withJapanese(stats: Stats, base: Point[], which: 'affection' | 'sorry')
 /** Messages with an affection phrase, per month and person. */
 export function affectionSeries(stats: Stats): Point[] {
   return withJapanese(stats, monthlyOf(stats, (month) => month.affection), 'affection');
-}
-
-/** Messages with an apology, per month and person. */
-export function sorrySeries(stats: Stats): Point[] {
-  return withJapanese(stats, monthlyOf(stats, (month) => month.sorry), 'sorry');
 }
 
 /** Both people's counts of a series added up over all months. */

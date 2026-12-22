@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Stats } from '../core';
 import { statsFixture } from '../storage/fixtures.test-util';
-import { affectionSeries, ledger, seriesTotals, sorrySeries } from './warmth';
+import { affectionSeries, ledger, seriesTotals } from './warmth';
 
 function warm(): Stats {
   const stats = statsFixture();
@@ -31,10 +31,6 @@ describe('affectionSeries', () => {
       top_words: { A: [], B: [] },
     };
     expect(affectionSeries(stats)[1]).toEqual({ key: '2025-02', you: 1, them: 5, total: 6 });
-    expect(sorrySeries(stats)).toEqual([
-      { key: '2025-01', you: 4, them: 0, total: 4 },
-      { key: '2025-02', you: 0, them: 2, total: 2 },
-    ]);
   });
 });
 
