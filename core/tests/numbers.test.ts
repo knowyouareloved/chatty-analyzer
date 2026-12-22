@@ -27,8 +27,9 @@ describe('extractNumbers: digits', () => {
 });
 
 describe('extractNumbers: thousands separators and decimal marks', () => {
-  it('reads 11,739 as a whole number, or as a decimal with a comma', () => {
-    expect(readings('11,739 messages')).toEqual([[11739], [11.739]]);
+  it('reads 11,739 as a whole number; in Spanish also as a decimal with a comma', () => {
+    expect(readings('11,739 messages')).toEqual([[11739]]);
+    expect(readings('11,739 mensajes', 'es')).toEqual([[11739], [11.739]]);
   });
   it('reads 11.739 as a whole number (Spanish) or a decimal (English)', () => {
     expect(readings('11.739 mensajes', 'es')).toEqual([[11739], [11.739]]);
@@ -45,7 +46,7 @@ describe('extractNumbers: thousands separators and decimal marks', () => {
     ['1.234.567', [[1234567]]],
     ['1,234,567.5', [[1234567.5]]],
     ['1.234.567,5', [[1234567.5]]],
-    ['10,5', [[10.5], [10, 5]]],
+    ['10,5', [[10.5]]],
     ['10.5', [[10.5]]],
     ['1 234 567', [[1234567], [1, 234, 567]]],
   ])('%s', (text, expected) => expect(readings(text)).toEqual(expected));

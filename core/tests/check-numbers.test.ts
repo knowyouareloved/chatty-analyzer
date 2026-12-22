@@ -7,9 +7,12 @@ const share = [stat('shares.text.A', 0.588)];
 
 describe('checker: every number in the text needs a claim', () => {
   it('accepts a claimed number however the language writes it', () => {
-    for (const text of ['11739 messages.', '11,739 messages.', '11.739 mensajes.', '11 739 messages.', '11\u202f739 messages.', "11'739 messages.", '１１，７３９件。', '1万1739件。']) {
+    for (const text of ['11739 messages.', '11,739 messages.', '11 739 messages.', '11\u202f739 messages.', "11'739 messages.", '１１，７３９件。', '1万1739件。']) {
       expect(verdict(text, total), text).toBeUndefined();
     }
+    // A point groups thousands in Spanish only; in an English report 11.739 is under twelve.
+    expect(verdict('11.739 mensajes.', total, 'summary', withLang('es'))).toBeUndefined();
+    expect(verdict('11.739 messages.', total)).toBe('unclaimed-number');
   });
   it('accepts the compact form the app shows', () => {
     expect(verdict('About 11.7k messages.', total)).toBeUndefined();

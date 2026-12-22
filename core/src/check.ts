@@ -4,8 +4,8 @@
 //
 // The rules, in the order they are applied to a paragraph (the first that fails is the reason;
 // claims are checked in the order the model wrote them):
-//   shape             text and claims have the right types and reasonable sizes; no control or
-//                     text-direction characters
+//   shape             text and claims have the right types and reasonable sizes; no control,
+//                     invisible or text-direction characters, nothing invisible between digits
 //   no-claim          every paragraph outside `closing` rests on at least one claim
 //   stat-missing      a stat claim's path leads to a number or a string in the SENT stats
 //   stat-wrong        ... and its value is that number, to the rounding the app displays
@@ -15,10 +15,12 @@
 //                     folded); anything the text puts in quotation marks is in a quoted excerpt
 //   quote-wrong-speaker  a quote claim names its writer (`by`), and that is the excerpt's sender
 //   unclaimed-number  every number in the text is backed by one of the paragraph's claims
-//   forbidden         a `safety` section when the request carries no safety flag; emoji,
-//                     exclamation marks or laughter in a `safety` paragraph
+//   forbidden         a link or an address anywhere; a `safety` section when the request
+//                     carries no safety flag; emoji, exclamation marks or laughter in a
+//                     `safety` paragraph
 // What this can and cannot guarantee is written down in core/README.md.
 import { SECTION_IDS, type CheckResult, type Claim, type Excerpt, type Narrative, type NarrativeLang, type NarrativeRequest, type Paragraph, type RejectReason, type Rejection, type SectionId, type Side } from './narrative';
+import { hasLinkOrAddress } from './mask';
 import { extractNumbers, type Num } from './numbers';
 
 export const CHECK_LIMITS = {
@@ -38,7 +40,19 @@ const cpLen = (s: string): number => { let n = 0; for (const _ of s) n++; return
 // C0/C1 controls except newline and tab; bidirectional overrides and isolates; zero-width
 // characters and other invisible format characters; unpaired surrogates. Text containing any
 // of these could show the reader something other than what was checked.
-const UNSAFE = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u061c\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufff9-\ufffb]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
+// Also characters that take no room on the screen and belong to no script the report is
+// written in: a soft hyphen, the combining grapheme joiner, the Hangul and Khmer fillers, the
+// Mongolian separators.
+const UNSAFE = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\u3164\ufeff\uffa0\ufff9-\ufffb]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
+// Between two digits, anything that joins them for the eye and not for the reader of numbers:
+// joiners and variation selectors (which emoji need, but never between digits), combining
+// marks, tag characters, and the thin spaces. "5" and "67", both true, would read as 567.
+const JOINED_DIGITS = /\p{Nd}[\u200c\u200d\u2000-\u200a\u205f\ufe00-\ufe0f\p{M}\u{e0000}-\u{e007f}]+\p{Nd}/u;
+/** Text that could show the reader something other than what is checked. */
+const unsafe = (s: string): boolean => UNSAFE.test(s) || JOINED_DIGITS.test(s);
+// Letters that stand in for digits next to a digit ("5oo", "l00", "1O"), and an exponent
+// ("5e3"): the number extractor reads the digit and the reader reads a bigger number.
+const LOOKALIKE = /\p{Nd}[oOlI|\u043e\u041e]+(?!\p{L})|(?<![\p{L}\p{Nd}])[oOlI|\u043e\u041e]+\p{Nd}|\p{Nd}[eE]\p{Nd}/u;
 
 /** Case, width, quotation style and whitespace folded: how a quote is compared with its excerpt. */
 export function foldQuote(s: string): string {
@@ -100,16 +114,27 @@ interface Cover {
   /** Sent values of the paragraph's stat claims. */
   values: { s: number; share: boolean }[];
   /** Whole numbers the paragraph may also write: the parts of a claimed date, of a month or
-   *  an hour in a claimed path, of a quoted excerpt's time, and numbers inside quoted words. */
+   *  an hour in a claimed path, and of a quoted excerpt's time. */
   exact: Set<number>;
+  /** Numbers inside the quoted words. */
+  quoted: Set<number>;
 }
 
 function covers(num: Num, cover: Cover): boolean {
-  if (cover.exact.has(num.n)) return true;
+  // A percentage states a share, and only a share backs it: "5%" is not five minutes. The one
+  // other way is a number inside copied words ("100% sure").
+  if (num.pct) {
+    return cover.quoted.has(num.n) || cover.values.some(({ s, share }) => share && [...rounded(s * 100, 10), ...rounded(s * 100, 1)].some((r) => near(num.n, r)));
+  }
+  if (cover.exact.has(num.n) || cover.quoted.has(num.n)) return true;
   for (const { s, share } of cover.values) {
-    if (sameNumber(num.n, s, share)) return true;
-    // 11.7k stands for any value that displays as 11.7 thousand.
-    if (num.unit !== undefined && rounded(s / num.unit, 10).some((r) => near(num.n / num.unit!, r))) return true;
+    if (num.unit === undefined) {
+      if (sameNumber(num.n, s, share)) return true;
+      continue;
+    }
+    // 11.7k stands for any value that displays as 11.7 thousand. Not "0.0M": a mantissa of
+    // zero says nothing about the value it stands for.
+    if (num.n !== 0 && rounded(s / num.unit, 10).some((r) => near(num.n / num.unit!, r))) return true;
   }
   return false;
 }
@@ -129,11 +154,13 @@ function addDateParts(value: string, exact: Set<number>): void {
 function sameValue(claimed: number | string, sent: number | string, share: boolean): boolean {
   if (typeof sent === 'string') return typeof claimed === 'string' && claimed.normalize('NFKC').trim() === sent;
   if (typeof claimed === 'number') return sameNumber(claimed, sent, share);
-  // A number sent back as text ("11,739", "58.8%"): one number, in any reading.
-  const { numbers, foreignDigits } = extractNumbers(claimed);
+  // A number sent back as text ("11,739", "58.8%"): one number, in any reading. The reader
+  // never sees this spelling (an accepted claim carries the device's value), so the widest
+  // set of readings, the Spanish one, is used whatever the language.
+  const { numbers, foreignDigits } = extractNumbers(claimed, 'es');
   const only = numbers[0];
   if (foreignDigits || numbers.length !== 1 || only === undefined) return false;
-  return only.alts.some((alt) => alt.length === 1 && covers(alt[0] as Num, { values: [{ s: sent, share }], exact: new Set() }));
+  return only.alts.some((alt) => alt.length === 1 && covers(alt[0] as Num, { values: [{ s: sent, share }], exact: new Set(), quoted: new Set() }));
 }
 
 // ---- Quotes -------------------------------------------------------------------------------
@@ -148,21 +175,42 @@ function quoteFound(text: string, excerpt: string): boolean {
   return cpLen(q) >= (/[\u3040-\u30ff\u3400-\u9fff]/.test(q) ? 4 : 8);
 }
 
-// "..." “...” «...» 「...」 『...』 „...“ : the pairs a paragraph may put copied words in.
-const QUOTED = /"([^"\n]{1,400})"|“([^”\n]{1,400})”|«([^»\n]{1,400})»|「([^」\n]{1,400})」|『([^』\n]{1,400})』|„([^“”\n]{1,400})[“”]/gu;
+// Quotation marks. Every style a reader takes for "someone said this" has to be seen, or the
+// words inside one are not checked: double marks in any form and any pairing (straight,
+// curly, low, full-width, mismatched), single marks, guillemets, kagikakko and angle brackets.
+const DOUBLE = /[“”„‟″〝〞〟]/g;
+const BRACKETS = /«([^»]*)»|‹([^›]*)›|「([^」]*)」|『([^』]*)』|〈([^〉]*)〉|《([^》]*)》/gu;
+// A single mark opens only where a word could begin and closes only where one has ended, so
+// the apostrophes of "don't" and "the kids' word" are not quotation marks. Inside, an
+// apostrophe followed by a letter belongs to a word.
+const SINGLE = /(?<![\p{L}\p{N}])['‘‚‛`]((?:[^'’‘‚‛`]|['’](?=\p{L}))+?)['’‘`](?![\p{L}\p{N}])/gu;
 
-/** The spans in quotation marks: [the span with its marks, its content]. */
-function quotedSpans(text: string): [string, string][] {
-  const out: [string, string][] = [];
-  for (const m of text.matchAll(QUOTED)) out.push([m[0], (m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5] ?? m[6]) as string]);
-  return out;
+/** The spans in quotation marks: [the span with its marks, its content], in the text after
+ *  NFKC and with every double mark made a straight one (`folded`). `balanced` is false when
+ *  a double mark or a bracket is left without its partner: an opened quotation that never
+ *  closes still reads as one. */
+function quotedSpans(text: string): { folded: string; spans: [string, string][]; balanced: boolean } {
+  const folded = text.normalize('NFKC').replace(DOUBLE, '"');
+  const spans: [string, string][] = [];
+  let rest = folded.replace(/"([^"]*)"/g, (span, content: string) => {
+    spans.push([span, content]);
+    return ' ';
+  });
+  rest = rest.replace(BRACKETS, (span, ...groups: unknown[]) => {
+    spans.push([span, (groups.slice(0, 6).find((g) => typeof g === 'string') ?? '') as string]);
+    return ' ';
+  });
+  const balanced = !/["«»‹›「」『』〈〉《》]/u.test(rest);
+  // One word in single marks is a manner of speaking ('fine'); several are a quotation.
+  for (const m of rest.matchAll(SINGLE)) if (/\s/u.test((m[1] as string).trim())) spans.push([m[0], m[1] as string]);
+  return { folded, spans, balanced };
 }
 
 // ---- Safety section -----------------------------------------------------------------------
 
-const EMOJI = /\p{Extended_Pictographic}|[\u{1f1e6}-\u{1f1ff}]|[:;=]-?[)(DPp]|\^\^|<3/u;
+const EMOJI = /\p{Extended_Pictographic}|[\u{1f1e6}-\u{1f1ff}]|[:;=]-?[)(DPp]|\^[_\-.oO]?\^|[（(]ツ[)）]|<3/u;
 const EXCLAMATION = /[!！¡‼⁉❗❕]/u;
-const LAUGHTER = /(?<![\p{L}\p{N}])(?:lol|lmao|lmfao|rofl|a?ha(?:ha)+h?|he(?:he)+|ja(?:ja)+|je(?:je)+|x[dD]+)(?![\p{L}\p{N}])|[（(]笑[)）]|笑(?=[。、！？\s]|$)|[wｗ]{3,}|(?<=[\u3040-\u30ff\u3400-\u9fff])[wｗ]+(?=[。、\s]|$)|草(?=[。、\s]|$)/iu;
+const LAUGHTER = /(?<![\p{L}\p{N}])(?:l+o+l+(?:o+l+)*|lmao|lmfao|rofl|lulz|lel|kek|jk|a?ha(?:ha)+h?|he(?:he)+h?|heh+|hi(?:hi)+|ja(?:ja)+|je(?:je)+|ji(?:ji)+|x[dD]+)(?![\p{L}\p{N}])|[（(]笑[)）]|笑(?=[。、！？\s]|$)|[wｗ]{3,}|(?<=[\u3040-\u30ff\u3400-\u9fff])[wｗ]+(?=[。、\s]|$)|草(?=[。、\s]|$)/iu;
 
 // ---- One paragraph ------------------------------------------------------------------------
 
@@ -178,7 +226,7 @@ const no = (reason: RejectReason): Checked => ({ ok: false, reason });
 function checkParagraph(p: unknown, section: SectionId, ctx: Context): Checked {
   if (!isObject(p) || typeof p.text !== 'string' || !Array.isArray(p.claims)) return no('shape');
   const text = p.text;
-  if (text.length > CHECK_LIMITS.text * 2 || cpLen(text) > CHECK_LIMITS.text || text.trim() === '' || UNSAFE.test(text)) return no('shape');
+  if (text.length > CHECK_LIMITS.text * 2 || cpLen(text) > CHECK_LIMITS.text || text.trim() === '' || unsafe(text)) return no('shape');
   if (p.claims.length > CHECK_LIMITS.claims) return no('shape');
   for (const c of p.claims as unknown[]) {
     if (!isObject(c)) return no('shape');
@@ -195,8 +243,8 @@ function checkParagraph(p: unknown, section: SectionId, ctx: Context): Checked {
   if (raw.length === 0 && section !== 'closing') return no('no-claim');
 
   const claims: Claim[] = [];
-  const cover: Cover = { values: [], exact: new Set() };
-  const quoted: string[] = []; // folded text of the excerpts this paragraph quotes
+  const cover: Cover = { values: [], exact: new Set(), quoted: new Set() };
+  const quotedTexts: string[] = []; // text of the excerpts this paragraph quotes
   const labels: string[] = []; // folded keys of the paths this paragraph claims
   for (const c of raw) {
     if (c.kind === 'stat') {
@@ -221,26 +269,34 @@ function checkParagraph(p: unknown, section: SectionId, ctx: Context): Checked {
       if (excerpt === undefined || !quoteFound(c.text, excerpt.text)) return no('quote-not-found');
       if (c.by !== excerpt.sender) return no('quote-wrong-speaker');
       claims.push({ kind: 'quote', excerpt: c.excerpt, text: c.text, by: c.by });
-      quoted.push(foldQuote(excerpt.text));
+      quotedTexts.push(excerpt.text);
       addDateParts(excerpt.iso, cover.exact);
-      for (const found of extractNumbers(c.text, ctx.lang).numbers) for (const alt of found.alts) for (const num of alt) cover.exact.add(num.n);
+      for (const found of extractNumbers(c.text, ctx.lang).numbers) for (const alt of found.alts) for (const num of alt) cover.quoted.add(num.n);
     }
   }
 
   // Words in quotation marks must come from a quoted excerpt, or name a claimed ledger label.
-  let unquoted = text;
-  for (const [span, content] of quotedSpans(text)) {
+  // From an excerpt they follow the rule of a quote claim: long enough to mean something, or
+  // the whole message. Two scraps of a sentence can say the opposite of the sentence.
+  const marks = quotedSpans(text);
+  if (!marks.balanced) return no('quote-not-found');
+  let unquoted = marks.folded;
+  for (const [span, content] of marks.spans) {
     const q = foldQuote(content);
     const bare = q.replace(/[.,;:!?。、！？…]+$/u, '');
     if (q === '') continue;
-    const inExcerpt = quoted.some((e) => e.includes(q) || (bare !== '' && e.includes(bare)));
+    const inExcerpt = quotedTexts.some((e) => quoteFound(content, e) || (bare !== '' && quoteFound(bare, e)));
     const isLabel = labels.some((l) => l === q || l.split(' / ').includes(q));
     if (!inExcerpt && !isLabel) return no('quote-not-found');
     if (inExcerpt) unquoted = unquoted.replace(span, ' ');
   }
 
+  // A report sends its reader nowhere: no link and no address, in any section. (Copied words
+  // cannot carry one: excerpts are masked before they are sent.)
+  if (hasLinkOrAddress(text)) return no('forbidden');
+
   const { numbers, foreignDigits } = extractNumbers(text, ctx.lang);
-  if (foreignDigits) return no('unclaimed-number');
+  if (foreignDigits || LOOKALIKE.test(text.normalize('NFKC'))) return no('unclaimed-number');
   for (const found of numbers) {
     if (!found.alts.some((alt) => alt.every((num) => covers(num, cover)))) return no('unclaimed-number');
   }
@@ -276,7 +332,7 @@ function run(narrative: unknown, request: NarrativeRequest): CheckResult {
   const ctx: Context = { lang, stats: req.stats, excerpts };
 
   const accepted = new Map<SectionId, Paragraph[]>();
-  const headlineCover: Cover = { values: [], exact: new Set() };
+  const headlineCover: Cover = { values: [], exact: new Set(), quoted: new Set() };
   const sections = narrative.sections as unknown[];
   if (sections.length > CHECK_LIMITS.sections) rejected.push({ section: 'summary', index: -1, reason: 'shape' });
   for (const s of sections.slice(0, CHECK_LIMITS.sections)) {
@@ -305,6 +361,7 @@ function run(narrative: unknown, request: NarrativeRequest): CheckResult {
       kept.push(checked.paragraph);
       for (const v of checked.cover.values) headlineCover.values.push(v);
       for (const n of checked.cover.exact) headlineCover.exact.add(n);
+      for (const n of checked.cover.quoted) headlineCover.quoted.add(n);
     }
     // Paragraphs past the limit are refused together, in one entry.
     if (paragraphs.length > CHECK_LIMITS.paragraphs) rejected.push({ section: id, index: CHECK_LIMITS.paragraphs, reason: 'shape' });
@@ -320,11 +377,12 @@ function run(narrative: unknown, request: NarrativeRequest): CheckResult {
   // already backs, and it follows the safety rules when there is a safety section.
   let headlineDropped = true;
   const h = narrative.headline;
-  if (ok && typeof h === 'string' && h.trim() !== '' && h.length <= CHECK_LIMITS.headline * 2 && cpLen(h) <= CHECK_LIMITS.headline && !UNSAFE.test(h) && !h.includes('\n')) {
+  if (ok && typeof h === 'string' && h.trim() !== '' && h.length <= CHECK_LIMITS.headline * 2 && cpLen(h) <= CHECK_LIMITS.headline && !unsafe(h) && !h.includes('\n') && !hasLinkOrAddress(h)) {
     const { numbers, foreignDigits } = extractNumbers(h, lang);
     const backed = !foreignDigits && numbers.every((f) => f.alts.some((alt) => alt.every((num) => covers(num, headlineCover))));
     const sober = !accepted.get('safety')?.length || !(EMOJI.test(h) || EXCLAMATION.test(h) || LAUGHTER.test(h));
-    if (backed && sober && quotedSpans(h).length === 0) {
+    const marks = quotedSpans(h);
+    if (backed && sober && marks.balanced && marks.spans.length === 0 && !LOOKALIKE.test(h.normalize('NFKC'))) {
       out.headline = h.trim();
       headlineDropped = false;
     }

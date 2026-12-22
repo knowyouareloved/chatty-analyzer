@@ -4,16 +4,21 @@
 // out in English, Spanish and Japanese. checkNarrative uses this to make sure a paragraph
 // states no number that its claims do not back.
 //
-// A written number can be ambiguous ("11.739" is eleven thousand in Spanish and eleven point
-// seven in English; "24 500" is one number or two), so each one found comes with every
-// reading that the glyphs allow. The caller accepts it when one reading is fully backed: the
-// reader sees the same glyphs either way.
+// A written number can be ambiguous, so each one found comes with every reading that a reader
+// OF THAT LANGUAGE could give its glyphs, and the caller accepts it when one reading is fully
+// backed. English and Japanese have one convention (1,234.5), so there "11,739" is eleven
+// thousand and "11.739" is eleven point seven, never the other way round: accepting the other
+// reading would let "11,739k" pass for 11,739. Spanish has two (Spain writes 1.234,5 and
+// Mexico 1,234.5), so both readings stay. A space separates thousands in Spanish ("24 500" is
+// one number); elsewhere it may also stand between two numbers.
 
 /** One number in one reading. `unit` is set for compact forms (11.7k has unit 1000): such a
  *  number stands for any value that displays as that mantissa. */
 export interface Num {
   n: number;
   unit?: number;
+  /** Written as a percentage ("59%", "59 percent", "half of"): only a share can back it. */
+  pct?: true;
 }
 
 export interface Found {
@@ -36,7 +41,7 @@ const DIGITS = new RegExp(
   [
     `(?<date>\\d{1,4}([/.-])\\d{1,2}\\2\\d{1,4})(?!\\d)`,
     `(?<time>\\d{1,2}:\\d{2}(?::\\d{2})?)(?!\\d)`,
-    `(?<ja>\\d+(?:\\.\\d+)?)(?<jaunit>[万億千])(?<jarest>\\d{1,4})?`,
+    `(?<ja>\\d+(?:\\.\\d+)?)(?<jaunit>[百千万億兆])(?<jarest>\\d{1,4})?`,
     `(?<comma>\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?)(?!\\d)`,
     `(?<dot>\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?)(?!\\d)`,
     `(?<apos>\\d{1,3}(?:['’]\\d{3})+)(?!\\d)`,
@@ -45,12 +50,26 @@ const DIGITS = new RegExp(
   ].join('|'),
   'gu',
 );
-const SUFFIX = /^\s?(?:(k)(?![\p{L}\p{N}])|(mil)(?![\p{L}\p{N}])|(million|millones|millón|millon|m)(?![\p{L}\p{N}]))/iu;
-const JA_UNIT: Record<string, number> = { 千: 1e3, 万: 1e4, 億: 1e8 };
+// Words and letters that scale the number before them. Every one that a narrator might use
+// has to be here: a scale word that is not read lets "5 billion" pass for a true 5.
+const SCALE: [RegExp, number][] = [
+  [/^\s?(?:k|mil|grand|millar|millares)(?![\p{L}\p{N}])/iu, 1e3],
+  [/^\s?(?:lakhs?)(?![\p{L}\p{N}])/iu, 1e5],
+  [/^\s?(?:million|millions|millones|millón|millon)(?![\p{L}\p{N}])|^\s?mill\./iu, 1e6],
+  [/^\s?(?:crores?)(?![\p{L}\p{N}])/iu, 1e7],
+  [/^\s?(?:billion|billions|bn)(?![\p{L}\p{N}])/iu, 1e9],
+  [/^\s?(?:trillion|trillions|billón|billon|billones|trillón|trillon|trillones)(?![\p{L}\p{N}])/iu, 1e12],
+  [/^\s?百/u, 1e2], [/^\s?千/u, 1e3], [/^\s?万/u, 1e4], [/^\s?億/u, 1e8], [/^\s?兆/u, 1e12],
+];
+/** A bare m: "5 m" may be metres or minutes; "5M" is five million and nothing else. */
+const BARE_M = /^\s?(m)(?![\p{L}\p{N}])/iu;
+const PERCENT = /^\s?(?:%|percent(?![\p{L}])|per cent(?![\p{L}])|por ciento(?![\p{L}])|パーセント)/iu;
+const JA_UNIT: Record<string, number> = { 百: 1e2, 千: 1e3, 万: 1e4, 億: 1e8, 兆: 1e12 };
 
 const int = (s: string): number => Number(s.replace(/\D/g, ''));
 
-function digitNumbers(text: string, out: Found[]): void {
+function digitNumbers(text: string, lang: string, out: Found[]): void {
+  const es = lang === 'es';
   for (const m of text.matchAll(DIGITS)) {
     const g = m.groups as Record<string, string | undefined>;
     const raw = m[0];
@@ -66,36 +85,53 @@ function digitNumbers(text: string, out: Found[]): void {
       if (g.comma !== undefined) {
         const [whole, frac] = raw.split('.') as [string, string | undefined];
         alts = [[{ n: Number(`${int(whole)}${frac === undefined ? '' : '.' + frac}`) }]];
-        // "10,500" may also be ten and a half, written with a decimal comma.
-        if (frac === undefined && /^\d{1,3},\d{3}$/.test(raw)) alts.push([{ n: Number(raw.replace(',', '.')) }]);
+        // In Spanish "10,500" may also be ten and a half, written with a decimal comma.
+        if (es && frac === undefined && /^\d{1,3},\d{3}$/.test(raw)) alts.push([{ n: Number(raw.replace(',', '.')) }]);
       } else if (g.dot !== undefined) {
         const [whole, frac] = raw.split(',') as [string, string | undefined];
-        alts = [[{ n: Number(`${int(whole)}${frac === undefined ? '' : '.' + frac}`) }]];
-        if (frac === undefined && /^\d{1,3}\.\d{3}$/.test(raw)) alts.push([{ n: Number(raw) }]);
+        const grouped: Num[] = [{ n: Number(`${int(whole)}${frac === undefined ? '' : '.' + frac}`) }];
+        const decimal = frac === undefined && /^\d{1,3}\.\d{3}$/.test(raw) ? [{ n: Number(raw) }] : null;
+        // "1.234.567" and "1.234,5" are grouped in any language. "11.739" alone is eleven
+        // thousand only in Spanish; everywhere it can be eleven point seven.
+        alts = decimal === null ? [grouped] : es ? [grouped, decimal] : [decimal];
       } else if (g.apos !== undefined) {
         alts = [[{ n: int(raw) }]];
       } else if (g.space !== undefined) {
         const [whole, frac] = raw.split(/[.,]/) as [string, string | undefined];
         const parts = whole.split(new RegExp(SP, 'u'));
         alts = [[{ n: Number(`${int(whole)}${frac === undefined ? '' : '.' + frac}`) }]];
-        // "24 500" may be two numbers next to each other.
+        // Outside Spanish, "24 500" may be two numbers next to each other. Not "5 067": a part
+        // that starts with a zero can only be the rest of one number.
         const last = parts.length - 1;
-        alts.push(parts.map((p, i) => ({ n: Number(i === last && frac !== undefined ? `${p}.${frac}` : p) })));
+        if (!es && parts.slice(1).every((p) => !p.startsWith('0'))) {
+          alts.push(parts.map((p, i) => ({ n: Number(i === last && frac !== undefined ? `${p}.${frac}` : p) })));
+        }
       } else {
         const sep = /[.,]/.exec(raw)?.[0];
         if (sep === undefined) alts = [[{ n: Number(raw) }]];
         else {
           const [a, b] = raw.split(sep) as [string, string];
+          // "10,5" is ten and a half. It is not read as a list of 10 and 5: a list is written
+          // with a space, and without one the reader sees a single number.
           alts = [[{ n: Number(`${a}.${b}`) }]];
-          if (sep === ',') alts.push([{ n: Number(a) }, { n: Number(b) }]); // "10,5" may be a list
         }
       }
-      const suffix = SUFFIX.exec(text.slice((m.index ?? 0) + raw.length));
-      if (suffix) {
-        const unit = suffix[1] !== undefined || suffix[2] !== undefined ? 1e3 : 1e6;
-        const scaled = alts.filter((a) => a.length === 1).map((a) => [{ n: (a[0] as Num).n * unit, unit }]);
-        // "5 m" may be metres or minutes, so for a bare m the unscaled readings stay too.
-        alts = suffix[3]?.toLowerCase() === 'm' ? [...scaled, ...alts] : scaled.length > 0 ? scaled : alts;
+    }
+    // What follows the digits can change what they say.
+    if (g.date === undefined && g.time === undefined) {
+      const after = text.slice((m.index ?? 0) + raw.length);
+      const scale = g.ja === undefined ? SCALE.find(([re]) => re.test(after)) : undefined;
+      const bare = BARE_M.exec(after);
+      if (scale) {
+        const unit = scale[1];
+        alts = alts.filter((a) => a.length === 1).map((a) => [{ n: (a[0] as Num).n * unit, unit }]);
+        // Several numbers and then a unit ("24 500 mil"): no reading is safe, so none is backed.
+        if (alts.length === 0) alts = [[{ n: Number.NaN }]];
+      } else if (bare && g.ja === undefined) {
+        const scaled = alts.filter((a) => a.length === 1).map((a) => [{ n: (a[0] as Num).n * 1e6, unit: 1e6 }]);
+        alts = bare[1] === 'M' ? (scaled.length > 0 ? scaled : [[{ n: Number.NaN }]]) : [...scaled, ...alts];
+      } else if (PERCENT.test(after)) {
+        alts = alts.map((a) => a.map((x) => ({ ...x, pct: true as const })));
       }
     }
     out.push({ raw, alts });
@@ -134,13 +170,39 @@ const ES_WORDS = new Map<string, Word>([
 const SPECIAL = new Map<string, number>([
   ['twice', 2], ['thrice', 3], ['dozen', 12], ['dozens', 12], ['hundreds', 100], ['thousands', 1e3], ['millions', 1e6],
   ['docena', 12], ['docenas', 12], ['decenas', 10], ['cientos', 100], ['miles', 1e3],
+  ['twofold', 2], ['threefold', 3], ['fourfold', 4], ['fivefold', 5], ['tenfold', 10], ['hundredfold', 100], ['thousandfold', 1e3],
 ]);
+/** Phrases that state a part or a multiple without a numeral. A part is a percentage: only a
+ *  share that rounds to it can back it. They are matched narrowly, where they count
+ *  something: "half of them", "half the messages", "sent double", "la mitad de". Everyday
+ *  wording stays free ("half the time", "the other half of the story", "the double-texting",
+ *  "a double standard", "a third person", "you are a couple", a bare "la mitad" or "el doble").
+ *  Lower case, diacritics removed. */
+const HALF: Num[][] = [[{ n: 50, pct: true }], [{ n: 0.5 }]];
+const COUNTED = '(?:texts?|messages?|conversations?|chats?|words?|calls?|starts?|replies|days|months|nights)';
+const PARTS: [RegExp, Num[][]][] = [
+  [new RegExp(`(?<!\\b(?:other|better|first|second|latter|last|top|bottom) )\\bhalf of\\b|\\bhalf (?:the|your|their|these|those|all) ${COUNTED}\\b|\\b(?:in|by) half\\b`, 'g'), HALF],
+  [/\b(?:a|one) quarter of\b/g, [[{ n: 25, pct: true }], [{ n: 0.25 }]]],
+  [/\b(?:a|one) third of\b/g, [[{ n: 33.3, pct: true }]]],
+  [/\b(?:sent|send|sends|wrote|write|writes|text|texts|texted|is|was|are|were|nearly|almost|about|exactly|over|than) (?:double|triple|quadruple)\b|\b(?:double|triple|quadruple) (?:the|that|what|your|their|as)\b|\b(?:doubled|tripled|quadrupled)\b/g, [[{ n: Number.NaN }]]],
+  [/\ba couple (?:of|more|times)\b/g, [[{ n: 2 }]]],
+  [/\bmitad de\b/g, HALF],
+  [/\bun tercio de\b/g, [[{ n: 33.3, pct: true }]]],
+  [/\b(?:el|al) doble (?:de|que)\b|\b(?:el|al) triple (?:de|que)\b/g, [[{ n: Number.NaN }]]],
+  [/\bun par de\b/g, [[{ n: 2 }]]],
+];
 // Everyday phrases where "two" counts nobody's messages. A lone "one" (one, un, una, 一) is
 // never treated as a number: it is an article and a pronoun far more often than a count.
 const IDIOMS = /\b(?:you two|two of (?:you|us|them)|the two of|(?:los|las|ustedes|vosotros|vosotras|nosotros|nosotras) dos|dos de (?:ustedes|vosotros|nosotros))\b/g;
 
 function wordNumbers(text: string, lang: string, out: Found[]): void {
-  const plain = text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(IDIOMS, ' | ');
+  let plain = text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(IDIOMS, ' | ');
+  for (const [phrase, alts] of PARTS) {
+    plain = plain.replace(phrase, (raw) => {
+      out.push({ raw, alts });
+      return ' | ';
+    });
+  }
   const tokens = plain.match(/[a-z]+|[^a-z\s]/g) ?? [];
   const lookup = (w: string | undefined): Word | undefined => {
     if (w === undefined) return undefined;
@@ -209,8 +271,8 @@ function wordNumbers(text: string, lang: string, out: Found[]): void {
 
 const KANJI_DIGIT: Record<string, number> = { 〇: 0, 零: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
 const KANJI_UNIT: Record<string, number> = { 十: 10, 百: 100, 千: 1000 };
-const KANJI_SCALE: Record<string, number> = { 万: 1e4, 億: 1e8 };
-const KANJI_RUN = /[〇零一二三四五六七八九十百千万億]+/gu;
+const KANJI_SCALE: Record<string, number> = { 万: 1e4, 億: 1e8, 兆: 1e12 };
+const KANJI_RUN = /[〇零一二三四五六七八九十百千万億兆]+/gu;
 // Words that contain a numeral and count nothing.
 const JA_IDIOMS = /二人|十分|万が?一|八つ当たり|四六時中|三日坊主|一石二鳥|十人十色|七転び八起き|千差万別|万歳|二度と|再三|四苦八苦|七夕|九州|四国|三角|二重|八百屋|百合|千葉|十字|五月雨|二日酔い/gu;
 // After a single numeral, one of these makes it a count ("三回", "五分").
@@ -231,8 +293,15 @@ export function kanjiValue(run: string): number {
   return total + section + digit;
 }
 
+// A half and a multiple, said without a numeral: 半分 and 半数 are 50%, a bare 倍 is twice
+// (二倍 and 3倍 are read with their numeral; 安倍 is a name).
+const JA_HALF = /半分|半数/gu;
+const JA_DOUBLE = /(?<![\d〇零一二三四五六七八九十百千万億兆何数安])倍/gu;
+
 function kanjiNumbers(text: string, out: Found[]): void {
   const plain = text.replace(JA_IDIOMS, (m) => '｜'.repeat(m.length));
+  for (const m of plain.matchAll(JA_HALF)) out.push({ raw: m[0], alts: [[{ n: 50, pct: true }], [{ n: 0.5 }]] });
+  for (const m of plain.matchAll(JA_DOUBLE)) out.push({ raw: m[0], alts: [[{ n: 2 }]] });
   for (const m of plain.matchAll(KANJI_RUN)) {
     const run = m[0];
     const at = m.index ?? 0;
@@ -251,7 +320,7 @@ function kanjiNumbers(text: string, out: Found[]): void {
 export function extractNumbers(text: string, lang: string = 'en'): Extracted {
   const t = text.normalize('NFKC');
   const numbers: Found[] = [];
-  digitNumbers(t, numbers);
+  digitNumbers(t, lang, numbers);
   wordNumbers(t, lang, numbers);
   kanjiNumbers(t, numbers);
   return { numbers, foreignDigits: /[^\P{N}0-9]/u.test(t.replace(/[\u2150-\u218f\u3007\u3021-\u3029]/gu, '')) };

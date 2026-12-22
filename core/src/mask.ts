@@ -66,3 +66,9 @@ export function maskPrivate(text: string): string {
   });
   return out;
 }
+
+/** Does the text carry a link or an e-mail address (in any form maskPrivate would replace)?
+ *  The checker asks this of a narrative: a report has no reason to send its reader anywhere. */
+export function hasLinkOrAddress(text: string): boolean {
+  return text.replace(EMAIL, MASK_EMAIL).replace(LINK, MASK_LINK) !== text;
+}
