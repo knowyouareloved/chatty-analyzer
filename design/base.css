@@ -243,6 +243,8 @@ button { cursor: pointer; }
 .section-head > .legend { flex: none; flex-wrap: nowrap; }
 @media (min-width: 60rem) {
   .topbar, .page--wide { max-width: var(--page-max-wide); }
+  /* a back button lines up with the column it belongs to */
+  .topbar:has(> .icon-btn--back):has(+ .page:not(.page--wide)) { max-width: var(--page-max); }
   .page--wide .cols {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -1071,6 +1073,7 @@ textarea.field__input {
   flex-direction: column;
   gap: var(--space-1);
 }
+.page-head > .lead { margin-top: var(--space-2); }
 .page-head__row {
   display: flex;
   align-items: center;
@@ -1371,6 +1374,7 @@ textarea.field__input {
 
 /* ================================================================ 20. Consent and the written report
    .choice--wrap     a radio row whose title is a sentence, so it wraps instead of truncating
+   .choices          the fieldset around them, with a visible legend
    .answer           agree / not now: two buttons of the same size, side by side when they fit
    .prose            the written report: a measure for reading, more air between paragraphs
    .rests            <details> under a paragraph: the numbers and quotes it rests on
@@ -1381,6 +1385,9 @@ textarea.field__input {
   white-space: normal;
 }
 :lang(ja) .choice--wrap .choice__title { line-height: 1.6; }
+/* no second line: the title takes both rows, so it stays centred on the radio mark */
+.choice--wrap .choice__title:only-child { grid-row: 1 / span 2; }
+.choices > legend { margin-bottom: var(--space-3); }
 .answer {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
@@ -1399,8 +1406,9 @@ textarea.field__input {
 }
 .prose__section > .label { color: var(--accent-text); }
 .para { display: flex; flex-direction: column; }
-.para > p { font-size: var(--text-lg); line-height: 1.6; }
-:lang(ja) .para > p { font-size: var(--text-md); line-height: 1.9; }
+.para > p + p { margin-top: var(--space-2); }
+.para > p:first-child { font-size: var(--text-lg); line-height: 1.6; }
+:lang(ja) .para > p:first-child { font-size: var(--text-md); line-height: 1.9; }
 .rests > summary {
   display: inline-flex;
   align-items: center;
