@@ -13,4 +13,4 @@ export { buildNarratorPrompt, narratorSystemPrompt } from './prompt';
 export { checkNarrative, CHECK_LIMITS, foldQuote, statAt, sameNumber } from './check';
 export { extractNumbers } from './numbers';
 export { maskPrivate, MASK_EMAIL, MASK_LINK, MASK_PHONE, MASK_TOKENS, MASK_PATTERN } from './mask';
-export { buildSentStats, SENT_MONTHS_MAX, SENT_EMOJI_MAX, type SentStats } from './sent';
+export { buildSentStats, SENT_MONTHS_MAX, SENT_EMOJI_MAX, SENT_RUNS_MAX, type SentStats } from './sent';

@@ -5,7 +5,8 @@
 // excerpts the user reviews. So, compared with Stats:
 //
 //   sent      who, range (dates only), totals, shares and both (derived from totals), monthly
-//             (latest 60 months), hours, weekdays, kinds, call_minutes, line_call_minutes,
+//             (latest 60 months), hours, weekdays, the three longest streaks and silences,
+//             avg_len, kinds, call_minutes, line_call_minutes,
 //             reply_median_min, lexicon (labels with a count), top_emoji (5 each),
 //             ja.affection / ja.sorry / ja.lexicon, safety (flag counts and dates)
 //   not sent  people (real names: the request's `names` carries what the user chose),
@@ -19,9 +20,8 @@
 // "reply_median_min.A" means the same thing on the device and for the model. `who` says which
 // of A and B is the reader.
 import type { Message } from './model';
-import { pyRound } from './py';
 import { findSafetyFlags } from './safety';
-import type { MonthStats, PerPerson, Stats, Who } from './stats';
+import { shareOf, type MonthStats, type PerPerson, type Silence, type Stats, type Streak, type Who } from './stats';
 
 export const SENT_MONTHS_MAX = 60;
 export const SENT_EMOJI_MAX = 5;
@@ -40,6 +40,12 @@ export interface SentStats {
   hours: Record<Who, number[]>;
   /** Text messages per day of the week, Monday first. */
   weekdays?: Record<Who, number[]>;
+  /** The three longest runs of consecutive days with messages, and the three longest silences
+   *  with who wrote first afterwards. */
+  streaks?: Streak[];
+  silences?: Silence[];
+  /** Average length of a text message in characters. */
+  avg_len?: PerPerson<number>;
   kinds: Stats['kinds'];
   call_minutes: PerPerson<number>;
   line_call_minutes?: PerPerson<number>;
@@ -61,13 +67,7 @@ const used = (ledger: Record<string, PerPerson<number>>): Record<string, PerPers
   return out;
 };
 
-const share = (n: PerPerson<number>): PerPerson<number> => {
-  const total = (n.A ?? 0) + (n.B ?? 0);
-  const out: PerPerson<number> = {};
-  if (total === 0) return out;
-  for (const k of ['A', 'B'] as const) out[k] = pyRound((n[k] ?? 0) / total, 3);
-  return out;
-};
+export const SENT_RUNS_MAX = 3;
 
 /** The stats as they would be sent. `me` is the reader's name as it appears in the chat; when
  *  it is neither person, B is taken to be the reader (the convention of computeStats). */
@@ -92,7 +92,7 @@ export function buildSentStats(messages: readonly Message[], stats: Stats, me: s
       longest_silence: t.longest_silence ? [...t.longest_silence] : null,
     },
     both: { text: (t.text.A ?? 0) + (t.text.B ?? 0), initiations: (t.initiations.A ?? 0) + (t.initiations.B ?? 0) },
-    shares: { text: share(t.text), initiations: share(t.initiations) },
+    shares: { text: shareOf(t.text), initiations: shareOf(t.initiations) },
     monthly,
     hours: { A: [...stats.hours.A], B: [...stats.hours.B] },
     kinds: { A: { ...stats.kinds.A }, B: { ...stats.kinds.B } },
@@ -105,6 +105,13 @@ export function buildSentStats(messages: readonly Message[], stats: Stats, me: s
     },
     safety,
   };
+  const d = stats.derived; // absent in stats stored before this key existed
+  if (d) {
+    sent.weekdays = { A: [...d.weekdays.A], B: [...d.weekdays.B] };
+    sent.streaks = d.streaks.slice(0, SENT_RUNS_MAX).map((x) => ({ ...x }));
+    sent.silences = d.silences.slice(0, SENT_RUNS_MAX).map((x) => ({ ...x }));
+    sent.avg_len = { ...d.avg_len };
+  }
   if (stats.line_call_minutes) sent.line_call_minutes = { ...stats.line_call_minutes };
   if (stats.ja) sent.ja = { affection: { ...stats.ja.affection }, sorry: { ...stats.ja.sorry }, lexicon: used(stats.ja.lexicon) };
   return sent;

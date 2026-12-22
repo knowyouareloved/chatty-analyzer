@@ -36,6 +36,19 @@ describe('buildSentStats: what is sent', () => {
     expect(sent.top_emoji.A.length).toBeLessThanOrEqual(SENT_EMOJI_MAX);
     expect(sent.top_emoji.B).toEqual([['😂', 254]]);
   });
+  it('sends the weekday counts and the three longest streaks and silences', () => {
+    expect(sent.weekdays).toEqual(stats.derived?.weekdays);
+    expect(sent.streaks).toEqual(stats.derived?.streaks.slice(0, 3));
+    expect(sent.silences?.[0]).toEqual({ from: '2025-07-31', to: '2025-08-06', days: 5, broken_by: expect.stringMatching(/^[AB]$/) });
+    expect(sent.avg_len).toEqual(stats.derived?.avg_len);
+  });
+  it('still works for stats stored before the derived key existed', () => {
+    const { derived: _derived, ...old } = stats;
+    const fromOld = buildSentStats(messages, old, 'Leo Brandt');
+    expect(fromOld.weekdays).toBeUndefined();
+    expect(fromOld.shares).toEqual(sent.shares);
+    expect(fromOld.both).toEqual(sent.both);
+  });
   it('carries the safety flags with days only', () => {
     expect(sent.safety.gambling_money).toMatchObject({ count: expect.any(Number), first: expect.stringMatching(/^\d{4}-\d\d-\d\d$/) });
   });
@@ -75,7 +88,7 @@ describe('buildSentStats: what is not sent', () => {
     expect(JSON.stringify(stats)).toBe(before);
   });
   it('is a few kilobytes for a year of chat', () => {
-    expect(JSON.stringify(buildSentStats(messages, stats, 'Leo Brandt')).length).toBeLessThan(6000);
+    expect(JSON.stringify(buildSentStats(messages, stats, 'Leo Brandt')).length).toBeLessThan(7000);
   });
 });
 

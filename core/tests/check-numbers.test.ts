@@ -114,6 +114,12 @@ describe('checker: dates and times', () => {
     expect(verdict('At 11 pm they have sent 349 texts over the months.', [stat('hours.A.23', 349)], 'rhythm')).toBeUndefined();
     expect(verdict('At 10 pm they have sent 349 texts over the months.', [stat('hours.A.23', 349)], 'rhythm')).toBe('unclaimed-number');
   });
+  it('lets a paragraph write out a claimed silence', () => {
+    const silence = [stat('silences.0.days', 5), stat('silences.0.from', '2025-07-31'), stat('silences.0.to', '2025-08-06')];
+    expect(verdict('Your longest silence: 5 days, from 31 July to 6 August 2025.', silence, 'rhythm')).toBeUndefined();
+    expect(verdict('Your longest silence: 6 days, from 31 July to 6 August 2025.', silence, 'rhythm')).toBeUndefined(); // 6 is also the day: see the README
+    expect(verdict('Your longest silence: 7 days, from 31 July to 6 August 2025.', silence, 'rhythm')).toBe('unclaimed-number');
+  });
   it('lets a paragraph give the date and time of an excerpt it quotes, and the numbers inside the quote', () => {
     const bet = [quote(BET, 'lost 400 on the match lol')];
     expect(verdict('On 22 November 2025 at 14:31 you wrote "lost 400 on the match lol".', bet, 'turning-points')).toBeUndefined();
