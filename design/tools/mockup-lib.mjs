@@ -48,11 +48,11 @@ export function niceMax(v) {
   const p = 10 ** Math.floor(Math.log10(v));
   return [1, 1.2, 1.6, 2, 3, 4, 5, 6, 8, 10].map((m) => m * p).find((m) => m >= v);
 }
-export function stacked({ a, b, labels, alt, id, tickEvery }) {
+export function stacked({ a, b, labels, alt, id, tickEvery, maxBar = 14 }) {
   const W = 320, H = 172, left = 34, right = 2, top = 8, bottom = 22;
   const plotW = W - left - right, plotH = H - top - bottom;
   const max = niceMax(Math.max(...a.map((v, i) => v + b[i])));
-  const step = plotW / a.length, bw = Math.max(3, Math.min(14, step - 3));
+  const step = plotW / a.length, bw = Math.max(3, Math.min(maxBar, step - 3));
   const y = (v) => top + plotH - (v / max) * plotH;
   let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="${id}"><title id="${id}">${esc(alt)}</title>`;
   for (const g of [0, max / 2, max]) {
