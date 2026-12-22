@@ -78,6 +78,9 @@ export function narratorBase(value: string | undefined | null): string | null {
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
   if (url.username || url.password || url.search || url.hash) return null;
+  // A host name is letters, digits, dots and hyphens (or a bracketed IPv6 address). A "*"
+  // would turn the page's content security policy into a wildcard.
+  if (!/^([a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*|\[[0-9a-f:.]+\])$/i.test(url.hostname)) return null;
   return url.origin + url.pathname.replace(/\/+$/, '');
 }
 

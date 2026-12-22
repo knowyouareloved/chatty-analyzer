@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CONTENT_SECURITY_POLICY, MANIFEST, renderServiceWorker, shellList } from './static-files';
+import { CONTENT_SECURITY_POLICY, contentSecurityPolicy, MANIFEST, narratorOriginFor, renderServiceWorker, shellList } from './static-files';
 
 describe('web manifest', () => {
   it('uses only relative addresses, so it installs from any sub-path', () => {
@@ -67,5 +67,46 @@ describe('content security policy of the built page', () => {
     expect(directives['worker-src']).toEqual(["'self'"]);
     expect(directives['object-src']).toEqual(["'none'"]);
     expect(CONTENT_SECURITY_POLICY).not.toContain('unsafe-eval');
+  });
+});
+
+describe('content security policy with a narrator backend configured', () => {
+  const connect = (policy: string) =>
+    policy
+      .split(';')
+      .map((d) => d.trim())
+      .find((d) => d.startsWith('connect-src'));
+
+  it('adds exactly the backend origin to connect-src and changes nothing else', () => {
+    const policy = contentSecurityPolicy('https://api.rumu.example');
+    expect(connect(policy)).toBe("connect-src 'self' https://api.rumu.example");
+    const others = (p: string) => p.split('; ').filter((d) => !d.startsWith('connect-src'));
+    expect(others(policy)).toEqual(others(CONTENT_SECURITY_POLICY));
+    expect(policy).not.toContain('*');
+  });
+
+  it('is the section-1 policy when no backend is configured', () => {
+    expect(contentSecurityPolicy(null)).toBe(CONTENT_SECURITY_POLICY);
+    expect(connect(CONTENT_SECURITY_POLICY)).toBe("connect-src 'self'");
+  });
+});
+
+describe('narratorOriginFor', () => {
+  it('is null when VITE_RUMU_API is unset or empty', () => {
+    expect(narratorOriginFor(undefined)).toBeNull();
+    expect(narratorOriginFor('')).toBeNull();
+    expect(narratorOriginFor('  ')).toBeNull();
+  });
+
+  it('reduces the base address to its origin: no path, no trailing slash', () => {
+    expect(narratorOriginFor('https://api.rumu.example/')).toBe('https://api.rumu.example');
+    expect(narratorOriginFor('https://workers.example/rumu/v1')).toBe('https://workers.example');
+    expect(narratorOriginFor('http://127.0.0.1:8787')).toBe('http://127.0.0.1:8787');
+  });
+
+  it('stops the build on a value that is set but is not a usable address', () => {
+    expect(() => narratorOriginFor('api.rumu.example')).toThrow(/VITE_RUMU_API/);
+    expect(() => narratorOriginFor('https://*.example.org')).toThrow(/VITE_RUMU_API/);
+    expect(() => narratorOriginFor('https://example.org/?token=1')).toThrow(/VITE_RUMU_API/);
   });
 });

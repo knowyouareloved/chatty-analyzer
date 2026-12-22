@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
+import { narratorBase } from '../src/narrator/client';
 
 // Everything in the built app that is not bundled code: the fictional sample chat, the icons
 // DESIGN drew, the web manifest and the service worker. Each has exactly one source in the
@@ -50,24 +51,44 @@ export const MANIFEST = {
 
 /**
  * The built page's Content-Security-Policy (a <meta>, since GitHub Pages sets no headers).
- * It turns "nothing leaves this device" from a habit of the code into a rule the browser
- * enforces: scripts, workers, styles, images and requests from this origin only, no eval, no
- * form posts. `style-src` allows inline styles because React writes `style` attributes (the
- * charts' sizes and the design tokens set per element); there is no inline script anywhere.
+ * It turns "nothing leaves this device unless you agreed" from a habit of the code into a
+ * rule the browser enforces: scripts, workers, styles and images from this origin only, no
+ * eval, no form posts, and requests only to this origin plus, when a narrator backend is
+ * configured at build time, exactly that backend's origin and no other. `style-src` allows
+ * inline styles because React writes `style` attributes (the charts' sizes and the design
+ * tokens set per element); there is no inline script anywhere.
  * Not applied by the dev server, whose hot reload needs inline scripts.
  */
-export const CONTENT_SECURITY_POLICY = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "worker-src 'self'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
-  "connect-src 'self'",
-  "manifest-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'none'",
-].join('; ');
+export function contentSecurityPolicy(narratorOrigin: string | null = null): string {
+  return [
+    "default-src 'self'",
+    "script-src 'self'",
+    "worker-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    narratorOrigin ? `connect-src 'self' ${narratorOrigin}` : "connect-src 'self'",
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'none'",
+  ].join('; ');
+}
+
+/** The policy of a build with no backend configured: this origin and nothing else. */
+export const CONTENT_SECURITY_POLICY = contentSecurityPolicy();
+
+/**
+ * The origin the page may send the narrative request to, from the build's VITE_RUMU_API.
+ * Null when none is configured. A value that is set but is not a plain http(s) address stops
+ * the build: shipping an app that silently has no narrator, or one that allows a mistyped
+ * host, are both worse than a failed build.
+ */
+export function narratorOriginFor(configured: string | undefined): string | null {
+  if ((configured ?? '').trim() === '') return null;
+  const base = narratorBase(configured);
+  if (!base) throw new Error(`VITE_RUMU_API is set to "${configured}", which is not a plain http(s) address.`);
+  return new URL(base).origin;
+}
 
 /** Files the service worker keeps for offline use: everything the build wrote except source
  *  maps and the worker script itself. */
@@ -80,8 +101,13 @@ export function renderServiceWorker(template: string, shell: readonly string[], 
 }
 
 export function staticFiles(): Plugin {
+  let narratorOrigin: string | null = null;
   return {
     name: 'rumu-static-files',
+
+    configResolved(config) {
+      narratorOrigin = narratorOriginFor(config.env.VITE_RUMU_API as string | undefined);
+    },
 
     // Dev: serve the same files from their sources (no service worker in dev).
     configureServer(server) {
@@ -106,7 +132,7 @@ export function staticFiles(): Plugin {
     transformIndexHtml(_html, ctx) {
       const csp = ctx.server
         ? []
-        : [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY }, injectTo: 'head-prepend' as const }];
+        : [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: contentSecurityPolicy(narratorOrigin) }, injectTo: 'head-prepend' as const }];
       return [
         ...csp,
         { tag: 'link', attrs: { rel: 'manifest', href: './manifest.webmanifest' }, injectTo: 'head' },

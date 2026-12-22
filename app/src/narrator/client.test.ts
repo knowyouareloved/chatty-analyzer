@@ -33,6 +33,8 @@ describe('narratorBase', () => {
     expect(narratorBase('https://user:pw@example.org')).toBeNull();
     expect(narratorBase('https://example.org/?key=1')).toBeNull();
     expect(narratorBase('https://example.org/#x')).toBeNull();
+    expect(narratorBase('https://*.example.org')).toBeNull();
+    expect(narratorBase('http://[::1]:8787')).toBe('http://[::1]:8787');
   });
 });
 
