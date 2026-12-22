@@ -117,8 +117,8 @@ describe('checker: dates and times', () => {
   it('lets a paragraph write out a claimed silence', () => {
     const silence = [stat('silences.0.days', 5), stat('silences.0.from', '2025-07-31'), stat('silences.0.to', '2025-08-06')];
     expect(verdict('Your longest silence: 5 days, from 31 July to 6 August 2025.', silence, 'rhythm')).toBeUndefined();
-    expect(verdict('Your longest silence: 6 days, from 31 July to 6 August 2025.', silence, 'rhythm')).toBeUndefined(); // 6 is also the day: see the README
-    expect(verdict('Your longest silence: 7 days, from 31 July to 6 August 2025.', silence, 'rhythm')).toBe('unclaimed-number');
+    expect(verdict('Your longest silence: 6 days, from 31 July to 6 August 2025.', silence, 'rhythm')).toBeUndefined(); // 6 is also the day (and 7 and 8 the months): see the README
+    expect(verdict('Your longest silence: 9 days, from 31 July to 6 August 2025.', silence, 'rhythm')).toBe('unclaimed-number');
   });
   it('lets a paragraph give the date and time of an excerpt it quotes, and the numbers inside the quote', () => {
     const bet = [quote(BET, 'lost 400 on the match lol')];
