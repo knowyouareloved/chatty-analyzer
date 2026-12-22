@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildNarrativeRequest, buildNarratorPrompt, narratorSystemPrompt, SECTION_IDS, type NarrativeRequest } from '../src/index';
+import { buildNarrativeRequest, buildNarratorPrompt, narratorSystemPrompt, EXCERPT_WHYS, SECTION_IDS, type NarrativeRequest } from '../src/index';
 import { sample } from './helpers/sample';
 
 const LANGS = ['en', 'es', 'ja'] as const;
@@ -42,6 +42,10 @@ describe('buildNarratorPrompt: the system message', () => {
     for (const field of ['"v": 1', '"lang"', '"headline"', '"sections"', '"paragraphs"', '"text"', '"claims"', '"kind": "stat"', '"kind": "quote"', '"path"', '"value"', '"excerpt"']) {
       expect(system, field).toContain(field);
     }
+  });
+  it.each(LANGS)('%s: explains every reason an excerpt can carry', (lang) => {
+    const system = narratorSystemPrompt(lang);
+    for (const why of EXCERPT_WHYS) expect(system, why).toContain(`"${why}"`);
   });
   it.each(LANGS)('%s: keeps the four non-negotiables of the reference prompt', (lang) => {
     const system = narratorSystemPrompt(lang);
