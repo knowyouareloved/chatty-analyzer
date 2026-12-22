@@ -1,4 +1,5 @@
 import { execFile, spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -102,6 +103,11 @@ describe('dev server: modes', () => {
   it('down: the health check fails as well', async () => {
     dev.setMode('down');
     expect((await fetch(`${dev.origin}/v1/health`)).status).toBe(503);
+  });
+
+  it('has every mode of its own in the documentation', () => {
+    const docs = readFileSync(new URL('../../docs/BACKEND.md', import.meta.url), 'utf8');
+    for (const mode of MODES) expect(docs, mode).toContain(`\`${mode}\``);
   });
 
   it('names the modes when it is asked for one it does not have', async () => {

@@ -117,7 +117,8 @@ export const FAULTS = {
  *  They are here so that this gap stays visible and the evaluation can measure it.
  *  @type {typeof FAULTS} */
 export const UNCAUGHT = {
-  /** Every claim is right, and the sentences about one person name the other. */
+  /** Every claim is right, and the sentences name the wrong person (all but the one about their
+   *  favourite phrase, whose number has no counterpart to exchange it with). */
   'swapped-person-prose': (n, request) => {
     for (const p of n.sections.flatMap((s) => s.paragraphs)) p.text = wrongPerson(p, request) ?? p.text;
     return n;

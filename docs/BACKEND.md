@@ -168,7 +168,7 @@ curl -i -H 'Origin: https://example.org' $API/v1/health
 
 curl -i -H "Origin: $ORIGIN" -H 'Content-Type: application/json' $API/v1/narrative -d '{
   "v":1, "lang":"en", "names":{"you":"You","them":"Them"},
-  "stats":{"totals":{"messages":1200,"text":{"A":700,"B":500}}},
+  "stats":{"who":{"A":"them","B":"you"},"totals":{"messages":1200,"text":{"A":700,"B":500}}},
   "excerpts":[{"id":"m1","iso":"2025-03-01T10:00:00","sender":"them","text":"good luck today, call me after","why":"recent"}]
 }'
 # 200 with a narrative. This one costs a few cents.
@@ -249,7 +249,33 @@ node backend/dev-server.mjs --port 8787 --mode wrong-number
 curl "http://127.0.0.1:8787/v1/narrative?mode=rate_limited" -H 'Content-Type: application/json' -d @request.json
 ```
 
-`--help` lists the modes. `parity.test.ts` sends the same requests to the dev server and to the
+Choose a mode with `--mode`, for one request with `?mode=` or the header `x-rumu-mode`, or from a test
+with `setMode`:
+
+| Mode | What comes back | Refused by the checker as |
+| --- | --- | --- |
+| `ok` | A true narrative | nothing |
+| `wrong-number` | One number, in claim and sentence, that was not sent | `stat-wrong` |
+| `invented-quote` | A quote nobody wrote | `quote-not-found` |
+| `swapped-speaker` | A real quote given to the other person, in claim and sentence | `quote-wrong-speaker` |
+| `wrong-person-stat` | Real numbers given to the other person, in claim and sentence | `stat-wrong-person` |
+| `unclaimed-number` | A number in a sentence without a claim | `unclaimed-number` |
+| `no-claim` | A paragraph that rests on nothing | `no-claim` |
+| `all-wrong` | Every claim points nowhere | `stat-missing`; nothing is left |
+| `joke-in-safety` | An emoji and an exclamation mark in the safety section | `forbidden` |
+| `wrong-shape` | JSON that is not a narrative in places | `shape` |
+| `wrong-language` | Another language than the one asked for | `shape`; nothing is left |
+| `swapped-person-prose` | Claims right, but the sentences name the other person | **nothing, by design** (see below) |
+| `malformed` | Status 200 with half of the JSON | does not get that far |
+| `slow`, `drop`, `down` | An answer after `--slow-ms`; a closed connection; a failing health check too | |
+| `bad_request` and the other six error codes | That error | |
+
+**What the checker cannot see.** It verifies what each claim says, including whom it is about. It does
+not read the prose. If a claim says "them" and its sentence says "you wrote", the paragraph is shown.
+`swapped-person-prose` keeps that gap in view; the evaluation has a score that estimates how often a
+narrator does it.
+
+`parity.test.ts` sends the same requests to the dev server and to the
 Worker and compares the answers, so what the app's tests see is what the Worker does.
 `checker.test.ts` and `faults.test.ts` run the fake narrator through the core's `checkNarrative` on every
 sample chat: the true narrative passes whole, and each fault is refused for its own reason. That says
