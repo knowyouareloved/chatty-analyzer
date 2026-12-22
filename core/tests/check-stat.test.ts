@@ -79,3 +79,29 @@ describe('checker: a stat claim must give the sent value', () => {
   });
 });
 
+describe('sameNumber: the rounding the app displays', () => {
+  it('whole numbers are exact', () => {
+    expect(sameNumber(63, 63, false)).toBe(true);
+    expect(sameNumber(63.04, 63, false)).toBe(false);
+    expect(sameNumber(62.96, 63, false)).toBe(false);
+  });
+  it('other numbers may be written with one decimal', () => {
+    expect(sameNumber(10.5, 10.46, false)).toBe(true);
+    expect(sameNumber(10.46, 10.46, false)).toBe(true);
+    expect(sameNumber(10.4, 10.46, false)).toBe(false);
+    expect(sameNumber(10, 10.46, false)).toBe(false);
+  });
+  it('on a tie both neighbours pass, because formatters disagree', () => {
+    expect(sameNumber(2.2, 2.25, false)).toBe(true);
+    expect(sameNumber(2.3, 2.25, false)).toBe(true);
+    expect(sameNumber(58, 0.585, true)).toBe(true);
+    expect(sameNumber(59, 0.585, true)).toBe(true);
+    expect(sameNumber(60, 0.585, true)).toBe(false);
+  });
+  it('a share of 1 or 0 is 100% or 0%', () => {
+    expect(sameNumber(100, 1, true)).toBe(true);
+    expect(sameNumber(0, 0, true)).toBe(true);
+    expect(sameNumber(100, 1, false)).toBe(false);
+  });
+});
+
