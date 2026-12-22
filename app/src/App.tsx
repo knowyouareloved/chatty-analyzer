@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { I18nProvider } from './i18n';
 import { RunnerProvider } from './narrator/RunnerContext';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
-import { navigate, useRoute, type Route } from './router';
+import { navigate, routeHref, useRoute, type Route } from './router';
 import { Chats } from './screens/Chats';
 import { Consent } from './screens/Consent';
 import { Import } from './screens/Import';
@@ -15,6 +15,8 @@ import { Welcome } from './screens/Welcome';
 import { Who } from './screens/Who';
 import { ServicesProvider, type Services } from './services';
 import { SessionProvider, useBoot, useSession } from './session';
+import { Crash } from './shell/Crash';
+import type { Language } from './storage';
 
 /** Replace the current address with another, once, after render. */
 function Redirect({ to }: { to: Route }) {
@@ -84,6 +86,16 @@ function Screens() {
   }
 }
 
+/** The screens, with a plain message instead of a blank page if one of them breaks. */
+function Guarded({ lang }: { lang: Language }) {
+  const route = useRoute();
+  return (
+    <Crash lang={lang} resetKey={routeHref(route)}>
+      <Screens />
+    </Crash>
+  );
+}
+
 function Booted({ pwa }: { pwa: boolean }) {
   const boot = useBoot();
   if (boot.state === 'loading') return null;
@@ -99,7 +111,7 @@ function Booted({ pwa }: { pwa: boolean }) {
       <I18nProvider lang={boot.session.lang}>
         <RunnerProvider>
           {pwa && <UpdatePrompt />}
-          <Screens />
+          <Guarded lang={boot.session.lang} />
         </RunnerProvider>
       </I18nProvider>
     </SessionProvider>
