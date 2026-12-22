@@ -11,11 +11,21 @@ const ME = 'Maya Ortiz';
 const total = (o) => (o.A ?? 0) + (o.B ?? 0);
 
 // ---------------------------------------------------------------- numbers the stats file does not carry
-// Messages by weekday and person, Monday first, counted from the sample chat itself.
+// Text messages by weekday and person, Monday first, counted from the sample chat itself.
+// Text only, as `rhythm.week.explain` says under the chart and as the app counts them: a photo
+// or a call is not a text message (the kinds of reference/rumu_py/parse.py).
+const NOT_TEXT = /omitted|<attached:|voice call|video call|group call|this message was deleted|you deleted this message|end-to-end encrypted/i;
 const week = { a: Array(7).fill(0), b: Array(7).fill(0) };
-for (const m of readFileSync(join(root, 'reference', 'examples', 'sample_chat.txt'), 'utf8').matchAll(/^\u200e?\[(\d\d)\/(\d\d)\/(\d{4}), [^\]]*\] ([^:]+): /gm)) {
+for (const m of readFileSync(join(root, 'reference', 'examples', 'sample_chat.txt'), 'utf8').matchAll(/^\u200e?\[(\d\d)\/(\d\d)\/(\d{4}), [^\]]*\] ([^:]+): (.*)$/gm)) {
+  if (NOT_TEXT.test(m[5])) continue;
   const day = (new Date(Date.UTC(+m[3], +m[2] - 1, +m[1])).getUTCDay() + 6) % 7;
   week[m[4] === ME ? 'a' : 'b'][day]++;
+}
+// The drawing must show the numbers its own sentence names: every text message, no other.
+{
+  const sum = (v) => v.reduce((n, x) => n + x, 0);
+  const text = stats.totals.text.A + stats.totals.text.B;
+  if (sum(week.a) + sum(week.b) !== text) throw new Error(`weekday chart counts ${sum(week.a) + sum(week.b)} messages, the stats have ${text} text messages`);
 }
 const DAY = 86400000;
 const activeDays = Object.keys(stats.daily).sort();
