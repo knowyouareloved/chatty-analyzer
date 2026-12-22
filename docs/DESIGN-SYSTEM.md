@@ -294,6 +294,23 @@ question is which is taller. A zero has no bar. Narrow: under 12 px a slot, use 
 caption already answers which one is larger more often. Description `starts.month.alt`. Table: month, you,
 them, total. Above it, the whole-chat split uses the `.stat__split` stroke with both counts printed.
 
+**Warmth over time** (`warmth.*`). Two lines, because the counts are small and the shape over time is
+the point. You: solid, filled dots (`.line-a`, `.dot-a`). Them: dashed 5-5, ring dots (`.line-b`,
+`.dot-b`); the legend keys repeat the line style (`.legend__key--line`). Straight segments, never
+smoothed: a curve would invent months. Yours is drawn last, on top. Axis from 0, whole numbers only,
+top at least 2. A month with messages but none of the phrases is a real 0; a month with no messages
+at all breaks the line. Narrow: under 12 px a slot the dots go and the lines stay; one lone month
+between two breaks keeps its dot. All zeros: no chart, `warmth.none.*`. The section always ends with
+`warmth.counts` and `warmth.note`, which are part of the chart, not optional help. Description
+`warmth.alt`. Table: month, you, them, total.
+
+**Day of the week** (`rhythm.week.*`). Seven stacked bars, Monday first, 3 to 24 px wide, short `Intl`
+day names under every bar (they fit at 240 px in all three languages). Counts every kind of message,
+unlike the hour and month charts; the explanation line says so. If only totals per day are known,
+draw one bar in `--text-muted` (`.mark`) with no legend and no you/them columns, and leave the names
+out of the description. Never split a total by the overall share. Description `rhythm.week.alt`.
+Table: day, you, them, total.
+
 ## 8. Brand (`design/brand/`)
 
 | File | Use |
