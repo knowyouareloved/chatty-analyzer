@@ -226,6 +226,8 @@ describe('written report: when it does not work', () => {
     await runner!.start('one', request, { sendNames: false, remember: true });
     await settle();
     expect(container.querySelector('.prose')).toBeNull();
+    // The failure is not headed by the headline of the report it failed to replace.
+    expect(container.querySelector('h1')!.textContent).toBe('The written report');
     const open = container.querySelector('[data-narrative] button.btn')!;
     expect(open.textContent).toBe('Read the written report');
     click(open);

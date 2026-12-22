@@ -244,9 +244,10 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
     );
   }
 
-  const heading =
-    run.state === 'sending' ? t('narr.sending.title') : record && !record.headlineDropped && record.narrative.headline ? record.narrative.headline : t('narr.title');
   const showing = record && run.state !== 'sending' && run.state !== 'failed';
+  // The model's headline heads the screen only while its text is what the screen shows.
+  const heading =
+    run.state === 'sending' ? t('narr.sending.title') : showing && !record.headlineDropped && record.narrative.headline ? record.narrative.headline : t('narr.title');
 
   return (
     <Page title={`${t('narr.title')} · ${t('overview.heading', { name: isolate(name) })}`} nav="overview" back={back}>
