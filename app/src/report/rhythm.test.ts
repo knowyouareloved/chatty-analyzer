@@ -74,7 +74,7 @@ const derived = (over: Partial<NonNullable<Stats['derived']>>): Stats => ({
 
 describe('weekdayPeople', () => {
   it('is null for stats stored before the core derived weekdays', () => {
-    expect(weekdayPeople(statsFixture())).toBeNull();
+    expect(weekdayPeople({ ...statsFixture(), derived: undefined })).toBeNull();
   });
 
   it('reads both people, Monday first, you and them the right way round', () => {
@@ -90,7 +90,7 @@ describe('weekdayPeople', () => {
 
 describe('silences', () => {
   it('is empty without derived numbers, and otherwise says who wrote first afterwards', () => {
-    expect(silences(statsFixture())).toEqual([]);
+    expect(silences({ ...statsFixture(), derived: undefined })).toEqual([]);
     expect(silences(derived({ silences: [{ from: '2025-07-31', to: '2025-08-06', days: 5, broken_by: 'A' }] }))).toEqual([
       { from: '2025-07-31', to: '2025-08-06', days: 5, first: 'A' },
     ]);

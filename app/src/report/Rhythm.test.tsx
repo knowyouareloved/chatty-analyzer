@@ -44,9 +44,12 @@ describe('time of day and messages per month on the report', () => {
   });
 });
 
+/** Stats as stored before the core derived weekdays and silences. */
+const older = (): Stats => ({ ...richStats(), derived: undefined });
+
 describe('day of the week', () => {
   it('adds up the days of the chat by weekday and names the busiest', () => {
-    const c = show(<WeekSection stats={richStats()} />);
+    const c = show(<WeekSection stats={older()} />);
     // 10 Jan 2025 and 14 Feb 2025 are Fridays: 28 + 67.
     expect(c.querySelector('svg + p')!.textContent).toBe('Busiest day: Friday, 95 messages.');
     expect(c.querySelector('svg title')!.textContent).toBe(
@@ -57,19 +60,20 @@ describe('day of the week', () => {
   });
 
   it('has one column and no legend while the stats do not split the days by person', () => {
-    const c = show(<WeekSection stats={richStats()} />);
+    const c = show(<WeekSection stats={older()} />);
     expect(c.querySelector('.legend')).toBeNull();
     expect(Array.from(c.querySelectorAll('thead th')).map((th) => th.textContent)).toEqual(['Day', 'Total']);
     expect(c.querySelectorAll('tbody tr')[4]!.textContent).toBe('Friday95');
   });
 
-  it('stacks you and them when the stats do', () => {
+  it('stacks you and them when the stats do, and then says it counts text messages', () => {
     const stats = withDerived({ weekdays: { A: [10, 10, 10, 10, 10, 30, 10], B: [5, 5, 5, 5, 5, 20, 5] } });
     const c = show(<WeekSection stats={stats} />);
     expect(c.querySelector('.legend')!.textContent).toBe('YouMaya Ortiz');
     expect(c.querySelector('svg + p')!.textContent).toBe('Busiest day: Saturday, 50 messages.');
     expect(c.querySelectorAll('tbody tr')[5]!.textContent).toBe('Saturday203050');
     expect(c.querySelector('[data-key="6"] .mark-a')).not.toBeNull();
+    expect(c.querySelectorAll('svg ~ p.small.muted')[1]!.textContent).toContain('Text messages only.');
   });
 
   it('says so instead of drawing seven bars for a handful of messages', () => {
@@ -79,8 +83,8 @@ describe('day of the week', () => {
   });
 
   it('names days in Spanish and Japanese', () => {
-    expect(show(<WeekSection stats={richStats()} />, 'es').querySelector('svg + p')!.textContent).toBe('Día con más mensajes: viernes, 95.');
-    expect(show(<WeekSection stats={richStats()} />, 'ja').querySelectorAll('tbody th')[0]!.textContent).toBe('月曜日');
+    expect(show(<WeekSection stats={older()} />, 'es').querySelector('svg + p')!.textContent).toBe('Día con más mensajes: viernes, 95.');
+    expect(show(<WeekSection stats={older()} />, 'ja').querySelectorAll('tbody th')[0]!.textContent).toBe('月曜日');
   });
 });
 
@@ -117,7 +121,7 @@ describe('streaks and silences', () => {
   });
 
   it('lists the longest silences, with who wrote first afterwards, only when the stats carry them', () => {
-    expect(show(<QuietSection stats={richStats()} />).querySelector('details')).toBeNull();
+    expect(show(<QuietSection stats={older()} />).querySelector('details')).toBeNull();
     const stats = withDerived({
       silences: [
         { from: '2025-02-20', to: '2025-02-26', days: 5, broken_by: 'A' },

@@ -64,6 +64,17 @@ export function statsFixture(a = 'Maya Ortiz', b = 'Leo Brandt'): Stats {
     top_words: { A: [], B: [] },
     top_emoji: { A: [], B: [] },
     longest_messages: { A: [], B: [] },
+    // Present in everything the current core computes. Empty lists: a test that is about
+    // weekdays or silences sets its own.
+    derived: {
+      both: { text: 3, initiations: 2 },
+      shares: { text: { A: 0.667, B: 0.333 }, initiations: { A: 1 } },
+      avg_len: { A: 5, B: 2 },
+      weekdays: { A: [0, 0, 0, 0, 1, 1, 0], B: [0, 0, 0, 0, 1, 0, 0] },
+      starts_weekdays: { A: [0, 0, 0, 0, 1, 1, 0], B: [0, 0, 0, 0, 0, 0, 0] },
+      streaks: [{ from: '2025-01-10', to: '2025-01-11', days: 2 }],
+      silences: [],
+    },
   };
 }
 
