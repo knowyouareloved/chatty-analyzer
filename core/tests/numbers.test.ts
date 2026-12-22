@@ -78,3 +78,17 @@ describe('extractNumbers: compact forms', () => {
   });
 });
 
+describe('extractNumbers: dates and times', () => {
+  it.each([
+    ['on 2025-05-24', [2025, 5, 24]],
+    ['el 24/05/2025', [24, 5, 2025]],
+    ['am 24.05.2025', [24, 5, 2025]],
+    ['2025年5月24日', [2025, 5, 24]],
+    ['at 23:15', [23, 15]],
+    ['at 23:15:09', [23, 15, 9]],
+    ['at 3am', [3]],
+    ['in June 2025', [2025]],
+    ["in '25", [25]],
+  ])('%s', (text, expected) => expect(first(text)).toEqual(expected));
+});
+
