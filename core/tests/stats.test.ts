@@ -71,7 +71,7 @@ describe('computeStats on a small chat', () => {
   });
   it('lists the keys in the reference order', () => {
     expect(Object.keys(s)).toEqual(['people', 'range', 'totals', 'months', 'monthly', 'hours', 'daily', 'kinds', 'call_minutes',
-      'reply_median_min', 'lexicon', 'top_words', 'top_emoji', 'longest_messages']);
+      'reply_median_min', 'lexicon', 'top_words', 'top_emoji', 'longest_messages', 'derived']); // `derived` is RUMU's, always last
     expect(Object.keys(s.totals)).toEqual(['messages', 'text', 'initiations', 'days_active', 'record_day', 'longest_silence_days',
       'longest_silence', 'longest_streak_days', 'late_night_share']);
     expect(s.months).toEqual(['2025-03', '2025-04']);
