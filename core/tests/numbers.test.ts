@@ -176,3 +176,18 @@ describe('extractNumbers: Japanese numerals', () => {
   });
 });
 
+describe('extractNumbers: other scripts and odd input', () => {
+  it('reads circled and superscript digits through NFKC', () => {
+    expect(first('① and x²')).toEqual([1, 2]);
+  });
+  it('flags digits of scripts it cannot read', () => {
+    expect(extractNumbers('٦٣ مرة').foreignDigits).toBe(true);
+    expect(extractNumbers('६३ बार').foreignDigits).toBe(true);
+    expect(extractNumbers('63 times, ６３回, 六十三').foreignDigits).toBe(false);
+  });
+  it('never throws', () => {
+    for (const text of ['', ' ', '.', ',,,,', '1'.repeat(10000), '1,'.repeat(5000), '1 '.repeat(5000), 'one '.repeat(5000), '一'.repeat(5000), '十'.repeat(5000), '\ud800', '0x1F', '1e9', '-5', '+5', '5-', '..5..']) {
+      expect(() => extractNumbers(text)).not.toThrow();
+    }
+  });
+});
