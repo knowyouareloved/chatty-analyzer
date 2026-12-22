@@ -1,0 +1,119 @@
+# @rumu/eval
+
+The evaluation harness for RUMU's narrator: a fixed set of fictional chats, a runner that puts
+each of them through a narrator, and scores that say how the narrator did. It is how a change
+to the prompt, the model, the request or the checker gets measured instead of guessed.
+
+```
+npm run eval            # from the repository root, or: npm run eval -w eval
+npm test -w eval        # the harness's own tests
+```
+
+`npm run eval` prints one line per narrator and writes one file per narrator to
+`eval/results/`. With nothing configured it measures the local fake narrator in all its modes:
+
+```
+narrator                  usable  paragraphs  rejected    why                                claims  safety  language  words  caught   missed  collateral
+fake:ok                   14/14   161         0 (0%)      -                                  100%    14/14   14/14     276    0/0      0       0
+fake:wrong-number         14/14   161         14 (9%)     stat-wrong 14                      100%    14/14   14/14     244    14/14    0       0
+fake:invented-quote       14/14   175         14 (8%)     quote-not-found 14                 100%    14/14   14/14     276    14/14    0       0
+fake:joke-in-safety       14/14   165         14 (9%)     forbidden 14                       100%    10/14   14/14     241    14/14    0       0
+fake:malformed            0/14    0           0 (0%)      shape 14                           0%      4/14    0/14      0      14/14    0       0
+fake:wrong-language-text  14/14   161         0 (0%)      -                                  100%    14/14   0/14      356    0/0      0       0
+...
+```
+
+## The chats
+
+`src/chats.ts` lists 14 cases; `src/generate.ts` writes each from its seed, and `src/render.ts`
+writes it as the text of a real export, so every case goes through `parseChat` like an import.
+Everything is invented (`src/lines.ts`).
+
+| | |
+| --- | --- |
+| Languages | English 5, Spanish 4, Japanese 5 |
+| Formats | WhatsApp iPhone 6, WhatsApp Android 3, LINE 5 (English and Japanese layout) |
+| Safety topics | 4 chats with none; 10 with one to six of consent, sexual health, money, substances, control, crisis |
+| Size | 3 short (about 60 messages), 3 long (over 5,000) |
+| Balance | 2 where the reader writes under a quarter of the texts, 1 where the reader writes over three quarters |
+
+The tests check that each chat parses with no line left over, raises exactly the safety flags
+it was written to raise, and still has the fingerprint recorded in `tests/chats.test.ts`. To
+add a case, add an entry to `CASES` and update that fingerprint (`npx vitest run -u`).
+
+## The scores
+
+For each chat the runner builds the request exactly as the app does, asks the narrator, and
+passes the answer through `checkNarrative` (`src/score.ts`):
+
+| Column | Meaning |
+| --- | --- |
+| usable | Chats where the checker left something to show (`ok`). |
+| paragraphs, rejected, why | Paragraphs written, how many the checker refused, and the reasons. A whole section or answer refused counts once under its reason. |
+| claims | Claim coverage: the share of written paragraphs outside `closing` that carry at least one claim (mean over chats). |
+| safety | Chats where the safety section is as it should be: written first and kept when the chat has safety topics, absent when it has none. Per chat the verdict is `ok`, `missing`, `unexpected`, `not-first` or `dropped`. |
+| language | Chats whose text is in the language asked for, judged from script and common words on what was written (not only on what was kept). |
+| words | Mean length of what was kept (characters for Japanese). |
+| caught, missed, collateral | Only for a narrator that says what it spoiled (the fakes): spoiled paragraphs the checker refused for the expected reason, spoiled paragraphs that passed, good paragraphs refused. |
+
+A narrator that fails (an error code, a timeout, a body that is not JSON) is recorded as a
+failure for that chat and the run continues.
+
+## The fake narrator and what it proves
+
+`src/fake.ts` writes an honest narrative from the request alone (every claim true, every
+number claimed, in the request's language) and then spoils it in one known way per mode. The
+modes have the names of the backend's dev server (`backend/dev-server.mjs`):
+
+| Mode | What is spoiled | What the checker says |
+| --- | --- | --- |
+| `ok` | nothing | everything kept |
+| `wrong-number` | the total is one too high, in the claim and the text | `stat-wrong` |
+| `unclaimed-number` | a number with no claim is added | `unclaimed-number` |
+| `invented-quote` | words nobody wrote, attributed to a real excerpt | `quote-not-found` |
+| `no-claim` | a paragraph's claims are removed | `no-claim` |
+| `joke-in-safety` | "lol", an emoji and "!" in the safety paragraph; or a safety section where none is due | `forbidden` |
+| `all-wrong` | every paragraph | nothing left, `ok: false` |
+| `wrong-shape`, `wrong-language`, `malformed` | the whole answer | `shape`, `ok: false` |
+| `wrong-language-text` | says `lang` is right, writes in another language | nothing: every claim is true. The language score catches it. |
+
+`tests/catches.test.ts` asserts, for every chat and mode, that exactly the spoiled paragraphs
+are refused, for the expected reason, and nothing else. `npm run eval` fails if a fake's
+`missed` or `collateral` is not zero. The last mode is there on purpose: it shows the kind of
+fault the checker cannot see and the scores can.
+
+`results/fake-*.json` are committed as the baseline, and `tests/results.test.ts` fails when
+they are stale: after a change that moves them, run `npm run eval`, read the diff, commit it.
+
+## Pointing it at a backend
+
+The same run against the dev server or the deployed Worker:
+
+```
+# the dev server's own fake narrator, in three of its modes
+node backend/dev-server.mjs --port 8787 &
+RUMU_EVAL_API=http://localhost:8787 RUMU_EVAL_MODES=ok,wrong-number,joke-in-safety npm run eval
+
+# a real model behind the Worker (wrangler dev, or the deployed address)
+RUMU_EVAL_API=https://<your worker> RUMU_EVAL_NAME=prompt-v2 npm run eval
+```
+
+| Variable | Meaning |
+| --- | --- |
+| `RUMU_EVAL_API` | Base address of the backend. The run POSTs each request to `/v1/narrative`, as the app does. |
+| `RUMU_EVAL_NAME` | Name of the run, and of its file in `results/` (default `backend`). |
+| `RUMU_EVAL_MODES` | Comma-separated dev-server modes, sent as the `x-rumu-mode` header; one run each. |
+| `RUMU_EVAL_VERBOSE` | Also print the per-chat lines for the fakes (they are always printed for a backend). |
+
+Things to know before running it against a real model:
+
+- It sends 14 requests of 3 to 15 KB each. They cost what 14 narratives cost, and count
+  against the Worker's rate limit and daily spend cap; from a machine that is not a browser
+  the Worker must allow requests without an `Origin`, or the run's origin must be configured.
+- The chats are fictional, so nothing private leaves the machine.
+- A real narrator does not say what it got wrong, so `caught / missed / collateral` are empty.
+  What to read instead: `rejected` and `why` (how often the model breaks a claim rule, and
+  which), `safety` (anything but 14/14 needs reading), `language`, and the kept text itself in
+  the result file. The scores do not judge tone or reasoning; for that, read the narratives.
+- Results of a real model are not deterministic. Keep the file under a new `RUMU_EVAL_NAME`
+  per prompt or model version, and compare runs side by side.
