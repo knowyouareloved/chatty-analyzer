@@ -569,8 +569,9 @@ Its own screen, never a dialog: it holds text to be read, and a dialog asks to b
 Order: what and where → names → the numbers → every message that would be sent, in full → the
 two buttons. Nothing is behind a "read more" that the button does not wait for: the messages are
 all on the page, and the numbers open in place. The screen renders the request object itself, so
-changing the names choice changes the preview. "Agree and send" and "Not now" are the same size;
-nothing is pre-ticked, no colour or wording pushes. No jokes on this screen.
+changing the names choice changes the preview (the plain names are sent as "You" and "Them" in
+every language, so they are shown that way). "Agree and send" and "Not now" are the same size
+and the same style; nothing is pre-ticked, no colour or wording pushes. No jokes on this screen.
 
 Agreement is for this chat and for this content. If what would be sent has changed since (new
 messages, other names, another language), show this screen again before sending.
@@ -591,8 +592,8 @@ messages, other names, another language), show this screen again before sending.
 | `consent.item.names` | The two names: {a} and {b} | Los dos nombres: {a} y {b} | 2人の名前：{a}、{b} |
 | `consent.item.stats` | The numbers from this chat | Los números de este chat | このトークの集計結果 |
 | `consent.item.stats.meta` | Counts and dates, how often each phrase on RUMU’s list appears, and the emoji you both use most. Not your list of most used words. | Recuentos y fechas, cuántas veces aparece cada frase de la lista de RUMU y los emojis que más se usan. No incluye la lista de palabras más usadas. | 件数と日付、RUMUが数えているフレーズの回数、よく使う絵文字です。よく使う言葉の一覧は送りません。 |
-| `consent.item.excerpts` | {n} messages, shown in full below | {n} mensajes, que puedes leer completos abajo | メッセージ{n}件（下に全文を表示） |
-| `consent.item.excerpts.one` | 1 message, shown in full below | 1 mensaje, que puedes leer completo abajo | メッセージ1件（下に全文を表示） |
+| `consent.item.excerpts` | {n} messages, shown below exactly as sent | {n} mensajes, que ves abajo tal como se enviarían | メッセージ{n}件（送る内容をそのまま下に表示） |
+| `consent.item.excerpts.one` | 1 message, shown below exactly as sent | 1 mensaje, que ves abajo tal como se enviaría | メッセージ1件（送る内容をそのまま下に表示） |
 | `consent.item.excerpts.none` | No messages, only the numbers | Ningún mensaje, solo los números | メッセージは送らず、集計結果だけを送ります |
 | `consent.stats.show` | See the numbers exactly as sent | Ver los números tal como se envían | 送る集計結果をそのまま見る |
 | `consent.excerpts.title` | The messages that would be sent | Los mensajes que se enviarían | 送るメッセージ |
@@ -601,7 +602,7 @@ messages, other names, another language), show this screen again before sending.
 | `consent.why.pivot` | From a month when things changed | De un mes en que algo cambió | 変化が大きかった月 |
 | `consent.why.long` | One of the longest | De los más largos | 特に長いもの |
 | `consent.why.recent` | One of the latest | De los más recientes | 最近のもの |
-| `consent.masked` | Phone numbers, e-mail addresses and links are covered up before sending. You see them here as they would arrive. | Los teléfonos, correos y enlaces se tapan antes de enviar. Aquí los ves tal como llegarían. | 電話番号、メールアドレス、リンクは伏せてから送ります。ここには、伏せたあとの形で表示しています。 |
+| `consent.masked` | Phone numbers, e-mail addresses and links are replaced with [phone], [email] and [link] before anything is sent. | Los teléfonos, correos y enlaces se sustituyen por [phone], [email] y [link] antes de enviar nada. | 電話番号、メールアドレス、リンクは、[phone]、[email]、[link] に置きかえてから送ります。 |
 | `consent.masked.miss` | RUMU can miss one, so read through before you agree. | A RUMU se le puede escapar alguno, así que léelo antes de aceptar. | 見落とすこともあるので、同意する前にひととおり読んでください。 |
 | `consent.other` | {name} has not agreed to this. If you think they would mind, do not send it. | {name} no ha dado su permiso para esto. Si crees que le molestaría, no lo envíes. | {name}は、このことに同意していません。嫌がるかもしれないと思ったら、送らないでください。 |
 | `consent.remember` | This covers this chat only. You can take it back in Settings. | Esto vale solo para este chat. Puedes retirarlo en Ajustes. | 同意はこのトークだけのものです。設定からいつでも取り消せます。 |
