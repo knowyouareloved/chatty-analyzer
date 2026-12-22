@@ -12,50 +12,6 @@
 .stat__note { order: 4; }
 .stat__value { white-space: normal; }
 
-/* The data-table alternative under each chart. */
-.chart-table > summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  color: var(--accent-text);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: var(--weight-strong);
-  cursor: pointer;
-  border-radius: var(--radius-sm);
-}
-.chart-table__scroll {
-  max-height: 20rem;
-  overflow: auto;
-  margin-top: var(--space-2);
-  border: var(--stroke) solid var(--line);
-  border-radius: var(--radius-sm);
-}
-.chart-table table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-variant-numeric: tabular-nums;
-}
-.chart-table th,
-.chart-table td {
-  padding: var(--space-2);
-  text-align: end;
-  white-space: nowrap;
-}
-/* Four columns have to fit a phone: the first column and long names may wrap. */
-.chart-table th:first-child { text-align: start; white-space: normal; }
-.chart-table thead th { white-space: normal; overflow-wrap: anywhere; }
-.chart-table thead th {
-  position: sticky;
-  top: 0;
-  background: var(--surface-sunk);
-  font-weight: var(--weight-strong);
-}
-.chart-table tbody th { font-weight: var(--weight-regular); }
-.chart-table tbody tr + tr > * { border-top: var(--stroke) solid var(--line); }
-
 /* A long name in a legend must not push the chart wider than its card. */
 .legend__name {
   max-width: 14rem;
@@ -133,17 +89,3 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* Charts are drawn at their measured width, so the SVG keeps a fixed height. */
 .chart { height: 172px; }
 
-/* Line charts: a dot per point in the person's colour, ringed in the card's surface so two
-   lines that cross stay readable. */
-.chart .dot-a { fill: var(--person-a); stroke: var(--surface); stroke-width: 1.5; }
-.chart .dot-b { fill: var(--person-b); stroke: var(--surface); stroke-width: 1.5; }
-/* The split bar is one stroke high, not a full chart frame. */
-.chart.chart--split { height: 14px; display: block; }
-/* The phrase ledger: phrases are read, not glanced at, so they get body-sized text. */
-.chart.chart--ledger { height: auto; display: block; }
-.chart .phrase {
-  fill: var(--text);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: var(--weight-strong);
-}
