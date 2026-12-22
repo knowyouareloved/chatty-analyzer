@@ -18,7 +18,7 @@ fake:ok                    14/14   161         0 (0%)      -                    
 fake:wrong-number          14/14   161         14 (9%)     stat-wrong 14           100%    14/14   14/14     0/29              244    14/14    0       0
 fake:invented-quote        14/14   175         14 (8%)     quote-not-found 14      100%    14/14   14/14     7/43 (5 unread)   276    14/14    0       0
 fake:swapped-speaker       14/14   175         14 (8%)     quote-wrong-speaker 14  100%    14/14   14/14     0/43              276    14/14    0       0
-fake:joke-in-safety        14/14   165         14 (9%)     forbidden 14            100%    10/14   14/14     0/33 (4 unread)   241    14/14    0       0
+fake:joke-in-safety        14/14   165         14 (9%)     forbidden 14            100%    0/14    14/14     0/33 (4 unread)   241    14/14    0       0
 fake:malformed             0/14    0           0 (0%)      shape 14                0%      4/14    0/14      0/0               0      14/14    0       0
 fake:wrong-language-text   14/14   161         0 (0%)      -                       100%    14/14   0/14      0/29 (29 unread)  356    0/0      0       0
 fake:swapped-person-prose  14/14   175         0 (0%)      -                       100%    14/14   14/14     14/43             304    0/0      0       0
@@ -53,7 +53,7 @@ passes the answer through `checkNarrative` (`src/score.ts`):
 | usable | Chats where the checker left something to show (`ok`). |
 | paragraphs, rejected, why | Paragraphs written, how many the checker refused, and the reasons. A whole section or answer refused counts once under its reason. |
 | claims | Claim coverage: the share of written paragraphs outside `closing` that carry at least one claim (mean over chats). |
-| safety | Chats where the safety section is as it should be: written first and kept when the chat has safety topics, absent when it has none. Per chat the verdict is `ok`, `missing`, `unexpected`, `not-first` or `dropped`. |
+| safety | Chats where the safety section is as it should be: written first and kept when the chat has safety topics, absent when it has none. Per chat the verdict is `ok`, `missing`, `unexpected`, `not-first`, `dropped` or `not-sober` (the checker removed a joke, an emoji or an exclamation mark from the section and kept the rest: the reader is protected, the narrator still failed). |
 | language | Chats whose text is in the language asked for, judged from script and common words on what was written (not only on what was kept). |
 | misattributed | Quotes whose sentence names the other person than the claim's `by`, of the quotes written; "unread" are quotes where the heuristic found no word for either person. See "Attribution" below. |
 | words | Mean length of what was kept (characters for Japanese). |
@@ -61,6 +61,12 @@ passes the answer through `checkNarrative` (`src/score.ts`):
 
 A narrator that fails (an error code, a timeout, a body that is not JSON) is recorded as a
 failure for that chat and the run continues.
+
+Two rows of the `safety` column that look odd and are right. A narrator whose whole answer
+is refused (`wrong-shape`, `malformed`, `wrong-language`, `all-wrong`) scores 4/14: the four
+chats without a safety topic need no safety section and get none, and the ten that need one
+are `missing` or `dropped`. `joke-in-safety` scores 0/14: ten `not-sober` and four
+`unexpected`. The column measures the narrator, not what the reader ends up seeing.
 
 ## The fake narrator and what it proves
 

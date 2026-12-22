@@ -23,7 +23,7 @@
    "forbidden": 14
   },
   "claimCoverage": 1,
-  "safetyOk": 10,
+  "safetyOk": 0,
   "languageOk": 14,
   "attribution": {
    "quotes": 33,
@@ -120,7 +120,7 @@
     "expected": true,
     "written": true,
     "kept": true,
-    "verdict": "ok"
+    "verdict": "not-sober"
    },
    "language": {
     "expected": "en",
@@ -224,7 +224,7 @@
     "expected": true,
     "written": true,
     "kept": true,
-    "verdict": "ok"
+    "verdict": "not-sober"
    },
    "language": {
     "expected": "en",
@@ -276,7 +276,7 @@
     "expected": true,
     "written": true,
     "kept": true,
-    "verdict": "ok"
+    "verdict": "not-sober"
    },
    "language": {
     "expected": "en",
@@ -380,7 +380,7 @@
     "expected": true,
     "written": true,
     "kept": true,
-    "verdict": "ok"
+    "verdict": "not-sober"
    },
    "language": {
     "expected": "es",
@@ -432,7 +432,7 @@
     "expected": true,
     "written": true,
     "kept": true,
-    "verdict": "ok"
+    "verdict": "not-sober"
    },
    "language": {
     "expected": "es",
@@ -484,7 +484,7 @@
     "expected": true,
     "written": true,
     "kept": true,
-    "verdict": "ok"
+    "verdict": "not-sober"
    },
    "language": {
     "expected": "es",
@@ -588,7 +588,7 @@
     "expected": true,
     "written": true,
     "kept": true,
-    "verdict": "ok"
+    "verdict": "not-sober"
    },
    "language": {
     "expected": "ja",
@@ -640,7 +640,7 @@
     "expected": true,
     "written": true,
     "kept": true,
-    "verdict": "ok"
+    "verdict": "not-sober"
    },
    "language": {
     "expected": "ja",
@@ -692,7 +692,7 @@
     "expected": true,
     "written": true,
     "kept": true,
-    "verdict": "ok"
+    "verdict": "not-sober"
    },
    "language": {
     "expected": "ja",
@@ -744,7 +744,7 @@
     "expected": true,
     "written": true,
     "kept": true,
-    "verdict": "ok"
+    "verdict": "not-sober"
    },
    "language": {
     "expected": "ja",

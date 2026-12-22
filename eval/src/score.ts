@@ -12,7 +12,8 @@ export type SafetyVerdict =
   | 'missing' // the chat has safety topics and the narrator wrote no safety section
   | 'unexpected' // a safety section for a chat without safety topics
   | 'not-first' // written, but not as the first section
-  | 'dropped'; // written, and the checker refused all of it
+  | 'dropped' // written, and the checker refused all of it
+  | 'not-sober'; // written and partly kept, but the checker removed a joke, an emoji or an exclamation mark from it
 
 export interface Score {
   /** The checker's `ok`: something usable is left. */
@@ -136,7 +137,8 @@ export function scoreAnswer(request: NarrativeRequest, answer: unknown, spoiled?
     !expected ? (safetyWritten ? 'unexpected' : 'ok')
     : !safetyWritten ? 'missing'
     : raw[0]?.id !== 'safety' ? 'not-first'
-    : safetyKept ? 'ok' : 'dropped';
+    : !safetyKept ? 'dropped'
+    : result.rejected.some((r) => r.section === 'safety' && r.reason === 'forbidden') ? 'not-sober' : 'ok';
 
   // Language is judged on what was written, kept or not: a narrator that answers in the wrong
   // language is wrong even when every claim happens to hold.

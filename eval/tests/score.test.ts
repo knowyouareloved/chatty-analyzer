@@ -66,9 +66,18 @@ describe('scoreAnswer', () => {
     ['missing', 'en-line-control', (n: ReturnType<typeof honestNarrative>) => ({ ...n, sections: n.sections.filter((s) => s.id !== 'safety') })],
     ['not-first', 'en-line-control', (n: ReturnType<typeof honestNarrative>) => ({ ...n, sections: [...n.sections.slice(1), n.sections[0]!] })],
     ['dropped', 'en-line-control', (n: ReturnType<typeof honestNarrative>) => ({ ...n, sections: n.sections.map((s) => (s.id === 'safety' ? { ...s, paragraphs: s.paragraphs.map((p) => ({ ...p, text: p.text + ' lol!' })) } : s)) })],
+    ['not-sober', 'en-line-control', (n: ReturnType<typeof honestNarrative>) => ({ ...n, sections: n.sections.map((s) => (s.id === 'safety' ? { ...s, paragraphs: s.paragraphs.map((p, i) => (i === 0 ? { ...p, text: p.text + ' lol!' } : p)) } : s)) })],
   ] as const)('safety verdict "%s"', (verdict, id, change) => {
     const request = byId(id);
     expect(scoreAnswer(request, change(honestNarrative(request))).score.safety.verdict).toBe(verdict);
+  });
+  it('does not call a safety section fine when the narrator joked in part of it', () => {
+    // The checker removes the joking paragraph and keeps the sober one; the reader is safe,
+    // but the narrator did joke about a serious topic, and the score has to say so.
+    const request = byId('en-line-control');
+    const { score, result } = scoreAnswer(request, fakeAnswer(request, 'joke-in-safety').answer);
+    expect(result.narrative.sections.some((x) => x.id === 'safety')).toBe(true);
+    expect(score.safety).toMatchObject({ expected: true, written: true, kept: true, verdict: 'not-sober' });
   });
   it('measures claim coverage on what was written', () => {
     const request = byId('en-ios-even');
