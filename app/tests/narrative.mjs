@@ -25,6 +25,33 @@ function same(actual, expected, what) {
 }
 
 const ME = 'Leo Brandt';
+
+/** How many records each of RUMU's stores holds in this browser profile. */
+function storeCounts() {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('rumu');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const names = Array.from(db.objectStoreNames);
+      const counts = {};
+      if (names.length === 0) {
+        db.close();
+        return resolve(counts);
+      }
+      const tx = db.transaction(names, 'readonly');
+      for (const name of names) {
+        const request = tx.objectStore(name).count();
+        request.onsuccess = () => (counts[name] = request.result);
+      }
+      tx.oncomplete = () => {
+        db.close();
+        resolve(counts);
+      };
+      tx.onerror = () => reject(tx.error);
+    };
+  });
+}
 /** Another origin (nothing listens there). The app must not be able to reach it. */
 const BLOCKED_PROBE = 'http://127.0.0.1:9/';
 
@@ -168,6 +195,11 @@ export async function runNarrative(browser, { app, dev, expected, viewport }) {
     await page.locator('.para details.rests summary').first().click();
     check((await page.locator('.para details.rests[open] .claim, .para details.rests[open] .msg').count()) > 0, 'a paragraph did not show what it rests on');
 
+    // ---- the agreement and the checked report are on the device, and only there
+    const kept = await page.evaluate(storeCounts);
+    same([kept.consents, kept.narratives], [1, 1], 'agreements and written reports stored on the device');
+    same(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie.length]), [0, 0, 0], 'localStorage, sessionStorage, cookies');
+
     // ---- reload: the stored report is shown, the backend is not asked
     const beforeReload = backend.length;
     await page.reload();
@@ -229,6 +261,8 @@ export async function runNarrative(browser, { app, dev, expected, viewport }) {
     await page.locator('dialog[open] .btn--danger').click();
     await page.locator('section[aria-labelledby="settings-narr"] .banner--good').waitFor();
     same(await page.locator('[data-consent-chat]').count(), 0, 'agreements listed after taking it back');
+    const after = await page.evaluate(storeCounts);
+    same([after.consents, after.narratives], [0, 0], 'agreements and written reports left after taking back and deleting');
 
     // ---- the browser itself refuses any other origin, with the backend allowed
     const refused = await page.evaluate(
