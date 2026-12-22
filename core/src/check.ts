@@ -106,7 +106,7 @@ function addDateParts(value: string, exact: Set<number>): void {
   const m = DATE.exec(value);
   if (!m) return;
   const [, y, mo, d, h, mi] = m;
-  exact.add(Number(y)).add(Number(y) % 100).add(Number(mo));
+  exact.add(Number(y)).add(Number(mo)); // not the two-digit year: '25 would also back "the 25th"
   if (d !== undefined) exact.add(Number(d));
   if (h !== undefined) exact.add(Number(h)).add(Number(h) % 12 || 12).add(Number(mi));
 }
@@ -197,7 +197,7 @@ function checkParagraph(p: unknown, section: SectionId, ctx: Context): Checked {
         labels.push(foldQuote(key));
       }
       const hour = /^hours\.[AB]\.(\d{1,2})$/.exec(c.path);
-      if (hour) cover.exact.add(Number(hour[1])).add(Number(hour[1]) % 12 || 12);
+      if (hour) cover.exact.add(Number(hour[1])).add(Number(hour[1]) % 12 || 12).add(0); // "23:00", "11 pm"
     } else {
       const excerpt = ctx.excerpts.get(c.excerpt);
       if (excerpt === undefined || !quoteFound(c.text, excerpt.text)) return no('quote-not-found');
