@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { checkNarrative, SECTION_IDS, statAt, type Claim, type Narrative, type NarrativeRequest, type SectionId } from '../src/index';
+import { rand, type Rand } from './helpers/gen';
+import { sampleRequest } from './helpers/narr';
+
+const SEEDS = Array.from({ length: 200 }, (_, i) => 7000 + i);
+
+/** Every path in the sent stats that leads to a whole number. */
+function wholeNumberPaths(stats: unknown, prefix = ''): [string, number][] {
+  if (typeof stats === 'number') return Number.isInteger(stats) ? [[prefix, stats]] : [];
+  if (stats === null || typeof stats !== 'object') return [];
+  return Object.entries(stats).flatMap(([k, v]) => wholeNumberPaths(v, prefix ? `${prefix}.${k}` : k));
+}
+
+/** A narrative in which every claim is true, built from the request alone. */
+function honest(r: Rand, request: NarrativeRequest): Narrative {
+  const paths = wholeNumberPaths(request.stats).filter(([p]) => !p.startsWith('top_emoji'));
+  const sections = SECTION_IDS.filter((id) => id !== 'closing' && r.chance(0.7)).map((id) => ({
+    id: id as SectionId,
+    paragraphs: Array.from({ length: 1 + r.below(3) }, () => {
+      const claims: Claim[] = [];
+      let text = 'Here is something.';
+      if (r.chance(0.7)) {
+        const [path, value] = r.pick(paths);
+        claims.push({ kind: 'stat', path, value });
+        text += ` The count is ${r.chance(0.5) ? value.toLocaleString('en-US') : value}.`;
+      }
+      if (claims.length === 0 || r.chance(0.4)) {
+        const e = r.pick(request.excerpts);
+        claims.push({ kind: 'quote', excerpt: e.id, text: e.text });
+        text += ' Someone wrote something.';
+      }
+      return { text, claims };
+    }),
+  }));
+  if (sections.length === 0) sections.push({ id: 'summary', paragraphs: [{ text: 'Someone wrote something.', claims: [{ kind: 'quote', excerpt: request.excerpts[0]!.id, text: request.excerpts[0]!.text }] }] });
+  return { v: 1, lang: request.lang, headline: 'A chat between you', sections };
+}
+
+describe('property: an honest narrative passes whole', () => {
+  it('200 generated narratives with only true claims lose nothing', () => {
+    const request = sampleRequest();
+    for (const seed of SEEDS) {
+      const narrative = honest(rand(seed), request);
+      const result = checkNarrative(narrative, request);
+      expect(result.rejected, `seed ${seed}`).toEqual([]);
+      expect(result.ok, `seed ${seed}`).toBe(true);
+      expect(result.narrative.sections.flatMap((s) => s.paragraphs).length).toBe(narrative.sections.flatMap((s) => s.paragraphs).length);
+    }
+  });
+});
+
