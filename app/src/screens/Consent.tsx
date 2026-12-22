@@ -14,6 +14,7 @@ import { Icon } from '../ui/Icon';
 
 const WHY: Record<ExcerptWhy, Key> = {
   safety: 'consent.why.safety',
+  context: 'consent.why.context',
   pivot: 'consent.why.pivot',
   long: 'consent.why.long',
   recent: 'consent.why.recent',

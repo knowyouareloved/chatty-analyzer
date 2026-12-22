@@ -11,7 +11,7 @@ import { click, settle, until } from '../test/render';
 import { Consent } from './Consent';
 
 const at = (iso: string) => Date.parse(iso + 'Z');
-const extra: ChatMessage[] = [
+const withMasks: ChatMessage[] = [
   ...sampleMessages,
   { ts: at('2025-01-12T22:04:00'), iso: '2025-01-12T22:04:00', sender: 'Maya Ortiz', text: 'new number btw its +34 612 345 678. photos are here https://photos.example/lake', kind: 'text' },
   { ts: at('2025-01-12T22:10:00'), iso: '2025-01-12T22:10:00', sender: 'Leo Brandt', text: 'ok Maya. write me at leo@example.org', kind: 'text' },
@@ -19,7 +19,8 @@ const extra: ChatMessage[] = [
 
 type TestNarrator = ReturnType<typeof testNarrator>;
 
-async function show(options: { narrator?: TestNarrator | null; lang?: Language } = {}) {
+async function show(options: { narrator?: TestNarrator | null; lang?: Language; messages?: ChatMessage[] } = {}) {
+  const extra = options.messages ?? withMasks;
   const narrator = options.narrator === undefined ? testNarrator() : options.narrator;
   // The real core: this screen is about showing exactly what the core would send.
   const services = testServices({ narrator, engine: testEngine(realCore) });
@@ -37,6 +38,25 @@ afterEach(() => {
 });
 
 describe('consent screen', () => {
+  it.each([
+    ['en', 'Touches a serious topic', 'Next to a message on a serious topic'],
+    ['es', 'Toca un tema serio', 'Junto a un mensaje sobre un tema serio'],
+    ['ja', '大切に扱いたい内容', '大切に扱いたい内容の前後'],
+  ] as const)('%s: only the flagged message is called a serious topic; the lines around it say they are context', async (lang, serious, around) => {
+    const line = (iso: string, sender: string, text: string): ChatMessage => ({ ts: at(iso), iso, sender, text, kind: 'text' });
+    const messages = [
+      line('2025-01-09T10:00:00', 'Maya Ortiz', 'are we still on for friday'),
+      line('2025-01-09T10:01:00', 'Leo Brandt', 'yes friday works'),
+      line('2025-01-09T10:02:00', 'Leo Brandt', 'lost 400 on the match lol'),
+      line('2025-01-09T10:03:00', 'Maya Ortiz', 'i will bring the umbrella'),
+      line('2025-01-09T10:04:00', 'Leo Brandt', 'see you at the station'),
+    ];
+    const { container } = await show({ messages, lang });
+    const why = (id: string) => container.querySelector(`[data-excerpt="${id}"] .msg__why`)!.textContent;
+    expect(why('m2')).toBe(serious);
+    for (const id of ['m0', 'm1', 'm3', 'm4']) expect(why(id), id).toBe(around);
+  });
+
   it('says what this is, where it goes, who keeps it, and that the other person has not agreed', async () => {
     const { container } = await show();
     expect(container.querySelector('h1')!.textContent).toBe('Before anything leaves this device');

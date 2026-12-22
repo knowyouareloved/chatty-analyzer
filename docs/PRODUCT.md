@@ -626,6 +626,7 @@ The three marks in `consent.masked` are the core's `MASK_TOKENS`, the same in ev
 | `consent.excerpts.title` | The messages that would be sent | Los mensajes que se enviarían | 送るメッセージ |
 | `consent.excerpts.explain` | Only these. RUMU picks them because they help explain the numbers. | Solo estos. RUMU los elige porque ayudan a explicar los números. | 送るのはこれだけです。数字の背景がわかるものを、RUMUが選んでいます。 |
 | `consent.why.safety` | Touches a serious topic | Toca un tema serio | 大切に扱いたい内容 |
+| `consent.why.context` | Next to a message on a serious topic | Junto a un mensaje sobre un tema serio | 大切に扱いたい内容の前後 |
 | `consent.why.pivot` | From a month when things changed | De un mes en que algo cambió | 変化が大きかった月 |
 | `consent.why.long` | One of the longest | De los más largos | 特に長いもの |
 | `consent.why.recent` | One of the latest | De los más recientes | 最近のもの |
