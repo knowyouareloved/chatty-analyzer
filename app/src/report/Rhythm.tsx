@@ -1,27 +1,15 @@
 import { Bars } from '../charts/Bars';
 import { ChartCard, peopleTable } from '../charts/ChartCard';
-import { HourlyChart } from '../charts/HourlyChart';
-import { MonthlyChart } from '../charts/MonthlyChart';
-import { hourlySeries, monthlySeries, peak, THEM, YOU } from '../charts/series';
+import { THEM, YOU } from '../charts/series';
 import { StackedBars } from '../charts/StackedBars';
 import type { Stats } from '../core';
 import { useI18n } from '../i18n';
 import { isolate } from '../overview/chatNames';
-import { Thin } from './ReportPage';
+import { Thin } from '../charts/Thin';
+import { tooFewMessages } from '../charts/thin';
 import { highest, longestSilence, silences, spanDays, weekdayPeople, weekdaySeries } from './rhythm';
 
-/** Fewer messages than this and a chart of hours or weekdays says more than the chat does. */
-export const THIN_MESSAGES = 20;
-
 const ALL_DAYS: ReadonlySet<string> = new Set(['1', '2', '3', '4', '5', '6', '7']);
-
-/** Time of day: the overview's chart again, with the note that it counts text messages. */
-export function HourSection({ stats }: { stats: Stats }) {
-  const { t } = useI18n();
-  const total = hourlySeries(stats).reduce((sum, p) => sum + p.total, 0);
-  if (total < THIN_MESSAGES) return <Thin id="chart-hour" title={t('chart.hour.title')} />;
-  return <HourlyChart stats={stats} textOnly />;
-}
 
 /** Day of the week, Monday first. Split by person when the stats carry that. */
 export function WeekSection({ stats }: { stats: Stats }) {
@@ -31,8 +19,7 @@ export function WeekSection({ stats }: { stats: Stats }) {
   const people = weekdayPeople(stats);
   const bars = people ? people.map((p) => ({ key: p.key, value: p.total })) : weekdaySeries(stats);
   const best = highest(bars);
-  const total = bars.reduce((sum, b) => sum + b.value, 0);
-  if (!best || total < THIN_MESSAGES) return <Thin id="chart-week" title={t('rhythm.week.title')} />;
+  if (!best || tooFewMessages(stats)) return <Thin id="chart-week" title={t('rhythm.week.title')} />;
   const day = (key: string) => f.weekday(Number(key));
   const short = (key: string) => f.weekdayShort(Number(key));
   const alt = t('rhythm.week.alt', { name: isolate(name), day: day(best.key), n: f.int(best.value) });
@@ -58,14 +45,6 @@ export function WeekSection({ stats }: { stats: Stats }) {
       )}
     </ChartCard>
   );
-}
-
-/** Messages per month, with the note that it counts text messages. */
-export function MonthSection({ stats }: { stats: Stats }) {
-  const { t } = useI18n();
-  const series = monthlySeries(stats);
-  if (!peak(series) || series.filter((p) => p.total > 0).length < 2) return <Thin id="chart-month" title={t('chart.month.title')} />;
-  return <MonthlyChart stats={stats} textOnly />;
 }
 
 /**

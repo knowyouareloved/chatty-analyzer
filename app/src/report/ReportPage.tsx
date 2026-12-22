@@ -56,22 +56,6 @@ export function Pager({ chatId, part }: { chatId: string; part: ReportPart }) {
   );
 }
 
-/** A section that has too little to draw keeps its title and says so; it is never missing. */
-export function Thin({ id, title }: { id: string; title: string }) {
-  const { t } = useI18n();
-  return (
-    <section className="card" aria-labelledby={`${id}-title`}>
-      <h2 className="card__title" id={`${id}-title`}>
-        {title}
-      </h2>
-      <p>
-        <strong>{t('report.thin.title')}</strong>
-      </p>
-      <p className="small muted">{t('report.thin.body')}</p>
-    </section>
-  );
-}
-
 interface ReportPageProps {
   chat: ChatRecord;
   part: ReportPart;

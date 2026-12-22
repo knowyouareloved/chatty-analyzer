@@ -14,6 +14,7 @@ function stats(): Stats {
   s.months = ['2025-06', '2025-07', '2025-08'];
   const month = (you: number, them: number) => ({ count: { A: them, B: you }, init: {}, avg_len: {}, affection: {}, sorry: {} });
   s.monthly = { '2025-06': month(391, 695), '2025-07': month(368, 725), '2025-08': month(300, 500) };
+  s.totals.text = { A: 1920, B: 1059 };
   s.hours.B[14] = 494;
   s.hours.A[14] = 643;
   s.hours.B[9] = 52;
@@ -38,8 +39,8 @@ describe('MonthlyChart', () => {
 
   it('says "1 message" when the busiest month has exactly one', () => {
     const s = stats();
-    s.months = ['2025-06'];
-    s.monthly = { '2025-06': { count: { A: 1 }, init: {}, avg_len: {}, affection: {}, sorry: {} } };
+    const one = { count: { A: 1 }, init: {}, avg_len: {}, affection: {}, sorry: {} };
+    s.monthly = { '2025-06': one, '2025-07': one, '2025-08': one };
     expect(show('en', <MonthlyChart stats={s} />).querySelector('p.small')!.textContent).toBe('Busiest month: June 2025, 1 message.');
     expect(show('es', <MonthlyChart stats={s} />).querySelector('p.small')!.textContent).toBe('Mes con más mensajes: junio de 2025, 1.');
   });
@@ -68,8 +69,15 @@ describe('MonthlyChart', () => {
     expect(Array.from(july.querySelectorAll('td')).map((td) => td.textContent)).toEqual(['368', '725', '1,093']);
   });
 
-  it('renders nothing when there is nothing to draw', () => {
-    expect(show('en', <MonthlyChart stats={{ ...statsFixture(), months: [], monthly: {} }} />).innerHTML).toBe('');
+  it('says there is too little instead of drawing fewer than three months', () => {
+    const s = stats();
+    delete s.monthly['2025-08'];
+    s.months = ['2025-06', '2025-07'];
+    const c = show('en', <MonthlyChart stats={s} />);
+    expect(c.querySelector('svg')).toBeNull();
+    expect(c.querySelector('h2')!.textContent).toBe('Messages per month');
+    expect(c.querySelector('strong')!.textContent).toBe('Not enough messages for this chart.');
+    expect(show('en', <MonthlyChart stats={statsFixture()} />).querySelector('[data-thin]')).not.toBeNull();
   });
 });
 
@@ -92,8 +100,15 @@ describe('HourlyChart', () => {
     expect(c.querySelector('thead')!.textContent).toBe('時間あなたMaya Ortiz合計');
   });
 
-  it('renders nothing for a chat with no text messages', () => {
-    expect(show('en', <HourlyChart stats={statsFixture()} />).innerHTML).toBe('');
+  it('says there is too little instead of drawing fewer than 50 text messages', () => {
+    const s = stats();
+    s.totals.text = { A: 30, B: 19 };
+    const c = show('en', <HourlyChart stats={s} />);
+    expect(c.querySelector('svg')).toBeNull();
+    expect(c.querySelector('h2')!.textContent).toBe('Time of day');
+    expect(c.querySelector('strong')!.textContent).toBe('Not enough messages for this chart.');
+    s.totals.text = { A: 30, B: 20 };
+    expect(show('en', <HourlyChart stats={s} />).querySelector('svg')).not.toBeNull();
   });
 });
 

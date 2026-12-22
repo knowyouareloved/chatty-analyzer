@@ -6,7 +6,8 @@ import type { Stats } from '../core';
 import { useI18n } from '../i18n';
 import { isolate } from '../overview/chatNames';
 import { shareExtremes, shareSeries, shares, startsByMonth } from './balance';
-import { Thin } from './ReportPage';
+import { Thin } from '../charts/Thin';
+import { tooFewMessages, tooFewMonths } from '../charts/thin';
 
 /** A two-part stroke with what each part is, in words and numbers. */
 function Split({ you, them, name }: { you: number; them: number; name: string }) {
@@ -53,8 +54,7 @@ export function ShareMonthChart({ stats }: { stats: Stats }) {
   const { t, f } = i18n;
   const series = shareSeries(stats);
   const extremes = shareExtremes(series);
-  const withData = series.filter((p) => p.total > 0).length;
-  if (!extremes || withData < 2) return <Thin id="chart-share" title={t('share.month.title')} />;
+  if (!extremes || tooFewMonths(stats) || tooFewMessages(stats)) return <Thin id="chart-share" title={t('share.month.title')} />;
   const name = stats.people[THEM];
   const words = {
     high: f.month(extremes.high.key),
@@ -129,8 +129,7 @@ export function StartsMonthChart({ stats }: { stats: Stats }) {
   const i18n = useI18n();
   const { t, f } = i18n;
   const series = startsSeries(stats);
-  const withData = series.filter((p) => p.total > 0).length;
-  if (withData < 2) return <Thin id="chart-starts" title={t('starts.month.title')} />;
+  if (tooFewMonths(stats) || !series.some((p) => p.total > 0)) return <Thin id="chart-starts" title={t('starts.month.title')} />;
   const name = stats.people[THEM];
   const more = startsByMonth(series);
   const words = { n: f.int(more.months), a: f.int(more.you), b: f.int(more.them), name: isolate(name) };

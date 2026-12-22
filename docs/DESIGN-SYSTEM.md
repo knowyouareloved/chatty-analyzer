@@ -274,8 +274,13 @@ Reference drawings: `shares`, `paired`, `lines`, `stacked` in `design/tools/mock
   `aria-hidden`. The caption under the chart gives the same fact to everyone.
 - **Table.** `.chart-table` under the caption, one row per slot, columns named below, first column a
   `<th scope="row">`. Values are the raw numbers, not the rounded axis.
-- **Too little data.** Fewer than 3 months: no month chart, only the fact sentence and the table. Fewer
-  than 50 text messages in the chat: `report.thin.*` in place of the share, weekday and hour charts.
+- **Too little data.** One rule, in `app/src/charts/thin.ts`, for the overview and the report alike.
+  Fewer than 3 months with a text message: `report.thin.*` in place of every chart with a slot per
+  month (messages, your share, who starts, warmth). Fewer than 50 text messages in the chat:
+  `report.thin.*` in place of the hour, weekday and share charts. The card keeps its title; what can
+  be said in words stays (the whole-chat sentences `share.fact`, `starts.fact`, `warmth.total`), and
+  there is no table under a chart that is not drawn. Lists (ledger, words, emoji, longest messages)
+  have no lower limit: they print their counts.
 - **Motion.** None is needed. If bars grow in, once, `--dur-slow`, and not under reduced motion.
 
 **Your share, month by month** (`share.month.*`). One bar per month, always full height: your share
@@ -305,10 +310,11 @@ between two breaks keeps its dot. All zeros: no chart, `warmth.none.*`. The sect
 `warmth.alt`. Table: month, you, them, total.
 
 **Day of the week** (`rhythm.week.*`). Seven stacked bars, Monday first, 3 to 24 px wide, short `Intl`
-day names under every bar (they fit at 240 px in all three languages). Counts every kind of message,
-unlike the hour and month charts; the explanation line says so. If only totals per day are known,
-draw one bar in `--text-muted` (`.mark`) with no legend and no you/them columns, and leave the names
-out of the description. Never split a total by the overall share. Description `rhythm.week.alt`.
+day names under every bar (they fit at 240 px in all three languages). Counts text messages, like the
+hour and month charts (`derived.weekdays`); `rhythm.week.explain` says so. If only totals per day are
+known (numbers stored by section 1 that could not be counted again), draw one bar in `--text-muted`
+(`.mark`) with no legend and no you/them columns, leave the names out of the description, and use
+`rhythm.week.explain.all`, because those totals count every kind of message. Never split a total by the overall share. Description `rhythm.week.alt`.
 Table: day, you, them, total.
 
 **The phrase ledger** (`ledger.*`). HTML, not SVG: a `<ul class="ledger">`, one row per phrase.

@@ -2,6 +2,8 @@ import { useState, type CSSProperties } from 'react';
 import { ChartCard, peopleTable } from '../charts/ChartCard';
 import { Lines } from '../charts/Lines';
 import { monthTicks, peak, THEM } from '../charts/series';
+import { Thin } from '../charts/Thin';
+import { tooFewMonths } from '../charts/thin';
 import type { Stats } from '../core';
 import { useI18n, type Key } from '../i18n';
 import { isolate } from '../overview/chatNames';
@@ -33,6 +35,15 @@ export function WarmthSection({ stats }: { stats: Stats }) {
   }
   const totals = seriesTotals(series);
   const whole = { a: f.int(totals.you), b: f.int(totals.them), name: isolate(name) };
+  if (tooFewMonths(stats)) {
+    // Two points are not a shape over time: the whole-chat count in words, and what counts.
+    return (
+      <Thin id="chart-warmth" title={t('warmth.title')} after={[t('warmth.counts'), t('warmth.note')]}>
+        <p className="small muted">{t('warmth.explain')}</p>
+        <p className="fact">{t('warmth.total', whole)}</p>
+      </Thin>
+    );
+  }
   return (
     <ChartCard
       id="chart-warmth"

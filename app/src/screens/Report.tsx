@@ -1,5 +1,7 @@
+import { HourlyChart } from '../charts/HourlyChart';
+import { MonthlyChart } from '../charts/MonthlyChart';
 import { ShareMonthChart, ShareSection, StartsMonthChart, StartsSection } from '../report/Balance';
-import { HourSection, MonthSection, QuietSection, WeekSection } from '../report/Rhythm';
+import { QuietSection, WeekSection } from '../report/Rhythm';
 import { ReportPage } from '../report/ReportPage';
 import { LedgerSection, WarmthSection } from '../report/Warmth';
 import { CallsSection, EmojiSection, LongestSection, WordsSection } from '../report/Words';
@@ -24,9 +26,9 @@ export function Report({ chat, part }: { chat: ChatRecord; part: ReportPart }) {
           case 'rhythm':
             return (
               <>
-                <HourSection stats={stats} />
+                <HourlyChart stats={stats} textOnly />
                 <WeekSection stats={stats} />
-                <MonthSection stats={stats} />
+                <MonthlyChart stats={stats} textOnly />
                 <QuietSection stats={stats} />
               </>
             );

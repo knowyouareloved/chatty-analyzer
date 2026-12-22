@@ -5,7 +5,9 @@ import type { Language } from '../storage';
 import { statsFixture } from '../storage/fixtures.test-util';
 import { render } from '../test/render';
 import { richStats } from './fixtures.test-util';
-import { HourSection, MonthSection, QuietSection, WeekSection } from './Rhythm';
+import { HourlyChart } from '../charts/HourlyChart';
+import { MonthlyChart } from '../charts/MonthlyChart';
+import { QuietSection, WeekSection } from './Rhythm';
 
 const withDerived = (over: Partial<NonNullable<Stats['derived']>>): Stats => ({
   ...richStats(),
@@ -25,20 +27,20 @@ const show = (ui: React.ReactElement, lang: Language = 'en') => render(<I18nProv
 
 describe('time of day and messages per month on the report', () => {
   it('add the line that only text messages are counted', () => {
-    const hour = show(<HourSection stats={richStats()} />);
+    const hour = show(<HourlyChart stats={richStats()} textOnly />);
     expect(Array.from(hour.querySelectorAll('svg ~ p.small.muted')).map((p) => p.textContent)).toEqual([
       'Most messages around 14:00.',
       'Text messages only. Photos, voice notes and calls are not counted here.',
     ]);
-    const month = show(<MonthSection stats={richStats()} />);
+    const month = show(<MonthlyChart stats={richStats()} textOnly />);
     expect(month.querySelectorAll('svg ~ p.small.muted')[1]!.textContent).toContain('Text messages only.');
   });
 
   it('keep their titles and say so when there is too little to draw', () => {
-    const hour = show(<HourSection stats={statsFixture()} />);
+    const hour = show(<HourlyChart stats={statsFixture()} textOnly />);
     expect(hour.querySelector('h2')!.textContent).toBe('Time of day');
     expect(hour.querySelector('strong')!.textContent).toBe('Not enough messages for this chart.');
-    const month = show(<MonthSection stats={statsFixture()} />);
+    const month = show(<MonthlyChart stats={statsFixture()} textOnly />);
     expect(month.querySelector('h2')!.textContent).toBe('Messages per month');
     expect(month.querySelector('svg')).toBeNull();
   });
