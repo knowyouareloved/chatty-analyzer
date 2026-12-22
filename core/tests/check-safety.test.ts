@@ -73,3 +73,14 @@ describe('checker: a safety paragraph has no emoji, exclamation marks or laughte
   });
 });
 
+describe('checker: the headline next to a safety section', () => {
+  const sections = [{ id: 'safety', paragraphs: [{ text: 'You wrote that you lost 400 on a match.', claims: bet }] }];
+  it('drops a joking headline when the narrative has a safety section', () => {
+    expect(check({ v: 1, lang: 'en', headline: 'Rent roulette!! 🎰', sections }).headlineDropped).toBe(true);
+    expect(check({ v: 1, lang: 'en', headline: 'The bet and the rent', sections })).toMatchObject({ headlineDropped: false, narrative: { headline: 'The bet and the rent' } });
+  });
+  it('lets a headline have an emoji when there is no safety section', () => {
+    const result = check({ v: 1, lang: 'en', headline: 'One jacket 🧥', sections: [{ id: 'summary', paragraphs: [{ text: 'They said so.', claims: [quote(RENT, '400?? leo thats rent money')] }] }] });
+    expect(result.headlineDropped).toBe(false);
+  });
+});
