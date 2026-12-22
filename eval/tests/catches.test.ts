@@ -71,3 +71,19 @@ describe('what the checker cannot catch, the scores do', () => {
   });
 });
 
+describe('every faulty mode, over the whole set', () => {
+  it('no planted fault gets through and no good paragraph is refused', () => {
+    for (const mode of FAKE_MODES) {
+      let planted = 0;
+      for (const c of CASES) {
+        const request = requestFor(c);
+        const { answer, spoiled } = fakeAnswer(request, mode);
+        const faults = scoreAnswer(request, answer, spoiled).score.faults!;
+        expect(faults.missed, `${mode} ${c.id}`).toBe(0);
+        expect(faults.collateral, `${mode} ${c.id}`).toBe(0);
+        planted += faults.planted;
+      }
+      if (mode !== 'ok' && mode !== 'wrong-language-text') expect(planted, mode).toBeGreaterThanOrEqual(CASES.length);
+    }
+  });
+});
