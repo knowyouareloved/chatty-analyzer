@@ -91,3 +91,10 @@ describe('checker: words in quotation marks must be copied words', () => {
   });
 });
 
+describe('foldQuote', () => {
+  it('is idempotent and keeps punctuation', () => {
+    for (const s of ['  A  b\n\tC ', '４００？？', 'don’t “do” it…', 'ＡＢＣ ｄｅｆ', '']) expect(foldQuote(foldQuote(s))).toBe(foldQuote(s));
+    expect(foldQuote('400?? Leo')).toBe('400?? leo');
+    expect(foldQuote('４００？？')).toBe('400??');
+  });
+});
