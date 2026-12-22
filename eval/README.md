@@ -107,7 +107,7 @@ RUMU_EVAL_API=https://<your worker> RUMU_EVAL_NAME=prompt-v2 npm run eval
 
 Things to know before running it against a real model:
 
-- It sends 14 requests of 3 to 15 KB each. They cost what 14 narratives cost, and count
+- It sends 14 requests of 4 to 10 KB each. They cost what 14 narratives cost, and count
   against the Worker's rate limit and daily spend cap; from a machine that is not a browser
   the Worker must allow requests without an `Origin`, or the run's origin must be configured.
 - The chats are fictional, so nothing private leaves the machine.
