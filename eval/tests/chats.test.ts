@@ -66,3 +66,26 @@ describe.each(parsed)('chat $c.id', ({ c, text, chat, stats }) => {
   });
 });
 
+describe('the evaluation set does not drift', () => {
+  it('matches the recorded fingerprint of every chat', () => {
+    const fingerprint = Object.fromEntries(parsed.map(({ c, text, chat }) => [c.id, `${chat.messages.length} ${createHash('sha256').update(text).digest('hex').slice(0, 12)}`]));
+    expect(fingerprint).toMatchInlineSnapshot(`
+      {
+        "en-android-lopsided-long": "5433 d94ebdcba40d",
+        "en-ios-even": "961 5c1ed83fa19e",
+        "en-ios-many-topics": "3096 2a635126c597",
+        "en-ios-short": "55 e82a1f841064",
+        "en-line-control": "873 182601151950",
+        "es-android-lopsided-long": "5574 2632fecc993c",
+        "es-ios-even": "1475 feb0339a4f9e",
+        "es-ios-short-crisis": "60 01f537a14bd0",
+        "es-line-health": "660 d53deffb4028",
+        "ja-android-health": "452 58c803034dde",
+        "ja-ios-money": "749 d875ee2035ba",
+        "ja-line-even": "826 fd8529597ae6",
+        "ja-line-lopsided-long": "6375 a68b845000e7",
+        "ja-line-short-crisis": "62 5bf6ae0843ee",
+      }
+    `);
+  });
+});
