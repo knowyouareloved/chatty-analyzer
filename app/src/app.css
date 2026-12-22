@@ -61,8 +61,6 @@
 .progress-file { overflow-wrap: anywhere; }
 .progress-count { min-height: var(--leading-sm); }
 
-/* The update / works-offline notice sits in the page flow above the top bar, so it never
-   covers a button (a floating one hid the footer action on first run). */
 /* The "works offline" and "new version" notices float over the page. They must never take
    space in the layout: a notice that appeared in the flow pushed the whole screen down, and a
    button that moves between press and release does not receive the click (seen in Firefox:

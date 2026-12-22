@@ -1206,7 +1206,8 @@ textarea.field__input {
 }
 
 /* The table under a chart: <details class="chart-table"><summary>…</summary>
-   <div class="chart-table__scroll"><table>…. First written in the app (app.css), same rules. */
+   <div class="chart-table__scroll"><table>…. The summary reads as a link; the table scrolls
+   sideways inside its own box, never the page. */
 .chart-table > summary {
   display: inline-flex;
   align-items: center;

@@ -63,7 +63,7 @@ export function highest(bars: readonly Bar[]): Bar | undefined {
   return best;
 }
 
-export interface Silence {
+export interface LongestSilence {
   days: number;
   /** The last day with a message before it, and the first one after: 'YYYY-MM-DD'. */
   from: string;
@@ -71,7 +71,7 @@ export interface Silence {
 }
 
 /** The longest stretch without a message, or null when the chat never paused for a day. */
-export function longestSilence(stats: Stats): Silence | null {
+export function longestSilence(stats: Stats): LongestSilence | null {
   const range = stats.totals.longest_silence;
   if (!range || !(stats.totals.longest_silence_days > 0)) return null;
   return { days: stats.totals.longest_silence_days, from: range[0], to: range[1] };
