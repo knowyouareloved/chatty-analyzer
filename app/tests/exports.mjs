@@ -65,9 +65,15 @@ export function telegramJson() {
   }));
 }
 
-/** The sample chat as somebody's own WhatsApp export: whole, or as it was some months before. */
-export function whatsapp({ lines } = {}) {
-  const all = readFileSync(SAMPLE, 'utf8').split('\n');
-  const text = (lines === undefined ? all : all.slice(0, lines)).join('\n');
-  return file(lines === undefined ? 'WhatsApp Chat - Maya (new).txt' : 'WhatsApp Chat - Maya.txt', 'text/plain', strToU8(text));
+/** The sample chat as somebody's own WhatsApp export: whole, as it was some months before
+ *  (`lines`), or with a few messages that came after it (`more`). */
+export function whatsapp({ lines, more } = {}) {
+  const all = readFileSync(SAMPLE, 'utf8').trimEnd().split('\n');
+  const kept = lines === undefined ? all : all.slice(0, lines);
+  if (more) kept.push('[13/06/2026, 10:00:00] Maya Ortiz: home safe', '[13/06/2026, 10:02:00] Leo Brandt: good');
+  return file(lines === undefined ? 'WhatsApp Chat - Maya (new).txt' : 'WhatsApp Chat - Maya.txt', 'text/plain', strToU8(`${kept.join('\n')}\n`));
 }
+
+/** Another chat of two people with the same names. */
+export const otherMaya = () =>
+  file('WhatsApp Chat - Maya 2.txt', 'text/plain', strToU8('[13/01/2023, 10:00:00] Maya Ortiz: is this the plumber\n[13/01/2023, 10:05:00] Leo Brandt: wrong number, sorry\n'));

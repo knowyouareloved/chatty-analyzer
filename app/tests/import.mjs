@@ -84,7 +84,7 @@ export async function runImport(browser, { server, expected, viewport, readOverv
     await give(instagramZip());
     await page.locator('[data-choose]').waitFor({ timeout: 30_000 });
     same(await page.locator('[data-pick] .row__title').allTextContents(), INSTAGRAM.names, 'the chats to choose from');
-    same(await text('[data-pick]:nth-child(1) .row__meta'), '2 messages, the last on 10 Mar 2025', 'what the list says about a chat');
+    same(await text('[data-pick]:nth-child(1) .row__meta'), '2 messages, until 10 Mar 2025', 'what the list says about a chat');
     const main = await text('main');
     check(main.includes('This file holds 3 chats between two people.') && main.includes('1 group chat is left out.') && main.includes('1 chat is left out because only one person wrote in it.'), `what is left out is not said: ${main}`);
     await fits('the list of chats');
@@ -133,8 +133,8 @@ export async function runImport(browser, { server, expected, viewport, readOverv
     check((await text('main')).includes(`New messages: ${int(all - before)}. Already here: ${int(before)}.`), `the numbers in the question are wrong: ${await text('main')}`);
     await fits('the question about a newer export');
     await page.locator('[data-known] .btn--primary').click();
-    await page.locator('.banner--good').waitFor({ timeout: 60_000 });
-    same(await text('.banner--good'), `${int(all - before)} new messages added. ${int(before)} were already here.`, 'what the update says it did');
+    await page.locator('main .banner--good').waitFor({ timeout: 60_000 });
+    same(await text('main .banner--good'), `${int(all - before)} new messages added. ${int(before)} were already here.`, 'what the update says it did');
     const after = await readOverview(page);
     same([after.raw, after.share, after.flags], [expected.raw, String(expected.share), expected.flags], 'the numbers after the update vs the core on the whole chat');
     await page.goto(`${server.url}#/chats`);
@@ -142,11 +142,11 @@ export async function runImport(browser, { server, expected, viewport, readOverv
     same(await page.locator('.chat-item').count(), 3, 'chats after the update');
     await page.goto(server.url);
     await readOverview(page);
-    same(await page.locator('.banner--good').count(), 0, 'the news of the update, told a second time');
+    same(await page.locator('main .banner--good').count(), 0, 'the news of the update, told a second time');
 
     await give(whatsapp());
-    await page.locator('.banner--good').waitFor({ timeout: 60_000 });
-    same(await text('.banner--good'), `Nothing new. All ${int(all)} messages were already here.`, 'the same file once more');
+    await page.locator('main .banner--good').waitFor({ timeout: 60_000 });
+    same(await text('main .banner--good'), `Nothing new. All ${int(all)} messages were already here.`, 'the same file once more');
     same((await readOverview(page)).raw, expected.raw, 'the numbers after the same file once more');
 
     same(foreign, [], 'requests that leave or carry data');

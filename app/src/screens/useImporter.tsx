@@ -141,7 +141,7 @@ export function useImporter(): Importer {
     void work(
       chat.name,
       async (cancelled, onProgress) => {
-        const opened = await openBrought(services, choice.input, { cancelled, onProgress, pick: chat.id });
+        const opened = await openBrought(services, choice.input, { cancelled, onProgress, pick: chat.id, ...(choice.owner === undefined ? {} : { owner: choice.owner }) });
         if (opened && 'read' in opened) await settleOn(opened.read, cancelled, onProgress);
       },
       back,

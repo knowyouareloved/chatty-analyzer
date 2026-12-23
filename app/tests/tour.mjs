@@ -4,7 +4,7 @@
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { instagramHtmlZip, instagramZip, longInstagramZip, whatsapp } from './exports.mjs';
+import { instagramHtmlZip, instagramZip, longInstagramZip, otherMaya, whatsapp } from './exports.mjs';
 
 const SAMPLE = fileURLToPath(new URL('../../reference/examples/sample_chat.txt', import.meta.url));
 const WORDS = {
@@ -70,6 +70,9 @@ export async function tour({ page, app, dev, lang = 'en', visit }) {
   await see('not found', 'h1');
 
   const give = async (file) => {
+    // By way of another screen: the same address again would leave a list or a question standing.
+    await go('#/settings');
+    await at('#settings-voice');
     await go('#/import');
     await at('.picker');
     await page.locator('input[type="file"]').setInputFiles(file);
@@ -95,7 +98,13 @@ export async function tour({ page, app, dev, lang = 'en', visit }) {
   await press('details.chart-table summary');
   await see('overview, chart as a table', 'details.chart-table[open]');
   await give(whatsapp());
-  await see('overview, nothing new in the file', '.banner--good');
+  await see('overview, nothing new in the file', 'main .banner--good');
+  await give(otherMaya());
+  await see('a chat with the same names', '[data-known="apart"]');
+  await give(whatsapp({ more: true }));
+  await see('a newer export', '[data-known="same"]');
+  await press('[data-known] .btn--primary');
+  await see('overview, updated', 'main .banner--good');
   for (const part of ['balance', 'rhythm', 'warmth', 'words']) {
     await go('#/');
     await press(`[data-part="${part}"]`);

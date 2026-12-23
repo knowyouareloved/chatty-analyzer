@@ -159,7 +159,7 @@ describe('a file with several chats', () => {
     expect(view.container.querySelector('h1')!.textContent).toBe('Which chat?');
     expect(view.container.querySelector('.page-head p')!.textContent).toContain('2 chats');
     expect(Array.from(view.container.querySelectorAll('[data-pick] .row__title')).map((e) => e.textContent)).toEqual(['Ana', 'Tomás']);
-    expect(view.container.querySelector('[data-pick] .row__meta')!.textContent).toBe('2 messages, the last on 1 Mar 2025');
+    expect(view.container.querySelector('[data-pick] .row__meta')!.textContent).toBe('2 messages, until 1 Mar 2025');
     expect(view.container.textContent).toContain(en['pick.groups.one']);
     expect(view.container.querySelector('input')).toBeNull();
     expect(await view.services.storage.listChats()).toEqual([]);

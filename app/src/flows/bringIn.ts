@@ -25,6 +25,8 @@ export interface Choice {
   /** Chats that are left out: with more than two people, and those only one person wrote in. */
   groups: number;
   solo: number;
+  /** Whose file it is: the one name in every chat, when there is one. */
+  owner?: string;
 }
 
 /** One chat that was read and is not stored yet. */
@@ -44,23 +46,28 @@ export interface Known {
   merged: MergeResult;
 }
 
-/** Open what was brought. Null when it was cancelled. */
+/** Open what was brought, or one chat of it. Null when it was cancelled. */
 export async function openBrought(
   services: Services,
   input: ImportInput,
-  options: StepOptions & { pick?: string } = {},
+  options: StepOptions & { pick?: string; owner?: string } = {},
 ): Promise<{ choose: Choice } | { read: Read } | null> {
-  const { pick, onProgress } = options;
+  const { pick, owner, onProgress } = options;
   const opened = await services.engine.importChat(input, { onProgress, ...(pick === undefined ? {} : { pick }) });
   if (options.cancelled?.()) return null;
-  if ('chat' in opened) return { read: { input, result: opened.chat, ...(pick === undefined ? {} : { pick }) } };
+  if ('chat' in opened) {
+    // Whose file it is shows only when all of its chats are looked at, which was the time before.
+    return { read: { input, result: owner === undefined ? opened.chat : { ...opened.chat, owner }, ...(pick === undefined ? {} : { pick }) } };
+  }
   const all = opened.choose.chats;
-  const chats = all.filter((chat) => chat.people.length === 2);
+  // A very long chat is not counted to the end, so somebody may have written earlier.
+  const chats = all.filter((chat) => chat.people.length === 2 && (chat.wrote === 2 || chat.more));
   if (chats.length === 0) throw new EngineFailure({ code: 'no-chats', detail: `${all.length} chats, none between two people` });
+  const whose = opened.choose.owner === undefined ? {} : { owner: opened.choose.owner };
   // One chat is not a choice.
-  if (chats.length === 1) return openBrought(services, input, { ...options, pick: chats[0]!.id });
+  if (chats.length === 1) return openBrought(services, input, { ...options, pick: chats[0]!.id, ...whose });
   const groups = all.filter((chat) => chat.people.length > 2).length;
-  return { choose: { input, chats, groups, solo: all.length - chats.length - groups } };
+  return { choose: { input, chats, groups, solo: all.length - chats.length - groups, ...whose } };
 }
 
 /** The app an export came from: the two WhatsApp formats are one app. */

@@ -1008,6 +1008,7 @@ touches one, and when the stop coach is in doubt. With no chat, the preview is s
 | `reply.send.moments.meta` | Found on this device. Take out any you like. | Encontrados en este dispositivo. Quita los que quieras. | この端末の中で見つけました。1つずつ外せます。 |
 | `reply.send.moment` | Send this moment, {date} | Enviar este momento, {date} | この場面を送る（{date}） |
 | `reply.send.moment.back` | They wrote again after {time}. | Volvió a escribir {time} después. | 相手は{time}後にまた書いています。 |
+| `reply.send.moment.back.now` | They wrote again within a minute. | Volvió a escribir en menos de un minuto. | 相手は1分以内にまた書いています。 |
 | `reply.send.moment.noback` | They did not write again within a day. | No volvió a escribir en un día. | 相手は1日以内には書いていません。 |
 | `reply.send.evidence` | What the chat shows | Lo que muestra el chat | トークからわかること |
 | `reply.send.slang` | Current expressions | Expresiones actuales | 最近の言いまわし |
@@ -1084,9 +1085,6 @@ part in the stored request, with its own numbers: a line that says less than was
 | `reply.options.up` | Sounds like me | Suena a mí | 自分らしい |
 | `reply.options.down` | Not like me | No suena a mí | 自分らしくない |
 | `reply.options.noted` | Noted on this device. Next time, drafts closer to you come first. | Anotado en este dispositivo. La próxima vez saldrán antes los que más se parezcan a ti. | この端末に記録しました。次は、あなたらしいものが先に並びます。 |
-| `reply.options.sent` | Sent: their message and {n} earlier moments. | Enviado: su mensaje y {n} momentos anteriores. | 送ったもの：相手のメッセージと、以前の場面{n}つ。 |
-| `reply.options.sent.one` | Sent: their message and 1 earlier moment. | Enviado: su mensaje y 1 momento anterior. | 送ったもの：相手のメッセージと、以前の場面1つ。 |
-| `reply.options.sent.none` | Sent: their message, and no earlier ones. | Enviado: su mensaje, y ninguno anterior. | 送ったもの：相手のメッセージだけです。以前のものは含みません。 |
 | `reply.options.sent.see` | See exactly | Ver exactamente | 内容を見る |
 | `reply.went` | Sent: {list}. | Enviado: {list}. | 送ったもの：{list}。 |
 | `reply.went.message` | their message | su mensaje | 相手のメッセージ |
@@ -1297,7 +1295,7 @@ Several chats in one file (Instagram always, Telegram when the whole account was
 | --- | --- | --- | --- |
 | `pick.title` | Which chat? | ¿Qué chat? | どのトークですか？ |
 | `pick.lead` | This file holds {n} chats between two people. Choose one. The others are not stored. | En este archivo hay {n} chats entre dos personas. Elige uno. Los demás no se guardan. | このファイルには、2人のトークが{n}件あります。1つ選んでください。ほかは保存しません。 |
-| `pick.meta` | {n} messages, the last on {date} | {n} mensajes, el último el {date} | {n}件・最後は{date} |
+| `pick.meta` | {n} messages, until {date} | {n} mensajes, hasta el {date} | {n}件・最後は{date} |
 | `pick.meta.one` | 1 message, on {date} | 1 mensaje, el {date} | 1件・{date} |
 | `pick.search` | Search by name | Buscar por nombre | 名前で探す |
 | `pick.search.none` | No chat with that name. | No hay ningún chat con ese nombre. | その名前のトークはありません。 |
