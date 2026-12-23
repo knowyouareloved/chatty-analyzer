@@ -1,9 +1,13 @@
 // The App Store screenshots and the README's pictures, taken from the real app:
-//   node store/tools/screens.mjs [--langs=en,es,ja] [--only=store|docs]
+//   node store/tools/screens.mjs [--langs=en,es,ja] [--only=store|docs] [--api=https://…] [--origin=https://…]
 // The app is built with a backend address that exists nowhere (api.rumu.example); this script
 // answers in its place with the hand-written drafts of drafts.mjs, after the real checker has
 // accepted them for exactly the request the app sent. Everything else on the pictures is the app at
 // work on a fictional chat from eval/. Needs Playwright, like app/tests.
+//
+// With --api the drafts come from a real backend instead (one paid request per language), and what the
+// app makes of them is what the pictures show. --origin is a web address the backend allows.
+// Do this before the pictures go to the store.
 //
 // Sizes: VERIFY in App Store Connect Help, "Screenshot specifications". From memory, one set for
 // the 6.9 inch iPhone (1320 x 2868) is enough and Apple scales it for smaller ones.
@@ -17,7 +21,9 @@ const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 const args = process.argv.slice(2);
 const flag = (name, all) => (args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1] ?? all).split(',');
 const only = flag('only', 'store,docs');
-const API = 'https://api.rumu.example';
+const real = args.find((a) => a.startsWith('--api='))?.slice(6).replace(/\/+$/, '');
+const ORIGIN = args.find((a) => a.startsWith('--origin='))?.slice(9) ?? 'https://knowyouareloved.github.io';
+const API = real ?? 'https://api.rumu.example';
 const PHONE = { width: 440, height: 956, scale: 3 }; // 1320 x 2868
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET, POST' };
 
@@ -41,6 +47,13 @@ async function open(s, { width, height, scale, scheme = 'light' }) {
     const request = route.request();
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     if (request.url().endsWith('/v1/health')) return route.fulfill({ json: { ok: true, v: 1, features: { narrative: true, replies: true, screenshot: true } }, headers: CORS });
+    if (real) {
+      // The page is served from this machine, which the backend does not allow: ask in its name.
+      const response = await fetch(request.url(), { method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN }, body: request.postData() });
+      const body = await response.text();
+      if (!response.ok) throw new Error(`${s.lang}: the backend answered ${response.status}: ${body.slice(0, 200)}`);
+      return route.fulfill({ status: 200, contentType: 'application/json', body, headers: CORS });
+    }
     const asked = JSON.parse(request.postData());
     if (!passes(s.answer, asked)) throw new Error(`${s.lang}: the checker refuses a hand-written draft for the request the app sent`);
     return route.fulfill({ json: { v: 1, replies: s.answer, model: 'hand-written', usage: { input_tokens: 0, output_tokens: 0 } }, headers: CORS });

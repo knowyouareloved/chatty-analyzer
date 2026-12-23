@@ -18,12 +18,13 @@ node store/tools/build-pages.mjs        # after changing pages-text.mjs or owner
 node store/tools/check.mjs              # lengths, banned words, languages in step, pages up to date
 node store/tools/check.mjs --release    # the same, and refuses while owner.json has gaps
 node store/tools/screens.mjs            # needs Playwright; writes screenshots/ and docs/screens/reply*.png
+node store/tools/screens.mjs --api=https://rumu-backend.<your-name>.workers.dev   # drafts from the real model
 ```
 
 Two things to know:
 
 - **The three drafts on the screenshots are written by hand** (`tools/drafts.mjs`) and pass the app's real checker. No
-  real model has drafted a reply yet. Take the pictures again with the real service before release: a store picture must
-  show what the app does.
+  real model has drafted a reply yet. Take the pictures again with `--api` before release: a store picture must
+  show what the app does. Look at every one of them; the model's drafts differ each time.
 - **Everything about Apple's rules is from memory** and marked "verify" where it stands: field lengths, picture sizes,
   the wording of the questionnaires, guideline numbers.
