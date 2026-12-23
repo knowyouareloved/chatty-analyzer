@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Message } from '../core';
-import { fingerprint, textsOf, type PackedText, isoFromTs, messageCount, pack, transferables, unpack } from './compact';
+import { fingerprint, keyOf, textsOf, type PackedText, isoFromTs, messageCount, pack, transferables, unpack } from './compact';
 
 const at = (iso: string) => Date.parse(iso + 'Z');
 const msg = (iso: string, sender: string, text: string, kind: Message['kind'] = 'text'): Message => ({
@@ -82,6 +82,12 @@ describe('the fingerprint', () => {
     shifted.set(text.utf8, 3);
     // Bytes that do not start on a word are read one at a time: another number, never an error.
     expect(typeof fingerprint({ ...inTheMiddle, text: { ...text, utf8: shifted.subarray(3) } })).toBe('string');
+  });
+  it('is made with the columns and read off them afterwards, also after a copy', () => {
+    const chat = pack(base());
+    expect(chat.print).toBe(fingerprint(chat));
+    expect(keyOf({ ...structuredClone(chat), print: 'as stored' })).toBe('as stored');
+    expect(keyOf({ ...chat, print: undefined })).toBe(chat.print);
   });
   it('is another one after any change: a letter, a time, a kind, a writer, a name, where one text ends, the order', () => {
     const changes: ((m: Message[]) => unknown)[] = [

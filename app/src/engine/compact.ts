@@ -15,6 +15,9 @@ export interface CompactMessages {
   kind: Uint8Array;
   /** Read it with textsOf(). A list of strings in chats stored by an earlier version. */
   text: string[] | PackedText;
+  /** fingerprint() of the columns, worked out once where they are made and stored with them.
+   *  Whoever makes other columns makes them with pack(), and so another one. */
+  print?: string;
 }
 
 /** All texts one after the other, and how long each is. */
@@ -73,7 +76,7 @@ export function pack(messages: readonly Message[]): CompactMessages {
     kind[i] = k;
     text[i] = m.text;
   }
-  return { senders, ts, sender, kind, text: packTexts(text) };
+  return printed({ senders, ts, sender, kind, text: packTexts(text) });
 }
 
 export function unpack(c: CompactMessages): Message[] {
@@ -103,6 +106,16 @@ export function transferables(c: CompactMessages): ArrayBuffer[] {
   return columns.map((column) => column.buffer as ArrayBuffer);
 }
 
+/** The same columns, with their fingerprint. */
+export function printed(c: CompactMessages): CompactMessages {
+  const print = fingerprint(c);
+  return print === undefined ? c : { ...c, print };
+}
+
+/** What a chat is known by between the page and the worker. Read off the chat, which costs the
+ *  page nothing; only one that was stored without it is gone through. */
+export const keyOf = (c: CompactMessages): string | undefined => c.print ?? fingerprint(c);
+
 /**
  * A fingerprint of the content: two chats have the same one only when they are the same chat,
  * message for message. The page and the worker use it to know whether they are talking about
@@ -114,7 +127,7 @@ export function fingerprint(c: CompactMessages): string | undefined {
   let a = 0x811c9dc5;
   let b = 0x9e3779b9;
   // Two running numbers take turns, and each is mixed into the other at the end of a column.
-  // Written out in the loop because it runs over tens of megabytes on the page.
+  // Written out in the loop because it runs over tens of megabytes.
   const eat = (words: Uint8Array | Uint32Array): void => {
     const even = words.length & ~1;
     for (let i = 0; i < even; i += 2) {

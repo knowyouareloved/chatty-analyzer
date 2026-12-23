@@ -1,6 +1,6 @@
 import type { CopyChat } from '../copy/format';
 import type { PreparedReply, ReplyCheckResult } from '../core';
-import { fingerprint, type CompactMessages } from './compact';
+import { keyOf, type CompactMessages } from './compact';
 import {
   EngineFailure,
   isEngineEvent,
@@ -151,6 +151,8 @@ export function createEngine(options: EngineOptions): Engine {
     jobs.delete(event.id);
     if (worker && 'kept' in event) kept = event.kept;
     if (event.type === 'failed') job.reject(new EngineFailure(event.error));
+    // A whole chat was taken over: the page gets to draw before anything is done with it.
+    else if (worker && (event.type === 'imported' || event.type === 'merged')) setTimeout(() => job.resolve(event.result as never), 0);
     else job.resolve(event.result as never);
   }
 
@@ -224,7 +226,7 @@ export function createEngine(options: EngineOptions): Engine {
 
   /** The columns of a chat with their fingerprint. */
   function columns(messages: CompactMessages): ChatColumns {
-    const key = fingerprint(messages);
+    const key = keyOf(messages);
     return key === undefined ? { messages } : { messages, key };
   }
 

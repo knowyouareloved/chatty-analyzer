@@ -51,8 +51,14 @@ export async function answerWho(
 
   const { stats, flags } = await engine.analyze(messages, me);
   next = { ...next, firstIso: stats.range[0] ?? null, lastIso: stats.range[1] ?? null };
-  // Saving without the text drops it: it was only kept to answer the date question.
-  await storage.saveChat(next, messages);
+  if (chat.dateOrderDecided) {
+    // The messages are as they were: only the chat's own record changes, if it is still there.
+    const { id, ...fields } = next;
+    if (!(await storage.updateChat(id, fields))) throw new ChatGone();
+  } else {
+    // Saving without the text drops it: it was only kept to answer the date question.
+    await storage.saveChat(next, messages);
+  }
   await storage.saveStats({ chatId: chat.id, me, stats, flags, computedAt: Date.now() });
   // A report written while "you" was someone else (or the dates were read the other way
   // round) describes a different chat: it goes. The agreement needs no clearing: it only

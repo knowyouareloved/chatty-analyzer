@@ -38,6 +38,19 @@ describe('answerWho', () => {
     expect(await services.storage.getMessages(chat.id)).toEqual(before);
   });
 
+  it('does not bring back a chat that another tab deleted while it was being counted', async () => {
+    const services = testServices();
+    const chat = (await importAndStore(services, text))!;
+    const analyze = services.engine.analyze;
+    services.engine.analyze = async (...args) => {
+      const counted = await analyze(...args);
+      await services.storage.deleteChat(chat.id);
+      return counted;
+    };
+    await expect(answerWho(services, chat, 'Leo Brandt')).rejects.toBeInstanceOf(ChatGone);
+    expect([await services.storage.listChats(), await services.storage.getMessages(chat.id), await services.storage.getStats(chat.id)]).toEqual([[], undefined, undefined]);
+  });
+
   it('reads the chat again when the user corrects the date order, then forgets the text', async () => {
     const { core, parse } = undecidedCore();
     const services = testServices({ engine: testEngine(core) });

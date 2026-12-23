@@ -1,6 +1,6 @@
 import type { CoreApi, Message, OpenedExport, PreparedReply, ReplyCheckResult } from '../core';
 import { COPY_MAX_BYTES, copyChat, readCopy } from '../copy/format';
-import { fingerprint, pack, unpack } from './compact';
+import { keyOf, pack, unpack } from './compact';
 import {
   ANALYZE_STAGES,
   IMPORT_STAGES,
@@ -175,7 +175,7 @@ export async function runImport(
   const flags = core.findSafetyFlags(parsed.messages);
   const messages = pack(parsed.messages);
   // "Which one is you?" comes next, and counts the same messages again.
-  keep(keeper, parsed.messages, fingerprint(messages));
+  keep(keeper, parsed.messages, keyOf(messages));
 
   return {
     chat: {
@@ -263,7 +263,7 @@ export async function runMerge(core: CoreApi, request: MergeRequest, emit: Emit,
   const stats = core.computeStats(all, request.me === null ? undefined : { me: request.me });
   const flags = core.findSafetyFlags(all);
   const messages = pack(all);
-  keep(keeper, all, fingerprint(messages));
+  keep(keeper, all, keyOf(messages));
   return { messages, participants: core.participants(all), stats, flags, ...counts };
 }
 

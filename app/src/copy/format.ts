@@ -1,5 +1,5 @@
 import { validateReplyRequest, type NarrativeRequest, type Participant, type ReplyFeedback, type ReplyRequest } from '../core';
-import { KINDS, packTexts, textsOf, type CompactMessages } from '../engine/compact';
+import { KINDS, packTexts, printed, textsOf, type CompactMessages } from '../engine/compact';
 import type { ChatRecord, ConsentRecord, NarrativeRecord, ReplyConsentRecord, ReplyRecord, Settings, StatsRecord } from '../storage/records';
 
 // "Save a copy of my data": one JSON file with everything RUMU keeps on this device, written so
@@ -162,7 +162,7 @@ function readMessages(value: unknown): CompactMessages {
     out.kind[i] = kind;
     texts[i] = m.text;
   }
-  return { ...out, text: packTexts(texts) };
+  return printed({ ...out, text: packTexts(texts) });
 }
 
 const isClaim = (x: unknown) =>
