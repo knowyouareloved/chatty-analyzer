@@ -139,6 +139,12 @@ const plugin = read(`${IOS}/App/ShellPlugin.swift`);
 const declared = [...plugin.matchAll(/CAPPluginMethod\(name: "(\w+)"/g)].map((m) => m[1]);
 const written = [...plugin.matchAll(/@objc func (\w+)\(_ call: CAPPluginCall\)/g)].map((m) => m[1]);
 check(declared.length > 0 && same([...declared].sort(), [...written].sort()), `ShellPlugin: declares ${declared} and has ${written}`);
+// The page's side of the same bridge.
+const page = read('../app/src/native/shell.ts');
+const called = [...new Set([...page.matchAll(/\bcall\('(\w+)'/g)].map((m) => m[1]))].sort();
+check(same(called, [...declared].sort()), `The page calls ${called} and the app answers ${declared}`);
+for (const event of [...plugin.matchAll(/notifyListeners\("(\w+)"/g)].map((m) => m[1])) check(page.includes(`addListener(PLUGIN, '${event}'`), `The page does not listen to "${event}"`);
+check(page.includes(`PLUGIN = '${/jsName = "(\w+)"/.exec(plugin)?.[1]}'`), 'The page calls the plugin by another name');
 const limit = /largest = (\d+) \* 1024 \* 1024/.exec(swift('Shared'))?.[1];
 check(limit && read('../app/src/engine/protocol.ts').includes(`MAX_INPUT_BYTES = ${limit} * 1024 * 1024`), 'Inbox: another size limit than the app has');
 const asked = [...swift('Share').matchAll(/NSLocalizedString\("([\w.]+)"/g)].map((m) => m[1]);

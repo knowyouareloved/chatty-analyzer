@@ -11,6 +11,7 @@ final class ShellPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "inbox", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "done", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clear", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "write", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "tap", returnType: CAPPluginReturnPromise)
     ]
@@ -58,20 +59,39 @@ final class ShellPlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve()
     }
 
-    /// Opens the system's share sheet with a file made from `text`. A download link does
+    /// Where a file is put together before it is offered. One at a time.
+    private let outgoing = FileManager.default.temporaryDirectory.appendingPathComponent("Outgoing", isDirectory: true)
+
+    private func outgoingFile(_ call: CAPPluginCall) -> URL? {
+        let name = ((call.getString("name") ?? "") as NSString).lastPathComponent
+        return ["", "/", ".", ".."].contains(name) ? nil : outgoing.appendingPathComponent(name)
+    }
+
+    /// One piece of a file that `save` will offer. The first piece begins the file anew.
+    @objc func write(_ call: CAPPluginCall) {
+        guard let file = outgoingFile(call), let text = call.getString("text") else { return call.reject("write needs a name and a text") }
+        do {
+            if call.getBool("first") == true {
+                try? FileManager.default.removeItem(at: outgoing)
+                try FileManager.default.createDirectory(at: outgoing, withIntermediateDirectories: true)
+                try Data().write(to: file, options: .completeFileProtection)
+            }
+            let handle = try FileHandle(forWritingTo: file)
+            defer { try? handle.close() }
+            try handle.seekToEnd()
+            try handle.write(contentsOf: Data(text.utf8))
+            call.resolve()
+        } catch {
+            try? FileManager.default.removeItem(at: outgoing)
+            call.reject("the file could not be written")
+        }
+    }
+
+    /// Opens the system's share sheet with the file that was written. A download link does
     /// nothing in an app's web view. The file is deleted as soon as the sheet closes.
     @objc func save(_ call: CAPPluginCall) {
-        guard let text = call.getString("text"), let name = call.getString("name").map({ ($0 as NSString).lastPathComponent }), !name.isEmpty, name != "/", name != ".." else {
-            return call.reject("save needs a name and a text")
-        }
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        let file = folder.appendingPathComponent(name)
-        do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try Data(text.utf8).write(to: file, options: .completeFileProtection)
-        } catch {
-            return call.reject("the file could not be written")
-        }
+        guard let file = outgoingFile(call), FileManager.default.fileExists(atPath: file.path) else { return call.reject("nothing was written") }
+        let folder = outgoing
         DispatchQueue.main.async { [weak self] in
             guard let presenter = self?.bridge?.viewController else {
                 try? FileManager.default.removeItem(at: folder)

@@ -29,7 +29,7 @@ npm run open          # opens Xcode; needs a Mac
 This folder has its own `package.json` and is not one of the repository's workspaces: Capacitor's tools bring some ninety packages that
 nobody needs who works on the web app, the core or the server.
 
-No Capacitor plugin is used. The shell does five small things (what was shared, done with it, clear, save a file, a light tap),
-and the hundred lines of Swift for them can be read, unlike a plugin for each. The project files that Capacitor generated are kept as they
+No Capacitor plugin is used. The shell does six small things (what was shared, done with it, clear, write a file and offer it, a light tap),
+and the hundred and twenty-odd lines of Swift for them can be read, unlike a plugin for each. The project files that Capacitor generated are kept as they
 came where nothing had to change; `cap sync` rewrites only `public/`, `capacitor.config.json`, `config.xml` and `CapApp-SPM/`, and all
 but the last are left out of the repository.
