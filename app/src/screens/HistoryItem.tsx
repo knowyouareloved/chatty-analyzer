@@ -61,6 +61,7 @@ export function HistoryItem({ id }: { id: string }) {
     setBusy(true);
     try {
       await storage.deleteReply(id);
+      desk.drop(id);
       navigate({ name: 'history' }, { replace: true });
     } finally {
       setBusy(false);

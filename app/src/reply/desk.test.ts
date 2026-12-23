@@ -440,6 +440,30 @@ describe('the ground moves while a request is on its way', () => {
     expect(r.kept).toEqual([]);
   });
 
+  it('an answer goes with its chat: choosing another chat, and deleting the first one after that', async () => {
+    const h = await harness();
+    await h.desk.look(chat, look);
+    await h.desk.send(chat, seen);
+    expect(h.desk.get().answer.state).toBe('done');
+    h.desk.edit({ chatId: 'two', picked: true, text: 'another one' });
+    await h.storage.deleteChat('one');
+    h.desk.wipe('one');
+    expect(JSON.stringify(h.desk.get())).not.toContain(replyRequestFixture().incoming.text);
+    expect(h.desk.get().answer).toEqual({ state: 'none' });
+  });
+
+  it('a set deleted from the history is gone from the answer screen too; another one is not touched', async () => {
+    const h = await harness();
+    await h.desk.look(chat, look);
+    await h.desk.send(chat, seen);
+    const { answer } = h.desk.get();
+    if (answer.state !== 'done') throw new Error(answer.state);
+    h.desk.drop('some-other-set');
+    expect(h.desk.get().answer).toBe(answer);
+    h.desk.drop(answer.record.id);
+    expect(h.desk.get().answer).toEqual({ state: 'none' });
+  });
+
   it('another chat deleted: this one goes on', async () => {
     const r = await meanwhile(async (h) => {
       h.desk.wipe('two');

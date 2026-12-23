@@ -101,7 +101,8 @@ export interface Desk {
   get(): DeskState;
   subscribe(listener: () => void): () => void;
   /** Change the draft. Anything worked out from the old one is dropped, and a request still on
-   *  its way for it is abandoned: the question changed. An answer that arrived stays. */
+   *  its way for it is abandoned: the question changed. An answer that arrived stays, unless the
+   *  chat is another one now: it would stand under the wrong name, and outlive its chat. */
   edit(patch: Partial<Draft>): void;
   leaveOut(out: Out): void;
   /** The answer to the doubt. True: leave it, there will be no drafts. It is asked once per
@@ -123,6 +124,8 @@ export interface Desk {
    * draft stays. No chat named: for every chat.
    */
   forget(chatId?: string): void;
+  /** This kept set was deleted from the history: it is not on the answer screen either. */
+  drop(recordId: string): void;
   /** The chat was deleted (no chat named: everything was): the draft goes as well. */
   wipe(chatId?: string): void;
 }
@@ -263,9 +266,10 @@ export function createDesk({ narrator, storage, engine, now = Date.now }: DeskDe
       const draft = { ...state.draft, ...patch };
       // What was left out was left out of another chat's parts. The lines of a screenshot stay:
       // they came with the message, and picking the right chat for both must not lose them.
-      if ('chatId' in patch && patch.chatId !== state.draft.chatId) draft.out = NOTHING_OUT;
+      const elsewhere = 'chatId' in patch && patch.chatId !== state.draft.chatId;
+      if (elsewhere) draft.out = NOTHING_OUT;
       if (patch.text?.trim() === '' || (patch.text !== undefined && patch.before !== undefined)) held.emptied();
-      set({ draft, request: null, doubt: false, ...(state.answer.state === 'sending' ? { answer: { state: 'none' } } : {}) });
+      set({ draft, request: null, doubt: false, ...(elsewhere || state.answer.state === 'sending' ? { answer: { state: 'none' } } : {}) });
     },
     leaveOut: (out) => set({ out, draft: { ...state.draft, out } }),
     chosen,
@@ -353,6 +357,10 @@ export function createDesk({ narrator, storage, engine, now = Date.now }: DeskDe
 
     update(record) {
       if (state.answer.state === 'done' && state.answer.record.id === record.id) set({ answer: { ...state.answer, record } });
+    },
+
+    drop(recordId) {
+      if (state.answer.state === 'done' && state.answer.record.id === recordId) set({ answer: { state: 'none' } });
     },
 
     forget(chatId) {
