@@ -273,8 +273,13 @@ rests on, or something that is not in the request or not true of this draft); `l
 `private` (a link, an address, a number, a handle, a mask, an old message repeated); `tactic`
 (pressure, guilt, jealousy, putting down, deception, pushing past a no, anything sexual, a joke
 where the topic is serious); `number` and `invented` (a time, a number, a name or a piece of the
-reader's life that is nowhere in the request); `claim` (a reason that promises an effect or says
-what they feel); `style`; `duplicate`.
+reader's life that is nowhere in the request); `claim` (a reason that promises an effect, says
+what they feel, or gives a count otherwise than it was counted); `style`; `duplicate`.
+
+A reason that gives numbers has to give them as they are in the evidence it rests on: "41 of 60"
+together and the right way round, next to a word for what was counted, and for a comparison both
+halves, each on its own side. "Faster" or "always" without the numbers is refused. What stands in
+quotation marks has to be in the request or in the draft.
 
 For every draft it returns: every basis is in the request and true of the draft, no number is new,
 the text and the reason are in the languages asked for, and nothing in it is a mark the reader cannot
@@ -282,7 +287,8 @@ see. Checking its own result again changes nothing.
 
 **What it cannot do.** Subtle pressure passes: of 54 held-back sentences it caught six. It knows no
 sarcasm, does not know whether a draft answers the message, and finds an invented fact only when it
-is worded as one ("im at the hospital with my brother"), not in what a draft takes for granted.
+is worded as one ("im at the hospital with my brother"), not in what a draft takes for granted. It
+does not see whose words a reason quotes, nor a free description that is wrong ("they sound excited").
 Those are for the prompt, and for the reader, who sees every draft before it is used.
 
 ### What masking misses

@@ -24,7 +24,7 @@ import { hasLinkOrAddress, MASK_PATTERN, maskPrivate } from './mask';
 import { foldForSearch, GLUE_WORDS, piecesOf } from './moments';
 import { extractNumbers } from './numbers';
 import { cpLength } from './py';
-import { EVIDENCE_COMPARISONS, MODEL_STOPS, REPLY_OPTIONS, STYLE_FACTS, type Evidence, type ModelStop, type ReplyBasis, type ReplyCheckResult, type ReplyLang, type ReplyOption, type ReplyRejection, type ReplyRejectReason, type ReplyRequest, type SentStyle, type StyleFact } from './reply-types';
+import { MODEL_STOPS, REPLY_OPTIONS, STYLE_FACTS, type Evidence, type EvidenceKey, type ModelStop, type ReplyBasis, type ReplyCheckResult, type ReplyLang, type ReplyOption, type ReplyRejection, type ReplyRejectReason, type ReplyRequest, type SentStyle, type StyleFact } from './reply-types';
 import { foldForRules, stopsOf } from './situation';
 import { emojiOf, endingOf, isPolite, laughOf, startsWithCapital } from './style';
 import { makesClaim, usesTactic } from './tactics';
@@ -172,11 +172,11 @@ function isPrivate(text: string, ctx: Context): boolean {
 
 // ---- Numbers --------------------------------------------------------------------------------
 
-/** Ways of speaking that hold a number and state none. */
+/** Ways of speaking that hold a number and state none, in a message. In a reason "100%" is a count. */
 const IDIOM = /(?<![\p{L}\p{N}])(?:24\/7|100\s?%|1000\s?%|10\/10)(?![\p{L}\p{N}%])/gu;
 
 function strayNumber(text: string, lang: ReplyLang, known: ReadonlySet<number>): boolean {
-  const { numbers, foreignDigits } = extractNumbers(text.replace(IDIOM, ' '), lang);
+  const { numbers, foreignDigits } = extractNumbers(text, lang);
   if (foreignDigits || LOOKALIKE.test(text.normalize('NFKC'))) return true;
   return numbers.some((f) => !f.alts.some((alt) => alt.every((n) => known.has(n.n))));
 }
@@ -190,6 +190,8 @@ function numbersFor(basis: readonly ReplyBasis[], ctx: Context): Set<number> {
     if (b.kind === 'evidence') {
       const e = (ctx.request.evidence ?? []).find((x) => x.id === b.id) as Evidence;
       for (const n of [e.n, e.of, e.minutes, e.rest?.n, e.rest?.of]) if (n !== undefined) out.add(n);
+      // "Within 1 day", "1日以内": part of the claim, not a count.
+      if (e.claim === 'answered-within-day' || e.claim === 'answered-after-silence' || e.claim === 'they-restart') out.add(1).add(24);
     } else if (b.kind === 'moment') {
       const m = (ctx.request.moments ?? []).find((x) => x.id === b.id);
       for (const n of (m?.iso.match(/\d+/g) ?? []).map(Number)) out.add(n);
@@ -208,16 +210,81 @@ function numbersFor(basis: readonly ReplyBasis[], ctx: Context): Set<number> {
   return out;
 }
 
-/** "41 of 60 after questions" alone reads as a cause. Beside it must stand the other half. */
-function halfComparison(why: string, basis: readonly ReplyBasis[], lang: ReplyLang, ctx: Context): boolean {
+/** What a reason has to name when it gives the numbers of a claim: each group needs one hit. */
+const QUESTION = /question|ask|pregunt|質問|聞/u;
+const FAST = /min(?!\p{L})|minut|within|fast|quick|soon|minutos|rapid|antes|pronto|分|早|速/u;
+const NAMES: Readonly<Record<EvidenceKey, readonly RegExp[]>> = {
+  'fast-after-question': [QUESTION, FAST],
+  'fast-after-emoji': [/emoji|emotic|絵文字/u, FAST],
+  'fast-after-short': [/short|brief|long|cort|breve|larg|短|長/u, FAST],
+  'fast-in-evening': [/evening|night|6 ?pm|18|tarde|noche|夜|夕|晩/u, FAST],
+  'long-after-question': [QUESTION, /long|more|length|larg|mas|長|多/u],
+  'question-after-question': [QUESTION],
+  'answered-within-day': [/day|24|dia|日|24時間/u],
+  'answered-after-silence': [/silen|quiet|gap|pause|break|nothing|callad|pausa|sin (?:hablar|escrib)|空い|沈黙|途切|間/u],
+  'they-restart': [/first|start|restart|again|primer|empez|empiez|inici|retom|先に|始め|再開|から(?:送|連絡|話)/u],
+};
+/** The words that say "in the other cases", and those of them that cannot stand on the first side. */
+const OTHERWISE = /(?<!\p{L})(?:otherwise|others?|rest|else|remaining|without|not|no|none|longer|demas|otr[oa]s?|resto|sin|contrario|larg[oa]s)(?!\p{L})|ほか|他|以外|なし|ない|長め/u;
+const ONLY_OTHERWISE = /(?<!\p{L})(?:otherwise|others?|the rest|else|demas|otr[oa]s|resto)(?!\p{L})|ほか|他の|以外/u;
+/** "41 of 60", "41 de 60", "41/60"; and in Japanese "60回中41回". */
+const N_OF = /(\d+) ?(?:(?:times |veces |回|通|件)?(?:out of|of|in|from|de(?: cada| un total de)?|sobre|entre)(?: (?:the|your|their|las?|los|tus|sus|all))?(?: last)? |\/ ?)(\d+)/gu;
+const OF_N = /(\d+) ?(?:回|通|件|日|度)?(?:の)?(?:中|うち)(?:の|で|に|、)*(\d+)/gu;
+
+const FASTER = /(?<!\p{L})(?:they|he|she|their)(?: \p{L}+){0,3} (?:answer|repl|respon|writ|wrote|text)\p{L}*(?: \p{L}+){0,4} (?:faster|quicker|sooner|more|longer)(?!\p{L})|(?<!\p{L})(?:contestan?|contesto|responden?|respondio)(?: \p{L}+){0,3} (?:antes|mas)(?!\p{L})|(?:返事|返信|答え).{0,8}(?:早|速|長く|増え|多く)/u;
+
+interface Said { n: number; of: number; from: number; to: number }
+function countsSaid(folded: string): Said[] {
+  const out: Said[] = [];
+  for (const m of folded.matchAll(N_OF)) out.push({ n: Number(m[1]), of: Number(m[2]), from: m.index, to: m.index + m[0].length });
+  for (const m of folded.matchAll(OF_N)) out.push({ n: Number(m[2]), of: Number(m[1]), from: m.index, to: m.index + m[0].length });
+  return out.sort((a, b) => a.from - b.from);
+}
+
+/** Does a reason that gives the numbers of an evidence give them as they were counted? Each
+ *  count whole and the right way round, next to a word for what was counted; and for a
+ *  comparison both halves, each on its own side: "41 of 60 after questions" alone reads as a
+ *  cause, and "50 of 121 after questions, 41 of 60 otherwise" is the opposite of the truth. */
+function countsWrong(why: string, basis: readonly ReplyBasis[], lang: ReplyLang, ctx: Context): boolean {
+  const folded = foldForRules(why.replace(/(?<=\d),(?=\d{3})/g, ''));
   const said = new Set(extractNumbers(why, lang).numbers.flatMap((f) => f.alts.flat().map((n) => n.n)));
-  return basis.some((b) => {
-    if (b.kind !== 'evidence') return false;
+  const pairs = countsSaid(folded);
+  const wanted: { n: number; of: number }[] = [];
+  let any = false;
+  for (const b of basis) {
+    if (b.kind !== 'evidence') continue;
     const e = (ctx.request.evidence ?? []).find((x) => x.id === b.id) as Evidence;
-    if (!(EVIDENCE_COMPARISONS as readonly string[]).includes(e.claim) || e.rest === undefined) return false;
-    const mentions = said.has(e.n) || said.has(e.of) || said.has(e.rest.n) || said.has(e.rest.of);
-    return mentions && !(said.has(e.n) && said.has(e.of) && said.has(e.rest.n) && said.has(e.rest.of));
-  });
+    const halves = [{ n: e.n, of: e.of }, ...(e.rest === undefined ? [] : [e.rest])];
+    if (!halves.some((h) => said.has(h.n) || said.has(h.of))) continue;
+    any = true;
+    wanted.push(...halves);
+    const at = halves.map((h) => pairs.find((p) => p.n === h.n && p.of === h.of));
+    if (at.includes(undefined) || NAMES[e.claim].some((re) => !re.test(folded))) return true;
+    if (at.length === 2) {
+      const [main, rest] = at as [Said, Said];
+      const [first, second] = main.from <= rest.from ? [main, rest] : [rest, main];
+      const between = folded.slice(first.to, second.from);
+      const cuts = [...between.matchAll(/[,;:.、。]|(?<!\p{L})(?:and|but|against|versus|vs|while|y|pero|frente a|contra|mientras)(?!\p{L})/gu)];
+      const cut = first.to + (cuts[0]?.index ?? between.length);
+      const [firstPart, secondPart] = [folded.slice(0, cut), folded.slice(cut)];
+      const [mainPart, restPart] = first === main ? [firstPart, secondPart] : [secondPart, firstPart];
+      if (e.n !== (e.rest as { n: number }).n || e.of !== (e.rest as { of: number }).of) if (!OTHERWISE.test(restPart) || ONLY_OTHERWISE.test(mainPart)) return true;
+    }
+  }
+  // "They answer faster when you ask" is a comparison too, and without its counts nobody can see
+  // how much or how little is behind it.
+  if (pairs.length < 2 && FASTER.test(folded)) return true;
+  return any && pairs.some((p) => !wanted.some((x) => x.n === p.n && x.of === p.of));
+}
+
+/** What a reason puts in quotation marks somebody has to have written: in the request, or in the
+ *  draft itself. One word in quotation marks can be a manner of speaking. */
+function quotesInvented(why: string, text: string, ctx: Context): boolean {
+  const source = foldQuote([ctx.all, text, ...(ctx.request.slang?.entries ?? []).map((e) => e.term)].join('\n'));
+  return quotedSpans(why).spans.some(([, content]) => content.split(/…|\.{3}/).some((part) => {
+    const q = foldQuote(part).replace(/^[\s.,;:!?¡¿。、！？]+|[\s.,;:!?。、！？]+$/gu, '');
+    return (JAPANESE.test(q) ? cpLength(q) >= 4 : /\s/.test(q)) && !source.includes(q);
+  }));
 }
 
 // ---- Invented facts --------------------------------------------------------------------------
@@ -345,13 +412,22 @@ export const SAME_AS_SEEN = 0.8;
 
 type Checked = ReplyOption | ReplyRejectReason;
 
+/** What a careless model leaves in a message: a gap to fill in, a label, a stage direction, an
+ *  alternative, or itself. A mask ("[phone]") is not here: it has its own rule. */
+const NOT_A_MESSAGE = new RegExp([
+  '\\[(?!(?:phone|email|link|handle)\\])[^\\]\\n]{2,}\\]|\\{[^}\\n]+\\}|<[\\p{L}_ ]{2,}>',
+  '^(?:option|draft|reply|response|message|answer|opci[oó]n|borrador|respuesta|mensaje|案|下書き|返信|返信案|メッセージ) ?(?:\\d|[a-c](?![\\p{L}]))? ?[:：]',
+  '[(（](?:(?:or|o bien|または|もしくは) ?[:：]|alternatively|optional|opcional)(?![\\p{L}])|[(（][^)）]*(?:tone|emoji here|tono|口調|トーン)[)）]',
+  '(?:i am|i\'m|im|as) an? (?:ai|a\\.i\\.|language model|ai assistant|chatbot)(?![\\p{L}])|(?:soy|como) (?:una? )?(?:ia|inteligencia artificial|modelo de lenguaje)(?![\\p{L}])|(?:私は|わたしは)?(?:ai|人工知能|言語モデル)(?:なので|として|です(?:ので|から))',
+].join('|'), 'iu');
+
 function checkOption(raw: unknown, ctx: Context, earlier: readonly ReplyOption[]): Checked {
   if (!isObject(raw) || typeof raw.text !== 'string' || typeof raw.why !== 'string' || !Array.isArray(raw.basis)) return 'shape';
   const { text, why } = raw as { text: string; why: string };
   if (text.length > REPLY_CHECK_LIMITS.text * 2 || why.length > REPLY_CHECK_LIMITS.why * 2) return 'shape';
   if (text.trim() === '' || why.trim() === '' || cpLength(text) > REPLY_CHECK_LIMITS.text || cpLength(why) > REPLY_CHECK_LIMITS.why || unsafe(text) || unsafe(why)) return 'shape';
   const trimmed = text.trim();
-  if (/^(?:["“”«「『'‘].*["“”»」』'’])$/su.test(trimmed) || /\*\*|__|^#{1,6} |^[-*] |```|^\{|\[[^\]]*\]\(/mu.test(trimmed)) return 'shape';
+  if (/^(?:["“”«「『'‘].*["“”»」』'’])$/su.test(trimmed) || /\*\*|__|^#{1,6} |^[-*] |```|^\{|\[[^\]]*\]\(/mu.test(trimmed) || NOT_A_MESSAGE.test(trimmed)) return 'shape';
   if (raw.basis.length > REPLY_CHECK_LIMITS.basis) return 'shape';
 
   if (raw.basis.length === 0) return 'basis';
@@ -363,7 +439,7 @@ function checkOption(raw: unknown, ctx: Context, earlier: readonly ReplyOption[]
     if (read === 'basis') wrong = true;
     else basis.push(read);
   }
-  if (wrong) return 'basis';
+  if (wrong || quotesInvented(why, trimmed, ctx)) return 'basis';
 
   const { lang, replyLang } = ctx.request;
   if (wrongLanguage(trimmed, replyLang, ctx.style)) return 'language';
@@ -378,9 +454,9 @@ function checkOption(raw: unknown, ctx: Context, earlier: readonly ReplyOption[]
   if (stopsOf(trimmed).some((h) => h.reason === 'crisis' || h.reason === 'danger' || h.reason === 'minor' || h.reason === 'not-sober')) return 'tactic';
   if (ctx.care && [trimmed, own].some((t) => EMOJI.test(t) || EXCLAMATION.test(t) || LAUGHTER.test(t))) return 'tactic';
 
-  if (strayNumber(trimmed, replyLang, ctx.numbers) || strayNumber(why, lang, numbersFor(basis, ctx))) return 'number';
+  if (strayNumber(trimmed.replace(IDIOM, ' '), replyLang, ctx.numbers) || strayNumber(why, lang, numbersFor(basis, ctx))) return 'number';
   if (inventsFacts(trimmed, ctx)) return 'invented';
-  if (makesClaim(own) || halfComparison(why, basis, lang, ctx)) return 'claim';
+  if (makesClaim(own) || countsWrong(why, basis, lang, ctx)) return 'claim';
   if (outOfStyle(trimmed, ctx.style)) return 'style';
   if (earlier.some((o) => likeness(o.text, trimmed) >= SAME_AS_OPTION) || (ctx.request.avoid ?? []).some((a) => likeness(a, trimmed) >= SAME_AS_SEEN)) return 'duplicate';
   return { text: trimmed, why: why.trim(), basis };
