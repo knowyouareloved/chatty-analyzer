@@ -100,8 +100,8 @@ GitHub can build the app on one of its Macs and send you a picture of its first 
 24. Read the privacy policy, the terms and the support page in `store/pages/` in all three languages, and have
     somebody who knows the law of your country read them. Write who it was in `store/owner.json`. They were written by a program, not by a lawyer.
     **You see:** nothing in them that is not true of the app you have on your phone.
-25. Decide on the age rating with `store/age-rating.md`. RUMU says 17+ today; Apple's steps may have changed *(verify)*.
-    **You see:** the same age in the app, in the store text and in the answers.
+25. Read `store/age-rating.md` and answer Apple's questions so that the result is **18+**, which is what the app asks for at its
+    first start. Apple's steps may have changed *(verify)*. **You see:** the same age in the app, in the store text and in the rating.
 26. Have the store pictures taken again now that a real model writes the drafts: the ones in the repository show drafts
     written by hand. The command is in `store/README.md`. **You see:** pictures with drafts that came from the model.
 
