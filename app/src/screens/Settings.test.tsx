@@ -1,3 +1,4 @@
+import pkg from '../../package.json';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRunner } from '../narrator/RunnerContext';
@@ -69,7 +70,7 @@ describe('settings: your data', () => {
   it('repeats the promise and shows the version and the age rating', () => {
     const { container } = renderScreen(<Settings />);
     expect(container.querySelectorAll('.facts li')).toHaveLength(4);
-    expect(container.textContent).toContain('Version 0.1.0');
+    expect(container.textContent).toContain(`Version ${pkg.version}`);
     expect(container.textContent).toContain(en['settings.age']);
     expect(container.textContent).toContain('Rizz up, money up.');
   });
