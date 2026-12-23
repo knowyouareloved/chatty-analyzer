@@ -6,11 +6,15 @@
 // sent twice in a minute stays two. What the writer changed since is taken over: a deleted
 // message is deleted here too, one that WhatsApp marks as edited is shown as it is now.
 //
+// The words of a photo, a call or a deleted message are the app's, not the writer's: they depend on
+// the phone, its language, and on whether the export was made with or without media. Such lines are
+// compared by what they stand for ("essence"), or every photo would be there twice.
+//
 // The clock. Exports carry the wall clock of the phone that wrote them, so after moving to
 // another time zone every old message is some hours off. The messages both exports hold with the
 // same, not too common words show by how much, and the newer export is read on the stored
 // chat's clock. Without this the whole chat would be there twice.
-import type { Kind, Message } from './model';
+import type { Message } from './model';
 
 export interface MergeResult {
   /** All messages, in order of time. */
@@ -42,9 +46,49 @@ const isZone = (ms: number): boolean => ms % (15 * MINUTE) === 0 && Math.abs(ms)
  *  one message too many is better than one lost. */
 const edited = (now: string): boolean => /<(?:this message was edited|se edit[oó] este mensaje|このメッセージは編集されました)>/iu.test(now);
 
-/** For every message of the newer export, how far its clock is ahead of the stored one. */
-function shifts(stored: readonly Message[], newer: readonly Message[]): { each: Float64Array; most: number } {
+// The lines WhatsApp writes for an attachment, in the three languages, on both kinds of phone.
+// (verify: the Spanish and Japanese words were not seen in a real export)
+const ATTACHED = new RegExp([
+  '<(?:attached|adjunto|archivo adjunto|添付ファイル)[:：][^>\\n]*>',
+  '[^\\n<>]{1,120}\\.\\p{L}[\\p{L}\\d]{1,4} \\((?:file attached|archivo adjunto|添付ファイル|ファイル添付)\\)',
+  '<(?:media omitted|multimedia omitido|archivo omitido|メディア(?:は含まれていません|は?省略されました|なし))>',
+  '(?:[^\\n]{1,120} [•·] ?\\d+ (?:pages?|páginas?|ページ) ?)?(?:image|video|audio|sticker|gif|document|contact card) omitted',
+  '(?:[^\\n]{1,120} [•·] ?\\d+ (?:pages?|páginas?|ページ) ?)?(?:imagen|video|vídeo|audio|sticker|gif|documento|tarjeta de contacto) omitid[oa]',
+  '(?:画像|写真|動画|ビデオ|音声|スタンプ|ステッカー|gif|ドキュメント|書類|連絡先(?:カード)?)(?:は|が)?(?:含まれていません|省略されました|除外されました)',
+].join('|'), 'iu');
+const MAY_BE_THE_APPS = /omit|attach|adjunt|delet|elimin|llamada|call|含まれて|省略|除外|添付|削除|通話|不在着信|[\u200e\u200f\u202a-\u202e\u2066-\u2069]|^\s|\s$/iu;
+const GONE = /^(?:this message was deleted|you deleted this message|(?:se elimin[oó]|eliminaste) este mensaje|(?:このメッセージは削除されました|(?:あなたが)?(?:この)?メッセージを削除しました))[.。]?$/iu;
+const CALL = /^(?:(?:llamada|videollamada)(?: de (?:voz|video|vídeo))?(?: grupal)?(?: perdida)?|(?:不在着信|(?:グループ)?(?:音声|ビデオ)?通話))[.。]?(?=$|\s*[,、(（•·\n])/iu;
+
+/** What a message is, for the comparison of two exports: its words, or what the app's own line
+ *  stands for. */
+function essence(m: Message): string {
+  if (m.kind === 'deleted') return '\u0001deleted';
+  if (m.kind === 'call') return '\u0001call';
+  if (m.kind === 'text' && !MAY_BE_THE_APPS.test(m.text)) return m.text;
+  const text = m.text.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim();
+  if (GONE.test(text)) return '\u0001deleted';
+  if (CALL.test(text)) return '\u0001call';
+  if (!ATTACHED.test(text)) return m.kind === 'media' ? `\u0001media ${text}` : text;
+  return `\u0001media ${text.replace(ATTACHED, '').trim()}`; // and the words sent with it
+}
+
+/** How much two texts share: the length of what they begin with and of what they end with. */
+function alike(a: string, b: string): number {
+  const now = b.replace(/\s*<[^<>]*>\s*$/u, '');
+  const most = Math.min(a.length, now.length);
+  let head = 0;
+  while (head < most && a[head] === now[head]) head++;
+  let tail = 0;
+  while (tail < most - head && a[a.length - 1 - tail] === now[now.length - 1 - tail]) tail++;
+  return head + tail;
+}
+
+/** For every message of the newer export, how far its clock is ahead of the stored one; and, for
+ *  one that stands between two shifts, the other of them. */
+function shifts(stored: readonly Message[], newer: readonly Message[]): { each: Float64Array; other: Float64Array; most: number } {
   const each = new Float64Array(newer.length);
+  const other = new Float64Array(newer.length);
   // Words said once in each export are the anchors. A shift can change along the chat, because
   // the two zones change to summer time on different days.
   const key = (m: Message): string => `${m.sender}\u0000${m.text}`;
@@ -70,8 +114,11 @@ function shifts(stored: readonly Message[], newer: readonly Message[]): { each: 
     votes.set(by, (votes.get(by) ?? 0) + 1);
   }
   const believed = new Set([...votes].filter(([, n]) => n >= ANCHORS).map(([by]) => by));
+  // An hour beside a shift that is believed is summer time in one of the two places.
+  const sure = [...believed];
+  for (const [by, n] of votes) if (n >= 2 && sure.some((b) => Math.abs(b - by) === 60 * MINUTE)) believed.add(by);
   const most = [...votes].filter(([by]) => believed.has(by)).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
-  if (believed.size === 0 || (believed.size === 1 && most === 0)) return { each, most: 0 };
+  if (believed.size === 0 || (believed.size === 1 && most === 0)) return { each, other, most: 0 };
   const anchors = found.filter((f) => believed.has(f.by)).sort((a, b) => a.i - b.i);
   // Each message takes the shift of the nearest anchor before it, or the first one.
   let a = 0;
@@ -79,8 +126,9 @@ function shifts(stored: readonly Message[], newer: readonly Message[]): { each: 
   for (let i = 0; i < newer.length; i++) {
     while (a < anchors.length && (anchors[a] as { i: number }).i <= i) now = (anchors[a++] as { by: number }).by;
     each[i] = now;
+    other[i] = (anchors[a] as { by: number } | undefined)?.by ?? now;
   }
-  return { each, most };
+  return { each, other, most };
 }
 
 /** The stored messages with day and month the other way round, or null when that cannot have
@@ -109,11 +157,47 @@ export function mergeChats(stored: readonly Message[], newer: readonly Message[]
   if (plain.already >= half) return plain;
   const other = turned(stored);
   const right = other === null ? plain : join(other, newer);
-  return right.already > plain.already && right.already >= half ? { ...right, datesTurned: true } : plain;
+  if (right.already > plain.already && right.already >= half) return { ...right, datesTurned: true };
+  // A short chat, or one of short messages, has no anchors: then the shift that brings most
+  // messages together, if it brings at least half of those from the time both exports cover.
+  const by = plain.clockShift === 0 ? likelyShift(stored, newer) : 0;
+  if (by === 0) return plain;
+  const moved = join(stored, newer, by);
+  const [first, end] = [stored[0]?.ts ?? 0, stored[stored.length - 1]?.ts ?? 0];
+  const shared = newer.filter((m) => m.ts - by >= first && m.ts - by <= end).length;
+  return moved.already > plain.already && moved.already >= Math.max(FEW, shared / 2) ? moved : plain;
 }
 
-function join(stored: readonly Message[], newer: readonly Message[]): MergeResult {
-  const { each, most } = shifts(stored, newer);
+/** Messages that have to come together before a shift without anchors is believed. */
+const FEW = 3;
+/** How much of each list is looked at for it: the two overlap where the older one ends. */
+const LOOK = 300;
+
+function likelyShift(stored: readonly Message[], newer: readonly Message[]): number {
+  const from = stored.slice(-LOOK);
+  const start = (from[0]?.ts ?? 0) - 27 * 60 * MINUTE;
+  const at = new Map<string, number[]>();
+  for (const m of newer) {
+    if (m.ts < start) continue;
+    const k = `${m.sender}\u0000${essence(m)}`;
+    const list = at.get(k);
+    if (list === undefined) at.set(k, [m.ts]);
+    else if (list.length < LOOK) list.push(m.ts);
+  }
+  const votes = new Map<number, number>();
+  for (const m of from) {
+    const seen = new Set<number>();
+    for (const ts of at.get(`${m.sender}\u0000${essence(m)}`) ?? []) {
+      const by = (minuteOf(ts) - minuteOf(m.ts)) * MINUTE;
+      if (isZone(by) && !seen.has(by)) votes.set(by, (votes.get(by) ?? 0) + 1), seen.add(by);
+    }
+  }
+  return [...votes].sort((a, b) => b[1] - a[1] || Math.abs(a[0]) - Math.abs(b[0]))[0]?.[0] ?? 0;
+}
+
+function join(stored: readonly Message[], newer: readonly Message[], by?: number): MergeResult {
+  const { each, other, most } = by === undefined ? shifts(stored, newer) : { each: new Float64Array(newer.length).fill(by), other: new Float64Array(newer.length).fill(by), most: by };
+  const is = stored.map(essence);
   const place = (m: Message, ts: number): string => `${minuteOf(ts)}\u0000${m.sender}`;
   const waiting = new Map<string, number[]>(); // stored messages by minute and writer, in order
   stored.forEach((m, i) => {
@@ -131,24 +215,39 @@ function join(stored: readonly Message[], newer: readonly Message[]): MergeResul
   newer.forEach((m, i) => {
     const ts = m.ts - (each[i] as number);
     const k = place(m, ts);
-    const list = waiting.get(k);
-    const at = list?.findIndex((j) => (stored[j] as Message).text === m.text && (stored[j] as Message).kind === m.kind) ?? -1;
-    if (list === undefined || at < 0) {
-      left.push({ m, ts, k });
-      return;
-    }
-    list.splice(at, 1);
-    already++;
+    const what = essence(m);
+    const take = (key: string): boolean => {
+      const list = waiting.get(key);
+      const at = list?.findIndex((j) => is[j] === what) ?? -1;
+      if (list === undefined || at < 0) return false;
+      list.splice(at, 1);
+      already++;
+      return true;
+    };
+    if (take(k)) return;
+    // Where the shift changes, nobody knows whether this message is before or after the change.
+    if (other[i] !== each[i] && take(place(m, m.ts - (other[i] as number)))) return;
+    // And in another time zone, an hour beside is summer time that too few anchors showed.
+    if (most !== 0 && [60, -60].some((by) => take(place(m, ts + by * MINUTE)))) return;
+    left.push({ m, ts, k });
   });
   const added: Message[] = [];
-  const gone = (kind: Kind): boolean => kind === 'deleted';
-  for (const { m, ts, k } of left) {
+  const gone = '\u0001deleted';
+  // Edits before deletions: an edit still resembles what it was, a deletion resembles nothing.
+  for (const { m, ts, k } of [...left.filter((x) => essence(x.m) !== gone), ...left.filter((x) => essence(x.m) === gone)]) {
     const list = waiting.get(k);
+    const deleted = essence(m) === gone;
     // A stored message of that minute without its equal can be this one, deleted or edited since.
-    const at = list?.findIndex((j) => {
+    // Of several, the most alike; of equals the last, because an export that starts within this
+    // minute lacks the first.
+    let at = -1;
+    let best = -1;
+    if (deleted || edited(m.text)) list?.forEach((j, n) => {
       const was = stored[j] as Message;
-      return !gone(was.kind) && (gone(m.kind) || (was.kind === m.kind && edited(m.text)));
-    }) ?? -1;
+      if (is[j] === gone || !(deleted || was.kind === m.kind)) return;
+      const like = deleted ? 0 : alike(was.text, m.text);
+      if (like >= best) (at = n), (best = like);
+    });
     if (list !== undefined && at >= 0) {
       const j = list.splice(at, 1)[0] as number;
       const was = stored[j] as Message;
