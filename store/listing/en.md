@@ -51,7 +51,7 @@ GOOD TO KNOW
 - RUMU is not therapy and cannot help in an emergency.
 - Drafts and reports need a connection and have a daily limit. Everything else works offline.
 
-English, Spanish and Japanese. For people aged 17 and over.
+English, Spanish and Japanese. For people aged 18 and over.
 ```
 
 ## whatsnew

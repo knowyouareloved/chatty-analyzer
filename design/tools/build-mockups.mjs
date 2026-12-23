@@ -15,7 +15,7 @@ const T = {
       headline: 'See what your chat actually says.',
       lead: 'RUMU reads a WhatsApp or LINE chat you export and gives you an honest read of it, numbers first. No account.',
       promise: 'What stays on this device',
-            check: 'I am 17 or older.', note: 'RUMU is for people aged 17 and over.', start: 'Start',
+            check: 'I am 18 or older.', note: 'RUMU is for people aged 18 and over.', start: 'Start',
     },
     imp: {
       title: 'Add a chat', lead: 'Export a chat from WhatsApp or LINE, then choose the file here.',
@@ -61,7 +61,7 @@ const T = {
       title: 'Settings', language: 'Language', data: 'Your data', stored: (n) => `${n} chats on this device`,
       del: 'Delete everything',
       delTitle: 'Delete everything?',
-      delYes: 'Delete everything', delNo: 'Keep my chats', about: 'About', version: 'Version 0.1.0', age: 'For ages 17 and over',
+      delYes: 'Delete everything', delNo: 'Keep my chats', about: 'About', version: 'Version 0.1.0', age: 'For ages 18 and over',
     },
   },
   es: {
@@ -71,7 +71,7 @@ const T = {
       headline: 'Mira lo que tu chat dice de verdad.',
       lead: 'RUMU lee un chat de WhatsApp o LINE que tú exportas y te lo cuenta con honestidad, con los números por delante. Sin cuenta.',
       promise: 'Lo que se queda en este dispositivo',
-            check: 'Tengo 17 años o más.', note: 'RUMU es para personas de 17 años o más.', start: 'Empezar',
+            check: 'Tengo 18 años o más.', note: 'RUMU es para personas de 18 años o más.', start: 'Empezar',
     },
     imp: {
       title: 'Añade un chat', lead: 'Exporta un chat desde WhatsApp o LINE y elige aquí el archivo.',
@@ -117,7 +117,7 @@ const T = {
       title: 'Ajustes', language: 'Idioma', data: 'Tus datos', stored: (n) => `${n} chats en este dispositivo`,
       del: 'Borrar todo',
       delTitle: '¿Borrar todo?',
-      delYes: 'Borrar todo', delNo: 'Conservar mis chats', about: 'Acerca de', version: 'Versión 0.1.0', age: 'Para mayores de 17 años',
+      delYes: 'Borrar todo', delNo: 'Conservar mis chats', about: 'Acerca de', version: 'Versión 0.1.0', age: 'A partir de 18 años',
     },
   },
   ja: {
@@ -127,7 +127,7 @@ const T = {
       headline: 'そのトーク、数字で見てみよう。',
       lead: 'WhatsAppやLINEのトーク履歴を読み込んで、やりとりを数字で正直に見せます。アカウント登録はいりません。',
       promise: 'この端末から出ないもの',
-            check: '17歳以上です。', note: 'RUMUは17歳以上の方向けです。', start: 'はじめる',
+            check: '18歳以上です。', note: 'RUMUは18歳以上の方向けです。', start: 'はじめる',
     },
     imp: {
       title: 'トークを追加', lead: 'WhatsAppかLINEでトーク履歴を書き出して、そのファイルを選んでください。',
@@ -173,7 +173,7 @@ const T = {
       title: '設定', language: '言語', data: 'データ', stored: (n) => `この端末に${n}件のトーク`,
       del: 'すべて削除',
       delTitle: 'すべて削除しますか？',
-      delYes: 'すべて削除', delNo: '残しておく', about: 'このアプリについて', version: 'バージョン 0.1.0', age: '17歳以上対象',
+      delYes: 'すべて削除', delNo: '残しておく', about: 'このアプリについて', version: 'バージョン 0.1.0', age: '18歳以上対象',
     },
   },
 };

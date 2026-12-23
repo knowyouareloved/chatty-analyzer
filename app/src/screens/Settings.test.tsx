@@ -68,7 +68,7 @@ describe('settings: your data', () => {
     const { container } = renderScreen(<Settings />);
     expect(container.querySelectorAll('.facts li')).toHaveLength(4);
     expect(container.textContent).toContain('Version 0.1.0');
-    expect(container.textContent).toContain('For ages 17 and over');
+    expect(container.textContent).toContain('For ages 18 and over');
     expect(container.textContent).toContain('Rizz up, money up.');
   });
 });

@@ -35,7 +35,7 @@ const privacy = {
       ] },
       { h: 'How long it is kept, and deleting it', body: ['On your device, until you delete it: one chat in Chats, reports and drafts in History, or everything in Settings. Removing the app or clearing the browser’s data for the site also removes it. In the iPhone app, chats are left out of phone backups. A copy you save from Settings is an ordinary file that you look after yourself.'] },
       { h: 'Your rights', body: ['You can see everything RUMU holds about you in the app, save a copy, and delete it, without asking anybody. In the EU, the UK, Japan and other places the law gives you further rights, such as information, correction, deletion and objection. Write to {contact}. You can also complain to your data protection authority; in Spain that is the AEPD, in Japan the Personal Information Protection Commission.'] },
-      { h: 'Age', body: ['RUMU is for people aged 17 and over. It gives no help with flirting or dating when something suggests that either person is under 18.'] },
+      { h: 'Age', body: ['RUMU is for people aged 18 and over. It gives no help with flirting or dating when something suggests that either person is under 18.'] },
       { h: 'Changes', body: ['If something changes in what is sent or to whom, this page changes and the app asks for your agreement again. In force since {effective}.'] },
     ],
   },
@@ -70,7 +70,7 @@ const privacy = {
       ] },
       { h: 'Cuánto tiempo se guarda y cómo se borra', body: ['En tu dispositivo, hasta que lo borres: un chat en Chats, los informes y borradores en el Historial, o todo en Ajustes. También se borra al quitar la app o al eliminar los datos del sitio en el navegador. En la app para iPhone, los chats no entran en las copias de seguridad del teléfono. Una copia que guardes desde Ajustes es un archivo normal del que te ocupas tú.'] },
       { h: 'Tus derechos', body: ['En la app puedes ver todo lo que RUMU tiene sobre ti, guardar una copia y borrarlo, sin pedírselo a nadie. En la UE, el Reino Unido, Japón y otros lugares, la ley te da más derechos, como los de información, rectificación, supresión y oposición. Escribe a {contact}. También puedes reclamar ante tu autoridad de protección de datos; en España es la AEPD y en Japón, la Comisión de Protección de la Información Personal.'] },
-      { h: 'Edad', body: ['RUMU es para personas de 17 años o más. No ayuda a ligar ni con citas cuando algo sugiere que una de las dos personas tiene menos de 18.'] },
+      { h: 'Edad', body: ['RUMU es para personas de 18 años o más. No ayuda a ligar ni con citas cuando algo sugiere que una de las dos personas tiene menos de 18.'] },
       { h: 'Cambios', body: ['Si cambia lo que se envía o a quién, cambia esta página y la app vuelve a pedirte permiso. En vigor desde {effective}.'] },
     ],
   },
@@ -105,7 +105,7 @@ const privacy = {
       ] },
       { h: '保存期間と削除', body: ['端末の中に、あなたが削除するまで残ります。トークは「トーク」から、レポートと下書きは「履歴」から、すべてまとめては「設定」から削除できます。アプリを削除するか、ブラウザでこのサイトのデータを消した場合も、なくなります。iPhoneアプリでは、トークはスマホのバックアップに含まれません。設定から保存したコピーは通常のファイルなので、ご自身で管理してください。'] },
       { h: 'あなたの権利', body: ['RUMUが持っているあなたの情報は、アプリの中ですべて確認でき、コピーの保存も削除も、だれにも頼まずにできます。日本、EU、英国などでは、開示、訂正、削除、利用停止などの権利が法律で認められています。{contact}までご連絡ください。監督機関に申し立てることもできます。日本では個人情報保護委員会、スペインではAEPDです。'] },
-      { h: '年齢', body: ['RUMUは17歳以上の方向けです。どちらかが18歳未満だと思わせる内容があるときは、恋愛に関する手助けをしません。'] },
+      { h: '年齢', body: ['RUMUは18歳以上の方向けです。どちらかが18歳未満だと思わせる内容があるときは、恋愛に関する手助けをしません。'] },
       { h: '変更', body: ['送る内容や送り先が変わるときは、このページを改め、アプリでもう一度同意をお願いします。施行日：{effective}'] },
     ],
   },
@@ -117,7 +117,7 @@ const terms = {
     lead: 'Short, and meant to be read. If you use RUMU, these apply.',
     sections: [
       { h: 'Who offers RUMU', body: ['{name}, {country}. Contact: {contact}. RUMU is free of charge.'] },
-      { h: 'Who may use it', body: ['People aged 17 and over.'] },
+      { h: 'Who may use it', body: ['People aged 18 and over.'] },
       { h: 'What it is', body: ['RUMU counts what is in a chat you add, and can ask an AI to write a report or draft replies. Numbers are counted from the file and can be wrong if the file is incomplete. Text written by an AI can be wrong even when its numbers have been checked. The safety card and the stop coach match words: they miss things, and sometimes react to nothing.', 'RUMU is not therapy, medical or legal advice, and it cannot help in an emergency. If someone is in danger, call your local emergency number.'] },
       { h: 'What we ask of you', body: [
         [
@@ -139,7 +139,7 @@ const terms = {
     lead: 'Son cortas y están escritas para leerse. Si usas RUMU, se aplican.',
     sections: [
       { h: 'Quién ofrece RUMU', body: ['{name}, {country}. Contacto: {contact}. RUMU es gratuito.'] },
-      { h: 'Quién puede usarlo', body: ['Personas de 17 años o más.'] },
+      { h: 'Quién puede usarlo', body: ['Personas de 18 años o más.'] },
       { h: 'Qué es', body: ['RUMU cuenta lo que hay en un chat que añades, y puede pedir a una IA que escriba un informe o prepare respuestas. Los números salen del archivo y pueden ser incorrectos si está incompleto. Un texto escrito por una IA puede equivocarse aunque sus números estén comprobados. La tarjeta de seguridad y los avisos para parar comparan palabras: se les escapan cosas y a veces reaccionan sin motivo.', 'RUMU no es terapia ni consejo médico o legal, y no puede ayudar en una emergencia. Si alguien está en peligro, llama al número de emergencias de tu zona.'] },
       { h: 'Lo que te pedimos', body: [
         [
@@ -161,7 +161,7 @@ const terms = {
     lead: '短く、読めるように書きました。RUMUを使う場合に適用されます。',
     sections: [
       { h: '提供者', body: ['{name}（{country}）。連絡先：{contact}。RUMUは無料です。'] },
-      { h: '利用できる方', body: ['17歳以上の方。'] },
+      { h: '利用できる方', body: ['18歳以上の方。'] },
       { h: 'RUMUについて', body: ['RUMUは、追加したトークの内容を数えます。また、AIにレポートや返信の下書きを書かせることができます。数字はファイルから数えたもので、ファイルが不完全だと正しくないことがあります。AIの文章は、数字を確認していても、まちがっていることがあります。安全に関するカードと、返信を止める案内は、言葉の一致で動いています。見落としも、必要のない反応もあります。', 'RUMUは、カウンセリングや、医療・法律の助言ではありません。緊急のときには役に立ちません。危険な状況なら、緊急通報の番号に電話してください。'] },
       { h: 'お願い', body: [
         [

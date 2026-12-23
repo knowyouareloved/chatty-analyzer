@@ -51,7 +51,7 @@ CONVIENE SABER
 - RUMU no es terapia y no puede ayudar en una emergencia.
 - Los borradores y los informes necesitan conexión y tienen un límite diario. Todo lo demás funciona sin conexión.
 
-En español, inglés y japonés. A partir de 17 años.
+En español, inglés y japonés. A partir de 18 años.
 ```
 
 ## whatsnew

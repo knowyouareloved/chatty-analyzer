@@ -9,12 +9,12 @@ section 11 is what the iPhone app adds.
 
 ## 1. Who it is for
 
-People of 17 to about 25 who are texting someone they like (talking stage, situationship, new
+People of 18 to about 25 who are texting someone they like (talking stage, situationship, new
 or long relationship) on WhatsApp, LINE, Instagram or Telegram, and who have at some point screenshotted a chat to a
 friend and asked "what do I say?" or "am I reading this right?". They are comfortable with
 apps, tired of subscriptions that shout, and protective of their chats.
 
-Not for: under-17s, group chats, work chats, anyone looking for lines to pressure someone.
+Not for: anyone under 18, group chats, work chats, anyone looking for lines to pressure someone.
 
 ## 2. The promise
 
@@ -57,7 +57,8 @@ exactly as exported and never translated.
   AI output, not as a paid tier.
 - **No means no, and silence is an answer.** RUMU never coaches anyone past a "no", a block or
   a long silence. It can say the silence is there and how long it is.
-- **17+.** An age gate on first run. Nothing in the product is written for children.
+- **18+.** An age gate on first run, and again, once, for anyone who confirmed another age before. The same
+  line everywhere: the gate, the stop coach, the store. Nothing in the product is written for children.
 - **Safety topics first and without jokes.** If the chat touches consent, sexual health,
   money or gambling, alcohol or drugs, control, or crisis, that card comes before every number
   and uses the plainest words we have.
@@ -114,9 +115,10 @@ pressing it with the box empty shows the error under the box and moves focus to 
 | `promise.none` | No account, no analytics, no ads. | Sin cuenta, sin analíticas, sin anuncios. | アカウントも、アクセス解析も、広告もありません。 |
 | `promise.other` | The other person never agreed to this. So their messages stay here too, unless you ask for a written report or a reply, see what would be sent, and agree. | La otra persona no ha dado permiso para esto. Por eso sus mensajes también se quedan aquí, salvo que pidas un informe escrito o una respuesta, veas qué se enviaría y lo aceptes. | 相手はこのことに同意していません。だから相手のメッセージも、ここから出しません。例外は、文章のレポートや返信の下書きを頼み、送る内容を確認して、あなたが同意したときだけです。 |
 | `promise.delete` | You can delete everything at any time, in Settings. | Puedes borrarlo todo cuando quieras, en Ajustes. | 設定から、いつでもすべて削除できます。 |
-| `age.check` | I am 17 or older. | Tengo 17 años o más. | 17歳以上です。 |
-| `age.note` | RUMU is for people aged 17 and over. | RUMU es para personas de 17 años o más. | RUMUは17歳以上の方向けです。 |
-| `age.error` | Tick the box to confirm you are 17 or older. | Marca la casilla para confirmar que tienes 17 años o más. | 17歳以上であることを確認して、チェックを入れてください。 |
+| `age.check` | I am 18 or older. | Tengo 18 años o más. | 18歳以上です。 |
+| `age.note` | RUMU is for people aged 18 and over. | RUMU es para personas de 18 años o más. | RUMUは18歳以上の方向けです。 |
+| `age.again` | RUMU is now for people aged 18 and over, so it asks once more. Your chats are still on this device. | RUMU es ahora para personas de 18 años o más, así que te lo pregunta otra vez. Tus chats siguen en este dispositivo. | RUMUの対象が18歳以上になったため、もう一度確認します。トークはこの端末に残っています。 |
+| `age.error` | Tick the box to confirm you are 18 or older. | Marca la casilla para confirmar que tienes 18 años o más. | 18歳以上であることを確認して、チェックを入れてください。 |
 | `first.start` | Start | Empezar | はじめる |
 
 ### 6.2 Import
@@ -298,7 +300,7 @@ a `.dialog`; focus starts on the keep button; the destructive button is `.btn--d
 | `settings.delete.fail` | Could not delete everything. Close other RUMU tabs and try again. | No se pudo borrar todo. Cierra las demás pestañas de RUMU e inténtalo de nuevo. | 削除できませんでした。ほかのタブでRUMUを開いている場合は閉じて、もう一度お試しください。 |
 | `settings.about` | About | Acerca de | このアプリについて |
 | `settings.version` | Version {v} | Versión {v} | バージョン {v} |
-| `settings.age` | For ages 17 and over | A partir de 17 años | 17歳以上対象 |
+| `settings.age` | For ages 18 and over | A partir de 18 años | 18歳以上対象 |
 
 Language names in the switch are never translated: `English`, `Español`, `日本語`. The first
 language is the browser's if it is one of the three, otherwise English.
@@ -975,7 +977,7 @@ because someone saying no is not an alarm. `crisis` also shows `safety.crisis` a
 | `reply.stop.fading.do2` | Make your own plans for that day. | Haz tus propios planes para ese día. | その日は、自分の予定を入れてしまいましょう。 |
 
 **When RUMU is not sure, it asks.** A pasted message can raise a doubt that is too weak to stop anybody. Then one
-question stands between the message and the preview. It is asked on the device, nothing is stored, and both answers are
+question stands at the top of the preview, above everything that would be sent, and brings the preview back even where it is skipped. It is asked on the device, nothing is stored, and both answers are
 buttons of the same size, neither chosen in advance. "Yes" ends in a short page with no drafts. "No" goes on, and the person is not asked
 again about this message.
 

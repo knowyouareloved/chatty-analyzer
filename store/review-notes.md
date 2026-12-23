@@ -22,7 +22,7 @@ THE OTHER PERSON IN A CHAT
 Users can only open files they exported themselves. Nothing is scraped and no messaging service is accessed. By default names are replaced by "You" and "Them", and phone numbers, e-mail addresses, links and @names by marks, before anything is sent.
 
 SAFETY
-17+. No help with flirting or dating when anything suggests that a person is under 18. If a message suggests self-harm, the app shows a crisis text instead of a reply.
+18+. No help with flirting or dating when anything suggests that a person is under 18. If a message suggests self-harm, the app shows a crisis text instead of a reply.
 
 THE SHARE EXTENSION
 It accepts one chat export, picture or text and keeps it for the app. It has no network access of its own.

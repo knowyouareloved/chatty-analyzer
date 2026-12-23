@@ -6,7 +6,7 @@ Everything the App Store asks for that is not the app itself.
 | --- | --- |
 | `listing/<lang>.md` | Name, subtitle, promotional text, keywords, description, first release note |
 | `review-notes.md` | What to tell App Review, questions they may ask, what to do before submitting |
-| `age-rating.md` | Answers to the age questionnaire with their proof, and one decision for the owner (17 or 18) |
+| `age-rating.md` | Answers to the age questionnaire with their proof |
 | `privacy-label.md` | Answers for "App Privacy" with their proof, and what holds each promise of the policy |
 | `pages/` | Privacy policy, terms and support page in three languages, generated. The app ships them as `legal/` |
 | `owner.json` | What only the owner knows: name, contact, country, site, date, who reviewed the legal texts. Empty today |

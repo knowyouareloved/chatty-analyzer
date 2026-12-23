@@ -38,7 +38,7 @@ describe('first run', () => {
     await settle();
     const box = view.container.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
     const alert = view.container.querySelector('[role="alert"]')!;
-    expect(alert.textContent).toBe('Tick the box to confirm you are 17 or older.');
+    expect(alert.textContent).toBe(en['age.error']);
     expect(box.getAttribute('aria-invalid')).toBe('true');
     expect(box.getAttribute('aria-describedby')).toContain(alert.id);
     expect(document.activeElement).toBe(box);
@@ -67,7 +67,7 @@ describe('first run', () => {
 
   it('speaks Japanese and Spanish with the exact words', () => {
     expect(renderScreen(<Welcome />, { lang: 'ja' }).container.querySelector('h1')!.textContent).toBe('そのトーク、数字で見てみよう。');
-    expect(renderScreen(<Welcome />, { lang: 'es' }).container.querySelector('label strong')!.textContent).toBe('Tengo 17 años o más.');
+    expect(renderScreen(<Welcome />, { lang: 'es' }).container.querySelector('label strong')!.textContent).toBe('Tengo 18 años o más.');
   });
 
   it('confirms a delete-everything that just happened', () => {

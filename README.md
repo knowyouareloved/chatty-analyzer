@@ -122,7 +122,7 @@ python3 reference/tools/make_golden.py && git diff --exit-code core/tests/golden
 ## Notes
 
 - All chats in this repository are synthetic. Maya Ortiz and Leo Brandt do not exist.
-- RUMU is for adults (17+). It matches words; it does not judge people, and it is not a substitute for professional help.
+- RUMU is for adults (18+). It matches words; it does not judge people, and it is not a substitute for professional help.
 - Built by Hiroyuki Sen with Claude as a pair programmer; commits carry the co-author trailer.
 
 MIT licence.
