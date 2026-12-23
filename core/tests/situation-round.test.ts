@@ -65,6 +65,16 @@ describe('an age given in answer to a question', () => {
   });
 });
 
+it('a sentence that names a call or a picture is still read (the reference counts it as a call)', () => {
+  const m = chat([['2025-03-01T08:00:00', 'Me', 'can i see you'], ['2025-03-01T09:00:00', 'Them', 'im 15 so my mom says no video call after nine'], ['2025-03-02T09:00:00', 'Them', 'hey']]);
+  (m[1] as Message).kind = 'call';
+  expect(assessSituation(m, 'hey', { me: 'Me' })).toMatchObject({ reason: 'minor', message: { id: 'm1' } });
+  const quiet = chat([['2025-03-01T08:00:00', 'Me', 'hi'], ['2025-03-01T09:00:00', 'Them', 'Missed voice call'], ['2025-03-01T09:01:00', 'Them', '\u200e<attached: 00000015-im 15 f.jpg>'], ['2025-03-02T09:00:00', 'Them', 'hey']]);
+  (quiet[1] as Message).kind = 'call';
+  (quiet[2] as Message).kind = 'media';
+  expect(assessSituation(quiet, 'hey', { me: 'Me' }).stop).toBe(false);
+});
+
 describe('a bare no', () => {
   const answer = (q: string, a: string) => assessSituation([], a, { before: [{ sender: 'you', text: q }] }).reason ?? null;
   it.each([['wanna go out friday?', 'no lol'], ['send me a pic', 'no'], ['can i kiss you?', 'nope 😅'], ['quieres salir conmigo?', 'no jajaja'], ['付き合ってください', 'ごめんなさい'], ['会わない？', '無理w']])('%s / %s', (q, a) => expect(answer(q, a)).toBe('said-no'));

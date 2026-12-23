@@ -248,6 +248,16 @@ function readChat(messages: readonly Message[], me: string): Chat | null {
   return { you, them, lines };
 }
 
+/** What somebody said in a message, or null. The kinds come from the reference, which takes any
+ *  sentence with "video call" or "omitted" in it for a call or a picture: "im 15, no video calls
+ *  for me" is still something somebody said. */
+function saidIn(m: Message): string | null {
+  if (m.kind === 'text') return m.text;
+  if (m.kind !== 'call' && m.kind !== 'media') return null;
+  const words = m.text.replace(/<[^<>\n]*>|\S+\.\p{L}[\p{L}\p{N}]{1,4}(?=\s|$)/gu, ' ');
+  return (words.match(/[\p{L}\p{N}']+/gu)?.length ?? 0) > 5 || (JAPANESE.test(words) && words.trim().length > 14) ? words : null;
+}
+
 const dayOf = (m: Message): string => m.iso.slice(0, 10);
 
 const ALWAYS: readonly StopReason[] = ['minor'];
@@ -301,9 +311,10 @@ const agesIn = (messages: readonly Message[], chat: Chat): ReadonlyMap<number, H
   const seen = new Map<string, Hit[]>(); // chats repeat themselves
   const out = new Map<number, Hit[]>();
   for (const { m, i } of chat.lines) {
-    if (m.kind !== 'text') continue;
-    let hits = seen.get(m.text);
-    if (hits === undefined) seen.set(m.text, (hits = stopsOf(m.text, 'message', only)));
+    const said = saidIn(m);
+    if (said === null) continue;
+    let hits = seen.get(said);
+    if (hits === undefined) seen.set(said, (hits = stopsOf(said, 'message', only)));
     if (hits.length > 0) out.set(i, hits);
   }
   const texts = chat.lines.filter(({ m }) => m.kind === 'text');
@@ -326,7 +337,8 @@ function fromChat(messages: readonly Message[], chat: Chat, now: number): Situat
   for (let k = chat.lines.length - 1; k >= 0; k--) {
     const line = chat.lines[k] as Chat['lines'][number];
     const { m, mine } = line;
-    if (m.kind === 'text') {
+    const said = saidIn(m);
+    if (said !== null) {
       const age = (now - m.ts) / DAY;
       const back = laterDays.size - (laterDays.has(dayOf(m)) ? 1 : 0) >= CAME_BACK_DAYS;
       // The reader's own no is theirs to change, and drink wears off.
@@ -336,7 +348,7 @@ function fromChat(messages: readonly Message[], chat: Chat, now: number): Situat
       const key = `${serious}${refusal}${space}`;
       let only = wanted.get(key);
       if (only === undefined) wanted.set(key, (only = new Set([...(serious ? SERIOUS : []), ...(refusal ? REFUSALS : []), ...(space ? (['needs-space'] as const) : [])])));
-      for (const hit of [...(ages.get(line.i) ?? []), ...(only.size > 0 ? stopsOf(m.text, 'message', only) : [])]) {
+      for (const hit of [...(ages.get(line.i) ?? []), ...(only.size > 0 ? stopsOf(said, 'message', only) : [])]) {
         // An age that was said is moved forward by the full years since.
         if (hit.reason === 'minor' && hit.age + Math.max(0, Math.floor((now - m.ts) / YEAR)) >= 18) continue;
         if (best === null || rank(hit.reason) < rank(best.hit.reason)) best = { hit, line };
