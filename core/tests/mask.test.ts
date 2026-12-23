@@ -127,6 +127,8 @@ describe('account names', () => {
     ['IG leo', 'IG leo'],
     ['my insta is leo.b_99 ok', 'my insta is [handle] ok'],
     ['my snap: leobrandt', 'my snap: [handle]'],
+    ['insta leo.b_99', 'insta [handle]'],
+    ['add my snap maya_99 ok', 'add my snap [handle] ok'],
     ['add me on snapchat = leo99', 'add me on snapchat = [handle]'],
     ['mi insta es maya_ortiz', 'mi insta es [handle]'],
     ['discord leo#1234', 'discord [handle]'],
@@ -156,6 +158,7 @@ describe('account names', () => {
   it('masks more than it must after a colon, and says so here', () => {
     expect(maskPrivate('the line: ok')).toBe('the line: [handle]');
     expect(maskPrivate('im @home')).toBe('im [handle]');
+    for (const t of ['insta story from yesterday', 'my snap is mayaxo', 'ig its fine', 'tg 5 people came', 'snap 2.5 times', 'insta is down.']) expect(maskPrivate(t), t).toBe(t);
   });
   it('is quick on a hostile text', () => {
     for (const text of ['@'.repeat(20_000), 'a.'.repeat(10_000), 'ig'.repeat(10_000), 'ig: '.repeat(5000), '@a-'.repeat(7000), 'line '.repeat(4000)]) {

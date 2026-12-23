@@ -32,18 +32,23 @@ describe('mergeChats', () => {
     expect(texts(r.messages)).toEqual(['before', 'hello there', 'ok', 'ok', 'in between', 'see you at the station']);
   });
   it('takes over a deletion and an edit', () => {
-    const newer = chat([at('10:00:00', 'A', 'This message was deleted'), at('10:05:00', 'A', 'see you at the old station')]);
+    const newer = chat([at('10:00:00', 'A', 'This message was deleted'), at('10:05:00', 'A', 'see you at the old station <This message was edited>')]);
     newer[0]!.kind = 'deleted';
     const r = mergeChats(old, newer);
     expect(r).toMatchObject({ added: 0, already: 2, changed: 2 });
     expect(r.messages[0]).toMatchObject({ kind: 'deleted', text: 'This message was deleted' });
-    expect(r.messages[3]!.text).toBe('see you at the old station');
+    expect(r.messages[3]!.text).toBe('see you at the old station <This message was edited>');
     expect(mergeChats(r.messages, newer)).toMatchObject({ added: 0, changed: 0 });
   });
   it('never takes a different message of the same minute for an edit', () => {
     const r = mergeChats(old, chat([at('10:00:30', 'A', 'did you eat')]));
     expect(r).toMatchObject({ added: 1, changed: 0 });
     expect(texts(r.messages).slice(0, 2)).toEqual(['hello there', 'did you eat']);
+  });
+  it('keeps both of two messages that are nearly the same, when nothing says that one was edited', () => {
+    const r = mergeChats(chat([at('10:00:00', 'A', 'hey'), at('10:01:00', 'B', 'see you at the station at 5')]), chat([at('10:01:00', 'B', 'see you at the station at 6'), at('10:02:00', 'A', 'ok')]));
+    expect(r).toMatchObject({ added: 2, already: 0, changed: 0 });
+    expect(texts(r.messages)).toEqual(['hey', 'see you at the station at 5', 'see you at the station at 6', 'ok']);
   });
   it('matches exports with and without seconds', () => {
     const minutes = old.map((m) => ({ ...m, ts: m.ts - (m.ts % 60_000) }));

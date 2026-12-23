@@ -52,7 +52,9 @@ const TRAILING = /[.,;:!?。、！？…]+$/u;
 //      "@7pm". "im @home" is masked: nothing tells it from an account called home.
 //   2. the name of a network, then the name: "ig: leo_b", "my insta is leo.b_99", "LINE ID：leo".
 //      After a colon any name counts; after "is", "es" or は only one that looks like an account
-//      (a digit, a dot or an underscore in it), so "my insta is private" stays.
+//      (a digit, a dot or an underscore in it), so "my insta is private" stays. So does "snap is
+//      mayaxo": nothing says that this is a name. Right after "insta", "ig", "snap", "tg" or
+//      "tiktok" the same holds without any sign between: "insta leo.b_99".
 const NAME = '[A-Za-z0-9_][A-Za-z0-9_.\\-]*[A-Za-z0-9_]';
 const LIKE_ACCOUNT = `(?=[A-Za-z0-9_.\\-]*[0-9_.])(?![A-Za-z]+\\.(?:\\s|$))${NAME}`;
 const NETWORK = '(?:instagram|insta|ig|snapchat|snap|sc|telegram|tg|tiktok|twitter|threads|discord|line|kakao|kakaotalk|wechat|skype|reddit|twitch|bereal|インスタグラム|インスタ|ツイッター|ライン|カカオ|ディスコード|ティックトック|スナチャ)';
@@ -62,12 +64,14 @@ const HANDLE_NAMED = new RegExp(
   `(?:([:：=]\\s?)[@＠]?(?!https?:)${NAME}(?:#\\d{4})?|((?:is|es|was|->|は|が|→)\\s?:?\\s?)[@＠]?${LIKE_ACCOUNT}(?:#\\d{4})?)`,
   'giu',
 );
+const HANDLE_AFTER = new RegExp(`((?<![${WORDY}])(?:instagram|insta|ig|snapchat|snap|telegram|tg|tiktok|インスタ)\\s)(?=[A-Za-z0-9_.\\-]*[A-Za-z])${LIKE_ACCOUNT}`, 'giu');
 const HANDLE_ID = new RegExp(`((?<![${WORDY}])(?:id|user(?:name)?|usuario|ユーザー名)\\s?(?:[:：=]|は)\\s?)[@＠]?${LIKE_ACCOUNT}(?:#\\d{4})?|(?<![${WORDY}._])[A-Za-z0-9_.]{2,32}#\\d{4}(?!\\d)`, 'giu');
 
 /** Account names replaced; the network's own name stays, so the sentence can still be read. */
 function maskHandles(text: string): string {
   return text
     .replace(HANDLE_NAMED, (_m, network: string, colon: string | undefined, verb: string | undefined) => `${network}${colon ?? verb ?? ''}${MASK_HANDLE}`)
+    .replace(HANDLE_AFTER, (_m, before: string) => `${before}${MASK_HANDLE}`)
     .replace(HANDLE_ID, (_m, before: string | undefined) => `${before ?? ''}${MASK_HANDLE}`)
     .replace(HANDLE_AT, (m) => {
       const tail = /[.\-]+$/.exec(m)?.[0] ?? '';

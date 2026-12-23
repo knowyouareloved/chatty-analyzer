@@ -4,14 +4,13 @@
 // cleared chat), and what is missing from the newer one stays. A message counts as the same when
 // it has the same writer, the same words and the same minute, and as often as it is there: "ok"
 // sent twice in a minute stays two. What the writer changed since is taken over: a deleted
-// message is deleted here too, an edited one is shown as it is now.
+// message is deleted here too, one that WhatsApp marks as edited is shown as it is now.
 //
 // The clock. Exports carry the wall clock of the phone that wrote them, so after moving to
 // another time zone every old message is some hours off. The messages both exports hold with the
 // same, not too common words show by how much, and the newer export is read on the stored
 // chat's clock. Without this the whole chat would be there twice.
 import type { Kind, Message } from './model';
-import { piecesOf } from './moments';
 
 export interface MergeResult {
   /** All messages, in order of time. */
@@ -36,17 +35,9 @@ const ANCHORS = 5;
 /** A shift is a time zone: a multiple of a quarter of an hour, less than 27 hours. */
 const isZone = (ms: number): boolean => ms % (15 * MINUTE) === 0 && Math.abs(ms) < 27 * 60 * MINUTE;
 
-/** Is one text the other after an edit? WhatsApp marks an edited message; without a mark, half of
- *  the words have to be the same. Two different messages are never taken for one. */
-function edited(was: string, now: string): boolean {
-  if (/<(?:this message was edited|se edit[oó] este mensaje|このメッセージは編集されました)>/iu.test(now)) return true;
-  const a = new Set(piecesOf(was));
-  const b = new Set(piecesOf(now));
-  if (a.size === 0 || b.size === 0) return false;
-  let both = 0;
-  for (const p of a) if (b.has(p)) both++;
-  return both * 2 >= Math.max(a.size, b.size);
-}
+/** WhatsApp marks an edited message. Without a mark, two texts are two messages, however alike:
+ *  one message too many is better than one lost. */
+const edited = (now: string): boolean => /<(?:this message was edited|se edit[oó] este mensaje|このメッセージは編集されました)>/iu.test(now);
 
 /** For every message of the newer export, how far its clock is ahead of the stored one. */
 function shifts(stored: readonly Message[], newer: readonly Message[]): { each: Float64Array; most: number } {
@@ -126,7 +117,7 @@ export function mergeChats(stored: readonly Message[], newer: readonly Message[]
     // A stored message of that minute without its equal can be this one, deleted or edited since.
     const at = list?.findIndex((j) => {
       const was = stored[j] as Message;
-      return !gone(was.kind) && (gone(m.kind) || (was.kind === m.kind && edited(was.text, m.text)));
+      return !gone(was.kind) && (gone(m.kind) || (was.kind === m.kind && edited(m.text)));
     }) ?? -1;
     if (list !== undefined && at >= 0) {
       const j = list.splice(at, 1)[0] as number;
