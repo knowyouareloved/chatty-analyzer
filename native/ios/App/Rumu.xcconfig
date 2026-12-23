@@ -1,0 +1,13 @@
+// The four things to set, once, for the app and its share extension together.
+// docs/SHIPPING.md says when.
+
+// Your Apple developer team: ten letters and digits, from developer.apple.com, Membership.
+DEVELOPMENT_TEAM =
+
+// The app's name for Apple. It can be changed until the first upload, and never after.
+// Everything else that needs it (the extension's id, the shared folder) is made from it.
+RUMU_APP_ID = io.github.knowyouareloved.rumu
+
+// What people see, and a whole number that has to grow with every upload.
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1

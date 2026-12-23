@@ -1,0 +1,6 @@
+"share.ready" = "Ready. Open RUMU to go on.\nIt waits on this phone, unread and unsent. If you do not open RUMU within a day, it is thrown away instead of read.";
+"share.one" = "Share one thing at a time: a chat export, a picture or a text.";
+"share.unsuitable" = "RUMU can take a chat export (.zip, .txt or .json), a picture or a text.";
+"share.big" = "This is too large for RUMU.";
+"share.failed" = "It could not be handed to RUMU. Open RUMU and choose the file there.";
+"share.done" = "Done";
