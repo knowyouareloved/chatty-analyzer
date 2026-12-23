@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { renderScreen } from '../test/app';
 import { click, settle } from '../test/render';
 import { Welcome } from './Welcome';
+import { en } from '../i18n/copy.generated';
 
 beforeEach(() => {
   window.history.replaceState(null, '', '#/');
@@ -15,7 +16,7 @@ describe('first run', () => {
     expect(facts).toEqual([
       'Your chat is read and counted here, on this device. RUMU sends nothing on its own.',
       'No account, no analytics, no ads.',
-      'The other person never agreed to this. So their messages stay here too, unless you see the exact text and agree to send it for a written report.',
+      en['promise.other'],
       'You can delete everything at any time, in Settings.',
     ]);
     // The promise comes before the form in reading order.

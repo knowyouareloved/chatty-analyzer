@@ -5,6 +5,7 @@ import { chatRecord, compact, narrativeFixture, requestFixture, statsFixture } f
 import { renderScreen, testNarrator, testServices } from '../test/app';
 import { click, settle } from '../test/render';
 import { Chats } from './Chats';
+import { en } from '../i18n/copy.generated';
 
 const answered = (id: string, over = {}) => chatRecord(id, { me: 'Leo Brandt', meAnswered: true, ...over });
 
@@ -112,7 +113,7 @@ describe('chats screen, with chats', () => {
     expect(dialog.open).toBe(true);
     expect(dialog.querySelector('.dialog__title')!.textContent).toBe('Delete this chat?');
     expect(dialog.querySelector('.dialog__body')!.textContent).toBe(
-      'The chat, its numbers and any written report will be removed from this device. This cannot be undone.',
+      en['chats.delete.body'],
     );
     expect((await services.storage.listChats()).length).toBe(2);
     const buttons = Array.from(dialog.querySelectorAll('button'));

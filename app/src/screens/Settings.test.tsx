@@ -6,6 +6,7 @@ import { chatRecord, compact, narrativeFixture, narrativeRecord, requestFixture,
 import { renderScreen, testNarrator, testServices } from '../test/app';
 import { click, settle } from '../test/render';
 import { Settings } from './Settings';
+import { en } from '../i18n/copy.generated';
 
 /** Renders nothing; hands the test the app's runner, to start a request as "agree" would. */
 function Grab({ into }: { into: { runner: Runner | null } }) {
@@ -94,7 +95,7 @@ describe('settings: delete everything', () => {
     expect(dialog.className).toBe('dialog');
     expect(dialog.querySelector('.dialog__title')!.textContent).toBe('Delete everything?');
     expect(dialog.querySelector('.dialog__body')!.textContent).toBe(
-      'Every chat, every number and every written report will be removed from this device. This cannot be undone.',
+      en['settings.delete.body'],
     );
     const buttons = Array.from(dialog.querySelectorAll('button'));
     expect(buttons.map((b) => b.textContent)).toEqual(['Keep my chats', 'Delete everything']);
@@ -161,7 +162,7 @@ describe('settings: written reports', () => {
     const { container } = renderScreen(<Settings />);
     await settle();
     expect(section(container).querySelector('h2')!.textContent).toBe('Written reports');
-    expect(section(container).querySelector('p')!.textContent).toBe('You have not agreed to send anything from any chat.');
+    expect(section(container).querySelector('p')!.textContent).toBe(en['settings.consent.none']);
     expect(section(container).querySelector('button')).toBeNull();
   });
 
@@ -199,7 +200,7 @@ describe('settings: written reports', () => {
     expect(await services.storage.getNarrative('one')).toBeDefined();
     expect(section(container).querySelector('.banner--good')!.textContent).toBe('Taken back. RUMU will ask before sending anything from this chat.');
     expect(section(container).querySelector('li')).toBeNull();
-    expect(section(container).textContent).toContain('You have not agreed to send anything from any chat.');
+    expect(section(container).textContent).toContain(en['settings.consent.none']);
   });
 });
 
