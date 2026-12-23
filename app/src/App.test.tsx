@@ -225,6 +225,34 @@ describe('two tabs', () => {
     expect(h1(container)).toBe('You and Leo Brandt');
   });
 
+  it('words taken back by a newer export in one do not stay on the screen of the other', async () => {
+    const said = (text: string) => {
+      const stats = statsFixture();
+      stats.longest_messages = { A: [[text.length, '2025-01-11T09:00:00', text]], B: [] } as never;
+      return stats;
+    };
+    const { container, there } = await twoTabs('#/chats');
+    await there.saveStats({ chatId: 'one', me: 'Leo Brandt', stats: said('i love you'), flags: [], computedAt: 2 });
+    window.history.replaceState(null, '', '#/chat/one/words');
+    await act(async () => void window.dispatchEvent(new HashChangeEvent('hashchange')));
+    await settle(4);
+    expect(container.textContent).toContain('i love you');
+    // As many messages as before: one of them was deleted since.
+    const chat = (await there.getChat('one'))!;
+    await act(() => there.replaceChat(chat, { chat: { ...chat, importedAt: chat.importedAt + 1 }, messages: compact(), numbers: { chatId: 'one', me: chat.me, stats: said('see you'), flags: [], computedAt: 3 } }));
+    await settle(4);
+    expect(container.textContent).toContain('see you');
+    expect(container.textContent).not.toContain('i love you');
+  });
+
+  it('a chat brought back from a copy in one is listed in the other', async () => {
+    const { container, there } = await twoTabs('#/chats');
+    const chat = (await there.getChat('one'))!;
+    await act(async () => void (await there.restoreAll([{ chat: { ...chat, id: 'two' }, messages: compact(), numbers: { chatId: 'two', me: chat.me, stats: statsFixture(), flags: [], computedAt: 3 }, replies: [] }], [])));
+    await settle(4);
+    expect(container.querySelectorAll('.chat-item')).toHaveLength(2);
+  });
+
   it('a message being answered goes with its chat', async () => {
     const { container, there } = await twoTabs('#/reply');
     type(container.querySelector('textarea'), 'are you free?');

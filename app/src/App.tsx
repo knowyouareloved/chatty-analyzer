@@ -58,7 +58,8 @@ function Screens() {
   const byId = (id: string) => session.chats.find((chat) => chat.id === id);
   // A screen about a chat starts afresh when "you" changes, here or in another tab: every
   // number and sentence on it says "you" about somebody.
-  const keyOf = (chat: ChatRecord) => `${chat.id}/${chat.me ?? ''}/${chat.messageCount}`;
+  // (`importedAt` changes with every newer export, also with one that only takes words back.)
+  const keyOf = (chat: ChatRecord) => `${chat.id}/${chat.me ?? ''}/${chat.messageCount}/${chat.importedAt}`;
 
   switch (route.name) {
     case 'welcome':

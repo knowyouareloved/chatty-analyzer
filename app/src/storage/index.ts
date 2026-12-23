@@ -160,7 +160,11 @@ export function createStorage(factory: IDBFactory = globalThis.indexedDB, option
     getReplyConsent: (chatId) => getReplyConsent(c, chatId),
     listReplyConsents: () => listReplyConsents(c),
     deleteReplyConsent: (chatId) => then(chatId, 'agreement', deleteReplyConsent(c, chatId)),
-    restoreAll: (entries, loose) => restoreAll(c, entries, loose),
+    restoreAll: async (entries, loose) => {
+      const back = await restoreAll(c, entries, loose);
+      for (const chatId of back) options.channel?.postMessage({ chatId, what: 'changed' } satisfies ElsewhereChange);
+      return back;
+    },
     getSettings: () => getSettings(c),
     setSetting: (name, value) => setSetting(c, name, value),
     deleteChat: (chatId) => then(chatId, 'deleted', deleteChat(c, chatId)),
