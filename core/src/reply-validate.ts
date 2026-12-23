@@ -89,7 +89,7 @@ function style(v: unknown): void {
 }
 
 function run(v: unknown): ReplyRequest {
-  const o = object(v, '', ['v', 'lang', 'replyLang', 'vibe', 'incoming'], ['before', 'note', 'care', 'style', 'them', 'moments', 'evidence', 'slang', 'avoid']);
+  const o = object(v, '', ['v', 'lang', 'replyLang', 'vibe', 'incoming', 'care'], ['before', 'note', 'style', 'them', 'moments', 'evidence', 'slang', 'avoid']);
   if (o.v !== 1) throw new Bad('v');
   oneOf(o.lang, 'lang', LANGS);
   oneOf(o.replyLang, 'replyLang', LANGS);
@@ -105,7 +105,7 @@ function run(v: unknown): ReplyRequest {
     });
   }
   if (o.note !== undefined) text(o.note, 'note', L.note);
-  if (o.care !== undefined) list(o.care, 'care', SAFETY_FLAG_NAMES.length, (x, at) => oneOf(x, at, SAFETY_FLAG_NAMES));
+  list(o.care, 'care', SAFETY_FLAG_NAMES.length, (x, at) => oneOf(x, at, SAFETY_FLAG_NAMES));
   if (o.style !== undefined) style(o.style);
   if (o.them !== undefined) {
     const t = object(o.them, 'them', ['messages', 'length', 'emoji', 'replyMedianMin', 'langs']);

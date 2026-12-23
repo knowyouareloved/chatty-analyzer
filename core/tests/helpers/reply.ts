@@ -12,6 +12,7 @@ export const full = (): ReplyRequest => ({
     { sender: 'them', text: 'good luck today', id: 'm118', iso: '2025-03-03T08:02:00' },
     { sender: 'you', text: 'thanks, im so nervous', id: 'm119', iso: '2025-03-03T08:05:00' },
   ],
+  care: [],
   note: 'it went better than i thought',
   style: {
     messages: 412,
@@ -38,7 +39,7 @@ export const full = (): ReplyRequest => ({
 });
 
 /** The smallest request there is: a pasted message and nothing else. */
-export const bare = (text = 'how did the exam go?'): ReplyRequest => ({ v: 1, lang: 'en', replyLang: 'en', vibe: 'usual', incoming: { text } });
+export const bare = (text = 'how did the exam go?'): ReplyRequest => ({ v: 1, lang: 'en', replyLang: 'en', vibe: 'usual', incoming: { text }, care: [] });
 
 /** An honest answer to `full()`. */
 export const answer = (): ReplySet => ({

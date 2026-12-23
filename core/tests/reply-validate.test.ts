@@ -48,6 +48,7 @@ describe('validateReplyRequest', () => {
     ['an unknown language', change((r) => { r.replyLang = 'fr'; }), 'replyLang'],
     ['an unknown vibe', change((r) => { r.vibe = 'flirty'; }), 'vibe'],
     ['no message', change((r) => { delete r.incoming; }), 'incoming'],
+    ['no word on safety topics', change((r) => { delete r.care; }), 'care'],
     ['an empty message', change((r) => { r.incoming.text = '  '; }), 'incoming.text'],
     ['a message that is too long', change((r) => { r.incoming.text = 'a'.repeat(L.incoming + 1); }), 'incoming.text (too long)'],
     ['an extra key', change((r) => { r.name = 'Maya'; }), 'request'],

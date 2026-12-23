@@ -142,6 +142,9 @@ export interface Situation {
   /** For 'silence': unanswered messages, and whole days since the first of them. For 'fading':
    *  times it was put off, and days between the first and the last. */
   count?: { n: number; days: number };
+  /** For 'silence': when the chat ends, ISO. An export is a snapshot, so the silence is
+   *  counted up to here and never up to today. */
+  asOf?: string;
   /** Safety topics (SAFETY_FLAG_NAMES) in the incoming message, the note or the lines just
    *  before. Not a stop by itself: the request then says so (`care`) and replies are sober. */
   care: string[];
@@ -170,8 +173,9 @@ export interface ReplyRequest {
   before?: BeforeLine[];
   /** Something true the reader wants worked in, in their own words, masked. */
   note?: string;
-  /** Safety topics near this message: replies must be sober. Not removable by the reader. */
-  care?: string[];
+  /** Safety topics near this message (SAFETY_FLAG_NAMES), empty when none were found: replies
+   *  must then be sober. Always present, so that "none" cannot be mistaken for "lost". */
+  care: string[];
   /** How the reader writes. */
   style?: SentStyle;
   /** The other person, in numbers. */
