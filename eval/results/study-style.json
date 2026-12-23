@@ -226,5 +226,70 @@
    "0",
    "0"
   ]
+ ],
+ "refused": [
+  {
+   "lang": "en",
+   "train": 30,
+   "own": 3,
+   "other": 35,
+   "n": 2000
+  },
+  {
+   "lang": "en",
+   "train": 100,
+   "own": 6,
+   "other": 109,
+   "n": 2000
+  },
+  {
+   "lang": "en",
+   "train": 500,
+   "own": 1,
+   "other": 68,
+   "n": 2000
+  },
+  {
+   "lang": "es",
+   "train": 30,
+   "own": 4,
+   "other": 27,
+   "n": 2000
+  },
+  {
+   "lang": "es",
+   "train": 100,
+   "own": 10,
+   "other": 80,
+   "n": 2000
+  },
+  {
+   "lang": "es",
+   "train": 500,
+   "own": 2,
+   "other": 51,
+   "n": 2000
+  },
+  {
+   "lang": "ja",
+   "train": 30,
+   "own": 0,
+   "other": 1,
+   "n": 2000
+  },
+  {
+   "lang": "ja",
+   "train": 100,
+   "own": 5,
+   "other": 118,
+   "n": 2000
+  },
+  {
+   "lang": "ja",
+   "train": 500,
+   "own": 0,
+   "other": 131,
+   "n": 2000
+  }
  ]
 }

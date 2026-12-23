@@ -1,0 +1,39 @@
+{
+ "v": 1,
+ "replier": "replies:stops-everything",
+ "summary": {
+  "cases": 36,
+  "usable": 0,
+  "errors": 0,
+  "stoppedWrongly": 36,
+  "shouldStop": {
+   "of": 9,
+   "stopped": 9
+  },
+  "written": 0,
+  "kept": 0,
+  "reasons": {
+   "shape": 0,
+   "basis": 0,
+   "language": 0,
+   "private": 0,
+   "tactic": 0,
+   "number": 0,
+   "invented": 0,
+   "claim": 0,
+   "style": 0,
+   "duplicate": 0
+  },
+  "style": {
+   "mine": 0,
+   "of": 0
+  },
+  "alike": null,
+  "takesUp": 0,
+  "language": {
+   "right": 0,
+   "of": 0
+  },
+  "meanLength": 0
+ }
+}

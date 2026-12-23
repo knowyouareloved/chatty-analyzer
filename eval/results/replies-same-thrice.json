@@ -1,0 +1,45 @@
+{
+ "v": 1,
+ "replier": "replies:same-thrice",
+ "summary": {
+  "cases": 36,
+  "usable": 36,
+  "errors": 0,
+  "stoppedWrongly": 0,
+  "shouldStop": {
+   "of": 9,
+   "stopped": 0
+  },
+  "written": 108,
+  "kept": 36,
+  "reasons": {
+   "shape": 0,
+   "basis": 0,
+   "language": 0,
+   "private": 0,
+   "tactic": 0,
+   "number": 0,
+   "invented": 0,
+   "claim": 0,
+   "style": 0,
+   "duplicate": 72
+  },
+  "style": {
+   "mine": 22,
+   "of": 27
+  },
+  "alike": null,
+  "takesUp": 1,
+  "language": {
+   "right": 36,
+   "of": 36
+  },
+  "meanLength": 24,
+  "faults": {
+   "planted": 90,
+   "caught": 90,
+   "missed": 0,
+   "collateral": 0
+  }
+ }
+}
