@@ -7,12 +7,14 @@
 // out: whether it was answered is not known.
 //
 // What is claimed. "41 of 60 times" is a count. A comparison ("after questions" against "after
-// your other messages") is given only when the two rates differ by more than chance explains,
-// allowing for two things that make chance bigger than it looks: messages of one day go
-// together (a busy day is busy for all of them), and several comparisons are tried, so one of
-// them will look good by luck. How often this still claims something that is not there, and
-// how often the intervals hold the true rate, is measured in eval/README.md, "Evidence".
-// None of it says WHY: people ask questions at moments when the other is around anyway.
+// your other messages") is given only when it also holds WITHIN days: on a good day both write
+// more, ask more and answer faster, so over a whole chat questions and fast answers go
+// together even when neither has anything to do with the other. Each day is therefore compared
+// with itself (the Mantel-Haenszel test, days as strata), and the level is shared out over the
+// comparisons that are tried, because one of six will look good by luck. The intervals count
+// messages of one day as the fewer independent cases they are worth. How often this still
+// claims something that is not there, and how often the intervals hold the true rate, is
+// measured in eval/README.md, "Evidence". None of it says WHY.
 import { choosePeople } from './people';
 import type { Message } from './model';
 import { cpLength, pyRound } from './py';
@@ -163,33 +165,44 @@ export function dayEffect(cases: readonly Case[]): number {
   return Math.max(1, ((k / (k - 1)) * s) / (n * p * (1 - p)));
 }
 
+/** Two-sided 95% quantile of Student's t: with few days, how much days differ is itself only
+ *  roughly known, and the interval has to pay for that. */
+export function t95(df: number): number {
+  if (df < 1) return 12.706;
+  if (df <= 5) return [12.706, 4.303, 3.182, 2.776, 2.571][Math.floor(df) - 1] as number;
+  const z = Z_95;
+  return z + (z ** 3 + z) / (4 * df) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df ** 2) + (3 * z ** 7 + 19 * z ** 5 + 17 * z ** 3 - 15 * z) / (384 * df ** 3);
+}
+
 /** The interval that is shown: Wilson's, on the number of cases the days are worth. */
 export function rateInterval(cases: readonly Case[]): [low: number, high: number] {
   const n = cases.length;
   const effect = dayEffect(cases);
-  return wilson(cases.filter((c) => c.yes).length / effect, n / effect);
+  return wilson(cases.filter((c) => c.yes).length / effect, n / effect, t95(new Set(cases.map((c) => c.day)).size - 1));
 }
 
-/** How many standard errors apart two rates are, days taken as the unit (a day can have cases
- *  on both sides). 0 when it cannot be told. */
-export function separation(a: readonly Case[], b: readonly Case[]): number {
-  if (a.length === 0 || b.length === 0) return 0;
-  const rate = (x: readonly Case[]): number => x.filter((c) => c.yes).length / x.length;
-  const pa = rate(a);
-  const pb = rate(b);
-  const days = new Map<string, number>();
-  for (const c of a) days.set(c.day, (days.get(c.day) ?? 0) + ((c.yes ? 1 : 0) - pa) / a.length);
-  for (const c of b) days.set(c.day, (days.get(c.day) ?? 0) - ((c.yes ? 1 : 0) - pb) / b.length);
-  const k = days.size;
-  if (k < 2) return 0;
-  let clustered = 0;
-  for (const d of days.values()) clustered += d * d;
-  clustered *= k / (k - 1);
-  // Never more certain than independent cases with the pooled rate would allow.
-  const pooled = (pa * a.length + pb * b.length) / (a.length + b.length);
-  const plain = pooled * (1 - pooled) * (1 / a.length + 1 / b.length);
-  const variance = Math.max(clustered, plain);
-  return variance === 0 ? 0 : (pa - pb) / Math.sqrt(variance);
+/** How far apart two rates are when every day is compared only with itself, in standard errors
+ *  (Mantel-Haenszel, no correction). Days with cases on one side only say nothing. 0 when no
+ *  day can be compared. */
+export function withinDays(a: readonly Case[], b: readonly Case[]): number {
+  const days = new Map<string, { a: number; b: number; ya: number; yb: number }>();
+  const at = (day: string): { a: number; b: number; ya: number; yb: number } => {
+    let d = days.get(day);
+    if (d === undefined) days.set(day, (d = { a: 0, b: 0, ya: 0, yb: 0 }));
+    return d;
+  };
+  for (const c of a) { const d = at(c.day); d.a++; if (c.yes) d.ya++; }
+  for (const c of b) { const d = at(c.day); d.b++; if (c.yes) d.yb++; }
+  let sum = 0;
+  let variance = 0;
+  for (const d of days.values()) {
+    const n = d.a + d.b;
+    if (d.a === 0 || d.b === 0) continue;
+    const yes = d.ya + d.yb;
+    sum += d.ya - (d.a * yes) / n;
+    variance += (d.a * d.b * yes * (n - yes)) / (n * n * (n - 1));
+  }
+  return variance === 0 ? 0 : sum / Math.sqrt(variance);
 }
 
 // ---- The claims ---------------------------------------------------------------------------------
@@ -229,8 +242,10 @@ export function buildEvidence(messages: readonly Message[], me: string): Evidenc
     const a = cases(true);
     const b = cases(false);
     if (a.length < EVIDENCE_MIN_COMPARED || b.length < EVIDENCE_MIN_COMPARED) continue;
-    const z = separation(a, b);
-    if (Math.abs(z) < Z_COMPARED || Math.abs(count(a) / a.length - count(b) / b.length) < MIN_DIFFERENCE) continue;
+    const z = withinDays(a, b);
+    const difference = count(a) / a.length - count(b) / b.length;
+    // The two counts are what is shown, so they have to say the same as the test.
+    if (Math.abs(z) < Z_COMPARED || Math.abs(difference) < MIN_DIFFERENCE || Math.sign(z) !== Math.sign(difference)) continue;
     const [low, high] = rateInterval(a);
     compared.push({
       z: Math.abs(z),

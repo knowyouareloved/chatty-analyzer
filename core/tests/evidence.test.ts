@@ -1,22 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { buildEvidence, EVIDENCE_COMPARISONS, EVIDENCE_KEYS, type Message } from '../src/index';
-import { dayEffect, EVIDENCE_MIN_COMPARED, EVIDENCE_MIN_COUNTED, fastMinutes, rateInterval, separation, turnsOf, wilson } from '../src/evidence';
+import { dayEffect, EVIDENCE_MIN_COMPARED, EVIDENCE_MIN_COUNTED, fastMinutes, rateInterval, t95, turnsOf, wilson, withinDays } from '../src/evidence';
 import { rand } from './helpers/gen';
 import { chat, sample } from './helpers/sample';
 
 const T0 = Date.UTC(2025, 0, 1, 9);
 const message = (ts: number, sender: string, text: string): Message => ({ ts, iso: new Date(ts).toISOString().slice(0, 19), sender, text, kind: 'text' });
 
-/** One exchange a day at noon: what I write, minutes until they answer (null: never), what they write. */
+/** Two exchanges a day, one day in two: what I write, minutes until they answer (null: never),
+ *  what they write. Case i is on day i / 2. */
 function days(n: number, day: (i: number) => { mine: string; minutes: number | null; theirs?: string }): Message[] {
   const out: Message[] = [message(T0 - 86_400_000 * 3, 'Them', 'hello there')];
   for (let i = 0; i < n; i++) {
     const d = day(i);
-    const t = T0 + i * 2 * 86_400_000;
+    const t = T0 + Math.floor(i / 2) * 2 * 86_400_000 + (i % 2) * 6 * 3_600_000;
     out.push(message(t, 'Me', d.mine));
     if (d.minutes !== null) out.push(message(t + d.minutes * 60_000, 'Them', d.theirs ?? 'ok then'));
   }
-  out.push(message(T0 + (n * 2 + 3) * 86_400_000, 'Them', 'bye'));
+  out.push(message(T0 + (n + 3) * 86_400_000, 'Them', 'bye'));
   return out;
 }
 const of = (m: Message[], claim: string) => buildEvidence(m, 'Me').find((e) => e.claim === claim);
@@ -47,9 +48,18 @@ describe('intervals', () => {
     const width = ([a, b]: [number, number]): number => b - a;
     expect(width(rateInterval(together))).toBeGreaterThan(2 * width(rateInterval(apart)));
   });
-  it('a separation needs two sides and more than one day', () => {
-    expect(separation([], [{ day: 'a', yes: true }])).toBe(0);
-    expect(separation([{ day: 'a', yes: true }], [{ day: 'a', yes: false }])).toBe(0);
+  it('Student\'s t: known values', () => {
+    expect([1, 2, 3, 5, 10, 30, 1000].map((df) => t95(df).toFixed(2))).toEqual(['12.71', '4.30', '3.18', '2.57', '2.23', '2.04', '1.96']);
+  });
+  it('compares each day with itself: what only goes with the day is no difference', () => {
+    // Good days: everything is a yes, and mostly of kind a. Bad days: nothing is, mostly kind b.
+    const a = Array.from({ length: 40 }, (_, i) => ({ day: `d${i % 20}`, yes: i % 20 < 10 })).filter((_, i) => i % 20 < 10 || i < 20);
+    const b = Array.from({ length: 40 }, (_, i) => ({ day: `d${i % 20}`, yes: i % 20 < 10 })).filter((_, i) => i % 20 >= 10 || i < 20);
+    expect(withinDays(a, b)).toBe(0);
+    const yes = Array.from({ length: 20 }, (_, i) => ({ day: `d${i}`, yes: true }));
+    expect(withinDays(yes, yes.map((c) => ({ ...c, yes: false })))).toBeGreaterThan(4);
+    expect(withinDays([], yes)).toBe(0);
+    expect(withinDays([{ day: 'x', yes: true }], [{ day: 'y', yes: false }])).toBe(0);
   });
   it('fast is a round number near the median', () => {
     expect([0, 1.4, 4, 7, 12, 50, 600, 5000].map(fastMinutes)).toEqual([1, 1, 5, 5, 10, 45, 720, 720]);
