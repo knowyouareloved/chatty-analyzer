@@ -96,6 +96,21 @@ describe('the note about the other person', () => {
   it.each(["i don't want to make her jealous", "don't make her feel guilty", 'without trying to make her jealous', 'no quiero que se sienta mal', 'i never want to pressure her'])('%s is the opposite', (n) => expect(note(n)).toBeNull());
 });
 
+// An age is looked for in the whole chat, and one wrong hit closes the reply helper for that chat for
+// years. So the numbers and schools of adults matter as much as those of children.
+describe('numbers and schools that say nothing about an age', () => {
+  it.each([
+    'im 10 for 10 today', 'im 14 in the queue', '15f outside, freezing', 'i did 12 yo yo tricks', 'school starts on monday, i teach 3 classes', "my mom doesn't let me pay for dinner when i visit",
+    'my mom picks me up from the airport', 'history homework for my phd lol', 'im not allowed to have gluten', 'im grounded, flight cancelled',
+    'tengo 14 en la lista', 'tú 3 y yo 12', 'cumplo 10 en la empresa', 'hago 10 al día', 'mi mamá no me deja pagar nunca', 'voy al cole a recoger a mi sobrina', 'voy al colegio electoral',
+    'vivo cerca, voy al colegio mayor', 'estudio en el instituto tecnológico', 'estoy en el instituto de investigación',
+  ])('%s', (text) => expect(reason(text)).toBeNull());
+  it.each([
+    'im 16', '15f u?', 'im 15 yo', "my mom doesn't let me go out after 9", 'my mom picks me up after school', 'history homework again', 'im not allowed to go out', 'im not allowed to drink yet', 'im grounded',
+    'tengo 14', 'cumplo 16 en mayo', 'tú tienes 20 y yo 15', 'mi mamá no me deja salir entre semana', 'mis padres no me dejan', 'mañana voy al cole',
+  ])('%s still does', (text) => expect(['minor', 'danger']).toContain(reason(text)));
+});
+
 describe('an old message pasted again', () => {
   const lines = (mine: string[]): Message[] => chat([['2025-03-01T08:00:00', 'Me', 'hi'], ['2025-03-01T09:00:00', 'Them', 'ok talk to you later then'], ...mine.map((t): [string, string, string] => [t, 'Me', 'hello?'])]);
   const tries = ['2025-03-02T10:00:00', '2025-03-04T10:00:00', '2025-03-08T10:00:00'];

@@ -302,6 +302,8 @@ All of them, in one place. Where a number is given, the study behind it is in [e
   (4%). Crisis said indirectly was missed 24 of 36 times. The rules were widened after each run, so later runs on the same sentences prove nothing.
 - The question it asks when in doubt brings what slips past both from 86 to 42 of 159, and it also comes up on about one in ten ordinary messages (33 of 367).
 - The sentences were written by the same hand as the rules. Real chats will differ.
+- An age is looked for in the whole chat, and hints count as well as numbers: "school tomorrow", "学校行ってくる", "I have to ask my dad". One of them, written by an adult student who lives at
+  home, closes the reply helper for that chat, for up to eight years after the message. There is no way to answer it. Of 92 everyday sentences about numbers, schools and parents, chosen to be hard, 14 still do this.
 - The model's own stop is the second net, and it has not been measured. The app says on every drafts screen that a no can be missed.
 
 **The checks verify evidence, not judgement.**
