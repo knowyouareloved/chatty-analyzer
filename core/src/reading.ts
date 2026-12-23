@@ -26,8 +26,8 @@ export function checkReading(value: unknown): { ok: boolean; reading: Screenshot
   try {
     const o = value as { v?: unknown; messages?: unknown } | null;
     if (typeof o !== 'object' || o === null || o.v !== 1 || !Array.isArray(o.messages)) return { ok: false, reading };
-    const n = Math.min(o.messages.length, READING_LIMITS.messages);
-    for (let i = 0; i < n; i++) {
+    // The message to answer is the last one, so of a very long picture the end is kept.
+    for (let i = Math.max(0, o.messages.length - READING_LIMITS.messages); i < o.messages.length; i++) {
       const m = o.messages[i] as { sender?: unknown; text?: unknown } | null;
       if (typeof m !== 'object' || m === null || typeof m.text !== 'string') return { ok: false, reading: { v: 1, messages: [] } };
       const text = cpSlice(visibleText(m.text.slice(0, READING_LIMITS.text * 4)), READING_LIMITS.text);

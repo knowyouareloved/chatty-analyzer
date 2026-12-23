@@ -93,6 +93,7 @@ el la los las un una y o a de en que qué es me te lo le se mi tu tú yo por par
 const PHRASE_WORDS_MAX = 4;
 const PHRASE_JA_MAX = 14;
 const PHRASE_MIN_COUNT = 3;
+const LONG_MESSAGE = 600;
 
 /** Phrases used again and again. In languages with spaces: two to four words. In Japanese,
  *  where a phrase has no edges, whole short messages. */
@@ -103,6 +104,7 @@ function phrasesOf(texts: readonly string[], blocked: (phrase: string) => boolea
   const seen = new Counter();
   const capital = new Counter();
   for (const text of texts) {
+    if (text.length > LONG_MESSAGE) continue; // a story is not where habits show, and it costs
     if (flagsOfText(text).length > 0) continue; // no part of a serious message becomes a habit
     const clean = maskPrivate(text).replace(MASK_PATTERN, ' | ').replace(EMOJI, ' ');
     if (/[\u3040-\u30ff\u3400-\u9fff]/.test(clean)) {

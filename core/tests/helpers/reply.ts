@@ -31,7 +31,7 @@ export const full = (): ReplyRequest => ({
     { id: 'm40', iso: '2025-02-10T17:30:00', them: 'how was the interview??', you: 'honestly not bad, they laughed at my joke', backMin: 2 },
   ],
   evidence: [
-    { id: 'e:fast-after-question', claim: 'fast-after-question', n: 41, of: 60, low: 0.557, high: 0.787, rest: { n: 50, of: 121 }, minutes: 5 },
+    { id: 'e:fast-after-question', claim: 'fast-after-question', n: 41, of: 60, low: 0.558, high: 0.787, rest: { n: 50, of: 121 }, minutes: 5 },
     { id: 'e:answered-within-day', claim: 'answered-within-day', n: 170, of: 181, low: 0.894, high: 0.966 },
   ],
   slang: { date: '2026-12', entries: [{ term: 'lowkey', meaning: 'a little, quietly' }] },
