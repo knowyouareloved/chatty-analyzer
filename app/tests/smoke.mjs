@@ -16,7 +16,7 @@
 // Then it builds the app once more WITH a backend configured (backend/dev-server.mjs, started
 // here on a free port) and runs the consent and narrative flow against it: see narrative.mjs
 // for what that proves, and the reply helper: see replies.mjs. RUMU_SMOKE_NARRATIVE=0 skips that
-// second half; RUMU_SMOKE_ONLY=replies (or narrative, or gate) runs only that part.
+// second half; RUMU_SMOKE_ONLY=replies (or narrative, gate, access) runs only that part.
 //
 // Playwright is not a dependency of the app. It is looked up at $PLAYWRIGHT_PATH, then
 // /opt/npm-tools/node_modules/playwright, then as an installed package. If it cannot be found
@@ -27,6 +27,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { Failure as AccessFailure, runAccess, runKeyboard } from './access.mjs';
 import { Failure as GateFailure, runGate } from './gate.mjs';
 import { Failure as NarrativeFailure, runNarrative } from './narrative.mjs';
 import { Failure as RepliesFailure, MESSAGE, runReplies } from './replies.mjs';
@@ -228,13 +229,6 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     await page.goto(server.url);
     await page.locator('h1').waitFor();
     same(await page.locator('h1').textContent(), 'See what your chat actually says.', 'first-run heading');
-    // The "works offline" notice arrives a moment after first load. It must not move the page:
-    // a Start button that shifts between press and release loses the click.
-    const startTop = () => page.locator('button[type="submit"]').evaluate((el) => el.getBoundingClientRect().top);
-    const before = await page.locator('.update').count() ? null : await startTop();
-    // (Where the worker was already active by now the notice does not show; nothing to compare.)
-    const noticeShown = await page.locator(".update").waitFor({ timeout: 8_000 }).then(() => true, () => false);
-    if (noticeShown && before !== null) same(await startTop(), before, 'the Start button stayed where it was when the offline notice appeared');
     await page.locator('button[type="submit"]').click();
     await page.locator('[role="alert"]').waitFor();
     check(!page.url().includes('#/import'), 'the age gate let an unticked box through');
@@ -265,6 +259,20 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     check(shown.safetyBeforeNumbers, 'the safety card is not above the numbers');
     check(shown.charts > 30, `charts drew only ${shown.charts} bars`);
     same(shown.engine, blockWorker ? 'in-process' : 'worker', 'where the engine ran');
+    // The "works offline" notice waits for a screen with room, and lies on no heading and on
+    // nothing one could press in the navigation.
+    if (!blockWorker) {
+      const notice = page.locator('.update');
+      if (await notice.waitFor({ timeout: 8_000 }).then(() => true, () => false)) {
+        const clash = await page.evaluate(() => {
+          const box = document.querySelector('.update')?.getBoundingClientRect();
+          if (!box) return null;
+          const hit = (el) => { const r = el.getBoundingClientRect(); return r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top; };
+          return [...document.querySelectorAll('h1, .nav__item')].filter(hit).map((el) => el.textContent);
+        });
+        same(clash ?? [], [], 'what the offline notice lies on');
+      }
+    }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check(overflow <= 0, `the overview scrolls sideways by ${overflow}px`);
 
@@ -273,20 +281,6 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     await page.locator('[data-part="narrative"]').click();
     await page.locator('[data-narrative="unset"]').waitFor();
     same(await page.locator('[data-narrative] .btn').count(), 0, 'buttons on the written report with no backend configured');
-    // A notice ("works offline", "new version ready") floats over the page. It must not lie
-    // on the back arrow: the first leaves after six seconds, the second stays until pressed.
-    const arrowFree = await page.evaluate(() => {
-      const notice = document.createElement('div');
-      notice.className = 'update';
-      notice.innerHTML = '<div class="banner"><div class="banner__body">A new version is ready.</div></div>';
-      document.body.append(notice);
-      const arrow = document.querySelector('.icon-btn--back');
-      const box = arrow.getBoundingClientRect();
-      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-      notice.remove();
-      return arrow.contains(hit);
-    });
-    check(arrowFree, 'a notice covers the back arrow: a press there does not go back');
     check((await page.locator('main .banner').textContent()).includes('no writing service connected'), 'the reason the written report is unavailable is not given');
     await page.goto(server.url + '#/chat/x/narrative/send');
     await page.locator('h1').waitFor();
@@ -466,6 +460,33 @@ if (NARRATIVE && ONLY !== 'gate' && failed === 0 && (ran > 0 || ONLY)) {
         narrative: ['consent and narrative', (viewport) => runNarrative(browser, { app, dev, expected: narrated, viewport: size(viewport) })],
         replies: ['replies', (viewport) => runReplies(browser, { app, dev, expected, viewport: size(viewport), engineName: name })],
       };
+      // (Playwright's WebKit follows the Mac setting under which Tab skips links.)
+      if (name !== 'webkit' && (!ONLY || ONLY === 'access')) {
+        ran++;
+        try {
+          const { stops } = await runKeyboard(browser, { app, dev });
+          console.log(`ok       ${name.padEnd(8)} keyboard alone, first screen to a copied draft  (${stops} stops, all visible)`);
+        } catch (error) {
+          failed++;
+          console.error(`FAILED   ${name.padEnd(8)} keyboard alone\n         ${error instanceof AccessFailure ? error.message : (error?.stack ?? error)}`);
+        }
+      }
+      if (name === 'chromium' && (!ONLY || ONLY === 'access')) {
+        // Spanish has the longest words and Japanese breaks its lines anywhere.
+        for (const look of (process.env.RUMU_SMOKE_LOOKS ?? 'en-light,es-dark,ja-light').split(',')) {
+          const [lang, scheme] = look.split('-');
+          const label = `${name.padEnd(8)} accessibility, ${lang}, ${scheme}`;
+          const started = Date.now();
+          ran++;
+          try {
+            const { states } = await runAccess(browser, { app, dev, lang, scheme });
+            console.log(`ok       ${label}  ${Date.now() - started} ms  (${states} states)`);
+          } catch (error) {
+            failed++;
+            console.error(`FAILED   ${label}\n         ${error instanceof AccessFailure ? error.message : (error?.stack ?? error)}`);
+          }
+        }
+      }
       for (const viewport of VIEWPORTS) {
         for (const [part, [what, start]] of Object.entries(parts)) {
           if (ONLY && ONLY !== part) continue;
