@@ -71,7 +71,11 @@ export function turnsOf(messages: readonly Message[], me: string): Turn[] {
   return out;
 }
 
-const QUESTION = /[?？]|か(?:な)?[。\s]*$/u;
+/** A question mark, or a Japanese line that ends in か. Not the か of そっか ("I see"), ばか or いつか,
+ *  and not the question mark inside a link. */
+const QUESTION = /[?？]|(?:かな|(?:です|ます|でした|ました|ません|でしょう|だろう|の|る|た|い|(?<![そど])う|く|す|ぬ|む|ぐ|ぶ)か)[。\s]*$/mu;
+const LINK = /(?:https?:\/\/|www\.)\S+/giu;
+const asksSomething = (text: string): boolean => QUESTION.test(text.replace(LINK, ' '));
 
 interface Asked {
   day: string;
@@ -84,6 +88,8 @@ interface Asked {
   /** Length of their answer, and whether it asked something; only when there was one. */
   answerLength: number;
   answerAsks: boolean;
+  /** Their answer came before the reader wrote again: only then is it known what it answers. */
+  direct: boolean;
   /** The reader wrote first after at least a day without a message from either. */
   afterSilence: boolean;
 }
@@ -103,6 +109,12 @@ function read(messages: readonly Message[], turns: readonly Turn[]): { asked: As
   const restarts: { day: string; theirs: boolean }[] = [];
   const mineLengths: number[] = [];
   const theirLengths: number[] = [];
+  /** For each turn the next one of theirs. */
+  const theirNext: (Turn | undefined)[] = [];
+  for (let k = turns.length - 1, next: Turn | undefined; k >= 0; k--) {
+    theirNext[k] = next;
+    if (!(turns[k] as Turn).mine) next = turns[k];
+  }
   turns.forEach((t, k) => {
     const text = textOf(t);
     const length = cpLength(text);
@@ -112,15 +124,17 @@ function read(messages: readonly Message[], turns: readonly Turn[]): { asked: As
     const first = messages[t.from] as Message;
     if (silent) restarts.push({ day: first.iso.slice(0, 10), theirs: !t.mine });
     if (!t.mine || length === 0) return;
-    const next = turns[k + 1];
-    const answered = next !== undefined && !next.mine && next.startTs - t.endTs < DAY;
+    // Their next turn, even when the reader wrote again in between: "answered within a day" is
+    // about the clock, not about who had the last word meanwhile.
+    const next = theirNext[k];
+    const answered = next !== undefined && next.startTs - t.endTs < DAY;
     if (!answered && end - t.endTs < DAY) return; // too close to the end to know
-    const answer = answered ? textOf(next as Turn) : '';
+    const answer = answered && turns[k + 1] === next ? textOf(next as Turn) : '';
     const last = messages[t.to] as Message;
     raw.push({
-      day: last.iso.slice(0, 10), length, question: QUESTION.test(text), emoji: emojiOf(text).length > 0, short: false, evening: Number(last.iso.slice(11, 13)) >= 18,
+      day: last.iso.slice(0, 10), length, question: asksSomething(text), emoji: emojiOf(text).length > 0, short: false, evening: Number(last.iso.slice(11, 13)) >= 18,
       minutes: answered ? Math.max(0, ((next as Turn).startTs - t.endTs) / 60_000) : null,
-      answerLength: cpLength(answer), answerAsks: QUESTION.test(answer), afterSilence: silent,
+      answerLength: cpLength(answer), answerAsks: asksSomething(answer), direct: answered && turns[k + 1] === next, afterSilence: silent,
     });
   });
   const middle = medianMinutes(mineLengths) ?? 0;
@@ -221,7 +235,7 @@ const count = (cases: readonly Case[]): number => cases.filter((c) => c.yes).len
 
 export function buildEvidence(messages: readonly Message[], me: string): Evidence[] {
   const { asked, restarts, theirLength } = read(messages, turnsOf(messages, me));
-  const median = medianMinutes(asked.flatMap((a) => (a.minutes === null ? [] : [a.minutes])));
+  const median = medianMinutes(asked.flatMap((a) => (a.minutes === null || !a.direct ? [] : [a.minutes])));
   const minutes = median === null ? 0 : fastMinutes(median);
 
   type Test = { split: (a: Asked) => boolean; yes: (a: Asked) => boolean; answeredOnly?: boolean; minutes?: true };
@@ -237,7 +251,7 @@ export function buildEvidence(messages: readonly Message[], me: string): Evidenc
   const compared: { evidence: Evidence; z: number }[] = [];
   for (const claim of EVIDENCE_COMPARISONS) {
     const t = tests[claim];
-    const pool = t.answeredOnly ? asked.filter((a) => a.minutes !== null) : asked;
+    const pool = t.answeredOnly ? asked.filter((a) => a.direct) : asked;
     const cases = (side: boolean): Case[] => pool.filter((a) => t.split(a) === side).map((a) => ({ day: a.day, yes: t.yes(a) }));
     const a = cases(true);
     const b = cases(false);

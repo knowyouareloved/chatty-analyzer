@@ -81,7 +81,36 @@ describe('buildEvidence', () => {
   it('counts a message without an answer as not fast', () => {
     const e = of(days(100, (i) => ({ mine: i % 2 ? 'how are you?' : 'going home now', minutes: i % 2 ? 5 : null })), 'fast-after-question');
     expect(e).toMatchObject({ n: 50, of: 50, rest: { n: 0, of: 50 } });
-    expect(of(days(100, (i) => ({ mine: 'going home', minutes: i % 2 ? 5 : null })), 'answered-within-day')).toMatchObject({ n: 50, of: 100 });
+    const everyThird = days(90, (i) => ({ mine: 'going home', minutes: i % 6 < 2 ? null : 5 })); // whole days without an answer
+    expect(of(everyThird, 'answered-within-day')).toMatchObject({ n: 60, of: 90 });
+  });
+  it('an answer within the day counts, also when the reader wrote again before it', () => {
+    // 9:00 "going home", 15:00 "you there?", 15:05 their answer: within a day of both.
+    expect(of(days(100, (i) => ({ mine: 'going home', minutes: i % 2 ? 5 : null })), 'answered-within-day')).toMatchObject({ n: 100, of: 100 });
+  });
+  it('gives the count that a plain look at the clock gives, on chats of any shape', () => {
+    const r = rand(5);
+    for (let round = 0; round < 60; round++) {
+      const step = r.pick([0.5, 3, 9, 30]);
+      let ts = T0;
+      const m = Array.from({ length: 150 }, () => message((ts += r.below(1000) * step * 3600), r.below(3) === 0 ? 'Them' : 'Me', 'word'));
+      const mine: { end: number }[] = [];
+      m.forEach((x, i) => {
+        if (x.sender !== 'Me') return;
+        const before = m[i - 1];
+        if (before?.sender === 'Me' && x.ts - before.ts <= 4 * 3_600_000) (mine.at(-1) as { end: number }).end = x.ts;
+        else mine.push({ end: x.ts });
+      });
+      const answered = (t: { end: number }): boolean => m.some((x) => x.sender === 'Them' && x.ts >= t.end && x.ts - t.end < 86_400_000);
+      const known = mine.filter((t) => answered(t) || (m.at(-1) as Message).ts - t.end >= 86_400_000);
+      if (known.length < EVIDENCE_MIN_COUNTED || new Set(m.map((x) => x.sender)).size < 2) continue;
+      expect(of(m, 'answered-within-day'), `round ${round}`).toMatchObject({ n: known.filter(answered).length, of: known.length });
+    }
+  });
+  it('a question is a question: not a link with a question mark, not そっか', () => {
+    const asked = (mine: string): boolean => of(days(120, (i) => ({ mine: i % 2 ? mine : 'going home now', minutes: i % 2 ? 2 : 90 })), 'fast-after-question') !== undefined;
+    for (const q of ['how are you?', '元気？', '今日行くか', '何時に来ますか。', '間に合うかな', 'did you?\nlol']) expect(asked(q), q).toBe(true);
+    for (const q of ['look https://example.com/?id=5', 'そっか', 'そうか。', 'ばか', 'またいつか']) expect(asked(q), q).toBe(false);
   });
   it('compares nothing with fewer than twenty cases on a side, and counts nothing under ten', () => {
     const e = buildEvidence(days(60, (i) => ({ mine: i < EVIDENCE_MIN_COMPARED - 1 ? 'how are you?' : 'going home now', minutes: i < 19 ? 2 : 200 })), 'Me');
