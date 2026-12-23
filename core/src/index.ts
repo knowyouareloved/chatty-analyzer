@@ -30,3 +30,4 @@ export { SLANG, SLANG_DATE } from './slang';
 export { buildEvidence } from './evidence';
 export { assessSituation, type SituationOptions } from './situation';
 export { findSimilarMoments, type MomentOptions } from './moments';
+export { buildReplyRequest, prepareReply, type ReplyChat, type ReplyInput, type PreparedReply } from './reply-request';
