@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { pack, unpack } from '../engine/compact';
 import { getChat, listChats, replaceChat, saveChat, updateChat, type ChatUpdate } from './chats';
 import { ChatMissing, Connection } from './connection';
-import { chatRecord, compact, narrativeRecord, sampleMessages, statsFixture } from './fixtures.test-util';
+import { chatRecord, compact, narrativeRecord, replyRecord, sampleMessages, statsFixture } from './fixtures.test-util';
 import { getMessages, getRawText } from './messages';
 import { getNarrative, saveNarrativeForChat } from './narratives';
+import { getReplyConsent, listReplies, saveReply, saveReplyConsent } from './replies';
 import { getStats, saveStats } from './stats';
 
 const fresh = () => new Connection(new IDBFactory());
@@ -99,6 +100,18 @@ describe('a chat put together with a newer export', () => {
     expect(unpack((await getMessages(c, 'one'))!)).toHaveLength(4);
     expect((await getStats(c, 'one'))!.computedAt).toBe(2);
     expect(await getNarrative(c, 'one')).toBeDefined();
+    await c.close();
+  });
+
+  it('takes what rested on another "you" along, the standing agreement first of all', async () => {
+    const c = await withOne();
+    await saveNarrativeForChat(c, narrativeRecord('one'));
+    await saveReply(c, replyRecord('r', { chatId: 'one', me: 'Leo Brandt' }));
+    await saveReplyConsent(c, { chatId: 'one', agreedAt: 1, parts: ['style'] }, 'Leo Brandt');
+    await replaceChat(c, before, { chat: { ...before, me: 'Maya Ortiz' }, numbers: { ...update.numbers, me: 'Maya Ortiz' } });
+    expect(await getReplyConsent(c, 'one')).toBeUndefined();
+    expect(await listReplies(c)).toEqual([]);
+    expect(await getNarrative(c, 'one')).toBeUndefined();
     await c.close();
   });
 

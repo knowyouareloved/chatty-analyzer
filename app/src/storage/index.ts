@@ -10,7 +10,6 @@ import type { ChatRecord, ConsentRecord, NarrativeRecord, ReplyConsentRecord, Re
 import {
   clearFeedback,
   clearHistory,
-  deleteChatReplies,
   deleteReply,
   deleteReplyConsent,
   getReply,
@@ -79,8 +78,6 @@ export interface Storage {
   getReplyConsent(chatId: string): Promise<ReplyConsentRecord | undefined>;
   listReplyConsents(): Promise<ReplyConsentRecord[]>;
   deleteReplyConsent(chatId: string): Promise<void>;
-  /** Every reply kept for a chat, and its standing agreement. */
-  deleteChatReplies(chatId: string): Promise<void>;
   /** Put back the chats of a copy, with what was made from them, and the replies that belong to no
    *  chat: all in one transaction. Resolves with the ids of the chats that were not here yet. */
   restoreAll(entries: readonly RestoredChat[], loose: readonly ReplyRecord[]): Promise<string[]>;
@@ -163,7 +160,6 @@ export function createStorage(factory: IDBFactory = globalThis.indexedDB, option
     getReplyConsent: (chatId) => getReplyConsent(c, chatId),
     listReplyConsents: () => listReplyConsents(c),
     deleteReplyConsent: (chatId) => then(chatId, 'agreement', deleteReplyConsent(c, chatId)),
-    deleteChatReplies: (chatId) => deleteChatReplies(c, chatId),
     restoreAll: (entries, loose) => restoreAll(c, entries, loose),
     getSettings: () => getSettings(c),
     setSetting: (name, value) => setSetting(c, name, value),

@@ -2,6 +2,7 @@ import type { CompactMessages } from '../engine/compact';
 import { ChatMissing, type Connection } from './connection';
 import { requestToPromise } from './idb';
 import type { ChatRecord, MessagesRecord, StatsRecord } from './records';
+import { forgetChatReplies } from './replies';
 import { STORES } from './schema';
 
 /**
@@ -61,11 +62,15 @@ export interface ChatUpdate {
  * messages and numbers together, or nothing. `from` is the chat as it was read before merging.
  * Merging takes time, and meanwhile the stored chat can have been deleted, turned around or
  * updated in another tab. Then this rejects with ChatMissing and what is stored stays: putting
- * the older half of the work on top would drop messages. What was made from the chat (the
- * report, drafts, agreements) is not touched.
+ * the older half of the work on top would drop messages.
+ *
+ * What was made from the chat stays, unless "you" is the other person now. A report then calls the
+ * wrong one "you", drafts were written in the wrong voice, and the standing agreement was given for
+ * the other person's style. They go in the same transaction, so that no agreement is ever there for
+ * somebody who did not give it.
  */
 export function replaceChat(c: Connection, from: ChatRecord, { chat, messages, numbers }: ChatUpdate): Promise<void> {
-  return c.run([STORES.chats, STORES.messages, STORES.stats], 'readwrite', async (tx) => {
+  return c.run([STORES.chats, STORES.messages, STORES.stats, STORES.narratives, STORES.replies, STORES.replyConsents], 'readwrite', async (tx) => {
     const store = tx.objectStore(STORES.chats);
     const now = await requestToPromise<ChatRecord | undefined>(store.get(from.id));
     if (!now || now.me !== from.me || now.messageCount !== from.messageCount || now.importedAt !== from.importedAt) throw new ChatMissing();
@@ -75,5 +80,9 @@ export function replaceChat(c: Connection, from: ChatRecord, { chat, messages, n
       tx.objectStore(STORES.messages).put(record);
     }
     tx.objectStore(STORES.stats).put({ ...numbers, chatId: from.id });
+    if (chat.me !== from.me) {
+      tx.objectStore(STORES.narratives).delete(from.id);
+      await forgetChatReplies(tx, from.id);
+    }
   });
 }

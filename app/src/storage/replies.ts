@@ -96,10 +96,6 @@ export function forgetChatReplies(tx: IDBTransaction, chatId: string): Promise<v
   });
 }
 
-export function deleteChatReplies(c: Connection, chatId: string): Promise<void> {
-  return c.run([STORES.replies, STORES.replyConsents], 'readwrite', (tx) => forgetChatReplies(tx, chatId));
-}
-
 /** The whole history: every kept set of replies and every written report. Chats stay. */
 export function clearHistory(c: Connection): Promise<void> {
   return c.run([STORES.replies, STORES.narratives], 'readwrite', (tx) => {

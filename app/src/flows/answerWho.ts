@@ -58,17 +58,14 @@ export async function answerWho(
       ...(chat.dateOrderDecided ? {} : { messages }),
       numbers: { chatId: chat.id, me, stats, flags, computedAt: Date.now() },
     });
+    // What rested on another "you" went with it, in the same step (see replaceChat). The agreement
+    // for a report needs no clearing: it only ever covers the exact text it was given for.
   } catch (error) {
     // Deleted, or joined with a newer export, in another tab while this was being counted.
     if (error instanceof ChatMissing) throw new ChatGone();
     throw error;
   }
-  // A report written while "you" was someone else (or the dates were read the other way
-  // round) describes a different chat: it goes. The agreement needs no clearing: it only
-  // ever covers the exact text it was given for, and that text has now changed.
-  if (chat.me !== me || next.dateOrder !== chat.dateOrder) await storage.deleteNarrative(chat.id);
-  // Replies were written in the style of whoever "you" was, and the standing agreement was
-  // given for that person's style. Neither survives the change.
-  if (chat.me !== me) await storage.deleteChatReplies(chat.id);
+  // With the dates read the other way round a report describes a different chat.
+  if (next.dateOrder !== chat.dateOrder) await storage.deleteNarrative(chat.id);
   return next;
 }
