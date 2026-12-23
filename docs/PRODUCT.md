@@ -319,7 +319,7 @@ language is the browser's if it is one of the three, otherwise English.
 | `chart.col.hour` | Hour | Hora | 時間 |
 | `chart.col.total` | Total | Total | 合計 |
 | `err.big.title` | This file is too large. | Este archivo es demasiado grande. | ファイルが大きすぎます。 |
-| `err.big.body` | RUMU reads files up to 64 MB. Export the chat again without media. | RUMU lee archivos de hasta 64 MB. Vuelve a exportar el chat sin archivos. | 読み込めるのは64MBまでです。メディアなしでトーク履歴を書き出し直してください。 |
+| `err.big.body` | RUMU reads a .zip up to 256 MB and other files up to 64 MB. Export the chat again without media. | RUMU lee archivos .zip de hasta 256 MB y otros de hasta 64 MB. Vuelve a exportar el chat sin archivos. | 読み込めるのは、.zipは256MBまで、ほかのファイルは64MBまでです。メディアなしでトーク履歴を書き出し直してください。 |
 | `err.storage.title` | RUMU cannot store anything in this browser. | RUMU no puede guardar nada en este navegador. | このブラウザでは、RUMUはデータを保存できません。 |
 | `err.storage.body` | Private browsing blocks storage on the device. Open RUMU in a normal window and try again. | La navegación privada bloquea el almacenamiento en el dispositivo. Abre RUMU en una ventana normal e inténtalo de nuevo. | プライベートブラウズでは端末に保存できません。通常のウィンドウでRUMUを開いて、もう一度お試しください。 |
 | `update.ready` | A new version of RUMU is ready. | Hay una versión nueva de RUMU. | RUMUの新しいバージョンがあります。 |

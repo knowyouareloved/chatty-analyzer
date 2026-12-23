@@ -21,7 +21,7 @@ RUMU stands for "rizz up, money up". It began as a [Python command-line tool](re
 
 ## What it does
 
-**Reads a chat.** Exports from WhatsApp, LINE, Instagram (JSON) and Telegram (JSON), between two people. An overview, then four screens: who writes and who starts, when you talk and the silences, affectionate words over time, the words you use. Every chart has a sentence and a table. A chart with too little behind it is replaced by a sentence saying so.
+**Reads a chat.** Exports from WhatsApp, LINE, Instagram (JSON) and Telegram (JSON), between two people. A file with many chats becomes a list to pick from, and a newer export is added to the chat you already have. An overview, then four screens: who writes and who starts, when you talk and the silences, affectionate words over time, the words you use. Every chart has a sentence and a table. A chart with too little behind it is replaced by a sentence saying so.
 
 **Helps with a reply.** Paste their message or pick a screenshot, choose a tone, and get three drafts. RUMU counts how you write (length, punctuation, emoji, phrases) and finds moments when they wrote something similar. Each draft says why it is there and what it rests on. It works without a chat too, only not in your voice. No draft is called the best one, there is no score, and nothing is said about what the other person feels.
 
@@ -76,9 +76,10 @@ No UI kit, chart library, state library or router. The core has one runtime depe
 
 | Read | For |
 | --- | --- |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it fits together, 32 decisions with their reasons, every known limit |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it fits together, 34 decisions with their reasons, every known limit |
 | [docs/PRODUCT.md](docs/PRODUCT.md) | Every word the app says in three languages, its voice, and the lines it will not cross |
 | [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) | Colours with measured contrast, type, components, charts |
+| [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | What was checked, how, and what only a person with a phone can check |
 | [docs/BACKEND.md](docs/BACKEND.md) | The server: privacy, costs, deployment |
 | [docs/SHIPPING.md](docs/SHIPPING.md) | The owner's checklist to the App Store |
 | [docs/FREE-AND-PAID.md](docs/FREE-AND-PAID.md) | What a paid version could and must not be. Nothing of it is built |

@@ -84,8 +84,9 @@ The core's functions are single synchronous calls. The import screen shows three
 
 **6. Messages are stored as columns, not objects.**
 `app/src/engine/compact.ts` packs a chat into columns (typed arrays for timestamps, senders and
-kinds) before it crosses the worker boundary or goes into IndexedDB. A long chat is then a
-few buffers instead of a hundred thousand objects.
+kinds, and one UTF-8 buffer with lengths for all the text) before it crosses the worker boundary or goes into IndexedDB. A long
+chat is then a handful of buffers instead of half a million objects. The worker keeps the last chat it worked on, already
+unpacked, under a fingerprint of its content, so the next message pasted for the same chat does not send it over again; deleting empties that memory.
 
 **7. IndexedDB, hand-written, with append-only migrations.**
 Eight stores: `chats`, `messages`, `stats`, `settings`, since section 2 `consents` and
@@ -123,9 +124,9 @@ future dependency that tried to send something elsewhere would be refused by the
 only caught by a test.
 
 **13. Size is checked before unpacking.**
-A small zip can hold hundreds of megabytes. `readExport` reads the size each entry declares
-and refuses with `too-large` before unpacking, so the 64 MB limit applies to what the file
-becomes, not what it weighs.
+A small zip can hold hundreds of megabytes, and a large one can be mostly photos. A file may weigh 64 MB, a zip 256 MB, and the
+chat text inside may unpack to 64 MB: `openExport` reads the size each entry declares, unpacks only the entries that hold chats, and refuses with
+`too-large` before unpacking anything else. The page never holds the file: it hands it to the worker as a `Blob`, unread.
 
 ### Decisions of section 2
 
@@ -252,6 +253,15 @@ that only it and the app can open; it does not read it and has no code that coul
 **32. RUMU is for people aged 18 and over, and the same line holds everywhere.**
 The age box, the coach, the prompts, the store rating. Whoever confirmed the lower age of earlier versions is asked once more; the confirmation is stored with the age that was confirmed.
 
+**33. One way in, and a file is asked about only when it has to be.**
+Every door (picker, drop, paste, a guide, the share sheet) leads to the same steps, in `app/src/flows/bringIn.ts`. A file with several chats becomes a list of those between two
+people; the others are counted in a sentence, and only the chosen one is ever stored. A chat with the same two names and from the same app as a stored one is put together with it in memory first, so that the
+question carries real numbers; with no message in both, "Keep both" comes first, because two people can have the same name.
+
+**34. A newer export adds; it never takes away.**
+`mergeChats` matches messages by writer, words and minute, and by how often they occur. A stored message that is missing from the newer file stays; one that was edited or deleted since is shown as it is now.
+If the two files were written in different time zones, the shift is found from the messages they share. The record, the messages and the numbers change in one transaction, which refuses if the stored chat is not the one that was merged from.
+
 ## How it is tested
 
 | Layer | What | Where |
@@ -260,6 +270,8 @@ The age box, the coach, the prompts, the store rating. Whoever confirmed the low
 | Core | Parity regenerated from Python in CI | `.github/workflows/ci.yml` |
 | App | Components, flows, storage (on `fake-indexeddb`), worker protocol | `app/src/**/*.test.ts(x)` |
 | App | Built app in Chromium, Firefox and WebKit, phone and desktop, worker on and blocked | `app/tests/smoke.mjs` |
+| App | An Instagram archive, Telegram, a newer WhatsApp export: what is listed, stored and counted | `app/tests/import.mjs` (run by `smoke.mjs`) |
+| App | Accessibility on every screen and state: axe, large text, a narrow window, the keyboard alone | `app/tests/access.mjs`, `app/tests/tour.mjs`, [ACCESSIBILITY.md](ACCESSIBILITY.md) |
 | App | The written report's and the reply helper's whole way, against the dev server, same engines | `app/tests/narrative.mjs`, `app/tests/replies.mjs` (run by `smoke.mjs`) |
 | Backend | Routes, validation, CORS, ledger under load, privacy, parity with the dev server, the fakes against the real checkers | `backend/tests/` |
 | Eval | The chats, the scores, each faulty mode, the committed results | `eval/tests/`, `npm run eval` |
@@ -310,5 +322,9 @@ added: without the app's own edit mark RUMU keeps both rather than lose one.
 - Storage on the device is not encrypted by RUMU: whoever can open the phone can open the chats. The saved copy is plain text.
 
 **The service can be used up.** A client is a network address, so a campus shares one allowance. The origin check stops other web sites, not a program. Around midnight UTC two days' budgets can be spent.
+
+**Accessibility was checked by machines and by keyboard only.** No screen reader has been run ([ACCESSIBILITY.md](ACCESSIBILITY.md) has the list for a person with a phone), and there has been no outside audit.
+
+**Very large files.** Up to 256 MB for a zip is a limit that was set, not one that was measured on a phone: the whole file is in the worker's memory while it is opened, and iOS may end a page before that.
 
 **Browsers.** Safari 16.4 or later (the core's regular expressions use look-behind). Offline reload is verified in Chromium and Firefox; Playwright's WebKit cannot reload offline, so Safari's engine is not covered for that one step.
