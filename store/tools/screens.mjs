@@ -33,7 +33,7 @@ const browser = await playwright.chromium.launch();
 
 /** Opens the app with the fictional chat already in it. */
 async function open(s, { width, height, scale, scheme = 'light' }) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, locale: s.locale, colorScheme: scheme, reducedMotion: 'reduce', serviceWorkers: 'block' });
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, locale: s.locale, colorScheme: scheme, reducedMotion: 'reduce' });
   const page = await context.newPage();
   await page.clock.setFixedTime(new Date(s.now));
   page.on('pageerror', (e) => { throw e; });
@@ -53,7 +53,13 @@ async function open(s, { width, height, scale, scheme = 'light' }) {
   await page.locator('.choice', { hasText: s.names.you }).click();
   await page.locator('button[type="submit"]').click();
   await page.locator('.stats').waitFor({ timeout: 60_000 });
-  const settle = async () => { await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(250); };
+  // Nothing that comes and goes on a picture: no hover, and not the "works offline" notice.
+  const settle = async () => {
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('.banner--good').waitFor({ state: 'hidden', timeout: 30_000 });
+    await page.waitForTimeout(250);
+  };
   const go = async (hash) => { await page.goto(app.url + hash); await settle(); };
   const top = (selector, gap = 16) => page.evaluate(([sel, g]) => { const e = document.querySelector(sel); window.scrollTo(0, e ? e.getBoundingClientRect().top + window.scrollY - g : 0); }, [selector, gap]);
   const write = async (text, note) => {
@@ -71,7 +77,7 @@ async function open(s, { width, height, scale, scheme = 'light' }) {
 
 /** The five moments, in the order a person meets them. Each leaves the page ready for its picture. */
 const MOMENTS = {
-  numbers: async (v) => { await v.go('#/'); await v.page.locator('.stats').waitFor(); },
+  numbers: async (v) => { await v.go('#/'); await v.page.locator('.stats').waitFor(); await v.settle(); },
   report: async (v) => { await v.go('#/'); await v.page.locator('[data-part="balance"]').click(); await v.page.locator('.report').waitFor(); await v.settle(); },
   preview: async (v, s) => { await v.write(s.incoming, s.note); await v.page.locator('[data-preview]').waitFor(); await v.settle(); },
   drafts: async (v) => { await v.page.locator('[data-agree]').click(); await v.page.locator('[data-answer="done"]').waitFor(); await v.settle(); await v.top('h1'); },
@@ -84,11 +90,10 @@ async function compose(s, name, shot, out) {
   const context = await browser.newContext({ viewport: { width: PHONE.width, height: PHONE.height }, deviceScaleFactor: PHONE.scale });
   const page = await context.newPage();
   const [title, line] = s.captions[name];
-  await page.goto(`${app.url}legal-none`).catch(() => {});
   await page.setContent(`<!doctype html><html lang="${s.lang}"><head><meta charset="utf-8"><style>
     * { box-sizing: border-box; margin: 0; }
     body { width: ${PHONE.width}px; height: ${PHONE.height}px; overflow: hidden; background: #24327a; color: #fffdf8; font-family: ui-sans-serif, system-ui, "Inter", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
-    header { height: 178px; padding: 46px 28px 0; text-align: center; }
+    header { height: 156px; padding: 38px 28px 0; text-align: center; }
     h1 { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: ${s.lang === 'ja' ? 0 : '-0.01em'}; text-wrap: balance; word-break: auto-phrase; }
     p { margin-top: 10px; font-size: 17px; line-height: 24px; color: #c5ccf7; text-wrap: balance; word-break: auto-phrase; }
     img { display: block; width: 376px; margin: 0 auto; border-radius: 30px 30px 0 0; }
@@ -105,7 +110,7 @@ try {
       const dir = at(`../screenshots/${lang}/`);
       mkdirSync(dir, { recursive: true });
       // 376 points wide in the composition, taken at the width of an ordinary phone.
-      const view = await open(s, { width: 390, height: 812, scale: 3 });
+      const view = await open(s, { width: 390, height: 836, scale: 3 });
       const shots = {};
       for (const name of ['numbers', 'report', 'preview', 'drafts', 'stop']) {
         await MOMENTS[name](view, s);
