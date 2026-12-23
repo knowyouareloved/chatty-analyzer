@@ -68,7 +68,7 @@ describe('a copy of my data', () => {
     const file = await makeCopy(from);
     const to = device();
     await to.storage.setSetting('ageConfirmed', { age: 18, at: 9 });
-    const result = await restoreCopy(to, file.blob);
+    const result = (await restoreCopy(to, file.blob))!;
     expect(result).toMatchObject({ back: 2, here: 0 });
     const [a, b] = [await everything(from.factory), await everything(to.factory)];
     expect(b.chats).toEqual(a.chats);

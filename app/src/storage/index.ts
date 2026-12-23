@@ -80,7 +80,7 @@ export interface Storage {
   deleteReplyConsent(chatId: string): Promise<void>;
   /** Put back the chats of a copy, with what was made from them, and the replies that belong to no
    *  chat: all in one transaction. Resolves with the ids of the chats that were not here yet. */
-  restoreAll(entries: readonly RestoredChat[], loose: readonly ReplyRecord[]): Promise<string[]>;
+  restoreAll(entries: readonly RestoredChat[], loose: readonly ReplyRecord[], cancelled?: () => boolean): Promise<string[]>;
   getSettings(): Promise<Settings>;
   setSetting<K extends keyof Settings>(name: K, value: Settings[K]): Promise<void>;
   deleteChat(chatId: string): Promise<void>;
@@ -160,8 +160,8 @@ export function createStorage(factory: IDBFactory = globalThis.indexedDB, option
     getReplyConsent: (chatId) => getReplyConsent(c, chatId),
     listReplyConsents: () => listReplyConsents(c),
     deleteReplyConsent: (chatId) => then(chatId, 'agreement', deleteReplyConsent(c, chatId)),
-    restoreAll: async (entries, loose) => {
-      const back = await restoreAll(c, entries, loose);
+    restoreAll: async (entries, loose, cancelled) => {
+      const back = await restoreAll(c, entries, loose, cancelled);
       for (const chatId of back) options.channel?.postMessage({ chatId, what: 'changed' } satisfies ElsewhereChange);
       return back;
     },

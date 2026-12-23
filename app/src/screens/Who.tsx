@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { answerWho } from '../flows/answerWho';
+import { describeProblem, type ImportProblem } from '../flows/importChat';
 import { useI18n } from '../i18n';
 import { navigate } from '../router';
 import { useRunner } from '../narrator/RunnerContext';
@@ -27,7 +28,7 @@ export function Who({ chat }: { chat: ChatRecord }) {
   const [me, setMe] = useState<string | null>(chat.me ?? chat.owner ?? null);
   const [dateOrder, setDateOrder] = useState<'dmy' | 'mdy'>(chat.dateOrder === 'mdy' ? 'mdy' : 'dmy');
   const [missing, setMissing] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<ImportProblem | null>(null);
   const [working, setWorking] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const alive = useRef(true);
@@ -53,7 +54,7 @@ export function Who({ chat }: { chat: ChatRecord }) {
     // The same answer once more changes nothing, so nothing is counted again or deleted.
     if (again && me === chat.me && !askDates) return navigate({ name: 'overview', chatId: chat.id }, { replace: true });
     setWorking(true);
-    setFailed(false);
+    setFailed(null);
     try {
       // A report being written, or replies, rest on the old answer: they are abandoned before the recount,
       // so they cannot arrive afterwards and say "you" about the other person.
@@ -63,10 +64,10 @@ export function Who({ chat }: { chat: ChatRecord }) {
       await session.setSetting('lastChatId', next.id);
       await session.refreshChats();
       navigate({ name: 'overview', chatId: next.id }, { replace: true });
-    } catch {
+    } catch (error) {
       // Changed in another tab: what is stored now is what the next press works from.
       await session.refreshChats().catch(() => undefined);
-      if (alive.current) setFailed(true);
+      if (alive.current) setFailed(describeProblem(error));
     } finally {
       if (alive.current) setWorking(false);
     }
@@ -88,7 +89,7 @@ export function Who({ chat }: { chat: ChatRecord }) {
           {again && <p className="muted">{t('me.again')}</p>}
         </div>
 
-        {failed && <Banner tone="bad" title={t('err.read.title')}>{t('err.read.body')}</Banner>}
+        {failed && <Banner tone="bad" title={t(failed.title, failed.params)}>{failed.body && t(failed.body, failed.params)}</Banner>}
 
         {chat.linesUnparsed > 0 && (
           <Banner>

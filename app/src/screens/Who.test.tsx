@@ -163,4 +163,16 @@ describe('which one is you', () => {
     expect(await services.storage.getNarrative(chat.id)).toBeUndefined();
     expect(grab.runner!.get(chat.id)).toEqual({ state: 'idle' });
   });
+
+  it('says that there is no room, not that the file is bad, when the device is full', async () => {
+    const { services, chat } = await imported();
+    services.storage.replaceChat = async () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+    const { container } = renderScreen(<Who chat={chat} />, { services });
+    click(container.querySelector('input[value="Leo Brandt"]'));
+    submit(container);
+    await settle(8);
+    expect(container.querySelector('.banner--bad')!.textContent).toContain('This chat could not be saved on your device.');
+  });
 });

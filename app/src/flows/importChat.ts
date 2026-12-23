@@ -3,7 +3,7 @@ import { messageCount } from '../engine/compact';
 import { EngineFailure, maxBytes, type ImportInput, type ImportResult } from '../engine/protocol';
 import type { Key, Params } from '../i18n';
 import type { Services } from '../services';
-import { answerWho } from './answerWho';
+import { answerWho, SaveFailure } from './answerWho';
 import { newId, type ChatRecord } from '../storage';
 
 // Importing a chat, start to finish: read it with the engine, then store it on the device.
@@ -16,13 +16,7 @@ export interface ImportProblem {
   params?: Params;
 }
 
-/** Thrown when the chat was read fine but could not be written to on-device storage. */
-export class SaveFailure extends Error {
-  constructor(cause: unknown) {
-    super('The chat could not be saved on the device.', { cause });
-    this.name = 'SaveFailure';
-  }
-}
+export { SaveFailure };
 
 export function describeProblem(error: unknown): ImportProblem {
   if (error instanceof SaveFailure) return { title: 'err.save.title', body: 'err.save.body' };
@@ -86,14 +80,19 @@ export function chatRecordFrom(
   };
 }
 
-/** Store a chat that was just read, with its first numbers. */
-export async function storeRead(services: Services, result: ImportResult, options: { fileName: string; sample?: boolean }): Promise<ChatRecord> {
+/** Store a chat that was just read, with its first numbers. Null when it was cancelled while it
+ *  was being written, which takes seconds for a long chat: then nothing of it stays. */
+export async function storeRead(services: Services, result: ImportResult, options: { fileName: string; sample?: boolean; cancelled?: () => boolean }): Promise<ChatRecord | null> {
   const chat = chatRecordFrom(result, { id: newId(), fileName: options.fileName, sample: options.sample ?? false, importedAt: Date.now() });
   try {
     const numbers = { chatId: chat.id, me: null, stats: result.stats, flags: result.flags, computedAt: Date.now() };
     await services.storage.saveChat(chat, result.messages, result.text, numbers);
   } catch (error) {
     throw new SaveFailure(error);
+  }
+  if (options.cancelled?.()) {
+    await services.storage.deleteChat(chat.id).catch(() => undefined);
+    return null;
   }
   // Best effort: ask the browser not to evict what the user just imported.
   void services.storage.requestPersistence();
@@ -116,7 +115,7 @@ export async function importAndStore(services: Services, input: ImportInput, opt
   const opened = await services.engine.importChat(input, { onProgress: options.onProgress });
   if (options.cancelled?.()) return null;
   if ('choose' in opened) throw new EngineFailure({ code: 'unknown', detail: `${opened.choose.chats.length} chats, one expected` });
-  return storeRead(services, opened.chat, { fileName: input.name, sample: options.sample });
+  return storeRead(services, opened.chat, { fileName: input.name, sample: options.sample, cancelled: options.cancelled });
 }
 
 /** The bundled sample is fictional (reference/examples/sample_chat.txt), and so is its "you". */
@@ -137,7 +136,7 @@ export async function storeSample(services: Services, chats: readonly ChatRecord
     throw new EngineFailure({ code: 'unreadable-file', detail: String(error) });
   }
   const chat = await importAndStore(services, { kind: 'text', name: SAMPLE_NAME, text }, { ...options, sample: true });
-  if (!chat || options.cancelled?.()) return null;
+  if (!chat) return null;
   const you = chat.participants.find((p) => p.name === SAMPLE_YOU) ?? chat.participants[1]!;
   return answerWho(services, chat, you.name);
 }

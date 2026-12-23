@@ -11,7 +11,7 @@ const text = (name: string, t: string) => ({ kind: 'text' as const, name, text: 
 const line = (d: string, who: string, t: string) => `[${d}] ${who}: ${t}`;
 async function store(s: ReturnType<typeof services>, t: string, me: string, order?: 'dmy' | 'mdy') {
   const o = await openBrought(s, text('a.txt', t)); if (!o || !('read' in o)) throw new Error('?');
-  return answerWho(s, await keepRead(s, o.read), me, order);
+  return answerWho(s, (await keepRead(s, o.read))!, me, order);
 }
 it('an undecided newer export follows the stored order, whichever the user said', async () => {
   for (const order of ['mdy', 'dmy'] as const) {
@@ -55,7 +55,7 @@ it('an Instagram zip again, a week later', async () => {
   expect(one.choose).toMatchObject({ groups: 0, solo: 1, owner: 'Leo' });
   const maya = one.choose.chats.find((c) => c.name === 'Maya')!;
   const read = await openBrought(s, zip(10), { pick: maya.id, owner: 'Leo' }); if (!read || !('read' in read)) throw new Error('?');
-  await answerWho(s, await keepRead(s, read.read), 'Leo');
+  await answerWho(s, (await keepRead(s, read.read))!, 'Leo');
   const again = await openBrought(s, zip(10), { pick: maya.id }); if (!again || !('read' in again)) throw new Error('?');
   expect(nothingNew((await findKnown(s, again.read))!)).toBe(true);
   const later = await openBrought(s, zip(14), { pick: maya.id }); if (!later || !('read' in later)) throw new Error('?');

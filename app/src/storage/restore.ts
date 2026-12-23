@@ -17,9 +17,10 @@ export interface RestoredChat {
 /**
  * Put back every chat of a copy, and the replies that belong to none, in one transaction: a copy
  * is back or it is not, and nothing of it can arrive after everything was deleted. Resolves with
- * the ids of the chats that came back; one that is already stored is left exactly as it is.
+ * the ids of the chats that came back; one that is already stored is left exactly as it is. Rejects,
+ * with nothing stored, when it was cancelled before the end.
  */
-export function restoreAll(c: Connection, entries: readonly RestoredChat[], loose: readonly ReplyRecord[]): Promise<string[]> {
+export function restoreAll(c: Connection, entries: readonly RestoredChat[], loose: readonly ReplyRecord[], cancelled?: () => boolean): Promise<string[]> {
   const stores = [STORES.chats, STORES.messages, STORES.stats, STORES.narratives, STORES.replies];
   return c.run(stores, 'readwrite', async (tx) => {
     const there = async (store: StoreName, id: string) => (await requestToPromise<IDBValidKey | undefined>(tx.objectStore(store).getKey(id))) !== undefined;
@@ -36,6 +37,8 @@ export function restoreAll(c: Connection, entries: readonly RestoredChat[], loos
       back.push(chat.id);
     }
     for (const reply of replies) if (!(await there(STORES.replies, reply.id))) tx.objectStore(STORES.replies).put(reply);
+    // (Thrown inside the transaction: it undoes everything.)
+    if (cancelled?.()) throw new Error('cancelled');
     return back;
   });
 }

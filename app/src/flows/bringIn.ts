@@ -117,8 +117,29 @@ async function inTheOrderOf(services: Services, stored: ChatRecord, { input, pic
 /** True when the new export holds nothing that the stored chat lacks: there is nothing to ask. */
 export const nothingNew = ({ merged }: Known): boolean => merged.already > 0 && merged.added === 0 && merged.changed === 0 && !merged.datesTurned;
 
-/** Store a chat that was read as a chat of its own. */
-export const keepRead = (services: Services, { input, result }: Read): Promise<ChatRecord> => storeRead(services, result, { fileName: input.name });
+/** Store a chat that was read as a chat of its own. Null when it was cancelled meanwhile. */
+export const keepRead = (services: Services, { input, result }: Read, cancelled?: () => boolean): Promise<ChatRecord | null> =>
+  storeRead(services, result, { fileName: input.name, cancelled });
+
+/**
+ * The very same chat, brought before and left at "which one is you": going back from that
+ * question and choosing the file once more must not make two of it. With other messages in it,
+ * or answered, it is a matter for findKnown.
+ */
+export async function findUnanswered(services: Services, { result }: Read): Promise<ChatRecord | null> {
+  const names = result.participants.map((p) => p.name);
+  const same = (chat: ChatRecord) =>
+    !chat.sample &&
+    !chat.meAnswered &&
+    chat.source === result.source &&
+    chat.dateOrder === result.dateOrder &&
+    chat.messageCount === messageCount(result.messages) &&
+    chat.firstIso === (result.stats.range[0] ?? null) &&
+    chat.lastIso === (result.stats.range[1] ?? null) &&
+    chat.participants.length === names.length &&
+    chat.participants.every((p) => names.includes(p.name));
+  return (await services.storage.listChats()).find(same) ?? null;
+}
 
 /**
  * Put the merged chat in the place of the stored one. Resolves with null when the stored chat

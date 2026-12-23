@@ -426,4 +426,74 @@ describe('import progress', () => {
     expect(view.container.querySelector('.banner--bad')!.textContent).toContain(en['data.back.bad.title']);
     expect(await view.services.storage.listChats()).toEqual([]);
   });
+
+  it('puts nothing back when that was cancelled, however far it was', async () => {
+    const from = testServices();
+    await importAndStore(from, { kind: 'text', name: 'a.txt', text: CHAT_TEXT });
+    await importAndStore(from, { kind: 'text', name: 'b.txt', text: CHAT_TEXT });
+    const text = await (await makeCopy(from)).blob.text();
+    for (const when of ['read', 'written'] as const) {
+      const services = testServices();
+      const view = renderScreen(<Import />, { services });
+      const cancel = () => click(button(view.container, en['common.cancel']));
+      const { readCopy } = services.engine;
+      const { restoreAll } = services.storage;
+      let goOn: () => void = () => undefined;
+      const held = new Promise<void>((resolve) => (goOn = resolve));
+      services.engine.readCopy = async (bytes) => {
+        const copy = await readCopy(bytes);
+        await held;
+        return copy;
+      };
+      services.storage.restoreAll = (...args) => {
+        const work = restoreAll(...args);
+        cancel();
+        return work;
+      };
+      pick(view.container, new File([text], 'rumu-copy.json'));
+      await until(() => button(view.container, en['common.cancel']) !== undefined, 'something to cancel');
+      if (when === 'read') cancel();
+      goOn();
+      await settle(20);
+      expect(await services.storage.listChats(), `cancelled while it is ${when}`).toEqual([]);
+      expect(view.container.querySelector('h1')!.textContent).toBe(en['import.title']);
+      view.unmount();
+    }
+  });
+
+  it('keeps nothing of a chat when "cancel" comes while it is being written', async () => {
+    const services = testServices();
+    const view = renderScreen(<Import />, { services });
+    const { saveChat } = services.storage;
+    let goOn: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => (goOn = resolve));
+    let written = false;
+    services.storage.saveChat = async (...args) => {
+      await saveChat(...args);
+      written = true;
+      await held;
+    };
+    pick(view.container, new File([CHAT_TEXT], 'a.txt'));
+    await until(() => written && button(view.container, en['common.cancel']) !== undefined, 'the chat to be written');
+    click(button(view.container, en['common.cancel']));
+    goOn();
+    await settle(12);
+    expect(await services.storage.listChats()).toEqual([]);
+    expect(window.location.hash).toBe('#/import');
+  });
+
+  it('does not make two of a chat that is brought again before "which one is you" was answered', async () => {
+    const services = testServices();
+    const first = renderScreen(<Import />, { services });
+    pick(first.container, new File([CHAT_TEXT], 'a.txt'));
+    await settle(8);
+    const chats = await services.storage.listChats();
+    expect(window.location.hash).toBe(`#/chat/${chats[0]!.id}/you`);
+    first.unmount();
+    window.history.replaceState(null, '', '#/import');
+    pick(renderScreen(<Import />, { services, chats }).container, new File([CHAT_TEXT], 'a.txt'));
+    await settle(8);
+    expect(await services.storage.listChats()).toHaveLength(1);
+    expect(window.location.hash).toBe(`#/chat/${chats[0]!.id}/you`);
+  });
 });

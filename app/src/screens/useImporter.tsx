@@ -2,9 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Progress as EngineProgress } from '../engine/client';
 import { EngineFailure, type ImportInput } from '../engine/protocol';
 import { isCopyFile, restoreCopy, type Restored } from '../copy/restore';
-import { findKnown, keepRead, leaveNote, nothingNew, openBrought, updateKnown, type Choice, type Known, type Read } from '../flows/bringIn';
+import { findKnown, findUnanswered, keepRead, leaveNote, nothingNew, openBrought, updateKnown, type Choice, type Known, type Read } from '../flows/bringIn';
 import { describeProblem, inputFromFile, SAMPLE_NAME, storeSample, type ImportProblem } from '../flows/importChat';
 import { useI18n } from '../i18n';
+import { useDesk } from '../reply/DeskContext';
 import { navigate, routeHref } from '../router';
 import { useServices } from '../services';
 import { useSession } from '../session';
@@ -63,6 +64,7 @@ export function useImporter(): Importer {
   const { t, f, join } = useI18n();
   const services = useServices();
   const session = useSession();
+  const desk = useDesk();
   const [stage, setStage] = useState<Stage>({ at: 'idle' });
   /** Identifies the running import so a cancelled one cannot finish into the screen. */
   const run = useRef(0);
@@ -125,11 +127,13 @@ export function useImporter(): Importer {
   }
 
   /** On to a chat's screen, with the list of chats up to date. */
-  async function open(chatId: string, name: 'who' | 'overview') {
+  async function open(chatId: string, name: 'who' | 'overview', cancelled: () => boolean) {
     // Where the work actually ran ('worker' or 'in-process'), for the browser smoke test.
     document.documentElement.dataset.engine = services.engine.mode;
     if (name === 'overview') await session.setSetting('lastChatId', chatId);
     await session.refreshChats();
+    // They left this screen while it was being stored: do not pull them back.
+    if (cancelled()) return;
     finish();
     services.shell.tap('success');
     navigate({ name, chatId });
@@ -139,10 +143,13 @@ export function useImporter(): Importer {
   async function settleOn(read: Read, cancelled: () => boolean, onProgress: (progress: EngineProgress) => void) {
     const known = await findKnown(services, read, { cancelled, onProgress });
     if (cancelled()) return;
-    if (!known) return open((await keepRead(services, read)).id, 'who');
+    if (!known) {
+      const chat = (await findUnanswered(services, read)) ?? (await keepRead(services, read, cancelled));
+      return chat ? open(chat.id, 'who', cancelled) : undefined;
+    }
     if (!nothingNew(known)) return setStage({ at: 'known', known, saving: false });
     leaveNote({ chatId: known.stored.id, added: 0, already: known.merged.already, changed: 0 });
-    return open(known.stored.id, 'overview');
+    return open(known.stored.id, 'overview', cancelled);
   }
 
   function read(fileName: string, load: () => ImportInput) {
@@ -171,14 +178,20 @@ export function useImporter(): Importer {
   /** The answer to "you already have this chat". */
   async function answer(known: Known, update: boolean) {
     const mine = ++run.current;
+    const left = () => run.current !== mine;
     setStage({ at: 'known', known, saving: true });
     try {
-      if (!update) return await open((await keepRead(services, known.read)).id, 'who');
+      if (!update) {
+        const kept = await keepRead(services, known.read, left);
+        return kept ? await open(kept.id, 'who', left) : undefined;
+      }
       const chat = await updateKnown(services, known);
       if (chat) {
+        // A preview worked out before may still show words that the newer export took back.
+        desk.forget(chat.id);
         const { added, already, changed } = known.merged;
         leaveNote({ chatId: chat.id, added, already, changed });
-        return await open(chat.id, 'overview');
+        return await open(chat.id, 'overview', left);
       }
       // Changed or deleted in another tab since the question was asked: look again.
       if (run.current === mine) void work(known.read.input.name, (cancelled, onProgress) => settleOn(known.read, cancelled, onProgress));
@@ -280,7 +293,7 @@ export function useImporter(): Importer {
       void work(SAMPLE_NAME, async (cancelled, onProgress) => {
         const chat = await storeSample(services, session.chats, { cancelled, onProgress });
         if (!chat || cancelled()) return;
-        await open(chat.id, 'overview');
+        await open(chat.id, 'overview', cancelled);
       });
     },
   };

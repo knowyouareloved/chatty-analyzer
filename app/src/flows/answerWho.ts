@@ -2,6 +2,14 @@ import { messageCount } from '../engine/compact';
 import type { Services } from '../services';
 import { ChatMissing, type ChatRecord } from '../storage';
 
+/** Thrown when a chat was read or counted but could not be written to on-device storage. */
+export class SaveFailure extends Error {
+  constructor(cause: unknown) {
+    super('The chat could not be saved on the device.', { cause });
+    this.name = 'SaveFailure';
+  }
+}
+
 /** Thrown when the chat was deleted (for example in another tab) before the answer arrived. */
 export class ChatGone extends Error {
   constructor() {
@@ -63,7 +71,7 @@ export async function answerWho(
   } catch (error) {
     // Deleted, or joined with a newer export, in another tab while this was being counted.
     if (error instanceof ChatMissing) throw new ChatGone();
-    throw error;
+    throw new SaveFailure(error);
   }
   // With the dates read the other way round a report describes a different chat.
   if (next.dateOrder !== chat.dateOrder) await storage.deleteNarrative(chat.id);

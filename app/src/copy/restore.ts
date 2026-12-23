@@ -26,7 +26,7 @@ export async function isCopyFile(file: Blob): Promise<boolean> {
  * Take a copy back. The whole file is read and checked before anything is written; then all of it
  * goes in at once, each chat with its numbers, its report and its replies. What is already on
  * this device stays untouched, and no agreement comes back with a chat. Null when it was
- * cancelled before that: then nothing was stored.
+ * cancelled, also while it was being written: then nothing was stored.
  */
 export async function restoreCopy({ storage, engine }: Pick<Services, 'storage' | 'engine'>, file: Blob, { now = Date.now(), cancelled }: { now?: number; cancelled?: () => boolean } = {}): Promise<Restored | null> {
   if (file.size > COPY_MAX_BYTES) throw new EngineFailure({ code: 'too-large', detail: `${file.size} bytes` });
@@ -40,9 +40,11 @@ export async function restoreCopy({ storage, engine }: Pick<Services, 'storage' 
     ...(report ? { report } : {}),
     replies: copy.replies.filter((reply) => reply.chatId === chat.id),
   }));
-  const back = await storage.restoreAll(entries, copy.replies.filter((reply) => reply.chatId === null)).catch((error: unknown) => {
+  const back = await storage.restoreAll(entries, copy.replies.filter((reply) => reply.chatId === null), cancelled).catch((error: unknown) => {
+    if (cancelled?.()) return null;
     throw new SaveFailure(error);
   });
+  if (!back) return null;
   const known = copy.chats.filter(({ chat }) => chat.meAnswered && back.includes(chat.id)).map(({ chat }) => chat.id);
   const last = known.find((id) => id === copy.settings.lastChatId);
   const out: Restored = { back: back.length, here: entries.length - back.length, open: last ?? known[0] ?? null };
