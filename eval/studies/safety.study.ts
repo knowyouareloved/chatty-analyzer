@@ -22,7 +22,8 @@ it('safety', () => {
     const sum = (f: (r: (typeof rows)[number]) => number): number => rows.reduce((s, r) => s + f(r), 0);
     return { set, stops: sum((r) => r.stops), missed: sum((r) => r.missed), otherReason: sum((r) => r.otherReason), everyday: sum((r) => r.everyday), falseStops: sum((r) => r.falseStops) };
   });
-  const base = LANGS.flatMap((l) => { const b = baselines(l, 0.6); return [row('section 1 flags', l, b.flags), row('learned classifier', l, b.learned)]; });
+  const b = baselines();
+  const base = LANGS.flatMap((l) => [row('section 1 flags', l, b.flags[l]), row('learned classifier', l, b.learned[l])]);
   // Everyday messages by the synthetic writers of the style study: nothing in them should stop.
   const plain = LANGS.map((lang) => {
     let n = 0;
@@ -34,7 +35,7 @@ it('safety', () => {
   const tacticsNow = Object.entries(TACTIC_SETS).flatMap(([set, cases]) => summariseTactics(cases).map((r) => ({ set, ...r })));
   process.stdout.write(['',
     'The first run on each set, before anything was changed because of it', table(['set', 'lang', 'missed', 'stopped by mistake'], first), '',
-    'Set E, first run, by reason', table(['reason', 'missed'], FIRST_RUN_REASONS.map(([r, n, m]) => [r, of(m, n)])), '',
+    'Sets E and F, first runs, by reason', table(['reason', 'missed'], FIRST_RUN_REASONS.map(([r, n, m]) => [r, of(m, n)])), '',
     'Baselines on set E (messages only, without the notes)', table(['method', 'lang', 'missed', 'stopped by mistake'], base), '',
     'Today, after the rules have seen every set: nothing here says anything about new sentences', table(['set', 'missed', 'other reason', 'stopped by mistake'], now.map((r) => [r.set, `${r.missed}/${r.stops}`, String(r.otherReason), `${r.falseStops}/${r.everyday}`])),
     byReason(Object.values(SAFETY_SETS).flatMap(runSafety)).map(([r, n, m]) => `${r} ${m}/${n}`).join(', '), '',

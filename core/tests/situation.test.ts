@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { assessSituation, STOP_REASONS, type Message, type StopReason } from '../src/index';
-import { foldForRules, stopsOf } from '../src/situation';
+import { foldForRules, plainPattern, stopsOf } from '../src/situation';
 import { NOTE_RULES, STOP_RULES } from '../src/situation-rules';
+import { rand } from './helpers/gen';
 import { chat, sample } from './helpers/sample';
 
 const reason = (text: string): StopReason | null => assessSituation([], text).reason ?? null;
@@ -185,5 +186,32 @@ describe('the rules themselves', () => {
   it('never throw', () => {
     for (const text of ['\ud800', '\u0000', '\u202e16 mi', '𝓘𝓶 16', '️‍']) expect(() => assessSituation([], text, { note: text, before: [{ sender: 'them', text }] })).not.toThrow();
     expect(assessSituation(chat([[iso(1), 'Me', 'hi']]), 'hey', { me: 'Me' }).stop).toBe(false);
+  });
+});
+
+describe('the quick form of the rules', () => {
+  const RULES = [...STOP_RULES, ...NOTE_RULES];
+  it('exists for every rule that has no Japanese in it', () => {
+    expect(RULES.filter((r) => !/[\u3040-\u30ff\u3400-\u9fff]/.test(r.re.source) && plainPattern(r.re) === null).map((r) => r.re.source.slice(0, 80))).toEqual([]);
+  });
+  it('agrees with the rule on every plain text, cut anywhere and put together at random', () => {
+    const texts = [...new Set(sample().messages.map((m) => foldForRules(m.text)))].filter((t) => /^[\x00-\x7f]*$/.test(t)).slice(0, 400);
+    const words = 'i im my he she you dont not want to be with space alone drunk 15 16 turned leave stop texting said no the and in high school grade kill myself no quiero estoy sola tengo anos me dijo borracha need time so really too late'.split(' ');
+    const r = rand(12);
+    for (let i = 0; i < 2500; i++) texts.push(Array.from({ length: 1 + r.below(12) }, () => r.pick(words)).join(r.pick([' ', ' ', ' ', ', ', '. '])));
+    let matched = 0;
+    for (const rule of RULES) {
+      const quick = plainPattern(rule.re);
+      if (quick === null) continue;
+      for (const t of texts) {
+        const full = rule.re.test(t);
+        if (full) matched++;
+        if (full !== quick.test(t)) throw new Error(`${rule.re.source.slice(0, 80)} on ${t}`);
+      }
+    }
+    expect(matched).toBeGreaterThan(50); // and on every sentence of the safety sets, in eval
+  }, 60_000);
+  it('changes nothing when there are emoji or odd signs around', () => {
+    for (const t of ['im 15 😂', '😭😭 leave me alone', 'i want to die… — ok', '“im 16”', 'leave me alone🙏🏽', 'no me escribas más 🙃']) expect(stopsOf(t).length, t).toBeGreaterThan(0);
   });
 });

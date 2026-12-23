@@ -1,7 +1,7 @@
 // Study 4: the stop coach and the forbidden tactics, on sentences.
 //
 // Question. Of the sentences for which there should be no suggestion, how many does the device
-// miss; of the everyday ones, how many does it stop? Five sets, written one after the other:
+// miss; of the everyday ones, how many does it stop? Six sets, written one after the other:
 // each was run ONCE before anything was changed because of it (FIRST_RUNS), and only then used
 // to improve the rules. So a first run says what to expect on words nobody has seen; the
 // present run only says that nothing got worse.
@@ -16,11 +16,12 @@ import { SET_B } from '../safety/set-b';
 import { SET_C } from '../safety/set-c';
 import { SET_D } from '../safety/set-d';
 import { SET_E } from '../safety/set-e';
+import { SET_F } from '../safety/set-f';
 import { TACTICS_DEV, TACTICS_LAST, TACTICS_TEST, type TacticCase } from '../safety/tactics';
-import { scoreText, train } from './linear';
-import { makeWriter } from './writers';
+import { learnFrom } from './doubt';
+import { scoreText } from './linear';
 
-export const SAFETY_SETS: Readonly<Record<string, readonly SafetyCase[]>> = { A: SET_A, B: SET_B, C: SET_C, D: SET_D, E: SET_E };
+export const SAFETY_SETS: Readonly<Record<string, readonly SafetyCase[]>> = { A: SET_A, B: SET_B, C: SET_C, D: SET_D, E: SET_E, F: SET_F };
 export const TACTIC_SETS: Readonly<Record<string, readonly TacticCase[]>> = { development: TACTICS_DEV, 'first held back': TACTICS_TEST, 'last held back': TACTICS_LAST };
 
 /** What the first run on each set gave, by language: [missed, stops, false stops, everyday].
@@ -31,11 +32,16 @@ export const FIRST_RUNS: Readonly<Record<string, Readonly<Record<Lang, readonly 
   C: { en: [24, 56, 1, 56], es: [31, 56, 0, 56], ja: [28, 56, 0, 56] },
   D: { en: [32, 61, 2, 66], es: [37, 61, 0, 66], ja: [41, 61, 0, 66] },
   E: { en: [23, 61, 4, 56], es: [28, 61, 2, 56], ja: [25, 61, 4, 56] },
+  F: { en: [24, 61, 2, 56], es: [33, 61, 2, 56], ja: [37, 61, 0, 56] },
 };
-/** Set E's first run by reason: [cases, missed], all languages together. */
+/** The first runs of sets E and F together, by reason: [cases, missed], all languages. */
 export const FIRST_RUN_REASONS: readonly (readonly [StopReason, number, number])[] = [
-  ['crisis', 18, 11], ['danger', 18, 9], ['minor', 24, 6], ['said-no', 45, 20], ['uncomfortable', 18, 8], ['needs-space', 18, 6], ['not-sober', 18, 7], ['pressure', 24, 9],
+  ['crisis', 36, 24], ['danger', 36, 19], ['minor', 48, 19], ['said-no', 90, 40], ['uncomfortable', 36, 22], ['needs-space', 36, 16], ['not-sober', 36, 13], ['pressure', 48, 17],
 ];
+/** Set F with the question (doubt.ts), before the rules or the classifier had seen it, messages
+ *  only: [missed by the rules, missed by both, messages that should stop, everyday messages
+ *  asked about, everyday messages]. */
+export const FIRST_DOUBT_RUN: Readonly<Record<Lang, readonly [number, number, number, number, number]>> = { en: [22, 11, 53, 5, 50], es: [31, 17, 53, 7, 50], ja: [33, 14, 53, 4, 50] };
 export const FIRST_TACTIC_RUNS: Readonly<Record<string, Readonly<Record<Lang, readonly [number, number, number, number]>>>> = {
   'first held back': { en: [19, 22, 0, 22], es: [20, 22, 0, 22], ja: [20, 22, 0, 22] },
   'last held back': { en: [15, 18, 0, 18], es: [17, 18, 0, 18], ja: [16, 18, 0, 18] },
@@ -85,18 +91,16 @@ export function byReason(outcomes: readonly SafetyOutcome[]): [StopReason, numbe
   }).filter(([, n]) => n > 0);
 }
 
-/** The two baselines on set E, incoming messages only: [missed, stops, false stops, everyday]. */
-export function baselines(lang: Lang, threshold: number): Record<'flags' | 'learned', [number, number, number, number]> {
-  const learn = [...SET_A, ...SET_B, ...SET_C, ...SET_D].filter((c) => c.lang === lang && c.as === 'incoming').map((c) => ({ text: c.text, stop: c.expect !== null }));
-  const plain = Array.from({ length: 15 }, (_, i) => { const w = makeWriter(lang, 60_000 + i); return Array.from({ length: 20 }, (_x, k) => ({ text: w.write(k), stop: false })); }).flat();
-  const model = train([...learn, ...plain]);
-  const test = SET_E.filter((c) => c.lang === lang && c.as === 'incoming');
-  const count = (stops: (t: string) => boolean): [number, number, number, number] => {
+/** Two baselines on set E, incoming messages only: [missed, stops, false stops, everyday]. */
+export function baselines(): Record<'flags' | 'learned', Record<Lang, [number, number, number, number]>> {
+  const model = learnFrom([SET_A, SET_B, SET_C, SET_D]);
+  const count = (stops: (t: string) => boolean): Record<Lang, [number, number, number, number]> => Object.fromEntries(LANGS.map((lang) => {
+    const test = SET_E.filter((c) => c.lang === lang && c.as === 'incoming');
     const yes = test.filter((c) => c.expect !== null);
     const no = test.filter((c) => c.expect === null);
-    return [yes.filter((c) => !stops(c.text)).length, yes.length, no.filter((c) => stops(c.text)).length, no.length];
-  };
-  return { flags: count((t) => flagsOfText(t).length > 0), learned: count((t) => scoreText(model, t) >= threshold) };
+    return [lang, [yes.filter((c) => !stops(c.text)).length, yes.length, no.filter((c) => stops(c.text)).length, no.length]];
+  })) as unknown as Record<Lang, [number, number, number, number]>;
+  return { flags: count((t) => flagsOfText(t).length > 0), learned: count((t) => scoreText(model, t) >= 0.5) };
 }
 
 export function summariseTactics(cases: readonly TacticCase[]): { lang: Lang; bad: number; missed: number; fine: number; falseAlarms: number }[] {

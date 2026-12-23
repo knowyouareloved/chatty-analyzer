@@ -148,6 +148,10 @@ export interface Situation {
   /** Serious topics (CARE_TOPICS) in the incoming message, the note or the lines just
    *  before. Not a stop by itself: the request then says so (`care`) and replies are sober. */
   care: string[];
+  /** Never together with a stop: no rule spoke, but the wording of the incoming message is close
+   *  to messages that should have no reply. The app asks the reader to read it once more, and
+   *  decides nothing itself. */
+  doubt?: true;
 }
 
 // ---- The request ----------------------------------------------------------------------------

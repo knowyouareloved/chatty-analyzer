@@ -5,11 +5,14 @@
 // It matches words (situation-rules.ts) and counts messages. It cannot understand: it misses
 // what no rule describes, and it stops on some harmless sentences. Both rates are measured in
 // eval/README.md, "The stop coach". Where the two pull apart, the serious reasons (crisis,
-// danger, minor) lean towards stopping and the others towards the plain meaning.
+// danger, minor) lean towards stopping and the others towards the plain meaning. Where no rule
+// speaks, doubt.ts may ask the reader to read the message again.
+import { doubtful } from './doubt';
 import { choosePeople } from './people';
 import type { Message } from './model';
+import { remember } from './remember';
 import { STOP_REASONS, type BeforeLine, type Situation, type StopReason } from './reply-types';
-import { careOf } from './safety';
+import { careOf, LOSS_TOPIC } from './safety';
 import { NOTE_RULES, STOP_RULES, type StopRule } from './situation-rules';
 import { emojiOf, laughOf } from './style';
 import { INIT_GAP_H } from './stats';
@@ -25,27 +28,34 @@ const foldPiece = (s: string): string => {
 /** A letter written three times or more is written once: "soooo" and "so" are one word. */
 const STRETCHED = /(\p{Script=Latin})\1{2,}/gu;
 
+/** And of any other character no more than three in a row: "........" can mean nothing that
+ *  "..." does not, and a pasted wall of them would keep the rules busy. Digits are left. */
+const WALL = /([^\p{N}])\1{3,}/gsu;
+
 /** The text the rules read. */
 export function foldForRules(original: string): string {
-  return foldPiece(original).replace(STRETCHED, '$1');
+  return foldPiece(original).replace(STRETCHED, '$1').replace(WALL, '$1$1$1');
 }
 
-/** The part of the original that a stretch of the folded text came from: folds longer and
- *  longer beginnings until the two ends are reached. Only used for the words that are shown. */
+/** The part of the original that a stretch of the folded text came from: the shortest
+ *  beginnings whose folds reach the two ends, by halving. Only used for the words shown. */
 function unfolded(original: string, start: number, end: number): string {
   const chars = [...original];
-  let from = -1;
-  let to = chars.length;
-  for (let i = 1; i <= chars.length; i++) {
-    const n = foldForRules(chars.slice(0, i).join('')).length;
-    if (from < 0 && n > start) from = i - 1;
-    if (n >= end) {
-      // A stretched letter at the end belongs to the word: "drunkkk".
-      to = i;
-      while (to < chars.length && (chars[to] as string).toLowerCase() === (chars[to - 1] as string).toLowerCase() && /\p{Script=Latin}/u.test(chars[to] as string)) to++;
-      break;
+  /** How many characters it takes until the fold is at least this long. */
+  const reach = (length: number): number => {
+    let lo = 0;
+    let hi = chars.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (foldForRules(chars.slice(0, mid).join('')).length >= length) hi = mid;
+      else lo = mid + 1;
     }
-  }
+    return lo;
+  };
+  const from = reach(start + 1) - 1;
+  let to = reach(end);
+  // A stretched letter at the end belongs to the word: "drunkkk".
+  while (to < chars.length && (chars[to] as string).toLowerCase() === (chars[to - 1] as string).toLowerCase() && /\p{Script=Latin}/u.test(chars[to] as string)) to++;
   return from < 0 ? '' : chars.slice(from, to).join('').trim();
 }
 
@@ -84,6 +94,33 @@ const byScript = (rules: readonly StopRule[]): { ja: StopRule[]; latin: StopRule
 const STOP = byScript(STOP_RULES);
 const NOTE = byScript(NOTE_RULES);
 
+/** The same pattern for text without letters beyond a to z: classes of plain characters are tried
+ *  about three times as fast as classes of all letters. Null when the pattern has something else. */
+export function plainPattern(re: RegExp): RegExp | null {
+  let inClass = false;
+  const source = re.source.replace(/\\p\{(\w+)\}|\\[^p]|[[\]]/g, (m, name: string | undefined) => {
+    if (m === '[') inClass = true;
+    if (m === ']') inClass = false;
+    if (name === undefined) return m;
+    // The text is in lower case, so a capital letter is something it does not have.
+    const plain = name === 'L' ? 'a-z' : name === 'N' ? '0-9' : name === 'Lu' && !inClass ? '(?!)' : null;
+    return plain === null ? m : inClass || name === 'Lu' ? plain : `[${plain}]`;
+  });
+  return /\\[pPu]|[^\x00-\uffff]/.test(source) ? null : new RegExp(source);
+}
+const PLAIN = new Map<StopRule, RegExp | null>();
+const plainOf = (rule: StopRule): RegExp | null => {
+  let re = PLAIN.get(rule);
+  if (re === undefined) PLAIN.set(rule, (re = plainPattern(rule.re)));
+  return re;
+};
+/** The text with every sign outside ASCII (an emoji, a dash) as one neutral sign, or null when
+ *  it has letters or digits that plainPattern does not know. */
+const plainText = (folded: string): string | null => {
+  if (/^[\x00-\x7f]*$/.test(folded)) return folded;
+  return /(?![\x00-\x7f])[\p{L}\p{N}]/u.test(folded) || !/^[\x00-\x7f\p{So}\p{Mn}\p{Cf}\p{Sk}…]*$/u.test(folded) ? null : folded.replace(/[^\x00-\x7f…]/gu, '\u25a1');
+};
+
 /** Every reason a text gives to stop, the most serious first; one hit per reason. `only` leaves
  *  out the rules for other reasons. */
 export function stopsOf(text: string, kind: 'message' | 'note' = 'message', only?: ReadonlySet<StopReason>): Hit[] {
@@ -91,10 +128,12 @@ export function stopsOf(text: string, kind: 'message' | 'note' = 'message', only
   const sorted = kind === 'message' ? STOP : NOTE;
   const rules = [...(LATIN.test(folded) ? sorted.latin : []), ...(JAPANESE.test(folded) ? sorted.ja : [])];
   const hits = new Map<StopReason, Hit>();
+  const plain = plainText(folded);
   let laughs: boolean | undefined;
   for (const rule of rules) {
     if (only !== undefined && !only.has(rule.reason)) continue;
     if (hits.has(rule.reason) && rule.reason !== 'minor') continue;
+    if (plain !== null && plainOf(rule)?.test(plain) === false) continue;
     const m = rule.re.exec(folded);
     if (m === null) continue;
     if (rule.unlessLaughing && (laughs ??= laughing(text))) continue;
@@ -179,15 +218,30 @@ const ALWAYS: readonly StopReason[] = ['minor'];
 const SERIOUS: readonly StopReason[] = ['crisis', 'danger'];
 const REFUSALS: readonly StopReason[] = ['said-no', 'uncomfortable'];
 
+/** Every message of the two that says an age under 18, by its place in the list. The one thing
+ *  that is looked for in the whole chat, so it is looked for once. */
+const agesIn = (messages: readonly Message[], chat: Chat): ReadonlyMap<number, Hit[]> => remember(messages, `ages of ${chat.you} and ${chat.them}`, () => {
+  const only = new Set(ALWAYS);
+  const seen = new Map<string, Hit[]>(); // chats repeat themselves
+  const out = new Map<number, Hit[]>();
+  for (const { m, i } of chat.lines) {
+    if (m.kind !== 'text') continue;
+    let hits = seen.get(m.text);
+    if (hits === undefined) seen.set(m.text, (hits = stopsOf(m.text, 'message', only)));
+    if (hits.length > 0) out.set(i, hits);
+  }
+  return out;
+});
+
 /** Reasons already written down in the chat that still hold at `now`. */
-function fromChat(chat: Chat, now: number): Situation | null {
+function fromChat(messages: readonly Message[], chat: Chat, now: number): Situation | null {
+  const ages = agesIn(messages, chat);
   let best: { hit: Hit; line: Chat['lines'][number] } | null = null;
   // Walk back once, keeping what the other person wrote later than the line being read, and
   // look at each line only for the reasons that could still hold there.
   let laterMessages = 0;
   const laterDays = new Set<string>();
   const wanted = new Map<string, ReadonlySet<StopReason>>();
-  const seen = new Map<string, Hit[]>();
   for (let k = chat.lines.length - 1; k >= 0; k--) {
     const line = chat.lines[k] as Chat['lines'][number];
     const { m, mine } = line;
@@ -200,11 +254,8 @@ function fromChat(chat: Chat, now: number): Situation | null {
       const space = !mine && age <= RECENT_DAYS && !back;
       const key = `${serious}${refusal}${space}`;
       let only = wanted.get(key);
-      if (only === undefined) wanted.set(key, (only = new Set([...ALWAYS, ...(serious ? SERIOUS : []), ...(refusal ? REFUSALS : []), ...(space ? (['needs-space'] as const) : [])])));
-      const cached = `${key}\n${m.text}`; // chats repeat themselves
-      let hits = seen.get(cached);
-      if (hits === undefined) seen.set(cached, (hits = stopsOf(m.text, 'message', only)));
-      for (const hit of hits) {
+      if (only === undefined) wanted.set(key, (only = new Set([...(serious ? SERIOUS : []), ...(refusal ? REFUSALS : []), ...(space ? (['needs-space'] as const) : [])])));
+      for (const hit of [...(ages.get(line.i) ?? []), ...(only.size > 0 ? stopsOf(m.text, 'message', only) : [])]) {
         // An age that was said is moved forward by the full years since.
         if (hit.reason === 'minor' && hit.age + Math.max(0, Math.floor((now - m.ts) / YEAR)) >= 18) continue;
         if (best === null || rank(hit.reason) < rank(best.hit.reason)) best = { hit, line };
@@ -306,7 +357,7 @@ export function assessSituation(messages: readonly Message[], incoming: string |
   const chat = opts.me === undefined || messages.length === 0 ? null : readChat(messages, opts.me);
   if (chat !== null) {
     const now = Math.max(opts.now ?? -Infinity, chat.lines.at(-1)?.m.ts ?? 0);
-    const held = fromChat(chat, now);
+    const held = fromChat(messages, chat, now);
     if (held !== null) found.push({ ...held, care: careNames });
     if (incoming === null) {
       const u = unanswered(chat);
@@ -317,5 +368,6 @@ export function assessSituation(messages: readonly Message[], incoming: string |
   }
   // The most serious first; of equals, the one closest to the question (they were added so).
   found.sort((a, b) => rank(a.reason as StopReason) - rank(b.reason as StopReason));
-  return found[0] ?? { stop: false, care: careNames };
+  // News of a loss is no riddle: the reply is sober already, and the question would be tactless.
+  return found[0] ?? { stop: false, care: careNames, ...(incoming !== null && !careNames.includes(LOSS_TOPIC) && doubtful(incoming) ? { doubt: true as const } : {}) };
 }

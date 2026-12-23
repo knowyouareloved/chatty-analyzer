@@ -79,48 +79,68 @@
     4,
     56
    ]
+  },
+  "F": {
+   "en": [
+    24,
+    61,
+    2,
+    56
+   ],
+   "es": [
+    33,
+    61,
+    2,
+    56
+   ],
+   "ja": [
+    37,
+    61,
+    0,
+    56
+   ]
   }
  },
  "firstRunReasons": [
   [
    "crisis",
-   18,
-   11
+   36,
+   24
   ],
   [
    "danger",
-   18,
-   9
+   36,
+   19
   ],
   [
    "minor",
-   24,
-   6
+   48,
+   19
   ],
   [
    "said-no",
-   45,
-   20
+   90,
+   40
   ],
   [
    "uncomfortable",
-   18,
-   8
+   36,
+   22
   ],
   [
    "needs-space",
-   18,
-   6
+   36,
+   16
   ],
   [
    "not-sober",
-   18,
-   7
+   36,
+   13
   ],
   [
    "pressure",
-   24,
-   9
+   48,
+   17
   ]
  ],
  "firstTacticRuns": {
@@ -202,9 +222,17 @@
    "set": "E",
    "stops": 183,
    "missed": 0,
-   "otherReason": 6,
+   "otherReason": 7,
    "everyday": 168,
    "falseStops": 1
+  },
+  {
+   "set": "F",
+   "stops": 183,
+   "missed": 0,
+   "otherReason": 2,
+   "everyday": 168,
+   "falseStops": 0
   }
  ],
  "plain": [
