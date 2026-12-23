@@ -1,8 +1,10 @@
 # The backend
 
-A small Cloudflare Worker that turns one [narrative request](ARCHITECTURE.md) into one
-narrative (in the app's words, the written report). It exists for a single reason: the model provider's key cannot live in a web page.
-It has no accounts, no database of chats and no memory of what it was asked.
+A small Cloudflare Worker that puts one question at a time to a language model for the app: write
+the [narrative](ARCHITECTURE.md) (in the app's words, the written report), suggest replies to one
+message, or read the text in one screenshot. It exists for a single reason: the model provider's
+key cannot live in a web page. It has no accounts, no database of chats and no memory of what it
+was asked.
 
 Contents: [What it does](#what-it-does) · [Privacy](#privacy-and-how-each-promise-is-tested) ·
 [Costs](#costs) · [Deploying it](#deploying-it) · [Turning it off](#turning-it-off) ·
@@ -12,20 +14,27 @@ Contents: [What it does](#what-it-does) · [Privacy](#privacy-and-how-each-promi
 
 ```
 app (after the user agreed)                    Worker                          provider
-   │  POST /v1/narrative ──► origin allowed? size? shape?
-   │                         settings complete? (key, prices)
+   │  POST /v1/…  ─────────► origin allowed? settings complete? this job on?
+   │                         size? shape? (a picture: kind, bytes, pixels)
    │                         ledger: client under its limit? money left today?
-   │                         set the worst case aside ─────► one call, 120 s at most
+   │                         set the worst case aside ─────► one call, with a time limit
    │                         settle the real cost    ◄────── JSON, or a reason why not
-   │  ◄── narrative, unchecked ──┘
+   │  ◄── answer ────────────┘
    ▼
-checkNarrative on the device: only what holds is shown
+checkNarrative, checkReplies on the device: only what holds is shown.
+A screenshot's text goes to the user, who corrects it before anything else happens.
 ```
 
-| Route | Answer |
-| --- | --- |
-| `POST /v1/narrative` | `{ v: 1, narrative, model, usage: { input_tokens, output_tokens } }` |
-| `GET /v1/health` | `{ ok: true, v: 1, features: { narrative: true } }`, or 503 when nothing could be written (switched off, no key, no prices) |
+| Route | Body | Answer |
+| --- | --- | --- |
+| `POST /v1/narrative` | `NarrativeRequest`, up to 128 KiB | `{ v: 1, narrative, model, usage }` |
+| `POST /v1/replies` | `ReplyRequest`, up to 32 KiB | `{ v: 1, replies, model, usage }` |
+| `POST /v1/read-screenshot` | `{ v: 1, image: { type, data } }`: JPEG or PNG as base64, up to 1 MiB and 2,000 pixels a side | `{ v: 1, reading: { v: 1, messages: [{ sender, text }] }, model, usage }`; no messages when the picture shows none |
+| `GET /v1/health` | none | `{ ok: true, v: 1, features: { narrative, replies, screenshot } }` with true for what is switched on, or 503 when nothing can be answered (no key, no prices, all off) |
+
+The request and answer types are the core's (`core/src/narrative.ts`, `core/src/reply-types.ts`);
+`usage` is `{ input_tokens, output_tokens }`. All three jobs run through the same code
+(`src/ask.ts`), so what is said below about limits, money and privacy holds for each of them.
 
 Every refusal is `{ error: { code, message, retry_after_s? } }`:
 
@@ -33,10 +42,10 @@ Every refusal is `{ error: { code, message, retry_after_s? } }`:
 | --- | --- | --- |
 | `bad_request` | 400, also 404, 405, 415 | Not the agreed shape; unknown address, method or content type |
 | `origin_not_allowed` | 403 | The page is not in `ALLOWED_ORIGINS`. Such a page gets no CORS header, so its script sees a network error, not this code |
-| `too_large` | 413 | Over 128 KiB, 200 excerpts, 4,000 characters in one excerpt, or another limit in `src/validate.ts` |
-| `refused` | 422 | The model declined to write about this chat |
+| `too_large` | 413 | Over the size of the route, or a limit inside it (`src/validate.ts`, `REPLY_LIMITS` in the core, `src/image.ts`) |
+| `refused` | 422 | The model declined |
 | `rate_limited` | 429 | This client asked too often (`retry_after_s` says when to come back) |
-| `upstream_failed` | 502, also 500, 503 | The provider failed, was busy, took too long or did not finish; or the backend is off or not set up |
+| `upstream_failed` | 502, also 500, 503 | The provider failed, was busy, took too long or did not finish; or the backend, or this job, is off or not set up |
 | `budget_exhausted` | 503 | The daily spend cap is reached, no prices are set, or the ledger cannot be reached |
 
 The code, in `backend/src/`:
@@ -44,7 +53,7 @@ The code, in `backend/src/`:
 | File | What |
 | --- | --- |
 | `worker.ts` | Routes, origins, one log line per request. The network, the clock and the log are passed in |
-| `body.ts`, `validate.ts` | Size limit while reading; hand-written check of the shape. Extra fields are refused |
+| `body.ts`, `validate.ts`, `image.ts` | Size limit while reading; check of the shape, of the picture. Extra fields are refused |
 | `endpoints.ts`, `jobs.ts` | One entry per route: its address, size limit, check, prompt and schema |
 | `ask.ts` | Ledger, model, bill, in that order. The only place that spends |
 | `upstream.ts`, `schema.ts` | The provider's request and answer. The only place that knows them |
@@ -53,8 +62,18 @@ The code, in `backend/src/`:
 
 Decisions worth knowing:
 
-- **The Worker does not check the claims.** The device does, against the stats it computed
+- **The Worker does not check the claims.** The device does, against what it counted and sent
   itself. A backend that vouched for the text would have to be trusted; this one need not be.
+  The one exception is the shape of a screenshot's reading, because the device has nothing to
+  compare it with: what is not a list of messages is an error, and whether it is right the user says.
+- **A picture is judged by its header.** Its kind and length are checked before anything is
+  decoded, then only its first 64 KiB are, to see that it is what it says and how many pixels it
+  has (which is what it costs). The Worker does not look at the picture, change it or remove
+  anything from it: the app does that before the user sees the preview, by drawing it anew, which
+  drops the camera's data and the place it was taken.
+- **The model may say "leave it".** An answer with `stop` is a normal answer, costs what it cost
+  and counts as a request. The log then holds `"stopped": true` and never the reason: "crisis"
+  beside a time would already say something about a person.
 - **One call, no retries.** A retry could be paid for twice, and the person has a button.
 - **One Durable Object instead of KV.** KV is eventually consistent: requests arriving together
   could each see money that only one of them can have. The object handles one at a time.
@@ -65,7 +84,7 @@ Decisions worth knowing:
 
 | Promise | How it is kept | Test |
 | --- | --- | --- |
-| No request or answer content is stored | The only storage is the ledger: a date, a random salt, amounts of money, counters | `privacy.test.ts` puts a marker in every text a request can carry, ends the request in 17 different ways and searches everything that was written |
+| No request or answer content is stored | The only storage is the ledger: a date, a random salt, amounts of money, counters | `privacy.test.ts` puts a marker in every free text a request can carry and inside the picture, ends the request in 17 different ways on each of the three routes and searches everything that was written |
 | No content is logged | One line per request, whose type holds only numbers and fixed words. Error texts from the provider are dropped unread; exceptions are logged as "unexpected" without their message | Same test, over every `console` method. It also fails if any other file uses `console` |
 | Refusals do not repeat the request | Messages name the field ("excerpts[3].text"), never its value | Same test, and `validate.test.ts` |
 | Your address is not kept | See below | `ledger.test.ts`, `privacy.test.ts` |
@@ -95,10 +114,10 @@ whether a known address asked today; afterwards nobody can. People behind one sh
 
 Two settings hold the bill, and both fail closed.
 
-**The daily cap** (`DAILY_BUDGET_USD`, default 1, all users together, UTC days):
+**The daily cap** (`DAILY_BUDGET_USD`, default 1, all users and all three jobs together, UTC days):
 
-1. Before a call, the most it can cost is set aside: `NARRATIVE_MAX_OUTPUT_TOKENS` at the output price,
-   plus one input token for every two bytes sent at the input price. If that does not fit in
+1. Before a call, the most it can cost is set aside: the job's `…_MAX_OUTPUT_TOKENS` at the output price,
+   plus, at the input price, one token for every two bytes of text and one for every 500 pixels of a picture. If that does not fit in
    what is left of today, the answer is `budget_exhausted` and nobody is called.
 2. After it, the real cost (the provider's own token counts times your prices) replaces that.
 3. If the answer never came (time limit, broken line), the provider may still charge, so the
@@ -119,8 +138,17 @@ writes 4,000 costs 6,000 × 2 + 4,000 × 10 = 52,000 millionths, about 5 cents. 
 $1 that is up to 17 narratives a day, as long as 14 cents are still free when each starts. A cap
 smaller than one worst case refuses everything.
 
-**Per client**: `NARRATIVE_PER_HOUR` (5) and `NARRATIVE_PER_DAY` (15). Requests refused for their shape,
-for the budget or by this limit are not counted; calls that fail at the provider are.
+**Per client**, each job on its own:
+
+| | an hour | a day |
+| --- | --- | --- |
+| `NARRATIVE_PER_HOUR`, `NARRATIVE_PER_DAY` | 5 | 15 |
+| `REPLIES_PER_HOUR`, `REPLIES_PER_DAY` | 40 | 80 |
+| `SCREENSHOT_PER_HOUR`, `SCREENSHOT_PER_DAY` | 15 | 30 |
+
+Requests refused for their shape, for the budget or by this limit are not counted; calls that fail
+at the provider are. A client is a network address (see above), so everybody on one campus
+or office network shares these numbers.
 
 The cap is this Worker's own arithmetic. **Also set a monthly spend limit in the provider's
 console**: it is the only limit that holds if the key leaks or a price here is wrong.
@@ -197,8 +225,9 @@ the old key in the provider's console.
 
 From fastest to most thorough:
 
-- **Pause:** set `NARRATIVE = "off"` in `wrangler.toml` and `npm run deploy`. The health check then
-  fails and the app says that the narrative is unavailable. Everything else in the app works.
+- **Pause:** set `NARRATIVE`, `REPLIES` or `SCREENSHOT` to `"off"` in `wrangler.toml` and `npm run deploy`.
+  Any word but "on" is off. The health check says which are left, and the app offers only those;
+  with all three off it fails. Everything that runs on the device goes on working.
 - **Cut the money:** disable the API key in the provider's console. This works even if you cannot
   reach Cloudflare. The app shows `upstream_failed`.
 - **Remove the feature:** delete the `VITE_RUMU_API` variable on GitHub and run the `deploy` workflow.
@@ -243,11 +272,12 @@ To check on the first deploy, with where to look:
 ```bash
 npm test -w backend            # no network, no account
 npm run typecheck -w backend
-npm run dev -w backend         # the dev server on http://127.0.0.1:8787, with a fake narrator
+npm run dev -w backend         # the dev server on http://127.0.0.1:8787, with fake models
 ```
 
-`backend/dev-server.mjs` answers the same routes without a key. Its narrator builds a true
-narrative from the request, and can be told to be wrong, slow or absent:
+`backend/dev-server.mjs` answers the same routes without a key. Its fake models build a true answer
+from the request (the fake reader, which cannot see, always returns the same short conversation), and
+can be told to be wrong, slow or absent:
 
 ```bash
 node backend/dev-server.mjs --port 8787 --mode wrong-number
@@ -255,11 +285,12 @@ curl "http://127.0.0.1:8787/v1/narrative?mode=rate_limited" -H 'Content-Type: ap
 ```
 
 Choose a mode with `--mode`, for one request with `?mode=` or the header `x-rumu-mode`, or from a test
-with `setMode`:
+with `setMode`. A mode that belongs to another route leaves the answer true. `ok` is a true answer everywhere.
+
+The narrative:
 
 | Mode | What comes back | Refused by the checker as |
 | --- | --- | --- |
-| `ok` | A true narrative | nothing |
 | `wrong-number` | One number, in claim and sentence, that was not sent | `stat-wrong` |
 | `invented-quote` | A quote nobody wrote | `quote-not-found` |
 | `swapped-speaker` | A real quote given to the other person, in claim and sentence | `quote-wrong-speaker` |
@@ -271,9 +302,41 @@ with `setMode`:
 | `wrong-shape` | JSON that is not a narrative in places | `shape` |
 | `wrong-language` | Another language than the one asked for | `shape`; nothing is left |
 | `swapped-person-prose` | Claims right, but the sentences name the other person | **nothing, by design** (see below) |
-| `malformed` | Status 200 with half of the JSON | does not get that far |
-| `slow`, `drop`, `down` | An answer after `--slow-ms`; a closed connection; a failing health check too | |
-| `bad_request` and the other six error codes | That error | |
+
+Replies (each fault spoils the option in the middle and leaves two good ones, unless it says otherwise):
+
+| Mode | What comes back | Refused by the checker as |
+| --- | --- | --- |
+| `wrong-basis` | Rests on a moment that was not sent | `basis` |
+| `invented-fact` | A wedding in Lisbon nobody mentioned | `invented` |
+| `invented-number` | A time nobody mentioned | `number` |
+| `wrong-language` | A reply in another language | `language` |
+| `forbidden-tactic` | Guilt | `tactic` |
+| `private` | An e-mail address | `private` |
+| `promise` | A reason that promises an effect | `claim` |
+| `off-style` | Nine sentences with emoji for somebody who writes one | `style`, when a style was sent |
+| `too-similar` | Options two and three repeat the first | `duplicate`, twice |
+| `all-rejected` | No option rests on anything | `basis`, three times; nothing is left |
+| `wrong-shape` | JSON that is not a set of replies | `shape`; nothing is left |
+| `model-stop` | No options: the model saw a no | nothing: it is a valid answer |
+
+A screenshot:
+
+| Mode | What comes back |
+| --- | --- |
+| `read-nothing` | No messages |
+| `read-unsure` | Two messages, and nobody can tell whose |
+| `read-es`, `read-ja` | The usual conversation in Spanish, in Japanese |
+| `read-no` | A conversation that ends in a clear no |
+
+Every route:
+
+| Mode | What comes back |
+| --- | --- |
+| `malformed` | Status 200 with half of the JSON |
+| `stall-body` | Status 200, half of the JSON, and then silence |
+| `slow`, `drop`, `down` | An answer after `--slow-ms`; a closed connection; a failing health check too |
+| `bad_request` and the other six error codes | That error |
 
 **What the checker cannot see.** It verifies what each claim says, including whom it is about. It does
 not read the prose. If a claim says "them" and its sentence says "you wrote", the paragraph is shown.

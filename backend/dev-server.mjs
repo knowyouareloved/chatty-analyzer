@@ -1,5 +1,5 @@
 // RUMU's backend without Cloudflare, a key or a network: the same routes, answered by the fake
-// narrator in dev/. For development, the app's tests and the evaluation. Never deploy this.
+// models in dev/. For development, the app's tests and the evaluation. Never deploy this.
 //
 //   node backend/dev-server.mjs [--port 8787] [--mode ok] [--allow-origin http://localhost:5173] [--slow-ms 3000]
 //
@@ -9,7 +9,7 @@ import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import './dev/load-core.mjs';
-import { FAULTS, narrateWith, UNCAUGHT } from './dev/faults.mjs';
+import { FAKES } from './dev/fakes.mjs';
 import { corsHeaders, preflightHeaders } from './src/cors.ts';
 import { ApiError, STATUS } from './src/errors.ts';
 
@@ -21,10 +21,10 @@ const ERROR_MODES = /** @type {import('./src/errors.ts').ErrorCode[]} */ (Object
  *  one request with ?mode=... or the header x-rumu-mode (the last two win). */
 export const MODES = /** @type {readonly string[]} */ ([
   'ok',
-  ...Object.keys(FAULTS),
-  ...Object.keys(UNCAUGHT), // wrong, but passes the checker: it does not read the prose
+  ...new Set(Object.values(FAKES).flatMap((fake) => fake.modes)), // the faults of each route, see dev/
   'malformed', // 200 whose body stops in the middle of the JSON
-  'slow', // a true narrative after slowMs
+  'stall-body', // 200, the first half of the body, and then nothing more until the client leaves
+  'slow', // a true answer after slowMs
   'drop', // the connection closes without an answer
   'down', // the health check fails too
   ...ERROR_MODES, // the error answer with that code
@@ -67,13 +67,16 @@ async function readJson(req, maxBytes) {
  * @property {number} [port] 0 (the default) takes any free port
  * @property {string} [allowOrigin] the one web origin that may call it; by default any page on
  *   this machine (localhost or 127.0.0.1, any port)
- * @property {string} [mode] what the narrator does until setMode is called
+ * @property {string} [mode] what the fake models do until setMode is called
  * @property {number} [slowMs] how long the slow mode waits
  * @typedef {object} DevServer
  * @property {string} origin for example http://127.0.0.1:8787
  * @property {(mode: string) => void} setMode
  * @property {() => Promise<void>} close
  */
+
+/** What each fake calls itself, in the answer's `model`. */
+const MODEL = { narrative: 'fake-narrator', replies: 'fake-replier', screenshot: 'fake-reader' };
 
 const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
@@ -110,18 +113,22 @@ export async function startDevServer({ port = 0, mode = 'ok', allowOrigin, slowM
       if (req.method !== 'POST') throw new ApiError('bad_request', 'Use POST here.', { status: 405 });
       if (!/^application\/json\s*(;|$)/i.test(req.headers['content-type'] ?? '')) throw new ApiError('bad_request', 'Send application/json.', { status: 415 });
       const endpoint = ENDPOINTS[job];
-      const request = /** @type {import('./src/contract.ts').NarrativeRequest} */ (endpoint.validate(await readJson(req, endpoint.bodyBytes)));
+      const request = endpoint.validate(await readJson(req, endpoint.bodyBytes));
       const failure = errorFor(now);
       if (failure) throw failure;
       if (now === 'drop') return res.destroy();
       if (now === 'slow') await new Promise((resolve) => setTimeout(resolve, slowMs));
-      const narrative = narrateWith(request, now);
-      const usage = { input_tokens: Math.ceil(JSON.stringify(request).length / 4), output_tokens: Math.ceil(JSON.stringify(narrative).length / 4) };
-      const body = { v: 1, [endpoint.key]: narrative, model: 'fake-narrator', usage };
-      if (now !== 'malformed') return json(200, body);
+      const answer = FAKES[job].answer(request, now);
+      // Roughly what a model would count; a picture is not counted by its text.
+      const tokens = (/** @type {unknown} */ value) => Math.ceil(JSON.stringify(value, (key, v) => (key === 'data' ? undefined : v)).length / 4);
+      const usage = { input_tokens: tokens(request), output_tokens: tokens(answer) };
+      const body = { v: 1, [endpoint.key]: answer, model: MODEL[job], usage };
+      if (now !== 'malformed' && now !== 'stall-body') return json(200, body);
       const text = JSON.stringify(body);
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', ...cors });
-      return res.end(text.slice(0, text.length / 2));
+      res.write(text.slice(0, text.length / 2));
+      if (now === 'malformed') res.end();
+      return undefined;
     } catch (e) {
       const error = e instanceof ApiError ? e : new ApiError('upstream_failed', 'The dev server failed.', { status: 500 });
       if (error !== e) console.error(e);
@@ -160,7 +167,7 @@ async function main(argv) {
     return;
   }
   const dev = await startDevServer({ port: Number(values.port), mode: values.mode, allowOrigin: values['allow-origin'], slowMs: Number(values['slow-ms']) });
-  console.log(`RUMU dev backend at ${dev.origin} (mode: ${values.mode}, fake narrator)`);
+  console.log(`RUMU dev backend at ${dev.origin} (mode: ${values.mode}, fake models)`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
