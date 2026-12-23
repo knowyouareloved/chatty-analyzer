@@ -7,7 +7,7 @@ key cannot live in a web page. It has no accounts, no database of chats and no m
 was asked.
 
 Contents: [What it does](#what-it-does) · [Privacy](#privacy-and-how-each-promise-is-tested) ·
-[Costs](#costs) · [Deploying it](#deploying-it) · [Turning it off](#turning-it-off) ·
+[Costs](#costs) · [Deploy it today](#deploy-it-today) · [Turning it off](#turning-it-off) ·
 [Verify on the first deploy](#verify-on-the-first-deploy) · [Developing](#developing)
 
 ## What it does
@@ -57,7 +57,7 @@ The code, in `backend/src/`:
 | `endpoints.ts`, `jobs.ts` | One entry per route: its address, size limit, check, prompt and schema |
 | `ask.ts` | Ledger, model, bill, in that order. The only place that spends |
 | `upstream.ts`, `schema.ts` | The provider's request and answer. The only place that knows them |
-| `ledger.ts`, `client.ts`, `cost.ts` | The Durable Object: spend cap and rate limit |
+| `ledger.ts`, `client.ts`, `cost.ts` | The Durable Object: spend cap, each client's part and rate limits |
 | `config.ts`, `cors.ts`, `errors.ts`, `log.ts` | Settings, allowed origins, codes, the shape of a log line |
 
 Decisions worth knowing:
@@ -136,10 +136,46 @@ tokens for the model in `MODEL`, written with a point (`3` or `0.8`). They have 
 because a wrong guess would make the cap wrong: until both are set, every request is refused.
 Copy them from the provider's price list, and **change them whenever you change `MODEL`**.
 
-An example with made-up round prices, $2 in and $10 out: a narrative that reads 6,000 tokens and
-writes 4,000 costs 6,000 × 2 + 4,000 × 10 = 52,000 millionths, about 5 cents. Before it, about
-14 cents are set aside (12,000 × 10 for the output, the rest for some 18 KB of prompt and request). With a cap of
-$1 that is up to 17 narratives a day, as long as 14 cents are still free when each starts. 
+### What one use costs
+
+`npm run cost -w backend` builds the calls the Worker would make for the repository's fictional chats in three
+languages and measures them. This is what it found:
+
+<!-- cost table: npm run cost -w backend -- --write -->
+| One use | Measured on | Text sent, bytes (median, most) | Input tokens, low to high | Output tokens, low / high / limit |
+| --- | --- | --- | --- | --- |
+| narrative | 12 requests | 19,798, 21,833 | 4,950 to 7,950 | 500 / 6,000 / 12,000 |
+| replies, no chat | 9 requests | 8,613, 9,849 | 2,200 to 3,450 | 200 / 2,000 / 4,000 |
+| replies, with a chat | 27 requests | 9,493, 10,766 | 2,400 to 3,800 | 200 / 2,000 / 4,000 |
+| screenshot | 1 request | 2,037, 2,037 | 2,050 to 2,350 | 50 / 2,000 / 4,000 |
+<!-- end -->
+
+How to read it. The **bytes** are measured: prompt, schema and request together. The **tokens** are not: we have
+no tokenizer of the provider's here, so the input is a range from one token for 4 bytes (plain English) to one for 2.5 (numbers,
+Japanese). A picture is counted as one token for 750 pixels, at the 723 × 1,568 pixels a phone's screenshot
+has when the app sends it (from memory: *verify*). The low output is the length of the fakes' answers; the high one is
+half the limit, for a model that thinks before it writes; the limit is the most that is ever paid for.
+
+Cost of one use, with your prices P_in and P_out in dollars per million tokens:
+
+```
+dollars = (input tokens × P_in + output tokens × P_out) / 1,000,000
+```
+
+To see money instead of tokens: `npm run cost -w backend -- --in <P_in> --out <P_out> --budget <dollars a day>`.
+With made-up round prices, 2 and 10, and one dollar a day, that prints 1.5 to 7.6 cents for a narrative (13 to 67 a day),
+0.7 to 2.8 for three replies (36 to 147) and 0.5 to 2.5 for a screenshot (40 to 217). The ranges are wide
+because the model's thinking is unknown. **After the first day, replace the guess by your own log**: every line has
+`input_tokens`, `output_tokens` and `cost_micro_usd`.
+
+What changes the bill most, in this order:
+
+1. **How much the model thinks.** If `output_tokens` is far above the low column, set `REPLIES_EFFORT` and `SCREENSHOT_EFFORT`
+   to `"low"`, then `NARRATIVE_EFFORT` to `"medium"`, and run the evaluation again to see what it does to quality.
+2. **The longest answer.** The limits decide how much is set aside, and so how many people can ask in the same minute. With $1 a
+   day some twelve replies can run at once. If no answer comes near its limit in a week, lower the limit.
+3. **The prompt.** Most of a reply's input is the same instructions every time. The provider can keep repeated text ready for less money
+   ("prompt caching"); the Worker does not ask for that yet, and would count it at the full price, which is safe.
 
 **Per client**, each job on its own:
 
@@ -173,72 +209,82 @@ they are refused; see your plan's limits and its rate-limiting rules (verify in 
 The cap is this Worker's own arithmetic. **Also set a monthly spend limit in the provider's
 console**: it is the only limit that holds if the key leaks or a price here is wrong.
 
-## Deploying it
+## Deploy it today
 
-For the owner; about half an hour the first time. Everything runs from the `backend/` folder.
-Wrangler is Cloudflare's command-line tool. It is fetched by `npx` when needed and is not a
-dependency, because it weighs some 330 MB that no test needs.
+For the owner. No Mac needed, no credit card at Cloudflare *(verify: Workers' free plan and Durable Objects with SQLite)*, a few
+dollars of credit at the model provider. One action per step; after each, **you see** says what should happen.
 
-**1. Accounts.** A Cloudflare account (cloudflare.com), and one in the provider's console
-(platform.claude.com) with some credit. In the provider's console set a **monthly spend limit**
-first, then create an API key for this backend alone.
+1. Make sure that Node 22.18 or later is there. **You see:** `node --version` prints `v22.18` or higher.
+2. Get the code:
+   ```bash
+   git clone https://github.com/knowyouareloved/rumu.git
+   cd rumu
+   npm ci
+   cd backend
+   ```
+   If you have it already: `git pull && npm ci && cd backend`. **You see:** "added … packages".
+3. Make a free account at cloudflare.com. **You see:** its dashboard.
+4. Open platform.claude.com, make an account and buy the smallest amount of credit. **You see:** your balance.
+5. There, set a **monthly spend limit** *(verify: Settings → Limits)*. It is the only limit that still holds if everything below goes wrong.
+   **You see:** the limit next to this month's spending.
+6. There, open the price list and find the model named in `MODEL` in `wrangler.toml` (`claude-sonnet-5-6`). Write its two prices,
+   dollars per million tokens, into `wrangler.toml`: `PRICE_INPUT_USD_PER_MTOK = "…"` and `PRICE_OUTPUT_USD_PER_MTOK = "…"`.
+   **You see:** `npm run cost -- --in <first> --out <second>` tells you what a reply will cost.
+7. In the same file set `DAILY_BUDGET_USD` to what you accept losing on a bad day. `"1"` is a good first week.
+8. Build it once without sending anything: `npm run deploy:check`. **You see:** "Total Upload: about 100 KiB" and "--dry-run: exiting now."
+9. Log in: `npx wrangler@4.176.2 login`. **You see:** a page in the browser that asks for access; after **Allow**, "Successfully logged in".
+10. Deploy: `npm run deploy`. The first time it may ask for a name for your `workers.dev` address. **You see:** the address,
+    `https://rumu-backend.<your-name>.workers.dev`. It answers, but refuses everything: it has no key yet.
+11. In the provider's console create an API key for this backend alone. **You see:** the key, once.
+12. Give it to the Worker: `npx wrangler@4.176.2 secret put ANTHROPIC_API_KEY`, and paste it into the hidden prompt. Never
+    put it in a file, a commit, a chat or a GitHub variable. **You see:** "Success! Uploaded secret ANTHROPIC_API_KEY".
+13. Ask it how it is:
+    ```bash
+    API=https://rumu-backend.<your-name>.workers.dev
+    ORIGIN=https://knowyouareloved.github.io
+    curl -i $API/v1/health
+    ```
+    **You see:** `200` and `{"ok":true,"v":1,"features":{"narrative":true,"replies":true,"screenshot":true}}`. A `503`, or a
+    `false`: see [When it says no](#when-it-says-no).
+14. Check that strangers are refused: `curl -i -H 'Origin: https://example.org' $API/v1/health`. **You see:** `403` and `origin_not_allowed`.
+15. Ask for three replies. This is the first real one, and costs a cent or so:
+    ```bash
+    curl -i -H "Origin: $ORIGIN" -H 'Content-Type: application/json' $API/v1/replies -d '{
+      "v":1, "lang":"en", "replyLang":"en", "vibe":"usual", "care":[],
+      "incoming":{"text":"how did the exam go?? tell me everything"}
+    }'
+    ```
+    **You see:** `200` and three options. A `502`: see [When it says no](#when-it-says-no).
+16. Tell the app where the backend is. On GitHub: **Settings → Secrets and variables → Actions → Variables → New repository variable**,
+    name `VITE_RUMU_API`, value your address without a slash at the end. It is an address, not a secret. **You see:** it in the list.
+17. Build the app again: **Actions → deploy → Run workflow**. **You see:** a green run after a few minutes.
+18. Open the app, reload it once, go to **Reply** and paste a message. **You see:** what would be sent, and after you agree, three drafts.
+19. Look at your log for a minute while you use it: `npx wrangler@4.176.2 tail`. **You see:** one line per request with
+    numbers and fixed words, `"code":"ok"`, and no text from any message. If you ever see text there, switch it off and tell us.
+20. Go through [Verify on the first deploy](#verify-on-the-first-deploy) in the next days.
 
-**2. Prices.** In `backend/wrangler.toml` set the two `PRICE_…` values from the provider's price
-list for the model in `MODEL`, and `DAILY_BUDGET_USD` to what you accept losing on a bad day.
-Check that `ALLOWED_ORIGINS` is the app's origin: scheme and host, no path, no slash at the end.
-For `https://knowyouareloved.github.io/rumu/` that is `https://knowyouareloved.github.io`.
-Pages of your other projects on `github.io` share that origin and could call the backend too.
+### When it says no
 
-**3. Log in and deploy.**
+`npx wrangler@4.176.2 tail` shows the Worker's log lines while you repeat the request. The answer to the caller never says what is
+missing; the log does.
 
-```bash
-cd backend
-npm run deploy:check                   # builds, uploads nothing
-npx wrangler@4.176.2 login             # opens the browser
-npm run deploy                         # prints the address: https://rumu-backend.<your-name>.workers.dev
-```
+| In the log | It means |
+| --- | --- |
+| `"settings":["ANTHROPIC_API_KEY"]` | These settings are missing or cannot be read (names only, never a value). Steps 6, 7, 12 |
+| `"settings":["CLIENT_DAILY_USD"]` or `["DAILY_BUDGET_USD"]` | The limit is smaller than the longest answer of a job costs at your prices, so that job is not offered. Raise it, or lower the job's `…_MAX_OUTPUT_TOKENS` |
+| `"upstream_status":401` | The key is wrong or was deleted: step 12 again |
+| `"upstream_status":404` | The provider does not know the name in `MODEL` |
+| `"upstream_status":400` | The provider did not accept the request: first point of [Verify on the first deploy](#verify-on-the-first-deploy) |
+| `"upstream_status":200` with `"code":"upstream_failed"` | The model did not finish. Look at `output_tokens`: near the limit, raise `…_MAX_OUTPUT_TOKENS` or set `…_EFFORT = "low"` |
+| `"upstream_status":0` | No answer in time |
+| `"code":"origin_not_allowed"` | The page that asked is not in `ALLOWED_ORIGINS`: scheme and host, exactly, no slash at the end |
 
-**4. The key.** It is typed into wrangler's hidden prompt and kept encrypted by Cloudflare. Do not
-put it in a file, a commit, a chat or a GitHub variable.
-
-```bash
-npx wrangler@4.176.2 secret put ANTHROPIC_API_KEY
-```
-
-**5. Test it with curl**, before the app knows about it. Put your address in `API`:
-
-```bash
-API=https://rumu-backend.<your-name>.workers.dev
-ORIGIN=https://knowyouareloved.github.io
-
-curl -i $API/v1/health
-# 200 {"ok":true,"v":1,"features":{…}}     503: a setting is missing (step 2 or 4)
-
-curl -i -H 'Origin: https://example.org' $API/v1/health
-# 403 origin_not_allowed
-
-curl -i -H "Origin: $ORIGIN" -H 'Content-Type: application/json' $API/v1/narrative -d '{
-  "v":1, "lang":"en", "names":{"you":"You","them":"Them"},
-  "stats":{"who":{"A":"them","B":"you"},"totals":{"messages":1200,"text":{"A":700,"B":500}}},
-  "excerpts":[{"id":"m1","iso":"2025-03-01T10:00:00","sender":"them","text":"good luck today, call me after","why":"recent"}]
-}'
-# 200 with a narrative. This one costs a few cents.
-```
-
-If the first one says 503, or the last one fails, `npx wrangler@4.176.2 tail` shows the Worker's
-log lines while you repeat it. A line with `"settings":["ANTHROPIC_API_KEY"]` names the variables
-that are missing or not usable (names only, never a value); the answer to the caller never says.
-`upstream_status` is the provider's own status: 400 means that it did not accept the request (see
-[Verify on the first deploy](#verify-on-the-first-deploy)), 401 a wrong key, 404 a wrong model name.
-
-**6. Connect the app.** The app learns the address when it is built, from `VITE_RUMU_API` (no
-slash at the end), and allows exactly that origin in its content security policy. On GitHub:
-Settings → Secrets and variables → Actions → Variables → New repository variable, name
-`VITE_RUMU_API`, value your address. Then run the `deploy` workflow again. It is an address, not a
-secret. Locally: `VITE_RUMU_API=https://… npm run build -w app`.
+`ALLOWED_ORIGINS` holds the web app's origin, which for `https://knowyouareloved.github.io/rumu/` is
+`https://knowyouareloved.github.io`, and `capacitor://localhost`, which is the iOS app. Pages of your other projects on `github.io` share
+the first one and could call the backend too; any app made with Capacitor shares the second. Neither is a lock, only a filter for other web sites.
 
 **Later changes.** Edit `wrangler.toml` and run `npm run deploy`. Values edited in Cloudflare's
-dashboard are overwritten by the next deploy. To replace the key, repeat step 4, then delete
+dashboard are overwritten by the next deploy. To replace the key, repeat steps 11 and 12, then delete
 the old key in the provider's console.
 
 ## Turning it off
@@ -262,29 +308,31 @@ rests on:
 | Checked how | What |
 | --- | --- |
 | Tests in Node, with hand-written fakes of the bindings (`npm test -w backend`) | All routes, codes, limits, the ledger's arithmetic and locking, the privacy test |
-| By hand, once, in Cloudflare's own runtime on a Linux machine (`wrangler dev`, workerd) with a pretend provider | The bundle builds; health, preflight, a narrative, 403, 400, 413, and 429 on the sixth request; the Durable Object binding and its storage; no request text in the stored files |
-| By reading the type definitions of `@anthropic-ai/sdk` 1.24.0 | The provider's address, headers, request and answer |
+| By hand, in Cloudflare's own runtime on a Linux machine (`wrangler dev`, workerd) with a pretend provider | The bundle builds; health, preflight, all three routes, a picture of exactly 1 MiB, the iOS app's origin, 403, 400, 413, 429; 200 requests at once keep to the budget; the Durable Object binding and its storage; no request text in the stored files |
+| By reading the type definitions of `@anthropic-ai/sdk` 1.25.0 | The provider's address, version header, model name, the shape of the request (with a picture, a schema and an effort) and of the answer |
 | **Not at all** | Everything in the list below |
 
 To check on the first deploy, with where to look:
 
-1. **The provider accepts the request.** `output_config.format` with `type: "json_schema"`, the
+1. **The provider accepts the request**, on each of the three routes. `output_config.format` with `type: "json_schema"`, the
    schema subset (`src/schema.ts`), `anthropic-version: 2026-10-21`. A 400 in `upstream_status` points here.
    Look at: platform.claude.com/docs, "Structured outputs" and "Versioning"; code: `buildModelCall`.
 2. **The model name** `claude-sonnet-5-6` is offered to your account, and its price. Look at: the
    provider's models and pricing pages.
-3. **Length and time.** Whether 12,000 output tokens are enough: some models think before they write, and
+3. **Length and time.** Whether 12,000 output tokens for a narrative and 4,000 for replies and screenshots are enough: some models think before they write, and
    those tokens count. If log lines show `upstream_failed` with `upstream_status` 200 and
-   `output_tokens` near the limit, raise `NARRATIVE_MAX_OUTPUT_TOKENS` (the worst case rises with it). Whether 120 s
-   is enough: look at `duration_ms`.
-4. **The bill.** Compare `cost_micro_usd` of a few log lines with the provider's usage page.
+   `output_tokens` near the limit, raise that job's `…_MAX_OUTPUT_TOKENS` (the worst case rises with it) or set its `…_EFFORT` to `"low"`. Whether 120 s
+   and 60 s are enough: look at `duration_ms`.
+4. **The bill.** Compare `cost_micro_usd` of a few log lines with the provider's usage page. For screenshots also `input_tokens` with
+   `image_pixels`: one token for 750 pixels is from memory, and one for 500 is what is set aside.
 5. **The logs.** In Cloudflare's dashboard, Workers → rumu-backend → Logs: only our own lines should
    be there, no addresses, no headers (`invocation_logs = false`).
 6. **Midnight.** That the ledger's alarm really empties it at the end of the UTC day. The dashboard
    shows the Durable Object's stored data.
 7. **Closing the page early.** The Worker asks to finish the call (`waitUntil`); Cloudflare limits for how
    long. If it is cut off, the worst case stays counted for that day.
-8. **Your Cloudflare plan** covers Durable Objects with SQLite storage and the CPU time used.
+8. **Your Cloudflare plan** covers Durable Objects with SQLite storage and the CPU time used. A screenshot is the largest job: up to
+   1.4 MB of JSON to read, check and write once more.
    Look at: developers.cloudflare.com, "Durable Objects: Pricing" and "Workers: Limits".
 
 ## Developing

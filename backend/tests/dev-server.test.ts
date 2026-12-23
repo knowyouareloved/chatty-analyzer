@@ -147,6 +147,15 @@ describe('dev server: modes', () => {
   });
 });
 
+describe('the deploy guide', () => {
+  it('asks for replies with a request that is taken as it stands', async () => {
+    const docs = readFileSync(new URL('../../docs/BACKEND.md', import.meta.url), 'utf8');
+    const body = /\/v1\/replies -d '(\{[\s\S]*?\n\s*\})'/.exec(docs)?.[1] ?? '';
+    const got = await answer(post(body, '/v1/replies'));
+    expect([got.status, got.body.replies.options.length]).toEqual([200, 3]);
+  });
+});
+
 describe('dev server: command line', () => {
   const script = fileURLToPath(new URL('../dev-server.mjs', import.meta.url));
 

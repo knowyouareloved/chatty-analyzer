@@ -1,7 +1,7 @@
 // The call to the model provider: Anthropic's Messages API with structured output.
 //
 // The request and answer shapes were read from the type definitions of the provider's own
-// package (@anthropic-ai/sdk 1.24.0, December 2026), not tried against the live service: see
+// package (@anthropic-ai/sdk 1.25.0, December 2026), not tried against the live service: see
 // "Verify on the first deploy" in docs/BACKEND.md.
 import type { Config, JobConfig } from './config.ts';
 import { inputAtMost } from './cost.ts';
