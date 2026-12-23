@@ -12,7 +12,7 @@ import { maskPrivate } from './mask';
 import type { Message } from './model';
 import type { Excerpt, ExcerptWhy, NarrativeLang, NarrativeRequest } from './narrative';
 import { cpLength, cpSlice } from './py';
-import { visibleText } from './reading';
+import { cutVisible, visibleText, withoutHidden } from './reading';
 import { flagsOfText, SAFETY_FLAG_NAMES } from './safety';
 import { buildSentStats } from './sent';
 import type { Stats } from './stats';
@@ -63,7 +63,7 @@ const clampInt = (value: unknown, fallback: number, max: number): number => {
 };
 
 /** A display name as it is sent. Somebody who is not in the contacts is called by their number. */
-const sentName = (name: string): string => cpSlice(visibleText(maskPrivate(name)), NAME_MAX_CHARS).trim();
+const sentName = (name: string): string => cutVisible(visibleText(maskPrivate(name)), NAME_MAX_CHARS);
 
 /** The id of the message at this position in the chat. The same chat gives the same ids
  *  whatever the limits are, so a remembered consent and a paragraph's source stay valid. */
@@ -139,7 +139,7 @@ export function buildNarrativeRequest(messages: readonly Message[], stats: Stats
       if (chosen.size >= maxExcerpts) break;
       if (chosen.has(i) || (quota && taken[shareOf(why)] >= quotaOf(shareOf(why), maxExcerpts))) continue;
       const m = messages[i] as Message;
-      const masked = cpSlice(maskPrivate(m.text), EXCERPT_MAX_CHARS);
+      const masked = withoutHidden(cpSlice(maskPrivate(m.text), EXCERPT_MAX_CHARS));
       const n = cpLength(masked);
       if (masked.trim() === '' || chars + n > maxChars) continue;
       chosen.set(i, { id: excerptId(i), iso: m.iso, sender: m.sender === youName ? 'you' : 'them', text: masked, why });

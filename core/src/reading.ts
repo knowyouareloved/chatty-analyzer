@@ -21,10 +21,11 @@ const TAGS = /(\u{1f3f4}\u{e0067}\u{e0062}(?:\u{e0065}\u{e006e}\u{e0067}|\u{e007
 // that never join, or a kanji's selector after anything else.
 const IDLE = /(?<=[\u200c\u200d])[\u200c\u200d]+|(?<=[\ufe00-\ufe0f\u{e0100}-\u{e01ef}])[\ufe00-\ufe0f\u{e0100}-\u{e01ef}]+|(?<!\p{Script=Han})[\u{e0100}-\u{e01ef}]|(?<=[\p{Script=Latin}\p{Nd}@._+-])[\u200c\u200d]+(?=[\p{Script=Latin}\p{Nd}@._+-])/gu;
 
-/** A text without the characters that take no room on the screen. Nothing else changes. */
+/** A text without the characters that take no room on the screen. Every line break becomes the
+ *  plain one and a tab a space; nothing else changes. */
 export function withoutHidden(text: string): string {
   // Taking one out can bring two others together, so until nothing is left to take.
-  let out = text;
+  let out = text.replace(/\r\n?|\u2028|\u2029/g, '\n').replaceAll('\t', ' ');
   for (let before = ''; before !== out; ) {
     before = out;
     out = out.replace(INVISIBLE, '').replace(TAGS, '$1').replace(IDLE, '');
@@ -34,7 +35,13 @@ export function withoutHidden(text: string): string {
 
 /** A pasted or read text without characters that take no room on the screen. */
 export function visibleText(text: string): string {
-  return withoutHidden(text.replace(/\r\n?|\u2028|\u2029/g, '\n').replaceAll('\t', ' ')).replace(LONE, '\ufffd').trim();
+  return withoutHidden(text).replace(LONE, '\ufffd').trim();
+}
+
+/** The first `max` characters of a visible text. A cut can fall inside a flag, which is made of
+ *  characters that are nothing by themselves; the rest of it goes too. */
+export function cutVisible(text: string, max: number): string {
+  return withoutHidden(cpSlice(text, max)).trim();
 }
 
 /** Does a text hold only what a reader can see? */
@@ -53,7 +60,7 @@ export function checkReading(value: unknown): { ok: boolean; reading: Screenshot
     for (let i = Math.max(0, o.messages.length - READING_LIMITS.messages); i < o.messages.length; i++) {
       const m = o.messages[i] as { sender?: unknown; text?: unknown } | null;
       if (typeof m !== 'object' || m === null || typeof m.text !== 'string') return { ok: false, reading: { v: 1, messages: [] } };
-      const text = cpSlice(visibleText(m.text.slice(0, READING_LIMITS.text * 4)), READING_LIMITS.text);
+      const text = cutVisible(visibleText(m.text.slice(0, READING_LIMITS.text * 4)), READING_LIMITS.text);
       if (text === '') continue;
       reading.messages.push({ sender: SENDERS.includes(m.sender) ? (m.sender as 'you' | 'them' | 'unknown') : 'unknown', text });
     }

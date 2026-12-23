@@ -3,6 +3,7 @@ import { hasLinkOrAddress, maskPrivate } from '../src/mask';
 import { visible, visibleText, withoutHidden } from '../src/reading';
 import { buildNarrativeRequest } from '../src/request';
 import { prepareReply } from '../src/reply-request';
+import { validateReplyRequest } from '../src/reply-validate';
 import { computeStats } from '../src/stats';
 import { parseChat } from '../src/parse';
 import { rand } from './helpers/gen';
@@ -124,5 +125,18 @@ describe('what a request then holds', () => {
     const messages = chat('Ma\u202eya');
     const request = buildNarrativeRequest(messages, computeStats(messages, { me: 'Leo' }), { me: 'Leo', lang: 'en', sendNames: true });
     for (const text of [request.names.you, request.names.them, ...request.excerpts.map((e) => e.text)]) expect(visible(text), JSON.stringify(text)).toBe(true);
+  });
+});
+
+describe('what is cut to size', () => {
+  it('a tab and any line break keep the words apart', () => {
+    expect(maskPrivate('a\tb\r\nc\u2028d')).toBe('a b\nc\nd');
+  });
+  it('is still something the other side accepts, wherever the cut falls', () => {
+    // The flag of England is seven characters, six of them invisible by themselves.
+    for (let lead = 990; lead <= 1000; lead++) {
+      const { request } = prepareReply(null, { incoming: 'a'.repeat(lead) + ENGLAND, note: 'b'.repeat(lead - 800) + ENGLAND, before: [{ sender: 'them', text: 'c'.repeat(lead - 700) + ENGLAND }], vibe: 'usual', lang: 'en', avoid: ['d'.repeat(lead - 800) + ENGLAND] });
+      expect(validateReplyRequest(request), String(lead)).toMatchObject({ ok: true });
+    }
   });
 });

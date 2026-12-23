@@ -12,8 +12,7 @@ import { maskPrivate } from './mask';
 import type { Message } from './model';
 import { findSimilarMoments, foldForSearch } from './moments';
 import { choosePeople } from './people';
-import { cpSlice } from './py';
-import { visibleText } from './reading';
+import { cutVisible, visibleText } from './reading';
 import { remember } from './remember';
 import { medianMinutes } from './reply';
 import { REPLY_LIMITS as L, type BeforeLine, type Evidence, type Moment, type ReplyLang, type ReplyRequest, type SentThem, type Situation, type StyleProfile, type Vibe } from './reply-types';
@@ -55,7 +54,7 @@ export interface PreparedReply {
 }
 
 const HOUR = 3_600_000;
-const clean = (text: string, max: number): string => cpSlice(visibleText(maskPrivate(text)), max).trim();
+const clean = (text: string, max: number): string => cutVisible(visibleText(maskPrivate(text)), max);
 
 // Copies, because the preview lets a reader take parts out of what it is given.
 const profileOf = (messages: readonly Message[], name: string): StyleProfile => structuredClone(remember(messages, `style of ${name}`, () => buildStyleProfile(messages, name)));
