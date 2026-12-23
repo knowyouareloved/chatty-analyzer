@@ -212,6 +212,8 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
   const page = await context.newPage();
   page.on('console', (message) => {
     if (message.type() !== 'error') return;
+    // Firefox looks for a tab icon by itself on the legal pages, whose policy allows no picture.
+    if (/FaviconLoader/.test(message.text())) return;
     // The one error we cause on purpose: the browser reporting the blocked worker script.
     if (blockWorker && /worker|Failed to load resource|ERR_FAILED/i.test(message.text() + message.location().url)) return;
     errors.push(message.text());
