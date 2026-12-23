@@ -27,3 +27,4 @@ export { detectLang } from './language';
 export { buildReplyPrompt, replySystemPrompt, buildReadingPrompt } from './reply-prompt';
 export { checkReading, visibleText, READING_LIMITS } from './reading';
 export { SLANG, SLANG_DATE } from './slang';
+export { buildEvidence } from './evidence';
