@@ -24,7 +24,7 @@ describe('what gets deployed', () => {
     const c = readConfig(vars);
     expect(c.missing).toEqual(['ANTHROPIC_API_KEY']);
     expect(c.unpriced).toEqual(['PRICE_INPUT_USD_PER_MTOK', 'PRICE_OUTPUT_USD_PER_MTOK']);
-    expect(c.origins).toEqual(['https://knowyouareloved.github.io']);
+    expect(c.origins).toEqual(['https://knowyouareloved.github.io', 'capacitor://localhost']);
     expect(toml).not.toMatch(/sk-|ANTHROPIC_API_KEY\s*=/);
   });
 

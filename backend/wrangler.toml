@@ -27,7 +27,8 @@ invocation_logs = false
 [vars]
 # Web origins that may use this backend, separated by commas. Exactly scheme and host: no path,
 # no slash at the end. GitHub Pages serves the app under /rumu/, but its origin has no path.
-ALLOWED_ORIGINS = "https://knowyouareloved.github.io"
+# capacitor://localhost is the iOS app (native/).
+ALLOWED_ORIGINS = "https://knowyouareloved.github.io, capacitor://localhost"
 MODEL = "claude-sonnet-5-6"
 MODEL_API_VERSION = "2026-10-21"
 # US dollars per million tokens for MODEL, from the provider's price list. While these are
