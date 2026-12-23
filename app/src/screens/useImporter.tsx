@@ -45,8 +45,11 @@ export interface Importer {
 
 /** Text this long is a chat that takes a while: some 100,000 messages. */
 const LONG_BYTES = 8 * 1024 * 1024;
-const isLong = (input: ImportInput) =>
-  input.kind === 'text' ? input.text.length > LONG_BYTES : !/\.zip$/i.test(input.name) && input.bytes.byteLength > LONG_BYTES;
+const isLong = (input: ImportInput) => {
+  if (input.kind === 'text') return input.text.length > LONG_BYTES;
+  // A large zip is mostly photos.
+  return !/\.zip$/i.test(input.name) && (input.kind === 'blob' ? input.blob.size : input.bytes.byteLength) > LONG_BYTES;
+};
 
 /**
  * Bringing something into RUMU, the same way wherever it starts: the import screen, the end of
@@ -124,10 +127,9 @@ export function useImporter(): Importer {
     return open(known.stored.id, 'overview');
   }
 
-  function read(fileName: string, load: () => Promise<ImportInput>) {
+  function read(fileName: string, load: () => ImportInput) {
     void work(fileName, async (cancelled, onProgress, takesLong) => {
-      const input = await load();
-      if (cancelled()) return;
+      const input = load();
       if (isLong(input)) takesLong();
       const opened = await openBrought(services, input, { cancelled, onProgress });
       if (!opened) return;
@@ -240,9 +242,9 @@ export function useImporter(): Importer {
     file(file) {
       void isCopyFile(file).then((copy) => (copy ? restore(file) : read(file.name, () => inputFromFile(file))));
     },
-    startImport: (input) => read(input.name, () => Promise.resolve(input)),
+    startImport: (input) => read(input.name, () => input),
     paste(text) {
-      read(t('import.paste.label'), async () => {
+      read(t('import.paste.label'), () => {
         if (text.trim() === '') throw new EngineFailure({ code: 'empty', detail: 'nothing pasted' });
         return { kind: 'text', name: 'pasted.txt', text };
       });

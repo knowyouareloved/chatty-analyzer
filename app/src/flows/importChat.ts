@@ -1,6 +1,6 @@
 import type { Progress } from '../engine/client';
 import { messageCount } from '../engine/compact';
-import { EngineFailure, MAX_INPUT_BYTES, type ImportInput, type ImportResult } from '../engine/protocol';
+import { EngineFailure, maxBytes, type ImportInput, type ImportResult } from '../engine/protocol';
 import type { Key, Params } from '../i18n';
 import type { Services } from '../services';
 import { answerWho } from './answerWho';
@@ -54,18 +54,12 @@ export function describeProblem(error: unknown): ImportProblem {
   return { title: 'err.read.title', body: 'err.read.body' };
 }
 
-/** Read a picked or dropped file into memory, refusing one that is clearly not a chat export. */
-export async function inputFromFile(file: File): Promise<ImportInput> {
-  if (file.size > MAX_INPUT_BYTES) {
-    throw new EngineFailure({ code: 'too-large', detail: `${file.size} bytes` });
-  }
-  let buffer: ArrayBuffer;
-  try {
-    buffer = await file.arrayBuffer();
-  } catch (error) {
-    throw new EngineFailure({ code: 'unreadable-file', detail: String(error) });
-  }
-  return { kind: 'file', name: file.name, bytes: new Uint8Array(buffer) };
+/** A picked, dropped or shared file, as the engine takes it. It is read in the worker, never
+ *  here: an export with photos can be larger than what a page should hold. A file that is too
+ *  large is refused before anything is read. */
+export function inputFromFile(file: File): ImportInput {
+  if (file.size > maxBytes(file.name)) throw new EngineFailure({ code: 'too-large', detail: `${file.size} bytes` });
+  return { kind: 'blob', name: file.name, blob: file };
 }
 
 export function chatRecordFrom(

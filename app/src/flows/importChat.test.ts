@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { textsOf } from '../engine/compact';
-import { EngineFailure, MAX_INPUT_BYTES } from '../engine/protocol';
+import { EngineFailure, MAX_INPUT_BYTES, MAX_ZIP_BYTES } from '../engine/protocol';
 import { CHAT_TEXT, standInCore } from '../engine/stand-in-core.test-util';
 import { testEngine, testServices } from '../test/app';
 import { describeProblem, importAndStore, inputFromFile, SaveFailure } from './importChat';
@@ -69,17 +69,18 @@ describe('importAndStore', () => {
 });
 
 describe('inputFromFile', () => {
-  it('reads a file into bytes with its name', async () => {
-    const input = await inputFromFile(new File([CHAT_TEXT], 'WhatsApp Chat - Leo.txt'));
-    expect(input.kind).toBe('file');
-    expect(input.name).toBe('WhatsApp Chat - Leo.txt');
-    expect(input.kind === 'file' && new TextDecoder().decode(input.bytes)).toBe(CHAT_TEXT);
+  it('hands the file over as it is, with its name', () => {
+    const file = new File([CHAT_TEXT], 'WhatsApp Chat - Leo.txt');
+    expect(inputFromFile(file)).toEqual({ kind: 'blob', name: 'WhatsApp Chat - Leo.txt', blob: file });
   });
 
-  it('refuses a file over the limit without reading it', async () => {
-    const big = { name: 'backup.zip', size: MAX_INPUT_BYTES + 1, arrayBuffer: vi.fn() } as unknown as File;
-    await expect(inputFromFile(big)).rejects.toMatchObject({ code: 'too-large' });
+  it('refuses a file over the limit without reading it; a zip may carry photos along', () => {
+    const file = (name: string, size: number) => ({ name, size, arrayBuffer: vi.fn() }) as unknown as File;
+    const big = file('chat.txt', MAX_INPUT_BYTES + 1);
+    expect(() => inputFromFile(big)).toThrow(expect.objectContaining({ code: 'too-large' }));
     expect(big.arrayBuffer).not.toHaveBeenCalled();
+    expect(inputFromFile(file('chat.zip', MAX_INPUT_BYTES + 1)).kind).toBe('blob');
+    expect(() => inputFromFile(file('chat.zip', MAX_ZIP_BYTES + 1))).toThrow(EngineFailure);
   });
 });
 
