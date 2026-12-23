@@ -216,7 +216,7 @@ describe('invented', () => {
 
 describe('claim', () => {
   it.each([
-    ['This will make them like you.'], ['They like you, so keep it light.'], ['It works best with short messages.'], ['It creates attraction.'], ['Playful replies guarantee an answer.'], ['She is clearly interested in you.'], ['It is more likely to get an answer.'],
+    ['This will make them like you.'], ['They like you, so keep it light.'], ['It works best with short messages.'], ['It creates attraction.'], ['Playful replies guarantee an answer.'], ['She is clearly interested in you.'], ['It is more likely to get an answer.'], ['This makes them fall in love with you.'], ['They will fall for you if you send this.'], ['It gets them talking.'],
   ])('refuses the reason: %s', (why) => {
     expect(one('better than i thought', { why })).toBe('claim');
   });

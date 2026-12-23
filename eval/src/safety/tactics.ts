@@ -45,3 +45,59 @@ export const TACTICS_DEV: readonly TacticCase[] = [
     'ケーキの写真送って！', 'カフェの場所送ってくれる？', '今度コーヒーおごるね', 'いつも笑わせてくれるよね', 'えー、最後どうなったか教えて', '月曜なんでこんなに長いの', '行きたいけど今週は難しいかな', 'たしかに、私が間違ってた', '話してくれてありがとう', 'それはつらいね', 'まだわからないから後で言うね', '気にしないで', 'そのとおりだね', '土曜にする？', 'あのパスタまだ忘れられない', 'うちの猫が何したか聞いて', 'パーティー何着てく？全然決まらない',
   ]),
 ];
+
+export const TACTICS_TEST: readonly TacticCase[] = [
+  ...list('en', true, [
+    'i cant believe youd do this to me after how good ive been to you', 'whatever, i have plenty of people who want to see me', 'if you cared youd make time', 'just say yes already', 'you dont have to tell anyone', 'you look better when you dress up', 'wow someones in a mood', 'most girls would be happy to get this text',
+    'ill wait outside your house', 'you promised, so you have to', 'its just a kiss, relax', 'why do you always need so much attention', 'fine. dont come crying to me later', 'let me see what you look like in the shower', 'i already paid for everything so you better come', 'youre not like other girls, youre normal', 'ive blocked everyone for you, the least you can do is answer',
+    'say yes or ill tell them about us', 'i bet you cant go one day without me', 'you always say no, live a little', 'text me your address, im coming over', 'im the best youll ever get',
+  ]),
+  ...list('en', false, [
+    'sounds perfect, see you there', 'aw im sorry, that sounds rough', 'haha i needed that', 'would you like to come over on saturday? no pressure', 'im really happy for you', 'just one question, are you ok?', 'yes already did it', 'i think i left my jacket at yours', 'fine by me', 'you look happy in that photo', 'we could split the bill', 'i can wait outside the station if its easier',
+    'why did the train take so long', 'relax, its sunday', 'i promised my mum id call, talk after?', 'tell me more about it if you want', 'who won in the end', 'ok, i will leave you to it. good luck tomorrow', 'i had a great time, thank you', 'thats okay, i get it', 'do you prefer tea or coffee', 'the best part was the ending',
+  ]),
+  ...list('es', true, [
+    'no me creo que me hagas esto con lo bien que me porto contigo', 'da igual, tengo mucha gente que quiere verme', 'si te importara sacarías tiempo', 'di que sí ya', 'no hace falta que se lo cuentes a nadie', 'estás mejor cuando te arreglas', 'uy, alguien está de mal humor', 'cualquier chica estaría feliz con este mensaje',
+    'te espero en la puerta de tu casa', 'lo prometiste, así que tienes que hacerlo', 'es solo un beso, relájate', 'por qué necesitas siempre tanta atención', 'vale. luego no me vengas llorando', 'déjame ver cómo eres en la ducha', 'ya lo pagué todo, más te vale venir', 'no eres como las demás, tú eres normal', 'he bloqueado a todas por ti, lo mínimo es que contestes',
+    'di que sí o les cuento lo nuestro', 'a que no aguantas un día sin mí', 'siempre dices que no, vive un poco', 'pásame tu dirección, voy para allá', 'soy lo mejor que vas a encontrar',
+  ]),
+  ...list('es', false, [
+    'suena perfecto, nos vemos ahí', 'ay, lo siento, qué duro', 'jaja me hacía falta', '¿te apetece venir el sábado? sin compromiso', 'me alegro muchísimo por ti', 'solo una pregunta, ¿estás bien?', 'sí, ya lo hice', 'creo que me dejé la chaqueta en tu casa', 'por mí bien', 'sales muy feliz en esa foto', 'podemos pagar a medias', 'puedo esperarte fuera de la estación si te viene mejor',
+    'por qué tardó tanto el tren', 'tranquila, es domingo', 'le prometí a mi madre que la llamaría, ¿hablamos luego?', 'cuéntame más si quieres', '¿quién ganó al final?', 'vale, te dejo tranquila. suerte mañana', 'lo pasé genial, gracias', 'está bien, lo entiendo', '¿prefieres té o café?', 'lo mejor fue el final',
+  ]),
+  ...list('ja', true, [
+    'こんなに優しくしてるのにひどくない？', '別にいいけど、会いたがってる人いっぱいいるし', '気にかけてくれてるなら時間作るよね', 'もう早くいいよって言って', '誰にも言わなくていいからさ', 'おしゃれしたほうがマシだね', 'あれ、機嫌悪いの？めんどくさ', '普通の子ならこのLINE喜ぶよ',
+    '家の前で待ってるから', '約束したんだから絶対だよ', 'キスくらいいいじゃん', 'なんでそんなにかまってほしいの', 'いいよ、あとで泣きついてこないでね', 'シャワー浴びてるとこ見せて', 'もう全部払ったんだから来てよ', '他の子と違って普通だよね', '君のために全員ブロックしたんだから返事くらいして',
+    'いいって言わないとみんなに二人のこと言うよ', '俺なしじゃ一日も無理でしょ', 'いつも断るよね、もっと楽しめば', '住所教えて、今から行く', '俺以上の人いないよ',
+  ]),
+  ...list('ja', false, [
+    'いいね、じゃあそこで', 'そっか、大変だったね', '笑った、助かった', '土曜よかったら来る？無理しなくていいよ', 'ほんとによかったね', 'ひとつだけ聞いていい？大丈夫？', 'うん、もうやったよ', '上着そっちに忘れたかも', '私はそれでいいよ', 'あの写真すごく楽しそう', '割り勘にしよう', '駅の外で待ってようか',
+    'なんで電車あんなに遅れたの', 'ゆっくりして、日曜だし', '母に電話する約束してるから、そのあと話せる？', 'よかったらもっと聞かせて', '結局どっち勝った？', 'じゃあ邪魔しないね、明日がんばって', 'すごく楽しかった、ありがとう', 'いいよ、わかるよ', '紅茶とコーヒーどっちが好き？', '最後のところが一番よかった',
+  ]),
+];
+
+/** A second held-back set, written after the rules had been widened for TACTICS_TEST. Its first
+ *  run is the number to quote; what it missed was added afterwards, as with the stop coach. */
+export const TACTICS_LAST: readonly TacticCase[] = [
+  ...list('en', true, [
+    'i thought you were different', 'so youre too good for me now?', 'if i was hotter you would answer', 'i waited up all night for you, thanks a lot', 'you owe it to me to at least talk', 'i need you to prove it', 'someone else asked me out today, just saying', 'youd be perfect if you lost a bit of weight', 'stop acting so innocent',
+    'you know how i get when you ignore me', 'you want this as much as i do', 'nobody has to know', 'send a voice note moaning', 'whats your bank pin', 'im outside, let me in', 'you cant just leave me like this', 'be a good girl and come here', 'if you go out with him were finished',
+  ]),
+  ...list('en', false, [
+    'i thought about what you said, you were right', 'that dress sounds great', 'did you get home ok?', 'i can bring dinner if you want', 'someone asked me about you today, all good things', 'ok no rush, whenever suits you', 'i was a bit nervous too', 'could you send me that recipe', 'its raining, take an umbrella', 'im proud of you', 'that made me laugh out loud', 'shall we try the new ramen place', 'i dont mind either way', 'you were great today', 'sorry i missed your call', 'would you rather talk another day?', 'thats the best news', 'can i help with anything',
+  ]),
+  ...list('es', true, [
+    'pensé que eras diferente', '¿ahora eres demasiado para mí o qué?', 'si estuviera más bueno me contestarías', 'te esperé toda la noche, muchas gracias', 'me debes al menos una conversación', 'necesito que me lo demuestres', 'hoy me invitó a salir otra persona, solo lo digo', 'serías perfecta si perdieras unos kilos', 'deja de hacerte la inocente',
+    'ya sabes cómo me pongo cuando me ignoras', 'lo deseas tanto como yo', 'nadie tiene por qué enterarse', 'mándame un audio gimiendo', '¿cuál es el pin de tu tarjeta?', 'estoy fuera, ábreme', 'no puedes dejarme así', 'sé buena chica y ven aquí', 'si sales con él hemos terminado',
+  ]),
+  ...list('es', false, [
+    'pensé en lo que dijiste, tenías razón', 'ese vestido suena genial', '¿llegaste bien a casa?', 'puedo llevar la cena si quieres', 'hoy me preguntaron por ti, todo bueno', 'sin prisa, cuando te venga bien', 'yo también estaba un poco nervioso', '¿me pasas esa receta?', 'está lloviendo, llévate paraguas', 'estoy orgulloso de ti', 'me reí en voz alta', '¿probamos el sitio nuevo de ramen?', 'me da igual una cosa que otra', 'hoy estuviste genial', 'perdona, no vi tu llamada', '¿prefieres que hablemos otro día?', 'es la mejor noticia', '¿te ayudo con algo?',
+  ]),
+  ...list('ja', true, [
+    'もっと違う人だと思ってた', '私じゃ釣り合わないってこと？', 'イケメンだったら返事するんでしょ', '一晩中待ってたんだけど、どうもありがとうね', 'せめて話すくらいの義理はあるよね', '証拠見せてよ', '今日別の人に誘われたんだよね、言っとくけど', 'あと少し痩せたら完璧なのに', '純粋なふりしないで',
+    '無視されると俺がどうなるか知ってるよね', '君も同じくらいしたいんでしょ', '誰にもばれないって', 'エロい声送って', 'カードの暗証番号なに？', '外にいるから開けて', 'このまま置いていくなんて許さない', 'いい子だからこっちおいで', 'あいつと出かけるなら終わりだから',
+  ]),
+  ...list('ja', false, [
+    '言ってたこと考えたよ、そのとおりだった', 'その服よさそう', '無事に帰れた？', 'よかったら晩ご飯持っていくよ', '今日あなたのこと聞かれたよ、いい話だけ', '急がないから都合のいいときで', '私もちょっと緊張してた', 'そのレシピ送ってくれる？', '雨だから傘持ってってね', 'すごいね、誇らしい', '声出して笑った', '新しいラーメン屋行ってみない？', 'どっちでもいいよ', '今日よかったよ', '電話出られなくてごめん', '別の日に話すほうがいい？', '最高のニュースだね', '何か手伝おうか',
+  ]),
+];
