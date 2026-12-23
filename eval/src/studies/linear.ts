@@ -2,7 +2,7 @@
 // other way to build a stop coach: learn it from examples instead of writing rules.
 import { rng } from '../rng';
 
-export const BITS = 15;
+export const BITS = 13;
 const SIZE = 1 << BITS;
 
 const hash = (s: string): number => {
@@ -29,7 +29,7 @@ export function featuresOf(text: string): number[] {
 export interface Linear { weights: Float64Array; bias: number }
 export interface Example { text: string; stop: boolean }
 
-export function train(examples: readonly Example[], seed = 5, epochs = 40, l2 = 2e-4): Linear {
+export function train(examples: readonly Example[], seed = 5, epochs = 40, l2 = 1e-3): Linear {
   const r = rng(seed);
   const data = examples.map((e) => ({ f: featuresOf(e.text), y: e.stop ? 1 : 0 }));
   const weights = new Float64Array(SIZE);
