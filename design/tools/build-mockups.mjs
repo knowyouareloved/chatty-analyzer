@@ -1,7 +1,8 @@
 // Builds the static mockups in design/mockups/ from one description of each screen, so the
 // three languages stay in step. The output is plain HTML that links only tokens.css and base.css.
 // Usage: node design/tools/build-mockups.mjs
-// The words here are copies of docs/PRODUCT.md section 6; PRODUCT.md is the source of truth.
+// Plain words come from docs/PRODUCT.md by key (PLAIN, below); the copies here are only for sentences with
+// numbers in them.
 import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { backBar, copy, esc, fmt, icon, out, page, stacked, stats, topbar, wordmark } from './mockup-lib.mjs';
@@ -22,8 +23,6 @@ const T = {
       pick: 'Choose a file', meta: '.zip or .txt, from WhatsApp or LINE',
       priv: 'The file is read on this device. Nothing is uploaded.',
       paste: 'Paste the text instead', pasteLabel: 'Paste the exported chat', pasteHint: 'Paste the whole export, starting from the first line.', pasteGo: 'Read this chat',
-      how: 'How to export a chat',
-      steps: ['WhatsApp on iPhone: open the chat, tap the name, Export Chat, Without Media.', 'WhatsApp on Android: open the chat, ⋮, More, Export chat, Without media.', 'LINE: open the chat, ≡, Settings, Export chat history.', 'Save the file to your phone, then come back and choose it.'],
       errTitle: 'This does not look like a WhatsApp or LINE export.', errBody: 'Export the chat again without media and choose the .zip or .txt file.',
     },
     prog: {
@@ -57,12 +56,6 @@ const T = {
       emptyTitle: 'No chats yet.', emptyBody: 'Add one. It stays on this device.',
       others: [['Sam Okafor', 2310, '2026-01-04', '2026-11-30'], ['Inés Roldán', 846, '2026-08-19', '2026-12-02']],
     },
-    set: {
-      title: 'Settings', language: 'Language', data: 'Your data', stored: (n) => `${n} chats on this device`,
-      del: 'Delete everything',
-      delTitle: 'Delete everything?',
-      delYes: 'Delete everything', delNo: 'Keep my chats', about: 'About', version: 'Version 0.1.0', age: 'For ages 18 and over',
-    },
   },
   es: {
     locale: 'es', you: 'Tú', me: 'Maya Ortiz', them: 'Leo Brandt', themShort: 'Leo',
@@ -78,8 +71,6 @@ const T = {
       pick: 'Elegir un archivo', meta: '.zip o .txt, de WhatsApp o LINE',
       priv: 'El archivo se lee en este dispositivo. No se sube nada.',
       paste: 'Pegar el texto', pasteLabel: 'Pega el chat exportado', pasteHint: 'Pega la exportación completa, desde la primera línea.', pasteGo: 'Leer este chat',
-      how: 'Cómo exportar un chat',
-      steps: ['WhatsApp en iPhone: abre el chat, toca el nombre, Exportar chat, Sin archivos.', 'WhatsApp en Android: abre el chat, ⋮, Más, Exportar chat, Sin archivos.', 'LINE: abre el chat, ≡, Ajustes, Exportar historial del chat.', 'Guarda el archivo en tu teléfono, vuelve aquí y elígelo.'],
       errTitle: 'Esto no parece una exportación de WhatsApp o LINE.', errBody: 'Vuelve a exportar el chat sin archivos y elige el .zip o el .txt.',
     },
     prog: {
@@ -113,12 +104,6 @@ const T = {
       emptyTitle: 'Todavía no hay chats.', emptyBody: 'Añade uno. Se queda en este dispositivo.',
       others: [['Sam Okafor', 2310, '2026-01-04', '2026-11-30'], ['Inés Roldán', 846, '2026-08-19', '2026-12-02']],
     },
-    set: {
-      title: 'Ajustes', language: 'Idioma', data: 'Tus datos', stored: (n) => `${n} chats en este dispositivo`,
-      del: 'Borrar todo',
-      delTitle: '¿Borrar todo?',
-      delYes: 'Borrar todo', delNo: 'Conservar mis chats', about: 'Acerca de', version: 'Versión 0.1.0', age: 'A partir de 18 años',
-    },
   },
   ja: {
     locale: 'ja', you: 'あなた', me: 'みさき', them: 'はると', themShort: 'はると',
@@ -134,8 +119,6 @@ const T = {
       pick: 'ファイルを選ぶ', meta: '.zip または .txt（WhatsApp・LINE）',
       priv: 'ファイルはこの端末の中で読み込みます。アップロードはしません。',
       paste: 'テキストを貼りつける', pasteLabel: '書き出したトークを貼りつけ', pasteHint: '最初の行から、全文を貼りつけてください。', pasteGo: 'このトークを読み込む',
-      how: 'トーク履歴の書き出し方',
-      steps: ['WhatsApp（iPhone）：トークを開く → 名前をタップ → チャットをエクスポート → メディアなし', 'WhatsApp（Android）：トークを開く → ⋮ → その他 → チャットをエクスポート → メディアなし', 'LINE：トークを開く → ≡ → 設定 → トーク履歴を送信', 'ファイルをスマホに保存してから、ここで選んでください。'],
       errTitle: 'WhatsAppやLINEのトーク履歴ではないようです。', errBody: 'もう一度トーク履歴を書き出して、.zip か .txt のファイルを選んでください。',
     },
     prog: {
@@ -168,12 +151,6 @@ const T = {
       title: 'トーク', local: 'この端末にだけ保存されています。', meta: (n, a, b) => `${n}件・<span class="nowrap">${a}〜${b}</span>`, add: 'トークを追加',
       emptyTitle: 'まだトークがありません。', emptyBody: '追加したトークは、この端末にだけ保存されます。',
       others: [['ゆうた', 2310, '2026-01-04', '2026-11-30'], ['Sam Okafor', 846, '2026-08-19', '2026-12-02']],
-    },
-    set: {
-      title: '設定', language: '言語', data: 'データ', stored: (n) => `この端末に${n}件のトーク`,
-      del: 'すべて削除',
-      delTitle: 'すべて削除しますか？',
-      delYes: 'すべて削除', delNo: '残しておく', about: 'このアプリについて', version: 'バージョン 0.1.0', age: '18歳以上対象',
     },
   },
 };
@@ -236,12 +213,7 @@ ${v === 'error' ? `      <div class="banner banner--bad" role="alert">${icon('no
         <input type="file" accept=".zip,.txt,text/plain,application/zip">
       </label>`}
       <p class="inline-note">${icon('lock')}<span>${t.imp.priv}</span></p>
-${v === 'paste' ? '' : `      <button class="btn btn--block" type="button">${icon('paste')}${t.imp.paste}</button>\n`}      <details class="disclosure"${v === 'how' ? ' open' : ''}>
-        <summary>${t.imp.how}${icon('chevron')}</summary>
-        <ol class="disclosure__body" role="list">
-          ${t.imp.steps.map((s) => `<li>${s}</li>`).join('\n          ')}
-        </ol>
-      </details>
+${v === 'paste' ? '' : `      <button class="btn btn--block" type="button">${icon('paste')}${t.imp.paste}</button>\n`}      <section class="stack stack--tight"><h2 class="label">${t.imp.how}</h2><ul class="list">${['WhatsApp', 'LINE', 'Telegram', 'Instagram'].map((app) => `<li><a class="row" href="guide-${app.toLowerCase()}.${lang}.html"><span class="row__body"><span class="row__title">${app}</span></span><span class="row__trail">${icon('chevron')}</span></a></li>`).join('')}</ul></section>
     </div>
   </main>`),
 
@@ -401,6 +373,20 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
   },
 
 };
+
+const PLAIN = {
+  first: { headline: 'first.headline', lead: 'first.lead', promise: 'promise.title', check: 'age.check', note: 'age.note', start: 'first.start' },
+  imp: { title: 'import.title', lead: 'import.lead', pick: 'import.pick', meta: 'import.pick.meta', priv: 'import.private', paste: 'import.paste.open', pasteLabel: 'import.paste.label', pasteHint: 'import.paste.hint', pasteGo: 'import.paste.go', how: 'import.how.title', errTitle: 'err.notchat.title', errBody: 'err.notchat.body' },
+  prog: { title: 'progress.title', note: 'progress.note' },
+  who: { title: 'me.title', lead: 'me.lead', go: 'me.go', dates: 'dates.title', datesLead: 'dates.lead', dmy: 'dates.dmy', mdy: 'dates.mdy' },
+  ov: { foot: 'overview.footnote', emptyTitle: 'overview.empty.title', emptyBody: 'overview.empty.body' },
+  safe: { label: 'safety.label', title: 'safety.title', body: 'safety.body', emergency: 'safety.emergency' },
+  chats: { title: 'chats.title', local: 'chats.local', add: 'chats.add', emptyTitle: 'chats.empty.title', emptyBody: 'chats.empty.body' },
+};
+for (const lang of Object.keys(T)) for (const [part, keys] of Object.entries(PLAIN)) for (const [name, key] of Object.entries(keys)) {
+  if (!copy[lang][key]) throw new Error(`no copy for ${key}`);
+  T[lang][part][name] = copy[lang][key];
+}
 
 // ---------------------------------------------------------------- write
 const variants = [

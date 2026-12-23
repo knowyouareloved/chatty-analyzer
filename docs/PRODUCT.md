@@ -129,9 +129,9 @@ The picker is the main action; paste is the second; below them a list of the fou
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
 | `import.title` | Add a chat | Añade un chat | トークを追加 |
-| `import.lead` | Export a chat from WhatsApp or LINE, then choose the file here. | Exporta un chat desde WhatsApp o LINE y elige aquí el archivo. | WhatsAppかLINEでトーク履歴を書き出して、そのファイルを選んでください。 |
+| `import.lead` | Export a chat from WhatsApp, LINE, Instagram or Telegram, then choose the file here. | Exporta un chat de WhatsApp, LINE, Instagram o Telegram y elige aquí el archivo. | WhatsApp、LINE、Instagram、Telegramのどれかでトークを書き出して、そのファイルを選んでください。 |
 | `import.pick` | Choose a file | Elegir un archivo | ファイルを選ぶ |
-| `import.pick.meta` | .zip or .txt, from WhatsApp or LINE | .zip o .txt, de WhatsApp o LINE | .zip または .txt（WhatsApp・LINE） |
+| `import.pick.meta` | .zip, .txt or .json | .zip, .txt o .json | .zip、.txt、.json |
 | `import.pick.drop` | or drop it here | o suéltalo aquí | ここにドロップしてもOK |
 | `import.private` | The file is read on this device. Nothing is uploaded. | El archivo se lee en este dispositivo. No se sube nada. | ファイルはこの端末の中で読み込みます。アップロードはしません。 |
 | `import.paste.open` | Paste the text instead | Pegar el texto | テキストを貼りつける |
@@ -144,10 +144,10 @@ Errors (a `.banner--bad` above the picker; the picker stays usable):
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
-| `err.notchat.title` | This does not look like a WhatsApp or LINE export. | Esto no parece una exportación de WhatsApp o LINE. | WhatsAppやLINEのトーク履歴ではないようです。 |
-| `err.notchat.body` | Export the chat again without media and choose the .zip or .txt file. | Vuelve a exportar el chat sin archivos y elige el .zip o el .txt. | もう一度トーク履歴を書き出して、.zip か .txt のファイルを選んでください。 |
+| `err.notchat.title` | This does not look like a chat RUMU can read. | Esto no parece un chat que RUMU pueda leer. | RUMUで読み込めるトークではないようです。 |
+| `err.notchat.body` | It reads exports from WhatsApp, LINE, Instagram and Telegram. Export the chat again and choose that file. | Lee exportaciones de WhatsApp, LINE, Instagram y Telegram. Vuelve a exportar el chat y elige ese archivo. | WhatsApp、LINE、Instagram、Telegramから書き出したファイルに対応しています。もう一度書き出して、そのファイルを選んでください。 |
 | `err.zip.title` | There is no chat text inside this zip. | Este zip no contiene el texto del chat. | このzipには、トークのテキストが入っていません。 |
-| `err.zip.body` | It should contain a .txt file. Export the chat again and choose the new file. | Debería incluir un archivo .txt. Vuelve a exportar el chat y elige el archivo nuevo. | 中に .txt ファイルが必要です。トーク履歴を書き出し直して、新しいファイルを選んでください。 |
+| `err.zip.body` | Export the chat again and choose the new file as it is, without opening it. | Vuelve a exportar el chat y elige el archivo nuevo tal cual, sin abrirlo. | トークを書き出し直して、新しいファイルを開かずにそのまま選んでください。 |
 | `err.empty.title` | This file is empty. | Este archivo está vacío. | このファイルは空です。 |
 | `err.group.title` | RUMU reads chats between two people. | RUMU lee chats entre dos personas. | RUMUは2人のトーク専用です。 |
 | `err.group.body` | This one has {n} people. Group chats are not supported. | En este hay {n} personas. No funciona con chats de grupo. | このトークには{n}人います。グループトークには対応していません。 |
@@ -1285,8 +1285,8 @@ Several chats in one file (Instagram always, Telegram when the whole account was
 | `pick.groups` | {n} group chats are left out. RUMU reads chats between two people. | Se han dejado fuera {n} chats de grupo. RUMU lee chats entre dos personas. | グループトーク{n}件は除いています。RUMUは2人のトーク専用です。 |
 | `pick.groups.one` | 1 group chat is left out. RUMU reads chats between two people. | Se ha dejado fuera 1 chat de grupo. RUMU lee chats entre dos personas. | グループトーク1件は除いています。RUMUは2人のトーク専用です。 |
 | `progress.long` | This is a very long chat. It can take a minute. | Es un chat muy largo. Puede tardar un minuto. | とても長いトークなので、1分ほどかかることがあります。 |
-| `err.html.title` | This file is a web page, not a chat RUMU can read. | Este archivo es una página web, no un chat que RUMU pueda leer. | これはWebページのファイルで、RUMUでは読み込めません。 |
-| `err.html.body` | Export it again and choose JSON as the format. | Expórtalo otra vez y elige el formato JSON. | 形式で「JSON」を選んで、もう一度書き出してください。 |
+| `err.html.title` | This export is made of web pages. RUMU needs JSON. | Esta exportación está hecha de páginas web. RUMU necesita JSON. | Webページ形式で書き出されています。RUMUにはJSON形式が必要です。 |
+| `err.html.body` | Instagram and Telegram choose web pages (HTML) by themselves. Export again and set the format to JSON. | Instagram y Telegram eligen páginas web (HTML) por su cuenta. Exporta otra vez y pon el formato JSON. | InstagramとTelegramは、最初からWebページ（HTML）が選ばれています。形式を「JSON」に変えて、もう一度書き出してください。 |
 | `err.nochats.title` | There is no chat between two people in this file. | En este archivo no hay ningún chat entre dos personas. | このファイルに、2人のトークはありません。 |
 | `err.nochats.body` | Group chats are not supported. Check that Messages was included in the export. | No funciona con chats de grupo. Comprueba que la exportación incluye los mensajes. | グループトークには対応していません。書き出すときに「メッセージ」が含まれていたか確かめてください。 |
 

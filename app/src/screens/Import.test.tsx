@@ -114,7 +114,7 @@ describe('import screen', () => {
     await settle(8);
     const alert = view.container.querySelector('.banner--bad[role="alert"]')!;
     expect(alert.textContent).toBe(
-      'This does not look like a WhatsApp or LINE export.Export the chat again without media and choose the .zip or .txt file.',
+      en['err.notchat.title'] + en['err.notchat.body'],
     );
     const picker = view.container.querySelector('label.picker')!;
     expect(alert.compareDocumentPosition(picker) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
