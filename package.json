@@ -6,7 +6,7 @@
   "workspaces": ["core", "app", "backend", "eval"],
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "npm test --workspaces --if-present",
+    "test": "npm test --workspaces --if-present && npm test --prefix native",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "eval": "npm run eval -w eval"
