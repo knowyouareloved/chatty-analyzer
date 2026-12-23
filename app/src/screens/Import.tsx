@@ -37,7 +37,7 @@ export function Import() {
 
         {mode === 'pick' ? (
           <>
-            <FilePicker title={t('import.pick')} meta={t('import.pick.meta')} drop={t('import.pick.drop')} accept={CHAT_FILES} onFile={importer.file} />
+            <FilePicker title={t('import.pick')} meta={t('import.pick.meta')} drop={t('import.pick.drop')} accept={CHAT_FILES} onFile={(file) => void importer.file(file)} />
             <InlineNote>{t('import.private')}</InlineNote>
             <Button
               block

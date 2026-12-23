@@ -12,6 +12,7 @@ import { click, settle, until } from '../test/render';
 import { EngineFailure } from '../engine/protocol';
 import { Import } from './Import';
 import { ImportProgress } from './ImportProgress';
+import { useImporter, type Importer } from './useImporter';
 
 beforeEach(() => {
   window.history.replaceState(null, '', '#/import');
@@ -278,6 +279,54 @@ describe('a chat that is already here', () => {
     click(button(container, 'Cancel'));
     expect(container.querySelector('.picker')).not.toBeNull();
     expect(await services.storage.listChats()).toEqual([chat]);
+  });
+});
+
+describe('when RUMU is through with a file', () => {
+  // The share sheet of the iOS app deletes its copy then, and not before.
+  function open(services = testServices()) {
+    let importer!: Importer;
+    function Door() {
+      importer = useImporter();
+      return <>{importer.instead ?? importer.problem}</>;
+    }
+    const view = renderScreen(<Door />, { services });
+    const give = (text: string) => {
+      const state = { through: false };
+      act(() => void importer.file(new File([text], 'shared.txt')).then(() => (state.through = true)));
+      return state;
+    };
+    return { ...view, give };
+  }
+
+  it('is once it is stored', async () => {
+    const { give, services } = open();
+    const state = give(CHAT_TEXT);
+    await until(() => state.through, 'the end');
+    expect(await services.storage.listChats()).toHaveLength(1);
+  });
+
+  it('is once it is refused', async () => {
+    const { give, container } = open();
+    const state = give('Dear diary');
+    await until(() => state.through, 'the end');
+    expect(container.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  it('is not while a question waits, and is when it is given up', async () => {
+    const { give, container, unmount } = open();
+    const first = give(chatWith('Ana') + chatWith('Tomás'));
+    await until(() => container.querySelector('[data-choose]') !== null, 'the list of chats');
+    await settle();
+    expect(first.through).toBe(false);
+    click(button(container, 'Cancel'));
+    await until(() => first.through, 'the end');
+    const second = give(chatWith('Ana') + chatWith('Tomás'));
+    await until(() => container.querySelector('[data-choose]') !== null, 'the list of chats');
+    expect(second.through).toBe(false);
+    unmount();
+    await settle();
+    expect(second.through).toBe(true);
   });
 });
 

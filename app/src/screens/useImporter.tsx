@@ -35,8 +35,9 @@ export interface Importer {
   /** What went wrong last, as a banner; null when nothing did. */
   problem: ReactNode | null;
   clearProblem(): void;
-  /** A file that was picked, dropped, or shared into the app. */
-  file(file: File): void;
+  /** A file that was picked, dropped, or shared into the app. Resolves when RUMU is through with
+   *  it: stored, refused, or given up, with every question in between answered. */
+  file(file: File): Promise<void>;
   /** The same for bytes or text that are already in memory. */
   startImport(input: ImportInput): void;
   paste(text: string): void;
@@ -66,6 +67,13 @@ export function useImporter(): Importer {
   /** Identifies the running import so a cancelled one cannot finish into the screen. */
   const run = useRef(0);
 
+  /** Told when what was brought is stored, refused or given up. */
+  const through = useRef<(() => void) | null>(null);
+  const finish = () => {
+    through.current?.();
+    through.current = null;
+  };
+
   // A file dropped beside the target must not make the browser navigate away to it.
   useEffect(() => {
     const stop = (event: globalThis.DragEvent) => event.preventDefault();
@@ -76,7 +84,13 @@ export function useImporter(): Importer {
       window.removeEventListener('drop', stop);
     };
   }, []);
-  useEffect(() => () => void run.current++, []);
+  useEffect(
+    () => () => {
+      run.current++;
+      finish();
+    },
+    [],
+  );
 
   async function work(
     fileName: string,
@@ -104,7 +118,9 @@ export function useImporter(): Importer {
         },
       );
     } catch (error) {
-      if (!cancelled()) setStage({ ...from, problem: describeProblem(error) });
+      if (cancelled()) return;
+      setStage({ ...from, problem: describeProblem(error) });
+      if (from.at === 'idle') finish();
     }
   }
 
@@ -114,6 +130,7 @@ export function useImporter(): Importer {
     document.documentElement.dataset.engine = services.engine.mode;
     if (name === 'overview') await session.setSetting('lastChatId', chatId);
     await session.refreshChats();
+    finish();
     navigate({ name, chatId });
   }
 
@@ -165,7 +182,9 @@ export function useImporter(): Importer {
       // Changed or deleted in another tab since the question was asked: look again.
       if (run.current === mine) void work(known.read.input.name, (cancelled, onProgress) => settleOn(known.read, cancelled, onProgress));
     } catch (error) {
-      if (run.current === mine) setStage({ at: 'idle', problem: describeProblem(error) });
+      if (run.current !== mine) return;
+      setStage({ at: 'idle', problem: describeProblem(error) });
+      finish();
     }
   }
 
@@ -175,6 +194,7 @@ export function useImporter(): Importer {
       await session.refreshChats();
       if (result.open && !session.settings.lastChatId) await session.setSetting('lastChatId', result.open);
       if (!cancelled()) setStage({ at: 'restored', result });
+      finish();
     });
   }
 
@@ -190,6 +210,7 @@ export function useImporter(): Importer {
   const stop = (to: Resting) => {
     run.current++;
     setStage(to);
+    if (to.at === 'idle') finish();
   };
 
   let instead: ReactNode | null = null;
@@ -239,8 +260,12 @@ export function useImporter(): Importer {
     instead,
     problem: stage.at === 'idle' ? banner(stage.problem) : null,
     clearProblem: () => setStage((now) => (now.at === 'idle' ? { at: 'idle' } : now)),
-    file(file) {
-      void isCopyFile(file).then((copy) => (copy ? restore(file) : read(file.name, () => inputFromFile(file))));
+    async file(file) {
+      finish(); // a file that comes while another one waits for an answer takes its place
+      const done = new Promise<void>((resolve) => (through.current = resolve));
+      if (await isCopyFile(file)) restore(file);
+      else read(file.name, () => inputFromFile(file));
+      return done;
     },
     startImport: (input) => read(input.name, () => input),
     paste(text) {

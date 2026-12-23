@@ -78,7 +78,7 @@ export function Guide({ app }: { app: GuideApp }) {
         </section>
         <h2>{t('guide.then')}</h2>
         {importer.problem}
-        <FilePicker title={t('import.pick')} meta={t('import.pick.meta')} drop={t('import.pick.drop')} accept={CHAT_FILES} onFile={importer.file} />
+        <FilePicker title={t('import.pick')} meta={t('import.pick.meta')} drop={t('import.pick.drop')} accept={CHAT_FILES} onFile={(file) => void importer.file(file)} />
         <InlineNote>{t('import.private')}</InlineNote>
       </div>
     </Page>
