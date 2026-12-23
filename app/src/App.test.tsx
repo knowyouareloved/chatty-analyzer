@@ -1,6 +1,10 @@
+import { IDBFactory } from 'fake-indexeddb';
+import { act } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App';
 import { chatRecord, compact, statsFixture } from './storage/fixtures.test-util';
+import { type } from './reply/scene.test-util';
+import { createStorage, type Channel } from './storage';
 import { testServices } from './test/app';
 import { click, render, settle } from './test/render';
 
@@ -178,4 +182,50 @@ describe('app routing: the report and the written report', () => {
     const { container } = await boot('#/chat/one/narrative/send');
     expect(h1(container)).toBe('See what your chat actually says.');
   });
+});
+
+describe('two tabs', () => {
+  /** Two apps over one database, joined the way two tabs of a browser are. */
+  async function twoTabs(hash: string) {
+    const factory = new IDBFactory();
+    const ears: ((event: { data: unknown }) => void)[][] = [[], []];
+    const channel = (me: 0 | 1): Channel => ({
+      postMessage: (data) => ears[1 - me]!.forEach((hear) => hear({ data: structuredClone(data) })),
+      addEventListener: (_type, listener) => void ears[me]!.push(listener),
+    });
+    const here = testServices({ storage: createStorage(factory, { channel: channel(0) }) });
+    const there = createStorage(factory, { channel: channel(1) });
+    await withChat()(here);
+    window.history.replaceState(null, '', hash);
+    const view = render(<App services={here} />);
+    await settle(4);
+    return { ...view, there };
+  }
+
+  it('a chat deleted in one leaves the list of the other', async () => {
+    const { container, there } = await twoTabs('#/chats');
+    expect(container.querySelectorAll('.chat-item')).toHaveLength(1);
+    await act(() => there.deleteChat('one'));
+    await settle(4);
+    expect(container.querySelectorAll('.chat-item')).toHaveLength(0);
+  });
+
+  it('"you" changed in one: the other shows the chat the new way round', async () => {
+    const { container, there } = await twoTabs('#/chat/one');
+    expect(h1(container)).toBe('You and Maya Ortiz');
+    const chat = (await there.getChat('one'))!;
+    await there.saveStats({ chatId: 'one', me: 'Maya Ortiz', stats: statsFixture('Leo Brandt', 'Maya Ortiz'), flags: [], computedAt: 2 });
+    await act(() => there.saveChat({ ...chat, me: 'Maya Ortiz' }, compact()));
+    await settle(4);
+    expect(h1(container)).toBe('You and Leo Brandt');
+  });
+
+  it('a message being answered goes with its chat', async () => {
+    const { container, there } = await twoTabs('#/reply');
+    type(container.querySelector('textarea'), 'are you free?');
+    await act(() => there.deleteChat('one'));
+    await settle(4);
+    expect(container.querySelector('textarea')!.value).toBe('');
+  });
+
 });

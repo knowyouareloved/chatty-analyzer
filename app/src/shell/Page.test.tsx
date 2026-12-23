@@ -60,7 +60,7 @@ describe('Page', () => {
     ).container;
     expect(withNav.querySelector('.app')!.className).toBe('app app--with-nav');
     const links = Array.from(withNav.querySelectorAll('nav a'));
-    expect(links.map((a) => a.textContent)).toEqual(['まとめ', 'トーク', '設定']);
+    expect(links.map((a) => a.textContent)).toEqual(['まとめ', '返信', 'トーク', '設定']);
     expect(withNav.querySelector('nav [aria-current="page"]')!.textContent).toBe('トーク');
   });
 

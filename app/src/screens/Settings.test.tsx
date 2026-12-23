@@ -4,6 +4,7 @@ import { useRunner } from '../narrator/RunnerContext';
 import type { Runner } from '../narrator/runner';
 import { chatRecord, compact, narrativeFixture, narrativeRecord, requestFixture, statsFixture } from '../storage/fixtures.test-util';
 import { renderScreen, testNarrator, testServices } from '../test/app';
+import { asked, scene, THEM } from '../reply/scene.test-util';
 import { click, settle } from '../test/render';
 import { Settings } from './Settings';
 import { en } from '../i18n/copy.generated';
@@ -252,5 +253,35 @@ describe('settings: while a report is being written', () => {
     expect(await services.storage.getConsent('one')).toBeUndefined();
     expect(runner.get('one')).toEqual({ state: 'idle' });
     expect(await services.storage.getNarrative('one')).toBeUndefined();
+  });
+});
+
+describe('chats whose reply preview is skipped', () => {
+  it('lists them, and shows the preview again from one press, abandoning what is on its way', async () => {
+    const wait = new Promise<never>(() => undefined);
+    const s = await scene(<Settings />, {
+      answer: () => wait,
+      first: async (desk, chat) => {
+        await asked()(desk, chat);
+        void desk.send(chat, { kind: 'seen', remember: true });
+        await new Promise((r) => setTimeout(r, 20));
+      },
+    });
+    expect(s.desk.get().answer.state).toBe('sending');
+    const row = s.container.querySelector('[data-reply-chat="one"]')!;
+    expect(row.textContent).toContain(THEM);
+    const button = row.querySelector('button')!;
+    expect(button.getAttribute('aria-label')).toBe(`${en['settings.reply.revoke']}: ${THEM}`);
+    click(button);
+    await settle();
+    expect(await s.services.storage.listReplyConsents()).toEqual([]);
+    expect(s.container.querySelector('[data-reply-chat]')).toBeNull();
+    expect(s.container.textContent).toContain(en['settings.reply.revoke.done']);
+    expect(s.desk.get().answer).toEqual({ state: 'none' });
+  });
+
+  it('says that everything is shown when there are none', async () => {
+    const s = await scene(<Settings />);
+    expect(s.container.textContent).toContain(en['settings.reply.none']);
   });
 });

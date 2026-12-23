@@ -18,7 +18,10 @@ const api = narratorBase(import.meta.env.VITE_RUMU_API);
 
 const services: Services = {
   // Deleted in another tab means gone here too: start again from what is really stored.
-  storage: createStorage(globalThis.indexedDB, { onChangedElsewhere: () => window.location.reload() }),
+  storage: createStorage(globalThis.indexedDB, {
+    onChangedElsewhere: () => window.location.reload(),
+    channel: typeof BroadcastChannel === 'function' ? new BroadcastChannel('rumu') : null,
+  }),
   engine: startEngine(),
   // The fictional sample chat is a file of the app itself (same origin, cached for offline).
   loadSample: async () => {

@@ -4,7 +4,7 @@ import { THEM } from '../charts/series';
 import { useI18n } from '../i18n';
 import { isolate } from '../overview/chatNames';
 import { HeadlineTiles } from '../overview/HeadlineTiles';
-import { ReportList } from '../overview/ReportList';
+import { ReplyEntry, ReportList } from '../overview/ReportList';
 import { SafetyCard } from '../overview/SafetyCard';
 import { routeHref } from '../router';
 import { useStatsRecord } from '../report/useStatsRecord';
@@ -88,6 +88,7 @@ export function Overview({ chat }: { chat: ChatRecord }) {
           </div>
         </div>
         <p className="small muted">{t('overview.footnote')}</p>
+        <ReplyEntry chatId={chat.id} />
         <ReportList chatId={chat.id} />
       </div>
     </Page>

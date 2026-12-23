@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { I18nProvider } from './i18n';
-import { RunnerProvider } from './narrator/RunnerContext';
+import { RunnerProvider, useRunner } from './narrator/RunnerContext';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { navigate, routeHref, useRoute, type Route } from './router';
 import { Chats } from './screens/Chats';
@@ -9,20 +9,35 @@ import { Import } from './screens/Import';
 import { Narrative } from './screens/Narrative';
 import { NoStorage, NotFound } from './screens/NotFound';
 import { Overview, OverviewEmpty } from './screens/Overview';
+import { DeskProvider, useDesk } from './reply/DeskContext';
+import { Reply } from './screens/Reply';
+import { ReplyOptions } from './screens/ReplyOptions';
+import { ReplyPicture } from './screens/ReplyPicture';
+import { ReplySend } from './screens/ReplySend';
 import { Report } from './screens/Report';
 import { Settings } from './screens/Settings';
 import { Welcome } from './screens/Welcome';
 import { Who } from './screens/Who';
-import { ServicesProvider, type Services } from './services';
+import { ServicesProvider, useServices, type Services } from './services';
 import { SessionProvider, useBoot, useSession } from './session';
 import { Crash } from './shell/Crash';
-import type { Language } from './storage';
+import type { ChatRecord, Language } from './storage';
 
 /** Replace the current address with another, once, after render. */
 function Redirect({ to }: { to: Route }) {
   useEffect(() => {
     navigate(to, { replace: true });
   }, [to]);
+  return null;
+}
+
+/** "Help with a reply" on a chat: the reply helper, with that chat chosen. */
+function ReplyFrom({ chatId }: { chatId: string }) {
+  const desk = useDesk();
+  useEffect(() => {
+    if (desk.get().draft.chatId !== chatId || !desk.get().draft.picked) desk.edit({ chatId, picked: true });
+    navigate({ name: 'reply', step: 'write' }, { replace: true });
+  }, [desk, chatId]);
   return null;
 }
 
@@ -35,6 +50,9 @@ function Screens() {
   if (!session.settings.ageConfirmedAt) return <Welcome />;
 
   const byId = (id: string) => session.chats.find((chat) => chat.id === id);
+  // A screen about a chat starts afresh when "you" changes, here or in another tab: every
+  // number and sentence on it says "you" about somebody.
+  const keyOf = (chat: ChatRecord) => `${chat.id}/${chat.me ?? ''}/${chat.messageCount}`;
 
   switch (route.name) {
     case 'welcome':
@@ -44,7 +62,7 @@ function Screens() {
       const chat = last ?? session.chats.find((c) => c.meAnswered) ?? session.chats[0];
       if (!chat) return <OverviewEmpty />;
       if (!chat.meAnswered) return <Who key={chat.id} chat={chat} />;
-      return <Overview key={chat.id} chat={chat} />;
+      return <Overview key={keyOf(chat)} chat={chat} />;
     }
     case 'import':
       return <Import />;
@@ -57,25 +75,43 @@ function Screens() {
       if (!chat) return <NotFound />;
       // The numbers need to know who "you" is first.
       if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
-      return <Overview key={chat.id} chat={chat} />;
+      return <Overview key={keyOf(chat)} chat={chat} />;
     }
     case 'report': {
       const chat = byId(route.chatId);
       if (!chat) return <NotFound />;
       if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
-      return <Report key={`${chat.id}/${route.part}`} chat={chat} part={route.part} />;
+      return <Report key={`${keyOf(chat)}/${route.part}`} chat={chat} part={route.part} />;
     }
     case 'narrative': {
       const chat = byId(route.chatId);
       if (!chat) return <NotFound />;
       if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
-      return <Narrative key={chat.id} chat={chat} />;
+      return <Narrative key={keyOf(chat)} chat={chat} />;
     }
     case 'consent': {
       const chat = byId(route.chatId);
       if (!chat) return <NotFound />;
       if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
-      return <Consent key={chat.id} chat={chat} />;
+      return <Consent key={keyOf(chat)} chat={chat} />;
+    }
+    case 'reply':
+      switch (route.step) {
+        case 'write':
+          return <Reply />;
+        case 'send':
+          return <ReplySend />;
+        case 'options':
+          return <ReplyOptions />;
+        case 'picture':
+          return <ReplyPicture />;
+      }
+      break;
+    case 'reply-from': {
+      const chat = byId(route.chatId);
+      if (!chat) return <NotFound />;
+      if (!chat.meAnswered) return <Redirect to={{ name: 'who', chatId: chat.id }} />;
+      return <ReplyFrom chatId={chat.id} />;
     }
     case 'chats':
       return <Chats />;
@@ -84,6 +120,29 @@ function Screens() {
     case 'not-found':
       return <NotFound />;
   }
+}
+
+/**
+ * What another tab does to a chat holds here too. Whatever this tab still has on its way for
+ * the chat is abandoned, and nothing worked out from how it was before stays on the screen.
+ */
+function OtherTabs() {
+  const { storage } = useServices();
+  const session = useSession();
+  const runner = useRunner();
+  const desk = useDesk();
+  const refresh = session.refreshChats;
+  useEffect(
+    () =>
+      storage.onElsewhere(({ chatId, what }) => {
+        runner?.forget(chatId);
+        if (what === 'deleted') desk.wipe(chatId);
+        else desk.forget(chatId);
+        if (what !== 'agreement') void refresh().catch(() => undefined);
+      }),
+    [storage, runner, desk, refresh],
+  );
+  return null;
 }
 
 /** The screens, with a plain message instead of a blank page if one of them breaks. */
@@ -110,8 +169,11 @@ function Booted({ pwa }: { pwa: boolean }) {
     <SessionProvider session={boot.session}>
       <I18nProvider lang={boot.session.lang}>
         <RunnerProvider>
-          {pwa && <UpdatePrompt />}
-          <Guarded lang={boot.session.lang} />
+          <DeskProvider>
+            {pwa && <UpdatePrompt />}
+            <OtherTabs />
+            <Guarded lang={boot.session.lang} />
+          </DeskProvider>
         </RunnerProvider>
       </I18nProvider>
     </SessionProvider>

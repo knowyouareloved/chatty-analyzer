@@ -12,9 +12,16 @@ export type Route =
   | { name: 'report'; chatId: string; part: ReportPart } // one screen of the full report
   | { name: 'narrative'; chatId: string } // the written report and the states on the way to it
   | { name: 'consent'; chatId: string } // exactly what would be sent, before anything is
+  | { name: 'reply'; step: ReplyStep } // the reply helper, one address per step
+  | { name: 'reply-from'; chatId: string } // the same, with this chat chosen
   | { name: 'chats' }
   | { name: 'settings' }
   | { name: 'not-found' };
+
+/** The steps of the reply helper. Each has an address of its own, so that going back is always
+ *  one step back: writing, seeing what would be sent, the answer; and the way in by picture. */
+export const REPLY_STEPS = ['write', 'send', 'options', 'picture'] as const;
+export type ReplyStep = (typeof REPLY_STEPS)[number];
 
 /** The screens of the full report, in reading order. */
 export const REPORT_PARTS = ['balance', 'rhythm', 'warmth', 'words'] as const;
@@ -39,12 +46,18 @@ export function parseRoute(hash: string): Route {
     if (first === 'welcome' || first === 'import' || first === 'chats' || first === 'settings') {
       return { name: first };
     }
+    if (first === 'reply') return { name: 'reply', step: 'write' };
     return { name: 'not-found' };
+  }
+  if (first === 'reply' && parts.length === 2) {
+    const step = REPLY_STEPS.find((s) => s === second && s !== 'write');
+    return step ? { name: 'reply', step } : { name: 'not-found' };
   }
   if (first === 'chat' && second) {
     if (parts.length === 2) return { name: 'overview', chatId: second };
     if (parts.length === 3 && third === 'you') return { name: 'who', chatId: second };
     if (parts.length === 3 && isReportPart(third)) return { name: 'report', chatId: second, part: third };
+    if (parts.length === 3 && third === 'reply') return { name: 'reply-from', chatId: second };
     if (parts.length === 3 && third === 'narrative') return { name: 'narrative', chatId: second };
     if (parts.length === 4 && third === 'narrative' && fourth === 'send') return { name: 'consent', chatId: second };
   }
@@ -66,6 +79,10 @@ export function routeHref(route: Route): string {
       return `#/chat/${encodeURIComponent(route.chatId)}/narrative`;
     case 'consent':
       return `#/chat/${encodeURIComponent(route.chatId)}/narrative/send`;
+    case 'reply':
+      return route.step === 'write' ? '#/reply' : `#/reply/${route.step}`;
+    case 'reply-from':
+      return `#/chat/${encodeURIComponent(route.chatId)}/reply`;
     default:
       return `#/${route.name}`;
   }

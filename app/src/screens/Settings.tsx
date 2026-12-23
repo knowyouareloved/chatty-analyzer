@@ -3,12 +3,13 @@ import pkg from '../../package.json';
 import { LANGUAGE_NAMES, LANGUAGES, useI18n } from '../i18n';
 import { useRunner } from '../narrator/RunnerContext';
 import { chatTitle } from '../overview/chatNames';
+import { useDesk } from '../reply/DeskContext';
 import { navigate } from '../router';
 import { useServices } from '../services';
 import { useSession } from '../session';
 import { Page } from '../shell/Page';
 import { PromiseCard } from '../shell/Promise';
-import type { ConsentRecord } from '../storage';
+import type { ConsentRecord, ReplyConsentRecord } from '../storage';
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
@@ -22,6 +23,7 @@ export function Settings() {
   const { storage } = useServices();
   const session = useSession();
   const runner = useRunner();
+  const desk = useDesk();
   const [asking, setAsking] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -71,9 +73,10 @@ export function Settings() {
     setDeleting(true);
     setFailed(false);
     try {
-      // Before storage is emptied: a report still being written must not arrive afterwards
+      // Before storage is emptied: a report or replies on their way must not arrive afterwards
       // and put part of a chat back.
       runner?.forget();
+      desk.wipe();
       await storage.deleteEverything();
       session.reset();
       // Back to the very beginning; the first-run screen confirms that everything is gone.
@@ -167,6 +170,8 @@ export function Settings() {
             ))}
         </section>
 
+        <ReplyAgreements />
+
         <PromiseCard />
 
         <section className="stack stack--tight" aria-labelledby="settings-about">
@@ -236,5 +241,72 @@ export function Settings() {
         <p>{t('settings.consent.revoke.body')}</p>
       </Sheet>
     </Page>
+  );
+}
+
+/** The chats whose reply preview is skipped (PRODUCT.md 9.10). Taking that back needs no
+ *  question first: all it does is show more, next time. */
+function ReplyAgreements() {
+  const { t, f } = useI18n();
+  const { storage } = useServices();
+  const session = useSession();
+  const desk = useDesk();
+  const [list, setList] = useState<readonly ReplyConsentRecord[] | null>(null);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    storage
+      .listReplyConsents()
+      .then((all) => {
+        if (alive) setList(all);
+      })
+      .catch(() => {
+        if (alive) setList([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [storage]);
+
+  async function takeBack(chatId: string) {
+    // Replies this agreement sent for may still be on their way: abandoned, and not kept.
+    desk.forget(chatId);
+    await storage.deleteReplyConsent(chatId);
+    setList((all) => (all ?? []).filter((c) => c.chatId !== chatId));
+    setDone(true);
+  }
+
+  return (
+    <section className="stack stack--tight" aria-labelledby="settings-reply">
+      <h2 className="label" id="settings-reply">
+        {t('settings.reply.title')}
+      </h2>
+      {done && <Banner tone="good" title={t('settings.reply.revoke.done')} />}
+      {list !== null &&
+        (list.length === 0 ? (
+          <p className="small muted">{t('settings.reply.none')}</p>
+        ) : (
+          <ul className="list">
+            {list.map((record) => {
+              const chat = session.chats.find((c) => c.id === record.chatId);
+              const title = chat ? chatTitle(chat) : record.chatId;
+              return (
+                <li key={record.chatId} data-reply-chat={record.chatId}>
+                  <div className="row">
+                    <span className="row__body">
+                      <span className="row__title">{title}</span>
+                      <span className="row__meta">{t('settings.reply.on', { date: f.date(new Date(record.agreedAt).toISOString()) })}</span>
+                    </span>
+                    <button className="btn btn--small" type="button" aria-label={`${t('settings.reply.revoke')}: ${title}`} onClick={() => void takeBack(record.chatId)}>
+                      {t('settings.reply.revoke')}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ))}
+    </section>
   );
 }

@@ -79,3 +79,26 @@ export function ReportList({ chatId }: { chatId: string }) {
     </section>
   );
 }
+
+/** The way into the reply helper, with this chat chosen (PRODUCT.md 9.1). */
+export function ReplyEntry({ chatId }: { chatId: string }) {
+  const { t } = useI18n();
+  return (
+    <ul className="list">
+      <li>
+        <a className="row" href={routeHref({ name: 'reply-from', chatId })} data-part="reply">
+          <span className="row__lead" aria-hidden="true">
+            <Icon name="reply" />
+          </span>
+          <span className="row__body">
+            <span className="row__title">{t('reply.entry')}</span>
+            <span className="row__meta">{t('reply.entry.meta')}</span>
+          </span>
+          <span className="row__trail">
+            <Icon name="chevron" />
+          </span>
+        </a>
+      </li>
+    </ul>
+  );
+}

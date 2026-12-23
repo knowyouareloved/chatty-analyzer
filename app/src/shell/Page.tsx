@@ -6,7 +6,7 @@ import { cx } from '../ui/cx';
 import { Icon } from '../ui/Icon';
 import { Wordmark } from './Wordmark';
 
-export type NavKey = 'overview' | 'chats' | 'settings';
+export type NavKey = 'overview' | 'reply' | 'chats' | 'settings';
 
 interface PageProps {
   /** Becomes the document title ("Settings · RUMU") so tabs and screen readers name the screen. */
@@ -45,6 +45,7 @@ export function Page({ title, nav, back, wide, children }: PageProps) {
 
   const items: NavItem[] = [
     { key: 'overview', href: routeHref({ name: 'home' }), label: t('nav.overview'), icon: 'overview' },
+    { key: 'reply', href: routeHref({ name: 'reply', step: 'write' }), label: t('nav.reply'), icon: 'reply' },
     { key: 'chats', href: routeHref({ name: 'chats' }), label: t('nav.chats'), icon: 'chats' },
     { key: 'settings', href: routeHref({ name: 'settings' }), label: t('nav.settings'), icon: 'settings' },
   ];
