@@ -20,7 +20,7 @@ interface KnownChatProps {
  */
 export function KnownChat({ known, busy, onUpdate, onKeep, onCancel }: KnownChatProps) {
   const { t, f } = useI18n();
-  const { added, already, changed, clockShift } = known.merged;
+  const { added, already, changed, clockShift, datesTurned } = known.merged;
   const apart = already === 0;
   const title = t(apart ? 'merge.apart.title' : 'merge.title');
   const keep = (
@@ -44,6 +44,7 @@ export function KnownChat({ known, busy, onUpdate, onKeep, onCancel }: KnownChat
           <div className="stack stack--tight num">
             <p>{t('merge.count', { n: f.int(added), m: f.int(already) })}</p>
             {changed > 0 && <p>{t('merge.count.changed', { n: f.int(changed) })}</p>}
+            {datesTurned && <p>{t('merge.dates')}</p>}
             {clockShift !== 0 && <p className="small muted">{t('merge.clock')}</p>}
           </div>
         )}

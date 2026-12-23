@@ -260,7 +260,7 @@ question carries real numbers; with no message in both, "Keep both" comes first,
 
 **34. A newer export adds; it never takes away.**
 `mergeChats` matches messages by writer, words and minute, and by how often they occur. A stored message that is missing from the newer file stays; one that was edited or deleted since is shown as it is now.
-If the two files were written in different time zones, the shift is found from the messages they share. The record, the messages and the numbers change in one transaction, which refuses if the stored chat is not the one that was merged from.
+If the two files were written in different time zones, the shift is found from the messages they share. If the newer file proves that days and months of the stored chat were read the wrong way round, they are put right. The record, the messages and the numbers change in one transaction, which refuses if the stored chat is not the one that was merged from.
 
 ## How it is tested
 
