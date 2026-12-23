@@ -60,6 +60,9 @@ const MAY_BE_THE_APPS = /omit|attach|adjunt|delet|elimin|llamada|call|含まれ�
 const GONE = /^(?:this message was deleted|you deleted this message|(?:se elimin[oó]|eliminaste) este mensaje|(?:このメッセージは削除されました|(?:あなたが)?(?:この)?メッセージを削除しました))[.。]?$/iu;
 const CALL = /^(?:(?:llamada|videollamada)(?: de (?:voz|video|vídeo))?(?: grupal)?(?: perdida)?|(?:不在着信|(?:グループ)?(?:音声|ビデオ)?通話))[.。]?(?=$|\s*[,、(（•·\n])/iu;
 
+/** Nobody writes a longer text under a photo, and looking for the photo's line in it costs. */
+const LONG_CAPTION = 4000;
+
 /** What a message is, for the comparison of two exports: its words, or what the app's own line
  *  stands for. */
 function essence(m: Message): string {
@@ -69,7 +72,7 @@ function essence(m: Message): string {
   const text = m.text.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim();
   if (GONE.test(text)) return '\u0001deleted';
   if (CALL.test(text)) return '\u0001call';
-  if (!ATTACHED.test(text)) return m.kind === 'media' ? `\u0001media ${text}` : text;
+  if (text.length > LONG_CAPTION || !ATTACHED.test(text)) return m.kind === 'media' ? `\u0001media ${text}` : text;
   return `\u0001media ${text.replace(ATTACHED, '').trim()}`; // and the words sent with it
 }
 

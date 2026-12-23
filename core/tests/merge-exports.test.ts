@@ -82,3 +82,9 @@ it('two chats of different people with the same names do not come together by a 
   const r = mergeChats(say(9, ['hey', 'hi', 'dinner?', 'no', 'ok', 'sure', 'bye', 'where are you']), say(12, ['hey', 'yes', 'the train is late', 'no', 'what', 'ah', 'fine', 'home']));
   expect(r.messages.length).toBe(16);
 });
+it('stays fast when somebody pasted a wall of text', () => {
+  const wall = (end: string): Message[] => Array.from({ length: 20 }, (_, i) => ({ ts: i * MINUTE, iso: new Date(i * MINUTE).toISOString().slice(0, 19), sender: i % 2 ? 'Ana' : 'Leo', text: 'they answer (file attached) '.repeat(2500) + end + i, kind: 'text' }));
+  const t = performance.now();
+  mergeChats(wall('a'), wall('b'));
+  expect(performance.now() - t).toBeLessThan(2000);
+});
