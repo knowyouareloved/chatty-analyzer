@@ -1,6 +1,4 @@
 import {
-  checkReplies,
-  rankReplies,
   type BeforeLine,
   type ModelStop,
   type PreparedReply,
@@ -145,13 +143,11 @@ export interface LookOptions {
 export interface DeskDeps {
   narrator: Narrator | null;
   storage: Pick<Storage, 'getMessages' | 'getReplyConsent' | 'saveReplyConsent' | 'saveReply' | 'listReplies'>;
-  engine: Pick<Engine, 'reply'>;
-  check?: typeof checkReplies;
-  rank?: typeof rankReplies;
+  engine: Pick<Engine, 'reply' | 'check'>;
   now?: () => number;
 }
 
-export function createDesk({ narrator, storage, engine, check = checkReplies, rank = rankReplies, now = Date.now }: DeskDeps): Desk {
+export function createDesk({ narrator, storage, engine, now = Date.now }: DeskDeps): Desk {
   let state: DeskState = { draft: EMPTY_DRAFT, request: null, out: NOTHING_OUT, doubt: false, answer: { state: 'none' } };
   const listeners = new Set<() => void>();
   /** Counts changes of the draft, so work started for an older one can tell. */
@@ -201,8 +197,9 @@ export function createDesk({ narrator, storage, engine, check = checkReplies, ra
       const answer = await narrator.replies(replyText(request), stop.signal);
       if (stop.signal.aborted) throw new NarratorStopped();
       show({ state: 'sending', step: 'check', request });
-      // Nothing of the answer is shown or kept before this: only what passes survives.
-      const checked = check(answer.replies, request);
+      // Nothing of the answer is shown or kept before this: only what passes survives, in the
+      // order of what sounded like the reader before.
+      const checked = await engine.check({ raw: answer.replies, request, thumbs: await feedbackFor(chat?.id ?? null) });
       if (checked.stop) {
         show({ state: 'stop', by: 'model', reason: checked.stop });
         return;
@@ -217,7 +214,7 @@ export function createDesk({ narrator, storage, engine, check = checkReplies, ra
         me: chat?.me ?? null,
         createdAt: now(),
         request,
-        options: rank(checked.options, request, await feedbackFor(chat?.id ?? null)),
+        options: checked.options,
         rejected: checked.rejected,
         model: answer.model,
         feedback: [],

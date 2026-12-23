@@ -1,14 +1,18 @@
 import type { CopyChat } from '../copy/format';
-import type { PreparedReply } from '../core';
-import type { CompactMessages } from './compact';
+import type { PreparedReply, ReplyCheckResult } from '../core';
+import { fingerprint, type CompactMessages } from './compact';
 import {
   EngineFailure,
   isEngineEvent,
   type AnalyzeResult,
+  type ChatColumns,
+  type CheckRequest,
   type EngineEvent,
   type EngineRequest,
   type ImportInput,
-  type ImportResult,
+  type MergeRequest,
+  type MergeResult,
+  type Opened,
   type PrepareRequest,
   type PrepareResult,
   type ReadCopyResult,
@@ -60,21 +64,32 @@ export interface JobOptions {
 export type EngineMode = 'worker' | 'in-process';
 
 export interface Engine {
-  importChat(input: ImportInput, options?: JobOptions & { dateOrder?: 'dmy' | 'mdy' }): Promise<ImportResult>;
+  /** Open a file or read a pasted text: a chat, or the chats to choose from. Then ask again
+   *  with the same input and `pick`. */
+  importChat(input: ImportInput, options?: JobOptions & { dateOrder?: 'dmy' | 'mdy'; pick?: string }): Promise<Opened>;
   analyze(messages: CompactMessages, me: string | null, options?: JobOptions): Promise<AnalyzeResult>;
   /** Work out exactly what would be sent to the narrator. Sends nothing. */
-  prepare(input: Omit<PrepareRequest, 'type' | 'id'>): Promise<PrepareResult>;
+  prepare(input: Whole<PrepareRequest>): Promise<PrepareResult>;
   /** Work out whether to stop, and if not, exactly what would be sent to ask for replies. Sends
    *  nothing. */
-  reply(input: Omit<ReplyJobRequest, 'type' | 'id'>): Promise<PreparedReply>;
+  reply(input: { chat: { messages: CompactMessages; me: string } | null; input: ReplyJobRequest['input'] }): Promise<PreparedReply>;
+  /** Check a model's answer and put what passed in order. Nothing of it may be shown before. */
+  check(input: Omit<CheckRequest, 'type' | 'id'>): Promise<ReplyCheckResult>;
+  /** Put a newer export of a stored chat together with it. Stores nothing. */
+  merge(input: { stored: CompactMessages; newer: CompactMessages; me: string | null }, options?: JobOptions): Promise<MergeResult>;
   /** One chat's part of a copy of the data, as bytes to put in a file. */
   writeCopy(entry: CopyChat, first: boolean): Promise<WriteCopyResult>;
   /** A copy read back and checked. Rejects with 'bad-copy' when it cannot be used. */
   readCopy(bytes: Uint8Array): Promise<ReadCopyResult>;
+  /** Empty the memory of the last chat: call it when a chat, or everything, is deleted. */
+  forget(): void;
   /** Where jobs run right now. Starts as 'worker' when one could be spawned. */
   readonly mode: EngineMode;
   dispose(): void;
 }
+
+/** A request as callers write it: always with the messages. What is sent may do without. */
+type Whole<T extends ChatColumns> = Omit<T, 'type' | 'id' | 'key' | 'messages'> & { messages: CompactMessages };
 
 interface Job {
   request: EngineRequest;
@@ -94,6 +109,17 @@ export function createEngine(options: EngineOptions): Engine {
   let readyTimer: ReturnType<typeof setTimeout> | null = null;
   let local: Promise<LocalRunner> | null = null;
   let disposed = false;
+  /** The chat the worker said it keeps. */
+  let kept: string | undefined;
+
+  /** Post a job to the worker, without the messages when it has them. If the worker dies, the
+   *  job still holds the whole request and is run again from that. */
+  function post(to: WorkerLike, request: EngineRequest, whole = false): void {
+    if (!whole && 'key' in request && request.key !== undefined && request.key === kept) {
+      const { messages: _here, ...light } = request;
+      to.postMessage(light);
+    } else to.postMessage(request);
+  }
 
   function onEvent(event: EngineEvent): void {
     if (event.type === 'ready') {
@@ -113,7 +139,17 @@ export function createEngine(options: EngineOptions): Engine {
       });
       return;
     }
+    if (event.type === 'need') {
+      kept = undefined;
+      try {
+        if (worker) post(worker, job.request, true);
+      } catch {
+        fallBack();
+      }
+      return;
+    }
     jobs.delete(event.id);
+    if (worker && 'kept' in event) kept = event.kept;
     if (event.type === 'failed') job.reject(new EngineFailure(event.error));
     else job.resolve(event.result as never);
   }
@@ -133,6 +169,7 @@ export function createEngine(options: EngineOptions): Engine {
     if (!worker) return;
     const dead = worker;
     worker = null;
+    kept = undefined;
     ready = false;
     if (readyTimer) clearTimeout(readyTimer);
     readyTimer = null;
@@ -178,25 +215,46 @@ export function createEngine(options: EngineOptions): Engine {
       }
       try {
         // Copied, not transferred: if the worker dies we still hold the input to rerun it.
-        worker.postMessage(request);
+        post(worker, request);
       } catch {
         fallBack();
       }
     });
   }
 
+  /** The columns of a chat with their fingerprint. */
+  function columns(messages: CompactMessages): ChatColumns {
+    const key = fingerprint(messages);
+    return key === undefined ? { messages } : { messages, key };
+  }
+
   start();
 
   return {
     importChat: (input, o) =>
-      submit<ImportResult>(
-        (id) => ({ type: 'import', id, input, ...(o?.dateOrder ? { dateOrder: o.dateOrder } : {}) }),
+      submit<Opened>(
+        (id) => ({
+          type: 'import',
+          id,
+          input,
+          ...(o?.dateOrder ? { dateOrder: o.dateOrder } : {}),
+          ...(o?.pick === undefined ? {} : { pick: o.pick }),
+        }),
         o?.onProgress,
       ),
     analyze: (messages, me, o) =>
-      submit<AnalyzeResult>((id) => ({ type: 'analyze', id, messages, me }), o?.onProgress),
-    prepare: (input) => submit<PrepareResult>((id) => ({ type: 'prepare', id, ...input })),
-    reply: (input) => submit<PreparedReply>((id) => ({ type: 'reply', id, ...input })),
+      submit<AnalyzeResult>((id) => ({ type: 'analyze', id, ...columns(messages), me }), o?.onProgress),
+    prepare: ({ messages, ...input }) => submit<PrepareResult>((id) => ({ type: 'prepare', id, ...columns(messages), ...input })),
+    reply: ({ chat, input }) => submit<PreparedReply>((id) => ({ type: 'reply', id, ...(chat ? columns(chat.messages) : {}), me: chat?.me ?? null, input })),
+    check: (input) => submit<ReplyCheckResult>((id) => ({ type: 'check', id, ...input })),
+    merge: ({ stored, newer, me }, o) => submit<MergeResult>((id): MergeRequest => ({ type: 'merge', id, ...columns(stored), newer, me }), o?.onProgress),
+    forget() {
+      kept = undefined;
+      const request: EngineRequest = { type: 'forget', id: nextId++ };
+      if (worker) worker.postMessage(request);
+      // On the page there is only something to forget once the pipeline was loaded.
+      else void local?.then((run) => run(request, onEvent, macrotask)).catch(() => undefined);
+    },
     writeCopy: (entry, first) => submit<WriteCopyResult>((id) => ({ type: 'write-copy', id, entry, first })),
     readCopy: (bytes) => submit<ReadCopyResult>((id) => ({ type: 'read-copy', id, bytes })),
     get mode(): EngineMode {

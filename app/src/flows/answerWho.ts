@@ -31,7 +31,10 @@ export async function answerWho(
     if (dateOrder !== chat.dateOrder) {
       const raw = await storage.getRawText(chat.id);
       if (raw !== undefined) {
-        const again = await engine.importChat({ kind: 'text', name: chat.fileName, text: raw }, { dateOrder });
+        const opened = await engine.importChat({ kind: 'text', name: chat.fileName, text: raw }, { dateOrder });
+        // A text is one chat; only files hold several.
+        if (!('chat' in opened)) throw new ChatGone();
+        const again = opened.chat;
         messages = again.messages;
         next = {
           ...next,

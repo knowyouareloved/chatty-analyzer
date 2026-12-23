@@ -1,5 +1,5 @@
 import { validateReplyRequest, type NarrativeRequest, type Participant, type ReplyFeedback, type ReplyRequest } from '../core';
-import { KINDS, type CompactMessages } from '../engine/compact';
+import { KINDS, packTexts, textsOf, type CompactMessages } from '../engine/compact';
 import type { ChatRecord, ConsentRecord, NarrativeRecord, ReplyConsentRecord, ReplyRecord, Settings, StatsRecord } from '../storage/records';
 
 // "Save a copy of my data": one JSON file with everything RUMU keeps on this device, written so
@@ -65,10 +65,11 @@ export function* copyChat(entry: CopyChat, first: boolean): Generator<string> {
   }
   yield '      "messages": [';
   const STEP = 5_000;
+  const texts = textsOf(m);
   for (let from = 0; from < m.ts.length; from += STEP) {
     let piece = '';
     for (let i = from; i < Math.min(from + STEP, m.ts.length); i++) {
-      const message = { at: atFromTs(m.ts[i]!), from: m.senders[m.sender[i]!], kind: KINDS[m.kind[i]!], text: m.text[i] };
+      const message = { at: atFromTs(m.ts[i]!), from: m.senders[m.sender[i]!], kind: KINDS[m.kind[i]!], text: texts[i] };
       piece += `${i === 0 ? '' : ','}\n        ${JSON.stringify(message)}`;
     }
     yield piece;
@@ -139,7 +140,8 @@ function readChat(value: unknown): ChatRecord {
 function readMessages(value: unknown): CompactMessages {
   if (!Array.isArray(value)) throw new CopyProblem('messages');
   const n = value.length;
-  const out: CompactMessages = { senders: [], ts: new Float64Array(n), sender: new Uint16Array(n), kind: new Uint8Array(n), text: new Array<string>(n) };
+  const texts = new Array<string>(n);
+  const out = { senders: [] as string[], ts: new Float64Array(n), sender: new Uint16Array(n), kind: new Uint8Array(n) };
   const index = new Map<string, number>();
   for (let i = 0; i < n; i++) {
     const m = value[i] as Json | null;
@@ -157,9 +159,9 @@ function readMessages(value: unknown): CompactMessages {
     out.ts[i] = ts;
     out.sender[i] = s;
     out.kind[i] = kind;
-    out.text[i] = m.text;
+    texts[i] = m.text;
   }
-  return out;
+  return { ...out, text: packTexts(texts) };
 }
 
 const isClaim = (x: unknown) =>

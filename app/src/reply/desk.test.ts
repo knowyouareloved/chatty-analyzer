@@ -60,8 +60,8 @@ async function harness(options: {
         inputs.push(job as never);
         return options.prepare ? options.prepare(job.input) : ready({ vibe: job.input.vibe, ...(job.input.avoid ? { avoid: [...job.input.avoid] } : {}) });
       },
+      check: async () => (options.check ?? passes)(),
     },
-    check: options.check ?? passes,
     now: () => 1_000,
   });
   desk.edit({ chatId: 'one', text: 'are you free on friday?' });

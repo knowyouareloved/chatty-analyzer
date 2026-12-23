@@ -1,4 +1,5 @@
-import { buildNarrativeRequest, prepareReply, type CoreApi, type Message, type Stats } from '../core';
+import { buildNarrativeRequest, checkReplies, ExportError, mergeChats, prepareReply, rankReplies, type CoreApi, type Message, type Stats } from '../core';
+import type { ImportResult, Opened } from './protocol';
 
 // A tiny stand-in for the core, for testing the app's own plumbing (worker protocol, client,
 // fallback, storage flow). It lives only in test files and understands exactly one format:
@@ -8,14 +9,28 @@ import { buildNarrativeRequest, prepareReply, type CoreApi, type Message, type S
 const LINE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})\|([^|]+)\|(.*)$/;
 
 export const standInCore: CoreApi = {
-  readExport(bytes, fileName) {
-    if (fileName.endsWith('.zip')) {
-      if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error('not a zip');
-      // "PK" followed by the chat text is as much zip as the stand-in knows.
-      return { text: new TextDecoder().decode(bytes.subarray(2)), entryName: '_chat.txt' };
-    }
-    return { text: new TextDecoder().decode(bytes), entryName: fileName };
+  /** "PK" followed by the chat text is as much zip as the stand-in knows. Several chats in one
+   *  file are put one after the other with a line "== name ==" before each. */
+  openExport(bytes, fileName, opts) {
+    const zip = fileName.endsWith('.zip');
+    if (zip && (bytes[0] !== 0x50 || bytes[1] !== 0x4b)) throw new ExportError('zip-unreadable', 'not a zip');
+    const text = new TextDecoder().decode(zip ? bytes.subarray(2) : bytes);
+    const entryName = zip ? '_chat.txt' : fileName;
+    const parts = text.split(/^== (.+) ==$/m);
+    if (parts.length === 1) return { chats: [], parsed: this.parseChat(text), entryName, text };
+    const read = parts.slice(1).flatMap((name, i, all) => (i % 2 === 0 ? [{ name, parsed: this.parseChat(all[i + 1]!) }] : []));
+    const chats = read.map(({ name, parsed }) => ({
+      id: name,
+      name,
+      people: this.participants(parsed.messages).map((p) => p.name),
+      messages: parsed.messages.length,
+      more: false,
+      lastIso: parsed.messages.at(-1)?.iso ?? '',
+      source: 'instagram' as const,
+    }));
+    return { chats, parsed: read.find((c) => c.name === opts?.pick)?.parsed ?? null, entryName, owner: 'Leo Brandt' };
   },
+  mergeChats,
 
   parseChat(text) {
     const lines = text.split('\n').filter((l) => l.length > 0);
@@ -90,7 +105,15 @@ export const standInCore: CoreApi = {
   // What to send is not the app's plumbing: the stand-in uses whatever the app is bound to.
   buildNarrativeRequest,
   prepareReply,
+  checkReplies,
+  rankReplies,
 };
+
+/** The chat in what importChat gave back, for tests that know there is one. */
+export function chatIn(opened: Opened): ImportResult {
+  if (!('chat' in opened)) throw new Error('several chats to choose from');
+  return opened.chat;
+}
 
 export const CHAT_TEXT = [
   '2025-01-10T11:11:00|Maya Ortiz|hiii',

@@ -1,18 +1,22 @@
-import type { CoreApi, PreparedReply } from '../core';
+import type { CoreApi, Message, OpenedExport, PreparedReply, ReplyCheckResult } from '../core';
 import { COPY_MAX_BYTES, copyChat, readCopy } from '../copy/format';
-import { pack, unpack } from './compact';
+import { fingerprint, pack, unpack } from './compact';
 import {
   ANALYZE_STAGES,
   IMPORT_STAGES,
   MAX_INPUT_BYTES,
   type AnalyzeRequest,
   type AnalyzeResult,
+  type ChatColumns,
+  type CheckRequest,
   type EngineError,
   type EngineErrorCode,
   type EngineEvent,
   type EngineRequest,
   type ImportRequest,
-  type ImportResult,
+  type MergeRequest,
+  type MergeResult,
+  type Opened,
   type PrepareRequest,
   type PrepareResult,
   type ReadCopyRequest,
@@ -33,6 +37,40 @@ export type Emit = (event: EngineEvent) => void;
 export type Pause = () => Promise<void>;
 
 const noPause: Pause = () => Promise.resolve();
+
+/**
+ * The one chat that is kept between jobs. The core works out a lot about a chat once and
+ * remembers it with the list of messages (style, counts, ages), so the same list has to be
+ * there for the next message somebody pastes: at 100,000 messages the second reply then takes
+ * a tenth of the first. It is a memory, not a store: it holds one chat, and `forget` empties it.
+ */
+export interface Keeper {
+  key?: string;
+  messages?: Message[];
+}
+
+/** The job is about a chat that is not kept here, and it did not come with it. */
+class NotKept extends Error {}
+
+function chatOf({ messages, key }: ChatColumns, keeper: Keeper): Message[] {
+  if (key !== undefined && keeper.key === key && keeper.messages) return keeper.messages;
+  if (!messages) throw new NotKept();
+  return keep(keeper, unpack(messages), key);
+}
+
+function keep(keeper: Keeper, messages: Message[], key: string | undefined): Message[] {
+  if (key === undefined) forget(keeper);
+  else {
+    keeper.key = key;
+    keeper.messages = messages;
+  }
+  return messages;
+}
+
+function forget(keeper: Keeper): void {
+  delete keeper.key;
+  delete keeper.messages;
+}
 
 class Failure extends Error {
   constructor(
@@ -65,47 +103,50 @@ function stageReporter(id: number, stages: readonly Stage[], emit: Emit, pause: 
   };
 }
 
+/** Open a file, or read a pasted text. Counts nothing yet. */
+function open(core: CoreApi, { input, dateOrder, pick }: ImportRequest): OpenedExport {
+  if (input.kind === 'text') {
+    const parsed = core.parseChat(input.text, dateOrder ? { dateOrder } : undefined);
+    return { chats: [], parsed, entryName: input.name, text: input.text };
+  }
+  return core.openExport(input.bytes, input.name, {
+    // The limit also covers what a zip unpacks to, which can be far more than the file weighs.
+    maxTextBytes: MAX_INPUT_BYTES,
+    ...(dateOrder ? { dateOrder } : {}),
+    ...(pick === undefined ? {} : { pick }),
+  });
+}
+
 export async function runImport(
   core: CoreApi,
   request: ImportRequest,
   emit: Emit,
   pause: Pause = noPause,
-): Promise<ImportResult> {
+  keeper: Keeper = {},
+): Promise<Opened> {
   const at = stageReporter(request.id, IMPORT_STAGES, emit, pause);
   const { input } = request;
 
   await at('reading');
-  let text: string;
-  let entryName: string;
-  if (input.kind === 'file') {
-    if (input.bytes.byteLength > MAX_INPUT_BYTES) {
-      throw new Failure('too-large', `${input.bytes.byteLength} bytes is over the ${MAX_INPUT_BYTES} limit`);
-    }
-    if (input.bytes.byteLength === 0) throw new Failure('empty', '0 bytes');
-    try {
-      // The limit also covers what a zip unpacks to, which can be far more than the file weighs.
-      ({ text, entryName } = core.readExport(input.bytes, input.name, { maxTextBytes: MAX_INPUT_BYTES }));
-    } catch (error) {
-      throw new Failure(classifyReadError(error), describe(error));
-    }
-  } else {
-    if (input.text.length > MAX_INPUT_BYTES) {
-      throw new Failure('too-large', `${input.text.length} characters is over the ${MAX_INPUT_BYTES} limit`);
-    }
-    text = input.text;
-    entryName = input.name;
-  }
-  if (text.trim() === '') throw new Failure('empty', 'no text');
+  const size = input.kind === 'file' ? input.bytes.byteLength : input.text.length;
+  if (size > MAX_INPUT_BYTES) throw new Failure('too-large', `${size} is over the ${MAX_INPUT_BYTES} limit`);
+  if (size === 0) throw new Failure('empty', 'nothing in it');
 
   await at('parsing');
-  let parsed;
+  let opened: OpenedExport;
   try {
-    parsed = core.parseChat(text, request.dateOrder ? { dateOrder: request.dateOrder } : undefined);
+    opened = open(core, request);
   } catch (error) {
-    throw new Failure('no-messages', describe(error));
+    throw new Failure(classifyReadError(error), describe(error));
   }
-  if (parsed.messages.length === 0) {
-    throw new Failure('no-messages', `0 messages in ${parsed.linesRead} lines`);
+  const { parsed, entryName, text, chats, owner } = opened;
+  if (text !== undefined && text.trim() === '') throw new Failure('empty', 'no text');
+  if (!parsed && chats.length > 0 && request.pick === undefined) {
+    return { choose: { entryName, chats, ...(owner === undefined ? {} : { owner }) } };
+  }
+  if (!parsed || parsed.messages.length === 0) {
+    if (text === undefined) throw new Failure('no-chats', `${chats.length} chats, none read`);
+    throw new Failure('no-messages', `0 messages in ${parsed?.linesRead ?? 0} lines`);
   }
 
   await at('counting', parsed.messages.length);
@@ -118,19 +159,25 @@ export async function runImport(
   }
   const stats = core.computeStats(parsed.messages);
   const flags = core.findSafetyFlags(parsed.messages);
+  const messages = pack(parsed.messages);
+  // "Which one is you?" comes next, and counts the same messages again.
+  keep(keeper, parsed.messages, fingerprint(messages));
 
   return {
-    entryName,
-    source: parsed.source,
-    dateOrder: parsed.dateOrder,
-    dateOrderDecided: parsed.dateOrderDecided,
-    linesRead: parsed.linesRead,
-    linesUnparsed: parsed.linesUnparsed,
-    participants,
-    messages: pack(parsed.messages),
-    stats,
-    flags,
-    ...(parsed.dateOrderDecided ? {} : { text }),
+    chat: {
+      entryName,
+      source: parsed.source,
+      dateOrder: parsed.dateOrder,
+      dateOrderDecided: parsed.dateOrderDecided,
+      linesRead: parsed.linesRead,
+      linesUnparsed: parsed.linesUnparsed,
+      participants,
+      messages,
+      stats,
+      flags,
+      ...(parsed.dateOrderDecided || text === undefined ? {} : { text }),
+      ...(owner === undefined ? {} : { owner }),
+    },
   };
 }
 
@@ -145,6 +192,8 @@ function classifyReadError(error: unknown): EngineErrorCode {
       return 'no-messages';
     case 'too-large':
       return 'too-large';
+    case 'needs-json':
+      return 'needs-json';
     default:
       return 'unreadable-file';
   }
@@ -155,9 +204,10 @@ export async function runAnalyze(
   request: AnalyzeRequest,
   emit: Emit,
   pause: Pause = noPause,
+  keeper: Keeper = {},
 ): Promise<AnalyzeResult> {
   const at = stageReporter(request.id, ANALYZE_STAGES, emit, pause);
-  const messages = unpack(request.messages);
+  const messages = chatOf(request, keeper);
 
   await at('counting', messages.length);
   const stats = core.computeStats(messages, request.me ? { me: request.me } : undefined);
@@ -167,8 +217,8 @@ export async function runAnalyze(
 }
 
 /** Build the narrative request for a chat: which excerpts, which numbers, which names. */
-export function runPrepare(core: CoreApi, request: PrepareRequest): PrepareResult {
-  const messages = unpack(request.messages);
+export function runPrepare(core: CoreApi, request: PrepareRequest, keeper: Keeper = {}): PrepareResult {
+  const messages = chatOf(request, keeper);
   return {
     request: core.buildNarrativeRequest(messages, request.stats, {
       me: request.me,
@@ -179,9 +229,28 @@ export function runPrepare(core: CoreApi, request: PrepareRequest): PrepareResul
 }
 
 /** What a message calls for, and what would be sent to ask for replies to it. */
-export function runReply(core: CoreApi, request: ReplyJobRequest): PreparedReply {
-  const chat = request.chat && { messages: unpack(request.chat.messages), me: request.chat.me };
+export function runReply(core: CoreApi, request: ReplyJobRequest, keeper: Keeper = {}): PreparedReply {
+  const chat = request.me === null ? null : { messages: chatOf(request, keeper), me: request.me };
   return core.prepareReply(chat, request.input);
+}
+
+/** What a model answered, checked against the request it answers; what passed, in order. */
+export function runCheck(core: CoreApi, { raw, request, thumbs }: CheckRequest): ReplyCheckResult {
+  const checked = core.checkReplies(raw, request);
+  return { ...checked, options: core.rankReplies(checked.options, request, thumbs) };
+}
+
+/** A newer export put together with the stored chat, and everything counted again. */
+export async function runMerge(core: CoreApi, request: MergeRequest, emit: Emit, pause: Pause = noPause, keeper: Keeper = {}): Promise<MergeResult> {
+  const at = stageReporter(request.id, ANALYZE_STAGES, emit, pause);
+  const stored = chatOf(request, keeper);
+  const { messages: all, ...counts } = core.mergeChats(stored, unpack(request.newer));
+  await at('counting', all.length);
+  const stats = core.computeStats(all, request.me === null ? undefined : { me: request.me });
+  const flags = core.findSafetyFlags(all);
+  const messages = pack(all);
+  keep(keeper, all, fingerprint(messages));
+  return { messages, participants: core.participants(all), stats, flags, ...counts };
 }
 
 /** One chat's part of the copy, as bytes. The pieces are made one after the other, so a long
@@ -214,28 +283,50 @@ export function runReadCopy(core: CoreApi, request: ReadCopyRequest): ReadCopyRe
   }
 }
 
-/** Run one request to completion, reporting everything through `emit`. Never throws. */
+/** Run one request to completion, reporting everything through `emit`. Never throws. The host
+ *  hands in the same `keeper` every time; without one, nothing is kept. */
 export async function handleRequest(
   core: CoreApi,
   request: EngineRequest,
   emit: Emit,
   pause: Pause = noPause,
+  keeper: Keeper = {},
 ): Promise<void> {
+  const { id } = request;
+  const kept = () => (keeper.key === undefined ? {} : { kept: keeper.key });
   try {
-    if (request.type === 'import') {
-      emit({ type: 'imported', id: request.id, result: await runImport(core, request, emit, pause) });
-    } else if (request.type === 'analyze') {
-      emit({ type: 'analyzed', id: request.id, result: await runAnalyze(core, request, emit, pause) });
-    } else if (request.type === 'reply') {
-      emit({ type: 'replied', id: request.id, result: runReply(core, request) });
-    } else if (request.type === 'write-copy') {
-      emit({ type: 'copy-written', id: request.id, result: runWriteCopy(request) });
-    } else if (request.type === 'read-copy') {
-      emit({ type: 'copy-read', id: request.id, result: runReadCopy(core, request) });
-    } else {
-      emit({ type: 'prepared', id: request.id, result: runPrepare(core, request) });
+    switch (request.type) {
+      case 'import': {
+        const result = await runImport(core, request, emit, pause, keeper);
+        return emit({ type: 'imported', id, result, ...kept() });
+      }
+      case 'analyze': {
+        const result = await runAnalyze(core, request, emit, pause, keeper);
+        return emit({ type: 'analyzed', id, result, ...kept() });
+      }
+      case 'merge': {
+        const result = await runMerge(core, request, emit, pause, keeper);
+        return emit({ type: 'merged', id, result, ...kept() });
+      }
+      case 'prepare': {
+        const result = runPrepare(core, request, keeper);
+        return emit({ type: 'prepared', id, result, ...kept() });
+      }
+      case 'reply': {
+        const result = runReply(core, request, keeper);
+        return emit({ type: 'replied', id, result, ...kept() });
+      }
+      case 'check':
+        return emit({ type: 'checked', id, result: runCheck(core, request) });
+      case 'write-copy':
+        return emit({ type: 'copy-written', id, result: runWriteCopy(request) });
+      case 'read-copy':
+        return emit({ type: 'copy-read', id, result: runReadCopy(core, request) });
+      case 'forget':
+        return forget(keeper);
     }
   } catch (error) {
-    emit({ type: 'failed', id: request.id, error: toEngineError(error) });
+    if (error instanceof NotKept) emit({ type: 'need', id });
+    else emit({ type: 'failed', id, error: toEngineError(error) });
   }
 }

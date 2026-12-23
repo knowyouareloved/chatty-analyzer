@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { textsOf } from '../engine/compact';
 import { EngineFailure, MAX_INPUT_BYTES } from '../engine/protocol';
 import { CHAT_TEXT, standInCore } from '../engine/stand-in-core.test-util';
 import { testEngine, testServices } from '../test/app';
@@ -21,7 +22,7 @@ describe('importAndStore', () => {
     });
     expect(chat.participants.map((p) => p.name)).toEqual(['Maya Ortiz', 'Leo Brandt']);
     expect(await services.storage.getChat(chat.id)).toEqual(chat);
-    expect((await services.storage.getMessages(chat.id))?.text).toEqual(['hiii', 'ya', 'pasta?']);
+    expect(textsOf((await services.storage.getMessages(chat.id))!)).toEqual(['hiii', 'ya', 'pasta?']);
     expect((await services.storage.getStats(chat.id))?.me).toBeNull();
     expect(await services.storage.getRawText(chat.id)).toBeUndefined();
   });

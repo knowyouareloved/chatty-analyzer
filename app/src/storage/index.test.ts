@@ -1,4 +1,5 @@
 import { IDBFactory } from 'fake-indexeddb';
+import { textsOf } from '../engine/compact';
 import { describe, expect, it } from 'vitest';
 import { chatRecord, compact, narrativeRecord, statsFixture } from './fixtures.test-util';
 import { ChatMissing, createStorage } from './index';
@@ -18,7 +19,7 @@ describe('storage facade', () => {
     expect((await again.listChats()).map((c) => c.id)).toEqual(['one']);
     expect((await again.getChat('one'))?.me).toBe('Leo Brandt');
     expect((await again.getStats('one'))?.stats.totals.messages).toBe(3);
-    expect((await again.getMessages('one'))?.text).toEqual(['hiii', 'ya', 'pasta?']);
+    expect(textsOf((await again.getMessages('one'))!)).toEqual(['hiii', 'ya', 'pasta?']);
     expect((await again.getSettings()).lastChatId).toBe('one');
 
     await again.deleteEverything();
