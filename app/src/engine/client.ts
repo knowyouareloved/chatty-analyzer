@@ -83,7 +83,7 @@ export interface Engine {
   readCopy(bytes: Uint8Array): Promise<ReadCopyResult>;
   /** Empty the memory of the last chat: call it when a chat, or everything, is deleted. */
   forget(): void;
-  /** Where jobs run right now. Starts as 'worker' when one could be spawned. */
+  /** Where jobs run: 'worker' until one turns out not to start or dies. */
   readonly mode: EngineMode;
   dispose(): void;
 }
@@ -104,6 +104,9 @@ const macrotask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 export function createEngine(options: EngineOptions): Engine {
   const jobs = new Map<number, Job>();
   let nextId = 1;
+  /** Started with the first job and not before: most visits only look at what is stored, and a
+   *  page that is left while its worker is still loading makes Firefox report an error. */
+  let started = false;
   let worker: WorkerLike | null = null;
   let ready = false;
   let readyTimer: ReturnType<typeof setTimeout> | null = null;
@@ -184,6 +187,8 @@ export function createEngine(options: EngineOptions): Engine {
   }
 
   function start(): void {
+    if (started) return;
+    started = true;
     if (!options.spawn) return;
     try {
       const w = options.spawn();
@@ -211,6 +216,7 @@ export function createEngine(options: EngineOptions): Engine {
       const request = build(nextId++);
       const job: Job = { request, resolve: resolve as Job['resolve'], reject, onProgress };
       jobs.set(request.id, job);
+      start();
       if (!worker) {
         runLocally(job);
         return;
@@ -229,8 +235,6 @@ export function createEngine(options: EngineOptions): Engine {
     const key = keyOf(messages);
     return key === undefined ? { messages } : { messages, key };
   }
-
-  start();
 
   return {
     importChat: (input, o) =>
@@ -260,7 +264,7 @@ export function createEngine(options: EngineOptions): Engine {
     writeCopy: (entry, first) => submit<WriteCopyResult>((id) => ({ type: 'write-copy', id, entry, first })),
     readCopy: (bytes) => submit<ReadCopyResult>((id) => ({ type: 'read-copy', id, bytes })),
     get mode(): EngineMode {
-      return worker ? 'worker' : 'in-process';
+      return worker || (!started && options.spawn) ? 'worker' : 'in-process';
     },
     dispose() {
       disposed = true;

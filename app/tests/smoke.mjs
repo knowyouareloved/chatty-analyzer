@@ -195,8 +195,6 @@ async function readOverview(page) {
 }
 
 // ---------------------------------------------------------------- one run
-/** Worker loads that Firefox cut off because the page was left (see run). */
-let cutOff = 0;
 async function run(browser, server, expected, viewport, { blockWorker, engineName }) {
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
@@ -214,16 +212,18 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     if (request.method() !== 'GET') writes.push(`${request.method()} ${url}`);
   });
   if (blockWorker) {
-    // The engine worker's script cannot be fetched: the app must fall back to the page.
-    await context.route(/\/assets\/worker-[^/]*\.js$/, (route) => route.abort());
+    // The engine worker's script cannot be fetched: the app must fall back to the page. (Asked
+    // for under a name that does not exist, because the service worker has the real one.)
+    await context.addInitScript(() => {
+      const Real = window.Worker;
+      window.Worker = function (url, options) {
+        return new Real(String(url).replace(/\.js$/, '.missing.js'), options);
+      };
+    });
   }
   const page = await context.newPage();
   page.on('console', (message) => {
     if (message.type() !== 'error') return;
-    // Firefox writes this when a page is left while its worker script is still coming out of the
-    // service worker's cache. The page that is left needs no worker any more, and that the engine
-    // does run in one is checked below ('where the engine ran'). Counted, and said at the end.
-    if (engineName === 'firefox' && /assets\/worker-[^/]*\.js.*A ServiceWorker intercepted the request/.test(message.text())) return void cutOff++;
     // The one error we cause on purpose: the browser reporting the blocked worker script.
     if (blockWorker && /worker|Failed to load resource|ERR_FAILED/i.test(message.text() + message.location().url)) return;
     errors.push(message.text());
@@ -569,6 +569,5 @@ if (NARRATIVE && ONLY !== 'gate' && ONLY !== 'traces' && ONLY !== 'import' && fa
     rmSync(DIST_NARRATOR, { recursive: true, force: true });
   }
 }
-if (cutOff > 0) console.log(`note     firefox  ${cutOff} worker load(s) cut off by leaving the page`);
 console.log(`${ran - failed}/${ran} runs passed; expected numbers from the core: ${JSON.stringify(expected.raw)}`);
 process.exit(failed > 0 || ran === 0 ? (OPTIONAL && ran === 0 ? 0 : 1) : 0);

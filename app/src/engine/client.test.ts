@@ -55,6 +55,17 @@ afterEach(() => {
 });
 
 describe('engine client with a working worker', () => {
+  it('starts it with the first job, once: a page that only shows what is stored loads none', async () => {
+    const spawn = vi.fn(() => new FakeWorker());
+    const engine = createEngine({ spawn, loadLocal: async () => localRunner });
+    engine.forget();
+    expect(spawn).not.toHaveBeenCalled();
+    expect(engine.mode).toBe('worker');
+    await Promise.all([engine.importChat(textInput), engine.importChat(textInput)]);
+    expect(spawn).toHaveBeenCalledTimes(1);
+    expect(engine.mode).toBe('worker');
+  });
+
   it('imports through the worker and reports progress', async () => {
     const worker = new FakeWorker();
     const loadLocal = vi.fn(async () => localRunner);
@@ -134,8 +145,8 @@ describe('engine client fallback', () => {
       },
       loadLocal: async () => localRunner,
     });
-    expect(engine.mode).toBe('in-process');
     await expect(engine.importChat(textInput)).resolves.toBeDefined();
+    expect(engine.mode).toBe('in-process');
   });
 
   it('reruns a waiting job in-process when the worker script fails to load', async () => {
