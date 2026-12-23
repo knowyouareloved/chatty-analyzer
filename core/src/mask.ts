@@ -1,7 +1,7 @@
-// Masking: phone numbers, e-mail addresses and links inside a message are replaced before the
-// message can become an excerpt. They identify people and accounts, and a writer needs none
-// of them. The marks are the same in every language so the reader of the consent screen and
-// the model see one fixed form: [email], [link], [phone].
+// Masking: phone numbers, e-mail addresses, links and account names (@handles) inside a message
+// are replaced before the message can become an excerpt. They identify people and accounts,
+// and a writer needs none of them. The marks are the same in every language so the reader of
+// the consent screen and the model see one fixed form: [email], [link], [phone], [handle].
 //
 // The rule errs towards masking: a long run of digits that is not a phone number (an order
 // number, a card number, "1 000 000") is masked too, as [phone]. Dates such as 2025-05-24 or 24/05/2025 are kept.
@@ -9,9 +9,10 @@
 export const MASK_EMAIL = '[email]';
 export const MASK_LINK = '[link]';
 export const MASK_PHONE = '[phone]';
-/** The three marks, and a pattern that finds them in an excerpt (for highlighting). */
-export const MASK_TOKENS: readonly string[] = [MASK_EMAIL, MASK_LINK, MASK_PHONE];
-export const MASK_PATTERN = /\[(?:email|link|phone)\]/g;
+export const MASK_HANDLE = '[handle]';
+/** The four marks, and a pattern that finds them in an excerpt (for highlighting). */
+export const MASK_TOKENS: readonly string[] = [MASK_EMAIL, MASK_LINK, MASK_PHONE, MASK_HANDLE];
+export const MASK_PATTERN = /\[(?:email|link|phone|handle)\]/g;
 
 // Letters of scripts that put spaces between words, and digits of any script. A phone number
 // or a host name glued to one of these is part of a longer word ("abc1234567", "i.e.me") and
@@ -44,12 +45,41 @@ const LINK = new RegExp(
 );
 const TRAILING = /[.,;:!?。、！？…]+$/u;
 
+// An account name, in two forms:
+//   1. @name (also ＠, and the mention WhatsApp writes with a name between invisible marks).
+//      Something that is only a time or a number after the sign is not one: "see you @ 5",
+//      "@7pm". "im @home" is masked: nothing tells it from an account called home.
+//   2. the name of a network, then the name: "ig: leo_b", "my insta is leo.b_99", "LINE ID：leo".
+//      After a colon any name counts; after "is", "es" or は only one that looks like an account
+//      (a digit, a dot or an underscore in it), so "my insta is private" stays.
+const NAME = '[A-Za-z0-9_][A-Za-z0-9_.\\-]*[A-Za-z0-9_]';
+const LIKE_ACCOUNT = `(?=[A-Za-z0-9_.\\-]*[0-9_.])(?![A-Za-z]+\\.(?:\\s|$))${NAME}`;
+const NETWORK = '(?:instagram|insta|ig|snapchat|snap|sc|telegram|tg|tiktok|twitter|threads|discord|line|kakao|kakaotalk|wechat|skype|reddit|twitch|bereal|インスタグラム|インスタ|ツイッター|ライン|カカオ|ディスコード|ティックトック|スナチャ)';
+const HANDLE_AT = new RegExp(`(?<![${WORDY}._])[@＠](?:\\u2068[^\\u2069\\n]{1,80}\\u2069|(?!\\d{1,2}(?:[:.]\\d{2})?\\s?(?:am|pm|h|時)?(?![A-Za-z0-9_]))(?!\\d+(?![A-Za-z0-9_.]))[\\p{Script=Latin}\\p{N}_][\\p{Script=Latin}\\p{N}_.\\-]*)`, 'giu');
+const HANDLE_NAMED = new RegExp(
+  `((?<![${WORDY}])${NETWORK}(?:\\s?(?:の)?\\s?(?:id|user(?:name)?|account|name|handle|usuario|cuenta|アカウント|アカ|垢|ユーザー名))?\\s?)` +
+  `(?:([:：=]\\s?)[@＠]?(?!https?:)${NAME}(?:#\\d{4})?|((?:is|es|was|->|は|が|→)\\s?:?\\s?)[@＠]?${LIKE_ACCOUNT}(?:#\\d{4})?)`,
+  'giu',
+);
+const HANDLE_ID = new RegExp(`((?<![${WORDY}])(?:id|user(?:name)?|usuario|ユーザー名)\\s?(?:[:：=]|は)\\s?)[@＠]?${LIKE_ACCOUNT}(?:#\\d{4})?|(?<![${WORDY}._])[A-Za-z0-9_.]{2,32}#\\d{4}(?!\\d)`, 'giu');
+
+/** Account names replaced; the network's own name stays, so the sentence can still be read. */
+function maskHandles(text: string): string {
+  return text
+    .replace(HANDLE_NAMED, (_m, network: string, colon: string | undefined, verb: string | undefined) => `${network}${colon ?? verb ?? ''}${MASK_HANDLE}`)
+    .replace(HANDLE_ID, (_m, before: string | undefined) => `${before ?? ''}${MASK_HANDLE}`)
+    .replace(HANDLE_AT, (m) => {
+      const tail = /[.\-]+$/.exec(m)?.[0] ?? '';
+      return MASK_HANDLE + tail;
+    });
+}
+
 const DIGIT = '0-9０-９';
 const PHONE = new RegExp(`(?<![${WORDY}])[+＋]?[(（]?[${DIGIT}][${DIGIT} \\u00a0().（）\\-‐-―ー－/]{5,}[${DIGIT}]`, 'gu');
 const DATE_LIKE = new RegExp(`^(?:[${DIGIT}]{4}[-/.][${DIGIT}]{1,2}[-/.][${DIGIT}]{1,2}|[${DIGIT}]{1,2}[-/.][${DIGIT}]{1,2}[-/.][${DIGIT}]{2,4})$`, 'u');
 const countDigits = (s: string): number => s.replace(new RegExp(`[^${DIGIT}]`, 'gu'), '').length;
 
-/** The text with e-mail addresses, links and phone numbers replaced by fixed marks. Masking a
+/** The text with e-mail addresses, links, account names and phone numbers replaced by fixed marks. Masking a
  *  masked text changes nothing. Never throws. */
 export function maskPrivate(text: string): string {
   let out = text.replace(EMAIL, MASK_EMAIL);
@@ -64,11 +94,12 @@ export function maskPrivate(text: string): string {
     if (digits < 7 || DATE_LIKE.test(m)) return m;
     return MASK_PHONE;
   });
-  return out;
+  return maskHandles(out);
 }
 
-/** Does the text carry a link or an e-mail address (in any form maskPrivate would replace)?
+/** Does the text carry a link, an e-mail address or an account name (in any form maskPrivate
+ *  would replace)?
  *  The checker asks this of a narrative: a report has no reason to send its reader anywhere. */
 export function hasLinkOrAddress(text: string): boolean {
-  return text.replace(EMAIL, MASK_EMAIL).replace(LINK, MASK_LINK) !== text;
+  return maskHandles(text.replace(EMAIL, MASK_EMAIL).replace(LINK, MASK_LINK)) !== text;
 }

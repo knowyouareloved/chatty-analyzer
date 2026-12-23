@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MASK_PATTERN, MASK_TOKENS, maskPrivate } from '../src/mask';
+import { hasLinkOrAddress, MASK_PATTERN, MASK_TOKENS, maskPrivate } from '../src/mask';
 import { rand } from './helpers/gen';
 
 describe('maskPrivate: e-mail addresses', () => {
@@ -20,7 +20,7 @@ describe('maskPrivate: e-mail addresses', () => {
     ['mailto:leo@example.org', 'mailto:[email]'],
   ])('%s', (input, expected) => expect(maskPrivate(input)).toBe(expected));
   it('leaves an @ that is not an address', () => {
-    expect(maskPrivate('see you @ 5, @maya said so')).toBe('see you @ 5, @maya said so');
+    expect(maskPrivate('see you @ 5, maya said so')).toBe('see you @ 5, maya said so');
   });
 });
 
@@ -110,9 +110,58 @@ describe('maskPrivate: properties', () => {
 });
 
 describe('mask tokens', () => {
-  it('MASK_PATTERN finds exactly the three marks', () => {
-    const masked = maskPrivate('a@b.com, https://x.io and +34 612 345 678 [not a mask]');
-    expect(masked.match(MASK_PATTERN)).toEqual(['[email]', '[link]', '[phone]']);
-    expect([...MASK_TOKENS].sort()).toEqual(['[email]', '[link]', '[phone]']);
+  it('MASK_PATTERN finds exactly the four marks', () => {
+    const masked = maskPrivate('a@b.com, https://x.io, @leo_b and +34 612 345 678 [not a mask]');
+    expect(masked.match(MASK_PATTERN)).toEqual(['[email]', '[link]', '[handle]', '[phone]']);
+    expect([...MASK_TOKENS].sort()).toEqual(['[email]', '[handle]', '[link]', '[phone]']);
+  });
+});
+
+describe('account names', () => {
+  it.each([
+    ['i am @leo.brandt on there', 'i am [handle] on there'],
+    ['find me: ＠maya_o!', 'find me: [handle]!'],
+    ['@leo_b @maya', '[handle] [handle]'],
+    ['ask @leo.', 'ask [handle].'],
+    ['ig: leo_b', 'ig: [handle]'],
+    ['IG leo', 'IG leo'],
+    ['my insta is leo.b_99 ok', 'my insta is [handle] ok'],
+    ['my snap: leobrandt', 'my snap: [handle]'],
+    ['add me on snapchat = leo99', 'add me on snapchat = [handle]'],
+    ['mi insta es maya_ortiz', 'mi insta es [handle]'],
+    ['discord leo#1234', 'discord [handle]'],
+    ['LINE ID：leo_b99', 'LINE ID：[handle]'],
+    ['インスタはleo_bだよ', 'インスタは[handle]だよ'],
+    ['インスタのIDはmaya.99です', 'インスタのIDは[handle]です'],
+    ['フォローして@maya_ortizね', 'フォローして[handle]ね'],
+    ['username: leo_b', 'username: [handle]'],
+    ['@\u2068Maya Ortiz\u2069 look', '[handle] look'],
+    ['tg @leo', 'tg [handle]'],
+  ])('%s', (text, masked) => {
+    expect(maskPrivate(text)).toBe(masked);
+    expect(maskPrivate(masked)).toBe(masked);
+    expect(hasLinkOrAddress(text)).toBe(text !== masked);
+  });
+  it.each([
+    'see you @ 5', 'see you @7pm', '@7', 'at 19h @ the bar', 'my insta is private', 'my insta is broken.', 'mi insta es nueva', 'line is long today', 'LINEして', 'LINEは後で見る', 'snap out of it', 'ok', 'i@', 'a ratio of 3@4',
+  ])('leaves %s alone', (text) => {
+    expect(maskPrivate(text)).toBe(text);
+  });
+  it('an address stays an address, and a number after the sign a number', () => {
+    expect(maskPrivate('leo@example.com')).toBe('[email]');
+    expect(maskPrivate('@34612345678')).toBe('@[phone]');
+    expect(maskPrivate('instagram.com/leo_b')).toBe('[link]');
+    expect(maskPrivate('ig: https://instagram.com/leo_b')).toBe('ig: [link]');
+  });
+  it('masks more than it must after a colon, and says so here', () => {
+    expect(maskPrivate('the line: ok')).toBe('the line: [handle]');
+    expect(maskPrivate('im @home')).toBe('im [handle]');
+  });
+  it('is quick on a hostile text', () => {
+    for (const text of ['@'.repeat(20_000), 'a.'.repeat(10_000), 'ig'.repeat(10_000), 'ig: '.repeat(5000), '@a-'.repeat(7000), 'line '.repeat(4000)]) {
+      const t = performance.now();
+      maskPrivate(text);
+      expect(performance.now() - t, text.slice(0, 8)).toBeLessThan(1500);
+    }
   });
 });
