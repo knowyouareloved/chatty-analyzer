@@ -24,3 +24,5 @@ export { replyJsonSchema, readingJsonSchema } from './reply-schema';
 export { validateReplyRequest, type ReplyRequestCheck } from './reply-validate';
 export { buildStyleProfile, styleFit, STYLE_MIN_MESSAGES } from './style';
 export { detectLang } from './language';
+export { buildReplyPrompt, replySystemPrompt, buildReadingPrompt } from './reply-prompt';
+export { checkReading, visibleText, READING_LIMITS } from './reading';
