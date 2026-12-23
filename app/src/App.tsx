@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { I18nProvider } from './i18n';
 import { RunnerProvider, useRunner } from './narrator/RunnerContext';
+import { SharedProvider } from './native/shared';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { navigate, routeHref, useRoute, type Route } from './router';
 import { Chats } from './screens/Chats';
@@ -140,7 +141,7 @@ function Screens() {
  * the chat is abandoned, and nothing worked out from how it was before stays on the screen.
  */
 function OtherTabs() {
-  const { storage } = useServices();
+  const { storage, engine } = useServices();
   const session = useSession();
   const runner = useRunner();
   const desk = useDesk();
@@ -149,11 +150,13 @@ function OtherTabs() {
     () =>
       storage.onElsewhere(({ chatId, what }) => {
         runner?.forget(chatId);
-        if (what === 'deleted') desk.wipe(chatId);
-        else desk.forget(chatId);
+        if (what === 'deleted') {
+          desk.wipe(chatId);
+          engine.forget();
+        } else desk.forget(chatId);
         if (what !== 'agreement') void refresh().catch(() => undefined);
       }),
-    [storage, runner, desk, refresh],
+    [storage, engine, runner, desk, refresh],
   );
   return null;
 }
@@ -185,7 +188,9 @@ function Booted({ pwa }: { pwa: boolean }) {
           <DeskProvider>
             {pwa && <UpdatePrompt held={!oldEnough(boot.session.settings)} />}
             <OtherTabs />
-            <Guarded lang={boot.session.lang} />
+            <SharedProvider>
+              <Guarded lang={boot.session.lang} />
+            </SharedProvider>
           </DeskProvider>
         </RunnerProvider>
       </I18nProvider>

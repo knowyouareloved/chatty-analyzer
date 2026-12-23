@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useI18n, type Key } from '../i18n';
 import type { GuideApp } from '../router';
+import { useServices } from '../services';
 import { Page } from '../shell/Page';
 import { InlineNote } from '../shell/Promise';
 import { FilePicker } from '../ui/FilePicker';
@@ -40,6 +41,7 @@ export function likelyDevice(userAgent: string): Device {
 export function Guide({ app }: { app: GuideApp }) {
   const { t } = useI18n();
   const importer = useImporter();
+  const { shell } = useServices();
   const [device, setDevice] = useState<Device>(() => likelyDevice(navigator.userAgent));
   if (importer.instead) return <>{importer.instead}</>;
 
@@ -69,6 +71,7 @@ export function Guide({ app }: { app: GuideApp }) {
             </li>
           ))}
         </ol>
+        {shell.native && (app === 'whatsapp' || app === 'line') && <p>{t('guide.share')}</p>}
         <p className="small muted">{t('guide.moved')}</p>
         <section className="card card--sunk" aria-labelledby="trouble">
           <h2 className="card__title" id="trouble">

@@ -8,6 +8,7 @@ import { App } from './App';
 import { download } from './copy/save';
 import { startEngine } from './engine';
 import { createNarrator, narratorBase } from './narrator/client';
+import { shell } from './native/shell';
 import type { Services } from './services';
 import { createStorage } from './storage';
 
@@ -31,14 +32,23 @@ const services: Services = {
     return response.text();
   },
   saveFile: async (file) => {
-    download(file);
-    return true;
+    if (!shell.native) {
+      download(file);
+      return true;
+    }
+    const saved = await shell.save(file.name, file.blob);
+    if (saved === 'failed') throw new Error('the shell could not save the file');
+    return saved === 'saved';
   },
   narrator: api ? createNarrator(api) : null,
+  shell,
 };
+
+// Inside the iPhone app the page reaches under the clock; the styles keep that strip clear.
+if (shell.native) document.documentElement.dataset.shell = 'ios';
 
 createRoot(root).render(
   <StrictMode>
-    <App services={services} pwa={import.meta.env.PROD} />
+    <App services={services} pwa={import.meta.env.PROD && !shell.native} />
   </StrictMode>,
 );

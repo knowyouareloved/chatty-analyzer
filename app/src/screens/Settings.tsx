@@ -20,8 +20,8 @@ import { Sheet } from '../ui/Sheet';
 /** Settings (PRODUCT.md 6.7 and 8.15): the promise again, language, the agreements given for
  *  written reports (each can be taken back), and the one destructive action. */
 export function Settings() {
-  const { t, f, lang } = useI18n();
-  const { storage } = useServices();
+  const { t, f, join, lang } = useI18n();
+  const { storage, engine, shell } = useServices();
   const session = useSession();
   const runner = useRunner();
   const desk = useDesk();
@@ -78,7 +78,10 @@ export function Settings() {
       // and put part of a chat back.
       runner?.forget();
       desk.wipe();
+      // What another app shared and nobody opened yet is part of everything.
+      await shell.clear();
       await storage.deleteEverything();
+      engine.forget();
       session.reset();
       // Back to the very beginning; the first-run screen confirms that everything is gone.
       navigate({ name: 'home' }, { replace: true });
@@ -121,7 +124,7 @@ export function Settings() {
                 </span>
                 <span className="row__body">
                   <span className="row__title row__title--wrap">{stored}</span>
-                  <span className="row__meta">{t('chats.local')}</span>
+                  <span className="row__meta">{shell.native ? join(t('chats.local'), t('native.backup')) : t('chats.local')}</span>
                 </span>
               </div>
             </li>

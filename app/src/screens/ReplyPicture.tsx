@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { checkReading, REPLY_LIMITS, type BeforeLine, type Side } from '../core';
 import { useI18n, type Key } from '../i18n';
 import { failureOf, NarratorError, NarratorStopped, type NarratorFailure } from '../narrator/client';
+import { useShared } from '../native/shared';
 import { useAvailability } from '../narrator/useAvailability';
 import { useWait, waitWords } from '../narrator/useWait';
 import { chatTitle } from '../overview/chatNames';
@@ -123,6 +124,10 @@ export function ReplyPicture() {
       setStage({ at: 'pick', problem: 'bad' });
     }
   }
+
+  // A picture that another app shared into RUMU: as if it had been picked here. Without a
+  // service to read it, it goes on waiting where it is.
+  useShared('image', take, availability === 'ready');
 
   async function send() {
     if (!narrator || !picture || request.current) return;

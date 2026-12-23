@@ -2,6 +2,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 import type { CopyFile } from './copy/save';
 import type { Engine } from './engine/client';
 import type { Narrator } from './narrator/client';
+import type { Shell } from './native/shell';
 import type { Storage } from './storage';
 
 /** The things with side effects that screens use. Tests pass in-memory versions. */
@@ -15,6 +16,8 @@ export interface Services {
   /** The narrator backend, or null when this build has none configured. Null means the
    *  narrative is shown as unavailable and there is nothing that could send a request. */
   narrator: Narrator | null;
+  /** The iOS app around the page; in a browser it is there and does nothing. */
+  shell: Shell;
 }
 
 const Context = createContext<Services | null>(null);

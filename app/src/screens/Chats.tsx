@@ -18,7 +18,7 @@ import { Sheet } from '../ui/Sheet';
 /** Every chat stored on this device, newest import first (PRODUCT.md 6.6). */
 export function Chats() {
   const { t, f } = useI18n();
-  const { storage } = useServices();
+  const { storage, engine } = useServices();
   const session = useSession();
   const runner = useRunner();
   const desk = useDesk();
@@ -36,6 +36,7 @@ export function Chats() {
       runner?.forget(doomed.id);
       desk.wipe(doomed.id);
       await storage.deleteChat(doomed.id);
+      engine.forget();
       if (session.settings.lastChatId === doomed.id) await session.setSetting('lastChatId', undefined);
       await session.refreshChats();
       setDoomed(null);

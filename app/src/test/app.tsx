@@ -1,3 +1,4 @@
+import { createShell } from '../native/shell';
 import { IDBFactory } from 'fake-indexeddb';
 import type { ReactElement } from 'react';
 import { createEngine, type Engine } from '../engine/client';
@@ -29,6 +30,7 @@ export function testServices(over: Partial<Services> = {}): Services {
     loadSample: async () => CHAT_TEXT,
     saveFile: async () => true,
     narrator: null,
+    shell: createShell(undefined),
     ...over,
   };
 }

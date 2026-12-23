@@ -28,6 +28,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { Failure as ShellFailure, runShell } from './shell.mjs';
 import { Failure as AccessFailure, runAccess, runKeyboard } from './access.mjs';
 import { Failure as GateFailure, runGate } from './gate.mjs';
 import { Failure as ImportFailure, runImport } from './import.mjs';
@@ -472,6 +473,7 @@ if (NARRATIVE && ONLY !== 'gate' && ONLY !== 'import' && failed === 0 && (ran > 
       const parts = {
         narrative: ['consent and narrative', (viewport) => runNarrative(browser, { app, dev, expected: narrated, viewport: size(viewport) })],
         replies: ['replies', (viewport) => runReplies(browser, { app, dev, expected, viewport: size(viewport), engineName: name })],
+        shell: ['inside the iPhone shell', (viewport) => runShell(browser, { app, dev, viewport: size(viewport), shots: process.env.RUMU_SHELL_SHOTS })],
       };
       // (Playwright's WebKit follows the Mac setting under which Tab skips links.)
       if (name !== 'webkit' && (!ONLY || ONLY === 'access')) {
@@ -503,6 +505,8 @@ if (NARRATIVE && ONLY !== 'gate' && ONLY !== 'import' && failed === 0 && (ran > 
       for (const viewport of VIEWPORTS) {
         for (const [part, [what, start]] of Object.entries(parts)) {
           if (ONLY && ONLY !== part) continue;
+          // An iPhone, and an iPad would be the same page: its web view is WebKit.
+          if (part === 'shell' && (name === 'firefox' || viewport.width > 600)) continue;
           const label = `${name.padEnd(8)} ${viewport.name.padEnd(8)} ${what}`;
           const started = Date.now();
           ran++;
@@ -512,7 +516,7 @@ if (NARRATIVE && ONLY !== 'gate' && ONLY !== 'import' && failed === 0 && (ran > 
             console.log(`ok       ${label}  ${Date.now() - started} ms  (${counts.posts} POSTs, one per press; ${counts.health} health checks)`);
           } catch (error) {
             failed++;
-            console.error(`FAILED   ${label}\n         ${error instanceof NarrativeFailure || error instanceof RepliesFailure ? error.message : (error?.stack ?? error)}`);
+            console.error(`FAILED   ${label}\n         ${error instanceof NarrativeFailure || error instanceof ShellFailure || error instanceof RepliesFailure ? error.message : (error?.stack ?? error)}`);
           }
         }
       }

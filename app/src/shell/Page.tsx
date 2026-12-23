@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useI18n } from '../i18n';
+import { SharedLine } from '../native/shared';
 import { routeHref, type Route } from '../router';
 import { BottomNav, type NavItem } from '../ui/BottomNav';
 import { cx } from '../ui/cx';
@@ -61,6 +62,7 @@ export function Page({ title, nav, back, wide, children }: PageProps) {
           <Wordmark />
         )}
       </header>
+      <SharedLine />
       <main className={cx('page', wide && 'page--wide')} ref={main}>
         {children}
       </main>

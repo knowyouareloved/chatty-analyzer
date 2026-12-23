@@ -186,3 +186,22 @@ textarea { field-sizing: content; min-block-size: 3lh; max-block-size: 60vh; }
 @media (min-width: 60rem) {
   .nav__item { font-size: var(--text-xs); }
 }
+
+/* ---------------------------------------------------------------- Inside the iPhone app
+   What another app shared, above the page: it pushes the page down and covers nothing. */
+.shared { width: 100%; max-width: var(--page-max); margin-inline: auto; padding-inline: var(--gutter); }
+.shared__card { padding: var(--space-3) var(--space-4); display: grid; gap: var(--space-3); }
+.shared__name { display: block; overflow-wrap: anywhere; }
+/* A page without the navigation ends above the home bar (a footer sees to that itself). */
+.app:not(.app--with-nav) > .page:not(:has(.page__footer)) { padding-bottom: calc(var(--space-8) + var(--safe-bottom)); }
+/* The page reaches under the clock and the battery. What scrolls up there would be read through
+   them, so that strip stays the colour of the page. In a browser it has no height. */
+.app::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--safe-top);
+  background: var(--bg);
+  z-index: calc(var(--z-nav) - 1);
+  pointer-events: none;
+}

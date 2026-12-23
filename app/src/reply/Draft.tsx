@@ -93,7 +93,7 @@ interface DraftProps {
  *  with it. Copy puts it on the clipboard and nowhere else; RUMU never sends to anyone. */
 export function Draft({ option, record, name, number, onRecord }: DraftProps) {
   const { t } = useI18n();
-  const { storage } = useServices();
+  const { storage, shell } = useServices();
   const [copied, setCopied] = useState<Copied>('no');
   const thumb = record.feedback.find((entry) => entry.text === option.text);
 
@@ -101,6 +101,7 @@ export function Draft({ option, record, name, number, onRecord }: DraftProps) {
     const ok = await copyText(option.text);
     setCopied(ok ? 'yes' : 'failed');
     if (!ok) return;
+    shell.tap('light');
     onRecord({ ...record, copied: [...record.copied.filter((x) => x !== option.text), option.text] });
     await storage.setReplyCopied(record.id, option.text).catch(() => undefined);
   }
