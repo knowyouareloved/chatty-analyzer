@@ -16,7 +16,8 @@
 // Then it builds the app once more WITH a backend configured (backend/dev-server.mjs, started
 // here on a free port) and runs the consent and narrative flow against it: see narrative.mjs
 // for what that proves, and the reply helper: see replies.mjs. RUMU_SMOKE_NARRATIVE=0 skips that
-// second half; RUMU_SMOKE_ONLY=replies (or narrative, gate, import, access) runs only that part.
+// second half; RUMU_SMOKE_ONLY=replies (or narrative, gate, traces, import, access) runs only that part.
+// What the browser keeps by itself (history, restored tabs, typed words): see traces.mjs.
 // Files with several chats, and a newer export of a stored chat: see import.mjs.
 //
 // Playwright is not a dependency of the app. It is looked up at $PLAYWRIGHT_PATH, then
@@ -36,6 +37,7 @@ import { Failure as NarrativeFailure, runNarrative } from './narrative.mjs';
 import { Failure as RepliesFailure, MESSAGE, runReplies } from './replies.mjs';
 import { loadPlaywright } from './playwright.mjs';
 import { serve } from './serve.mjs';
+import { Failure as TracesFailure, runTraces } from './traces.mjs';
 
 const OPTIONAL = process.env.RUMU_SMOKE_OPTIONAL === '1';
 const ENGINES = (process.env.RUMU_SMOKE_ENGINES ?? 'chromium,firefox,webkit').split(',').filter(Boolean);
@@ -426,6 +428,17 @@ try {
         console.error(`FAILED   ${name.padEnd(8)} 390x844  age gate after 17+\n         ${error instanceof GateFailure ? error.message : (error?.stack ?? error)}`);
       }
     }
+    if (!ONLY || ONLY === 'traces') {
+      ran++;
+      const started = Date.now();
+      try {
+        await runTraces(playwright[name], name, server);
+        console.log(`ok       ${name.padEnd(8)} 390x844  what the browser itself keeps  ${Date.now() - started} ms`);
+      } catch (error) {
+        failed++;
+        console.error(`FAILED   ${name.padEnd(8)} 390x844  what the browser itself keeps\n         ${error instanceof TracesFailure ? error.message : (error?.stack ?? error)}`);
+      }
+    }
     if (!ONLY || ONLY === 'import') {
       ran++;
       const started = Date.now();
@@ -458,7 +471,7 @@ try {
 }
 
 // ---------------------------------------------------------------- with a narrator backend
-if (NARRATIVE && ONLY !== 'gate' && ONLY !== 'import' && failed === 0 && (ran > 0 || ONLY)) {
+if (NARRATIVE && ONLY !== 'gate' && ONLY !== 'traces' && ONLY !== 'import' && failed === 0 && (ran > 0 || ONLY)) {
   const { rmSync } = await import('node:fs');
   // The static server first (its origin is what the backend allows), then the backend (its
   // origin is what the app is built to talk to), then the build.

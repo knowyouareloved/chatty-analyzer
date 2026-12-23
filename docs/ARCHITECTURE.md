@@ -91,7 +91,8 @@ unpacked, under a fingerprint of its content, so the next message pasted for the
 Eight stores: `chats`, `messages`, `stats`, `settings`, since section 2 `consents` and
 `narratives`, since section 3 `replies` and `replyConsents`. `MIGRATIONS[n]` upgrades version n to n + 1 and a shipped
 migration is never edited. "Delete everything" empties all of them, including the age confirmation,
-so that "everything" is literally true.
+so that "everything" is literally true. Work that takes a while (counting, an answer on its way, a copy read back) checks inside the
+transaction that writes whether its chat is still there and "you" is still the same person.
 
 **8. No UI kit, chart library, state library or router.**
 Six charts, some seventy small components and under twenty routes do not need them, and each would be code
@@ -272,6 +273,7 @@ If the two files were written in different time zones, the shift is found from t
 | App | An Instagram archive, Telegram, a newer WhatsApp export: what is listed, stored and counted | `app/tests/import.mjs` (run by `smoke.mjs`) |
 | App | Accessibility on every screen and state: axe, large text, a narrow window, the keyboard alone | `app/tests/access.mjs`, `app/tests/tour.mjs`, [ACCESSIBILITY.md](ACCESSIBILITY.md) |
 | App | The written report's and the reply helper's whole way, against the dev server, same engines | `app/tests/narrative.mjs`, `app/tests/replies.mjs` (run by `smoke.mjs`) |
+| App | What the browser keeps by itself: a profile on disk, searched after everything was deleted | `app/tests/traces.mjs` |
 | App | The page inside the iPhone shell, with the phone played by the test: what was shared, saving, the notch | `app/tests/shell.mjs` |
 | Backend | Routes, validation, CORS, ledger under load, privacy, parity with the dev server, the fakes against the real checkers | `backend/tests/` |
 | Eval | The chats, the scores, each faulty mode, the committed results | `eval/tests/`, `npm run eval` |
@@ -321,6 +323,10 @@ added: without the app's own edit mark RUMU keeps both rather than lose one. Som
 - Masking can miss ("snap is mayaxo" stays), and names inside messages, moments and pictures are never removed. The previews say so.
 - What is sent goes on to Anthropic under its own terms, and Cloudflare carries and decrypts the traffic.
 - The age box is a person's own word.
+- A browser keeps things of its own that RUMU cannot delete: its history, the tabs it restores, words once typed. So no page title holds a name, and
+  every field asks the browser to remember nothing. Chromium overwrites deleted database records only when it needs the room: after "Delete everything" somebody with access
+  to the files of the profile could still find pieces of them until the browser's data for the site is cleared.
+- The page asks browsers not to translate it, because a translation service would get the words of the chat. That a browser follows this was not tested.
 - Storage on the device is not encrypted by RUMU: whoever can open the phone can open the chats. The saved copy is plain text.
 
 **The service can be used up.** A client is a network address, so a campus shares one allowance. The origin check stops other web sites, not a program. Around midnight UTC two days' budgets can be spent.
