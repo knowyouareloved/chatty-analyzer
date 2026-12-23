@@ -64,9 +64,11 @@ GitHub can build the app on one of its Macs and send you a picture of its first 
     cd native
     npm ci
     ```
-    **You see:** both `npm ci` end with "added … packages".
+    **You see:** both `npm ci` say "added … packages". The second one also reports vulnerabilities and offers `npm audit fix --force`.
+    **Do not run that:** it would put a version of Capacitor from years ago in the place of ours. They are in a tool that reads this project's
+    own files on your computer; nothing of it is in the app.
 11. Check what can be checked: `npm run check`. **You see:** "native: … of … checks hold."
-12. Build the web app and copy it into the iOS project. Put your server's address in it:
+12. Build the web app and copy it into the iOS project, still in the folder `native`. Put your server's address in it:
     ```bash
     VITE_RUMU_API=https://rumu-backend.<your-name>.workers.dev npm run sync
     ```
@@ -94,8 +96,10 @@ GitHub can build the app on one of its Macs and send you a picture of its first 
 
 ## E. What only you can fill in
 
+The commands of this part are run in the folder `rumu`, one above `native` (`cd ..`).
+
 23. Fill in `store/owner.json`: your name as it should stand in the legal texts, a contact address, your country, the
-    address of the site, and the date from which they hold (`effective`). `reviewedBy` waits for the next step. Then run `node store/tools/build-pages.mjs`.
+    address of the site (`https://knowyouareloved.github.io/rumu`), and the date from which they hold (`effective`, written `2027-01-31`). `reviewedBy` waits for the next step. Then run `node store/tools/build-pages.mjs`.
     **You see:** `node store/tools/check.mjs --release` names only `reviewedBy`.
 24. Read the privacy policy, the terms and the support page in `store/pages/` in all three languages, and have
     somebody who knows the law of your country read them. Write who it was in `reviewedBy`
@@ -106,54 +110,62 @@ GitHub can build the app on one of its Macs and send you a picture of its first 
 26. Read `store/age-rating.md` and answer Apple's questions so that the result is **18+**, which is what the app asks for at its
     first start. Apple's steps may have changed *(verify)*. **You see:** the same age in the app, in the store text and in the rating.
 27. Have the store pictures taken again now that a real model writes the drafts: the ones in the repository show drafts
-    written by hand. `node store/tools/screens.mjs --api=https://…` with your server's address; see `store/README.md`. **You see:** pictures with drafts that came from the model.
+    written by hand. They are taken by a browser that a script drives, which has to be installed once:
+    ```bash
+    npm install --no-save playwright
+    npx playwright install chromium
+    node store/tools/screens.mjs --api=https://rumu-backend.<your-name>.workers.dev
+    ```
+    See `store/README.md`. **You see:** pictures in `store/screenshots/` with drafts that came from the model.
+28. Put all of this on the site, where Apple and everybody else will read the legal pages: `git add -A`, `git commit -m "Store: the owner's details, legal pages and pictures"`, `git push`,
+    and if you work on a branch, merge it into `main`. **You see:** a green **deploy** run under Actions, and your name at `https://knowyouareloved.github.io/rumu/legal/privacy.en.html`.
 
 ## F. TestFlight
 
-28. On appstoreconnect.apple.com: **Apps → + → New App**. Platform iOS, name and languages from `store/listing/en.md`, the Bundle ID
+29. On appstoreconnect.apple.com: **Apps → + → New App**. Platform iOS, name and languages from `store/listing/en.md`, the Bundle ID
     from step 19, any SKU (for example `rumu`). If the Bundle ID is not in the list, step 21 has not registered it yet.
     **You see:** an empty page for RUMU.
-29. In the EU, App Store Connect asks whether you are a **trader**, and may show a trader's address to everybody *(verify: Digital
+30. In the EU, App Store Connect asks whether you are a **trader**, and may show a trader's address to everybody *(verify: Digital
     Services Act)*. Decide with somebody who knows, before you answer. **You see:** the question gone from the top of the page.
-30. Put the finished web app into the project once more, because the legal pages and the server's address are inside it: step 12
+31. Put the finished web app into the project once more, because the legal pages and the server's address are inside it: step 12
     again, then `npm run ready`. **You see:** "Ready to archive." Anything else it says would reach Apple as it is.
-31. In Xcode, choose **Any iOS Device (arm64)** where the phone was, then **Product → Archive**. **You see:** the Organizer
+32. In Xcode, choose **Any iOS Device (arm64)** where the phone was, then **Product → Archive**. **You see:** the Organizer
     window with one archive of today.
-32. Press **Distribute App → App Store Connect → Upload** and accept what it suggests. **You see:** "Upload Successful".
-33. In App Store Connect open **TestFlight** and wait until the build is processed. **You see:** the build with the
+33. Press **Distribute App → App Store Connect → Upload** and accept what it suggests. **You see:** "Upload Successful".
+34. In App Store Connect open **TestFlight** and wait until the build is processed. **You see:** the build with the
     version and number from `Rumu.xcconfig`. If it says "Missing Compliance", answer that RUMU uses only the
     encryption that is part of iOS (it speaks HTTPS and nothing else).
-34. Under **Internal Testing** add yourself and people of your team. **You see:** a mail with an invitation;
+35. Under **Internal Testing** add yourself and people of your team. **You see:** a mail with an invitation;
     the TestFlight app on the phone installs RUMU.
-35. For friends, make a group under **External Testing**. Apple looks at the first build before they can have it.
+36. For friends, make a group under **External Testing**. Apple looks at the first build before they can have it.
     Use `store/review-notes.md` for "What to test". **You see:** "Waiting for Review", later "Testing".
-36. Give it to at least five people who were not told how it works, and watch two of them. Tell them that the other person
+37. Give it to at least five people who were not told how it works, and watch two of them. Tell them that the other person
     in their chat has not agreed to this, and that the sample chat will do. **You see:** where they stop. Fix that first.
 
 ## G. Review
 
-37. In App Store Connect, under the version, paste name, subtitle, description and keywords from `store/listing/`, for each language. Two addresses belong there too: **Support URL**, your site's address with `/legal/support.en.html` behind it, and **Privacy
+38. In App Store Connect, under the version, paste name, subtitle, description and keywords from `store/listing/`, for each language. Two addresses belong there too: **Support URL**, your site's address with `/legal/support.en.html` behind it, and **Privacy
     Policy URL**, the same with `/legal/privacy.en.html` (`es` and `ja` for the other languages). **You see:** no field with a red mark, and both pages open in a browser.
-38. Upload the pictures from `store/screenshots/`. **You see:** them in the order of their numbers.
-39. Fill in **App Privacy** with the table in `store/privacy-label.md`. **You see:** the
+39. Upload the pictures from `store/screenshots/`. **You see:** them in the order of their numbers.
+40. Fill in **App Privacy** with the table in `store/privacy-label.md`. **You see:** the
     preview says "Data Not Linked to You", and nothing under "Data Used to Track You".
-40. Fill in **Age Rating** as decided in step 26. **You see:** the rating you expected. If not, find the answer that differs.
-41. Paste `store/review-notes.md` into **App Review Information**: the reviewer needs no account and can use
+41. Fill in **Age Rating** as decided in step 26. **You see:** the rating you expected. If not, find the answer that differs.
+42. Paste `store/review-notes.md` into **App Review Information**: the reviewer needs no account and can use
     the sample chat. **You see:** your contact data beside it.
-42. The server has a daily budget. Look at what is left of it (`docs/BACKEND.md`, Costs) and raise it for the days of the review: a
+43. The server has a daily budget. Look at what is left of it (`docs/BACKEND.md`, Costs) and raise it for the days of the review: a
     reviewer who reads "today's budget is used up" may refuse the app. **You see:** the new number after `npm run deploy`.
-43. Choose the build, choose **Manually release this version**, and press **Submit for Review**. **You see:** "Waiting for Review".
-44. If it is refused, read the reason, answer in the same window, and fix what is right about it. Being refused once is normal.
+44. Choose the build, choose **Manually release this version**, and press **Submit for Review**. **You see:** "Waiting for Review".
+45. If it is refused, read the reason, answer in the same window, and fix what is right about it. Being refused once is normal.
     **You see:** "Pending Developer Release" in the end.
-45. Press **Release This Version**. **You see:** RUMU in the App Store within a day.
+46. Press **Release This Version**. **You see:** RUMU in the App Store within a day.
 
 ## H. Every later version
 
-46. Raise `CURRENT_PROJECT_VERSION` in `Rumu.xcconfig` by one, always, and `MARKETING_VERSION` when people should notice, together
+47. Raise `CURRENT_PROJECT_VERSION` in `Rumu.xcconfig` by one, always, and `MARKETING_VERSION` when people should notice, together
     with `version` in `app/package.json`, which the settings screen shows (`npm run check` holds them together).
     **You see:** both numbers in the Organizer after the next archive.
-47. Repeat steps 30 to 33. **You see:** the new build in TestFlight. The web app inside is only as new as your last `npm run sync`.
-48. If the server's address changes, ship a new version: the address is built into the app, and an old app keeps the old one.
+48. Repeat steps 31 to 34. **You see:** the new build in TestFlight. The web app inside is only as new as your last `npm run sync`.
+49. If the server's address changes, ship a new version: the address is built into the app, and an old app keeps the old one.
     **You see:** the drafts still work in the version from the store before you switch the old server off.
 
 ## What is known, and what is not

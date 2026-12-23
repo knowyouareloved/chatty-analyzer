@@ -214,6 +214,10 @@ console**: it is the only limit that holds if the key leaks or a price here is w
 For the owner. No Mac needed, no credit card at Cloudflare *(verify: Workers' free plan and Durable Objects with SQLite)*, a few
 dollars of credit at the model provider. One action per step; after each, **you see** says what should happen.
 
+The commands are typed into a **terminal**: on a Mac or Linux the app called Terminal, on Windows **Git Bash**, which comes with Git for
+Windows (git-scm.com). In PowerShell or the old command prompt, steps 13 to 15 do not work as written. Stay in one window: step 13
+sets two words that the next steps use. Where a command has `<…>` in it, put your own value there, without the `<` and `>`.
+
 1. Make sure that Node 22.18 or later is there. **You see:** `node --version` prints `v22.18` or higher.
 2. Get the code:
    ```bash
@@ -222,7 +226,8 @@ dollars of credit at the model provider. One action per step; after each, **you 
    npm ci
    cd backend
    ```
-   If you have it already: `git pull && npm ci && cd backend`. **You see:** "added … packages".
+   If you have it already: `git pull && npm ci && cd backend`. **You see:** "added … packages". If npm offers `npm audit fix`, do not run it:
+   it changes the versions that were tested.
 3. Make a free account at cloudflare.com. **You see:** its dashboard.
 4. Open platform.claude.com, make an account and buy the smallest amount of credit. **You see:** your balance.
 5. There, set a **monthly spend limit** *(verify: Settings → Limits)*. It is the only limit that still holds if everything below goes wrong.
@@ -231,6 +236,7 @@ dollars of credit at the model provider. One action per step; after each, **you 
    dollars per million tokens, into `wrangler.toml`: `PRICE_INPUT_USD_PER_MTOK = "…"` and `PRICE_OUTPUT_USD_PER_MTOK = "…"`.
    **You see:** `npm run cost -- --in <first> --out <second>` tells you what a reply will cost.
 7. In the same file set `DAILY_BUDGET_USD` to what you accept losing on a bad day. `"1"` is a good first week.
+   **You see:** `npm test` still passes. It also notices a price it cannot read (`3,00` instead of `3.00`).
 8. Build it once without sending anything: `npm run deploy:check`. **You see:** "Total Upload: about 100 KiB" and "--dry-run: exiting now."
 9. Log in: `npx wrangler@4.176.2 login`. **You see:** a page in the browser that asks for access; after **Allow**, "Successfully logged in".
 10. Deploy: `npm run deploy`. The first time it may ask for a name for your `workers.dev` address. **You see:** the address,
@@ -257,11 +263,14 @@ dollars of credit at the model provider. One action per step; after each, **you 
     **You see:** `200` and three options. A `502`: see [When it says no](#when-it-says-no).
 16. Tell the app where the backend is. On GitHub: **Settings → Secrets and variables → Actions → Variables → New repository variable**,
     name `VITE_RUMU_API`, value your address without a slash at the end. It is an address, not a secret. **You see:** it in the list.
-17. Build the app again: **Actions → deploy → Run workflow**. **You see:** a green run after a few minutes.
+17. Build the app again: **Actions → deploy → Run workflow**, with the branch `main`. **You see:** a green run after a few minutes. If it is red and
+    speaks of Pages, switch that on once: **Settings → Pages → Source: GitHub Actions**, and run it again.
 18. Open the app, reload it once, go to **Reply** and paste a message. **You see:** what would be sent, and after you agree, three drafts.
-19. Look at your log for a minute while you use it: `npx wrangler@4.176.2 tail`. **You see:** one line per request with
+19. Keep what you changed in `wrangler.toml`, or the next `git pull` will stumble over it: from the folder `rumu`,
+    `git add backend/wrangler.toml && git commit -m "Backend: prices and budget" && git push`. There is no secret in that file. **You see:** `git status` says "nothing to commit".
+20. Look at your log for a minute while you use it: `npx wrangler@4.176.2 tail`. **You see:** one line per request with
     numbers and fixed words, `"code":"ok"`, and no text from any message. If you ever see text there, switch it off and tell us.
-20. Go through [Verify on the first deploy](#verify-on-the-first-deploy) in the next days.
+21. Go through [Verify on the first deploy](#verify-on-the-first-deploy) in the next days.
 
 ### When it says no
 
