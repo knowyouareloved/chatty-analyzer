@@ -96,4 +96,22 @@ describe('the preview', () => {
     await scene(<ReplySend />);
     expect(window.location.hash).toBe('#/reply');
   });
+
+  it('puts the doubt first, with two answers that look the same and none chosen', async () => {
+    const unsure = preparedFixture({ situation: { stop: false, care: [], doubt: true } as never });
+    const s = await scene(<ReplySend />, { first: asked(), prepared: unsure });
+    const doubt = s.container.querySelector('[data-doubt]')!;
+    expect(doubt.compareDocumentPosition(part(s, 'incoming')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const [yes, no] = Array.from(doubt.querySelectorAll('button'));
+    expect(yes!.className).toBe(no!.className);
+    click(no!);
+    expect(s.container.querySelector('[data-doubt]')).toBeNull();
+    expect(s.container.querySelector('[data-agree]')).not.toBeNull();
+    const again = await scene(<ReplySend />, { first: asked(), prepared: unsure });
+    click(again.container.querySelector('[data-doubt] button'));
+    await settle();
+    expect(window.location.hash).toBe('#/reply/options');
+    expect(again.desk.get().answer).toEqual({ state: 'left' });
+    expect(again.narrator.replyBodies).toEqual([]);
+  });
 });

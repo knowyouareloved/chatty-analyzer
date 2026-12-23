@@ -58,11 +58,8 @@ try {
           await page.goto(app.url + '#/reply');
           await page.locator('[data-reply="ready"]').waitFor();
           await shot('00-write-no-chat');
-          await page.goto(app.url + '#/import');
-          await page.locator('.sample button').click();
-          await page.locator('.choice').first().waitFor({ timeout: 90_000 });
-          await page.locator('.choice').nth(1).click();
-          await page.locator('button[type="submit"]').click();
+          await page.goto(app.url + '#/start');
+          await page.locator('[data-door="sample"]').click();
           await page.locator('.stats').waitFor({ timeout: 90_000 });
           await page.goto(app.url + '#/reply');
           await page.locator('[data-reply="ready"]').waitFor();

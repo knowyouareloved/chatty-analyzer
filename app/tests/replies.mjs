@@ -146,10 +146,7 @@ export async function runReplies(browser, { app, dev, expected, viewport, engine
     await p.goto(app.url);
     await p.locator('input[type="checkbox"]').check();
     await p.locator('button[type="submit"]').click();
-    await p.locator('.sample button').click();
-    await p.locator('.choice').first().waitFor({ timeout: 90_000 });
-    await p.locator('.choice', { hasText: ME }).click();
-    await p.locator('button[type="submit"]').click();
+    await p.locator('[data-door="sample"]').click();
     await p.locator('.stats [data-stat="messages"]').waitFor({ timeout: 90_000 });
   }
   /** On the writing screen: paste and press the button. */
@@ -342,7 +339,7 @@ export async function runReplies(browser, { app, dev, expected, viewport, engine
     dev.setMode('ok');
     await page.locator('input[type="checkbox"]').check();
     await page.locator('button[type="submit"]').click();
-    await page.locator('.picker').waitFor();
+    await page.locator('[data-door="chat"]').waitFor();
     await page.goto(app.url + '#/reply/picture');
     await page.locator('[data-picture="pick"]').waitFor({ timeout: 20_000 });
     before = posts().length;

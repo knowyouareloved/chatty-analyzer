@@ -61,11 +61,18 @@ try {
           await shot('02-first-run-error');
           await page.locator('input[type="checkbox"]').check();
           await page.locator('button[type="submit"]').click();
+          await page.locator('[data-door="chat"]').waitFor();
+          await shot('03-start');
+          await page.locator('[data-door="chat"]').click();
           await page.locator('.picker').waitFor();
           await shot('03-import');
-          await page.locator('details.disclosure summary').click();
-          await shot('04-import-how');
-          await page.locator('details.disclosure summary').click();
+          for (const app of ['whatsapp', 'line', 'telegram', 'instagram']) {
+            await page.goto(`${server.url}#/guide/${app}`);
+            await page.locator(`[data-app="${app}"]`).waitFor();
+            await shot(`04-guide-${app}`);
+          }
+          await page.goto(server.url + '#/import');
+          await page.locator('.picker').waitFor();
           // A wrong file.
           await page.locator('input[type="file"]').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('Dear diary') });
           await page.locator('.banner--bad').waitFor();
@@ -84,11 +91,8 @@ try {
           await page.locator('.card--warn').waitFor();
           await shot('09-overview-flagged');
           // The sample chat.
-          await page.goto(server.url + '#/import');
-          await page.locator('.sample button').click();
-          await page.locator('.choice').first().waitFor({ timeout: 60000 });
-          await page.locator('.choice').nth(1).click();
-          await page.locator('button[type="submit"]').click();
+          await page.goto(server.url + '#/start');
+          await page.locator('[data-door="sample"]').click();
           await page.locator('.stats').waitFor({ timeout: 60000 });
           await shot('10-overview-sample');
           await shot('10b-overview-sample-fold', false);

@@ -76,6 +76,7 @@ export function HistoryItem({ id }: { id: string }) {
           <p className="muted">{t('history.seen', { date: f.date(new Date(record.createdAt).toISOString()) })}</p>
         </div>
         <Message sender="them" themName={name} when="" text={record.request.incoming.text} />
+        <p className="small muted">{t('reply.options.miss')}</p>
         <ol className="stack drafts" role="list">
           {record.options.map((option, i) => (
             <Draft key={option.text} option={option} number={i + 1} record={record} name={name} onRecord={setRecord} />

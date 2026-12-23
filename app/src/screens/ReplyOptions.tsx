@@ -7,9 +7,9 @@ import { useAvailability } from '../narrator/useAvailability';
 import { chatTitle } from '../overview/chatNames';
 import { useDesk, useDeskState } from '../reply/DeskContext';
 import type { Answer } from '../reply/desk';
+import { Doubt, LeftIt } from '../reply/Doubt';
 import { Draft } from '../reply/Draft';
 import { Local } from '../reply/Local';
-import { sameContent } from '../reply/parts';
 import { Sent } from '../reply/Sent';
 import { StopCoach } from '../reply/StopCoach';
 import { failureWords, REJECT_WORDS, vibeWords } from '../reply/words';
@@ -88,10 +88,9 @@ export function ReplyOptions() {
     if (asking || !sent) return;
     setAsking(true);
     try {
-      const looked = await desk.look(chat, { lang, canSend: true, avoid: alreadyShown(answer) });
-      const next = desk.chosen();
+      const looked = await desk.look(chat, { lang, canSend: true, avoid: alreadyShown(answer), after: sent });
       if (looked === 'send') void desk.send(chat, { kind: 'standing' });
-      else if (looked === 'preview' && next && sameContent(sent, next)) void desk.send(chat, { kind: 'again', after: sent });
+      else if (looked === 'again') void desk.send(chat, { kind: 'again', after: sent });
       else if (looked === 'preview') navigate({ name: 'reply', step: 'send' });
       else if (looked === 'gone' || looked === 'failed') navigate(BACK, { replace: true });
     } finally {
@@ -140,8 +139,16 @@ export function ReplyOptions() {
     );
   }
 
+  if (answer.state === 'left') {
+    return (
+      <Page title={t('reply.stop.label')} nav="reply" back={BACK}>
+        <LeftIt />
+      </Page>
+    );
+  }
+
   const count = answer.state === 'done' ? answer.record.options.length : 0;
-  const titles: Record<Exclude<Answer['state'], 'none' | 'stop'>, string> = {
+  const titles: Record<Exclude<Answer['state'], 'none' | 'stop' | 'left'>, string> = {
     sending: t('reply.wait.title'),
     stopped: t('reply.title'),
     failed: answer.state === 'failed' ? t(failureWords(answer).title) : '',
@@ -204,6 +211,7 @@ export function ReplyOptions() {
 
         {answer.state === 'local' && (
           <>
+            <Doubt />
             {!answer.silence && availability !== 'ready' && availability !== 'checking' && <Banner title={t('reply.off.title')}>{t(OFF_WORDS[availability])}</Banner>}
             {chat ? <Local prepared={answer.prepared} name={name} /> : <p className="muted">{t('reply.local.nochat')}</p>}
             {!answer.silence && (availability === 'offline' || availability === 'down') && (
@@ -227,6 +235,7 @@ export function ReplyOptions() {
                 {why}
               </div>
             )}
+            <p className="small muted">{t('reply.options.miss')}</p>
             <ol className="stack drafts" role="list">
               {answer.record.options.map((option, i) => (
                 <Draft key={option.text} option={option} number={i + 1} record={answer.record} name={name} onRecord={(record) => desk.update(record)} />

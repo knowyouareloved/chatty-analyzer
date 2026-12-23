@@ -1,5 +1,4 @@
 import { flagsOfText, REPLY_PARTS, type ReplyPart, type ReplyRequest } from '../core';
-import type { ReplyConsentRecord } from '../storage';
 
 // Which parts of a reply request go, and whether an earlier agreement covers them. Everything
 // here works on the request object itself: the preview shows it, and it is what is sent.
@@ -44,8 +43,8 @@ export function agreedParts(request: ReplyRequest): ReplyPart[] {
 }
 
 /** What has to be left out so that nothing goes that was not agreed to. */
-export function beyond(request: ReplyRequest, agreed: ReplyConsentRecord): ReplyPart[] {
-  return agreedParts(request).filter((part) => !agreed.parts.includes(part));
+export function beyond(request: ReplyRequest, agreed: readonly ReplyPart[]): ReplyPart[] {
+  return agreedParts(request).filter((part) => !agreed.includes(part));
 }
 
 /**

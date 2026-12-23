@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
-import type { PreparedReply, ReplyCheckResult, ReplyRequest } from '../core';
+import type { PreparedReply, ReplyCheckResult, ReplyPart, ReplyRequest } from '../core';
 import { NarratorError, NarratorStopped, type Narrator, type RepliesAnswer } from '../narrator/client';
 import { chatRecord, compact, replyOptions, replyRequestFixture } from '../storage/fixtures.test-util';
 import { createStorage } from '../storage';
@@ -38,7 +38,7 @@ async function harness(options: {
   check?: () => ReplyCheckResult;
 } = {}) {
   const storage = createStorage(new IDBFactory());
-  await storage.setSetting('ageConfirmedAt', 1);
+  await storage.setSetting('ageConfirmed', { age: 18, at: 1 });
   for (const c of [chat, other]) await storage.saveChat(c, compact());
   const bodies: string[] = [];
   const narrator: Narrator = {
@@ -205,12 +205,64 @@ describe('send: one press, one request, and only what is on the screen', () => {
     await h.desk.send(chat, seen);
     const after = h.desk.chosen()!;
     h.desk.edit({ vibe: 'playful' });
-    await h.desk.look(chat, { ...look, avoid: ['old draft'] });
+    expect(await h.desk.look(chat, { ...look, avoid: ['old draft'], after })).toBe('again');
     await h.desk.send(chat, { kind: 'again', after });
     expect(h.bodies).toHaveLength(2);
     expect(JSON.parse(h.bodies[1]!)).toMatchObject({ vibe: 'playful', avoid: ['old draft'] });
     await h.desk.send(chat, { kind: 'again', after: { ...after, incoming: { text: 'another message' } } });
     expect(h.bodies).toHaveLength(2);
+  });
+});
+
+describe('a part that comes with the new tone', () => {
+  it('stays out, without a new preview, and without being remembered as a choice', async () => {
+    const slang = { date: '2026-12', entries: [{ term: 'bet', meaning: 'yes' }] };
+    const h = await harness({ prepare: (input) => ready({ vibe: (input as { vibe: 'usual' }).vibe, slang: (input as { vibe: string }).vibe === 'playful' ? slang : undefined }) });
+    await h.desk.look(chat, look);
+    await h.desk.send(chat, seen);
+    const after = JSON.parse(h.bodies[0]!) as ReplyRequest;
+    h.desk.edit({ vibe: 'playful' });
+    expect(await h.desk.look(chat, { ...look, after })).toBe('again');
+    await h.desk.send(chat, { kind: 'again', after });
+    expect(JSON.parse(h.bodies[1]!)).not.toHaveProperty('slang');
+    // The next message is previewed with everything on again.
+    h.desk.edit({ text: 'something new' });
+    await h.desk.look(chat, look);
+    expect(h.desk.get().out.parts).toEqual([]);
+    expect(h.desk.chosen()!.slang).toEqual(slang);
+  });
+});
+
+describe('when the device is not sure', () => {
+  const unsure = () => harness({ prepare: () => ({ ...ready(), situation: { stop: false, care: [], doubt: true } as PreparedReply['situation'] }) });
+  const all = { chatId: 'one', agreedAt: 1, parts: ['before', 'style', 'them', 'moments', 'evidence', 'slang'] as ReplyPart[] };
+
+  it('asks on the preview, which comes back even under a standing agreement', async () => {
+    const h = await unsure();
+    await h.storage.saveReplyConsent(all, ME);
+    expect(await h.desk.look(chat, look)).toBe('preview');
+    expect(h.desk.get().doubt).toBe(true);
+  });
+
+  it('"it could be" ends without a request; there is nothing left to send', async () => {
+    const h = await unsure();
+    await h.desk.look(chat, look);
+    h.desk.settle(true);
+    expect(h.desk.get()).toMatchObject({ request: null, doubt: false, answer: { state: 'left' } });
+    await h.desk.send(chat, seen);
+    expect(h.bodies).toEqual([]);
+  });
+
+  it('asks once per message, whether it was answered or passed over, and again for another one', async () => {
+    const h = await unsure();
+    await h.storage.saveReplyConsent(all, ME);
+    await h.desk.look(chat, look);
+    h.desk.settle(false);
+    expect(await h.desk.look(chat, look)).toBe('send');
+    h.desk.edit({ text: 'another message' });
+    expect(await h.desk.look(chat, look)).toBe('preview');
+    await h.desk.send(chat, seen);
+    expect(await h.desk.look(chat, look)).toBe('send');
   });
 });
 

@@ -16,7 +16,7 @@
 // Then it builds the app once more WITH a backend configured (backend/dev-server.mjs, started
 // here on a free port) and runs the consent and narrative flow against it: see narrative.mjs
 // for what that proves, and the reply helper: see replies.mjs. RUMU_SMOKE_NARRATIVE=0 skips that
-// second half; RUMU_SMOKE_ONLY=replies (or narrative) runs only that part of it.
+// second half; RUMU_SMOKE_ONLY=replies (or narrative, or gate) runs only that part.
 //
 // Playwright is not a dependency of the app. It is looked up at $PLAYWRIGHT_PATH, then
 // /opt/npm-tools/node_modules/playwright, then as an installed package. If it cannot be found
@@ -27,6 +27,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { Failure as GateFailure, runGate } from './gate.mjs';
 import { Failure as NarrativeFailure, runNarrative } from './narrative.mjs';
 import { Failure as RepliesFailure, MESSAGE, runReplies } from './replies.mjs';
 import { loadPlaywright } from './playwright.mjs';
@@ -238,8 +239,13 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     await page.locator('input[type="checkbox"]').check();
     await page.locator('button[type="submit"]').click();
 
-    // Import: the bundled sample chat.
-    await page.locator('.sample button').click();
+    // Where to start: no backend in this build, so "answer one message" cannot be pressed.
+    await page.locator('[data-door="chat"]').waitFor();
+    same(await page.locator('[data-door]').evaluateAll((all) => all.map((d) => `${d.dataset.door}:${d.tagName}`)), ['chat:A', 'sample:BUTTON', 'reply:DIV'], 'the doors of the start screen');
+    await page.locator('[data-door="chat"]').click();
+
+    // Import: a file, picked as a person would (the same chat the app ships as its sample).
+    await page.locator('input[type="file"]').setInputFiles(SAMPLE);
 
     // Which one is you: nothing preselected; pick Leo.
     await page.locator('.choice').first().waitFor({ timeout: 90_000 });
@@ -322,6 +328,30 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     same(refused, 'connect-src', 'what the content security policy said to a request to another origin');
     await probe.close();
 
+    // The legal pages are pages of their own, also from the cache.
+    await page.goto(server.url + '#/settings');
+    await page.locator('[data-legal="privacy"]').click();
+    await page.locator('h1', { hasText: 'Privacy policy' }).waitFor();
+    await page.locator('header a').first().click();
+    await readOverview(page);
+
+    // A copy of everything: saved as a file, everything deleted, and brought back from it.
+    await page.goto(server.url + '#/settings');
+    await page.locator('[data-copy]').click();
+    const [saved] = await Promise.all([page.waitForEvent('download'), page.locator('dialog[open] button').nth(1).click()]);
+    const copy = { name: saved.suggestedFilename(), mimeType: 'application/json', buffer: readFileSync(await saved.path()) };
+    check(/^rumu-copy-\d{4}-\d\d-\d\d\.json$/.test(copy.name), `the copy is called ${copy.name}`);
+    await page.locator('button.row--danger').click();
+    await page.locator('dialog[open] .btn--danger').click();
+    await page.locator('main .banner--good').waitFor();
+    await page.locator('input[type="checkbox"]').check();
+    await page.locator('button[type="submit"]').click();
+    await page.locator('[data-door="chat"]').click();
+    await page.locator('input[type="file"]').setInputFiles(copy);
+    await page.locator('[data-restored="1/0"]').waitFor({ timeout: 90_000 });
+    await page.locator('main .btn--primary').click();
+    same((await readOverview(page)).raw, expected.raw, 'headline numbers after bringing a copy back');
+
     // A second tab is open on the chats list while the first one deletes everything.
     const otherTab = await context.newPage();
     await otherTab.goto(server.url + '#/chats');
@@ -374,6 +404,17 @@ try {
       failed++;
       continue;
     }
+    if (!ONLY || ONLY === 'gate') {
+      ran++;
+      const started = Date.now();
+      try {
+        await runGate(browser, server);
+        console.log(`ok       ${name.padEnd(8)} 390x844  age gate after 17+  ${Date.now() - started} ms`);
+      } catch (error) {
+        failed++;
+        console.error(`FAILED   ${name.padEnd(8)} 390x844  age gate after 17+\n         ${error instanceof GateFailure ? error.message : (error?.stack ?? error)}`);
+      }
+    }
     for (const viewport of ONLY ? [] : VIEWPORTS) {
       for (const blockWorker of [false, true]) {
         const label = `${name.padEnd(8)} ${viewport.name.padEnd(8)} ${blockWorker ? 'worker blocked' : 'worker'}`;
@@ -395,7 +436,7 @@ try {
 }
 
 // ---------------------------------------------------------------- with a narrator backend
-if (NARRATIVE && failed === 0 && (ran > 0 || ONLY)) {
+if (NARRATIVE && ONLY !== 'gate' && failed === 0 && (ran > 0 || ONLY)) {
   const { rmSync } = await import('node:fs');
   // The static server first (its origin is what the backend allows), then the backend (its
   // origin is what the app is built to talk to), then the build.

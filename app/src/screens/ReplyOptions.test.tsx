@@ -26,6 +26,8 @@ describe('three drafts', () => {
     expect(s.container.querySelector('[data-to] .msg__text')!.textContent).toBe(MESSAGE);
     expect(Array.from(s.container.querySelectorAll('.draft__text')).map((p) => p.textContent).sort()).toEqual(replyOptions().map((o) => o.text).sort());
     expect(s.container.querySelectorAll('.draft__why')).toHaveLength(3);
+    // The coach misses many a no, and so does the AI: that is said wherever there are drafts.
+    expect(s.container.textContent).toContain(t('reply.options.miss'));
   });
 
   it('looks up what a draft rests on in the request, and shows the earlier moment itself', async () => {
@@ -254,6 +256,20 @@ describe('the stop coach', () => {
     expect(s.container.querySelector('[data-stop="needs-space"]')).not.toBeNull();
     expect(s.container.textContent).toContain(t('reply.stop.where.chat', { date: '1 Feb 2025' }));
     expect(button(s.container, t('reply.options.again'))).toBeUndefined();
+  });
+});
+
+describe('after "it could be"', () => {
+  it('offers no drafts, names no reason, shows the crisis line and the way back', async () => {
+    const s = await scene(<ReplyOptions />, {
+      first: async (desk, chat) => {
+        await asked()(desk, chat);
+        desk.settle(true);
+      },
+    });
+    expect(s.container.querySelector('h1')!.textContent).toBe(t('reply.doubt.left.title'));
+    expect(s.container.textContent).toContain(t('safety.crisis'));
+    expect(Array.from(s.container.querySelectorAll('main a, main button')).map((a) => a.getAttribute('href'))).toEqual(['#/reply']);
   });
 });
 

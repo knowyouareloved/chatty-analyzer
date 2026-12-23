@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
 import { chatTitle } from '../overview/chatNames';
 import { useDesk, useDeskState } from '../reply/DeskContext';
+import { Doubt } from '../reply/Doubt';
 import { MOMENTS_MAX, RawRequest, RequestParts } from '../reply/Parts';
 import { takeOut } from '../reply/parts';
 import { navigate, routeHref, type Route } from '../router';
@@ -22,19 +23,21 @@ export function ReplySend() {
   const { narrator } = useServices();
   const session = useSession();
   const desk = useDesk();
-  const { draft, request } = useDeskState();
+  const { draft, request, out, answer } = useDeskState();
   const [remember, setRemember] = useState(false);
 
-  // Nothing to show: a reload (the draft lives in memory only), or a chat that was deleted.
+  // Nothing to show: a reload (the draft lives in memory only), a chat that was deleted, or
+  // the user said that the message could be a no, which has a page of its own.
   const chat = session.chats.find((c) => c.id === draft.chatId) ?? null;
+  const left = answer.state === 'left';
   const missing = !narrator || !request || (draft.chatId !== null && !chat);
   useEffect(() => {
-    if (missing) navigate(BACK, { replace: true });
-  }, [missing]);
+    if (missing) navigate(left ? { name: 'reply', step: 'options' } : BACK, { replace: true });
+  }, [missing, left]);
   if (missing) return null;
 
   const name = chat ? chatTitle(chat) : t('common.them');
-  const chosen = takeOut(request, draft.out);
+  const chosen = takeOut(request, out);
   const title = t('reply.send.title');
 
   function agree() {
@@ -50,6 +53,7 @@ export function ReplySend() {
           <h1>{title}</h1>
           <p className="lead muted">{t('reply.send.lead')}</p>
         </div>
+        <Doubt />
 
         <ul className="facts">
           <li>
@@ -66,7 +70,7 @@ export function ReplySend() {
           </li>
         </ul>
 
-        <RequestParts request={request} name={name} out={draft.out} onOut={(out) => desk.leaveOut(out)} />
+        <RequestParts request={request} name={name} out={out} onOut={(next) => desk.leaveOut(next)} />
 
         <p className="inline-note">
           <Icon name="no-eye" />

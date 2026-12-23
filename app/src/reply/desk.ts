@@ -6,6 +6,7 @@ import {
   type PreparedReply,
   type ReplyFeedback,
   type ReplyLang,
+  type ReplyPart,
   type ReplyRejection,
   type ReplyRequest,
   type Situation,
@@ -50,6 +51,8 @@ export type Answer =
   /** By the rules on this device, or by the model, which sees refusals the rules miss. */
   | { state: 'stop'; by: 'device'; situation: Situation }
   | { state: 'stop'; by: 'model'; reason: ModelStop }
+  /** The device was not sure, asked, and the user said that it could be a no. */
+  | { state: 'left' }
   /** No service to ask: what the chat itself shows. `silence`: they have not answered, and
    *  nothing about that looks like a reason to stop. */
   | { state: 'local'; prepared: PreparedReply; silence: boolean }
@@ -63,6 +66,8 @@ export type Looked =
   | 'stop'
   | 'preview'
   | 'send'
+  /** The same content as `after`, which the user has just seen: it may go again. */
+  | 'again'
   | 'local'
   /** The chat is not stored any more. */
   | 'gone'
@@ -76,6 +81,11 @@ export interface DeskState {
   draft: Draft;
   /** What would be sent before anything was left out; null until look() found nothing to stop. */
   request: ReplyRequest | null;
+  /** What stays out of it now: the user's own choices, and kinds of part that were not in what
+   *  they agreed to. The second kind is worked out for each request and not remembered. */
+  out: Out;
+  /** The device is not sure this is an everyday message, and has not asked about it yet. */
+  doubt: boolean;
   answer: Answer;
 }
 
@@ -95,6 +105,9 @@ export interface Desk {
    *  its way for it is abandoned: the question changed. An answer that arrived stays. */
   edit(patch: Partial<Draft>): void;
   leaveOut(out: Out): void;
+  /** The answer to the doubt. True: leave it, there will be no drafts. It is asked once per
+   *  message, and the answer is kept nowhere else and sent to nobody. */
+  settle(leave: boolean): void;
   /** The request as it would go now: without what was left out. Null when there is none. */
   chosen(): ReplyRequest | null;
   /** Work out, on this device, what happens next. Sends nothing. */
@@ -121,6 +134,8 @@ export interface LookOptions {
   canSend: boolean;
   /** Replies already shown for this message. */
   avoid?: readonly string[];
+  /** The request that was just answered: asking again for the same content needs no preview. */
+  after?: ReplyRequest;
   /** Always show the preview, whatever was agreed ("see what is sent"). */
   show?: boolean;
   /** They have not answered: look at the silence instead of at a message. */
@@ -137,10 +152,12 @@ export interface DeskDeps {
 }
 
 export function createDesk({ narrator, storage, engine, check = checkReplies, rank = rankReplies, now = Date.now }: DeskDeps): Desk {
-  let state: DeskState = { draft: EMPTY_DRAFT, request: null, answer: { state: 'none' } };
+  let state: DeskState = { draft: EMPTY_DRAFT, request: null, out: NOTHING_OUT, doubt: false, answer: { state: 'none' } };
   const listeners = new Set<() => void>();
   /** Counts changes of the draft, so work started for an older one can tell. */
   let version = 0;
+  /** The message the doubt was already put to the user for. */
+  let asked: string | null = null;
   /** The request on its way, if any. A run that is no longer this one changes nothing. */
   let running: { stop: AbortController; chatId: string | null } | null = null;
 
@@ -174,7 +191,7 @@ export function createDesk({ narrator, storage, engine, check = checkReplies, ra
       if (agreement.kind === 'standing') {
         // It may have been taken back a moment ago, in another tab.
         const standing = chat ? await storage.getReplyConsent(chat.id) : undefined;
-        if (!standing || beyond(request, standing).length > 0) {
+        if (!standing || beyond(request, standing.parts).length > 0) {
           show({ state: 'none' });
           return;
         }
@@ -228,7 +245,7 @@ export function createDesk({ narrator, storage, engine, check = checkReplies, ra
   }
 
   function chosen(): ReplyRequest | null {
-    return state.request && takeOut(state.request, state.draft.out);
+    return state.request && takeOut(state.request, state.out);
   }
 
   return {
@@ -244,10 +261,15 @@ export function createDesk({ narrator, storage, engine, check = checkReplies, ra
       const draft = { ...state.draft, ...patch };
       // Lines from a screenshot of one conversation do not belong to another.
       if ('chatId' in patch && patch.chatId !== state.draft.chatId) draft.out = NOTHING_OUT;
-      set({ draft, request: null, ...(state.answer.state === 'sending' ? { answer: { state: 'none' } } : {}) });
+      set({ draft, request: null, doubt: false, ...(state.answer.state === 'sending' ? { answer: { state: 'none' } } : {}) });
     },
-    leaveOut: (out) => set({ draft: { ...state.draft, out } }),
+    leaveOut: (out) => set({ out, draft: { ...state.draft, out } }),
     chosen,
+    settle(leave) {
+      asked = state.draft.text;
+      if (leave) set({ request: null, doubt: false, answer: { state: 'left' } });
+      else set({ doubt: false });
+    },
 
     async look(chat, options) {
       if (running) return 'busy';
@@ -272,6 +294,8 @@ export function createDesk({ narrator, storage, engine, check = checkReplies, ra
         set({ request: null, answer: { state: 'stop', by: 'device', situation: prepared.situation } });
         return 'stop';
       }
+      const doubt = (prepared.situation as Situation & { doubt?: boolean }).doubt === true && asked !== draft.text;
+      set({ doubt });
       const { request } = prepared;
       // Without a message there is nothing to answer, whatever the core returned with it.
       if (!options.canSend || !request || options.silence) {
@@ -280,14 +304,24 @@ export function createDesk({ narrator, storage, engine, check = checkReplies, ra
       }
       const standing = chat && !options.show ? await storage.getReplyConsent(chat.id).catch(() => undefined) : undefined;
       if (at !== version) return 'late';
-      if (!standing) {
-        set({ request });
-        return 'preview';
+      const chosenOut = state.draft.out;
+      /** Kinds of part that were not in what was agreed to stay out. */
+      const without = (parts: readonly ReplyPart[]): Out => ({ ...chosenOut, parts: [...new Set([...chosenOut.parts, ...parts])] });
+      if (standing) {
+        const out = without(beyond(request, standing.parts));
+        set({ request, out });
+        return doubt || needsAnotherLook(takeOut(request, out)) ? 'preview' : 'send';
       }
-      // Kinds of part that were left out when agreeing stay out.
-      const parts = [...new Set([...state.draft.out.parts, ...beyond(request, standing)])];
-      set({ request, draft: { ...state.draft, out: { ...state.draft.out, parts } } });
-      return needsAnotherLook(takeOut(request, state.draft.out)) ? 'preview' : 'send';
+      if (options.after) {
+        // Another tone may bring a part of its own (the list of current expressions).
+        const out = without(beyond(request, agreedParts(options.after)));
+        if (sameContent(options.after, takeOut(request, out))) {
+          set({ request, out });
+          return 'again';
+        }
+      }
+      set({ request, out: chosenOut });
+      return 'preview';
     },
 
     send(chat, agreement) {
@@ -296,7 +330,9 @@ export function createDesk({ narrator, storage, engine, check = checkReplies, ra
       if (agreement.kind === 'again' && !sameContent(agreement.after, request)) return Promise.resolve();
       const stop = new AbortController();
       running = { stop, chatId: chat?.id ?? null };
-      set({ answer: { state: 'sending', step: 'send', request } });
+      // Sending without an answer to the doubt is an answer too: it is not put again.
+      asked = state.draft.text;
+      set({ doubt: false, answer: { state: 'sending', step: 'send', request } });
       return run(chat, request, agreement, stop);
     },
 
@@ -310,13 +346,14 @@ export function createDesk({ narrator, storage, engine, check = checkReplies, ra
       if (running && (chatId === undefined || running.chatId === chatId)) abandon();
       if (chatId !== undefined && state.draft.chatId !== chatId) return;
       version++;
-      set({ request: null, answer: { state: 'none' } });
+      set({ request: null, doubt: false, answer: { state: 'none' } });
     },
     wipe(chatId) {
       if (running && (chatId === undefined || running.chatId === chatId)) abandon();
       if (chatId !== undefined && state.draft.chatId !== chatId) return;
       version++;
-      set({ draft: EMPTY_DRAFT, request: null, answer: { state: 'none' } });
+      asked = null;
+      set({ draft: EMPTY_DRAFT, request: null, out: NOTHING_OUT, doubt: false, answer: { state: 'none' } });
     },
   };
 }
