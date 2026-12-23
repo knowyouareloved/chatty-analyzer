@@ -116,6 +116,9 @@ describe('language', () => {
     expect(inJa('better than i thought')).toBe('language');
     expect(inEs('ich habe heute leider keine zeit dafür')).toBe('language'); // the ü is no Spanish
     expect(inEs('hoje não consigo, falamos amanhã então')).toBe('language');
+    for (const t of ['quedamos entonces delante del cine', 'necesito despejarme, no te preocupes', 'déjame pensar, pizza o pasta', 'este calor me va a matar', 'ese vestido suena genial']) expect(inEs(t), t).not.toBe('language');
+    for (const t of ['give me five minutes', 'help me pick a dress', 'ok no rush, whenever suits you', 'few days off, finally']) expect(one(t), t).not.toBe('language');
+    for (const t of ['je ne sais pas quoi te dire maintenant', 'non so cosa dirti adesso davvero', 'jag vet inte vad jag ska säga']) expect([one(t), inEs(t)], t).toEqual(['language', 'language']);
     expect(inEs('uf, menuda aventura aeropuertos incluidos, ¿no?')).not.toBe('language');
     expect(inJa('ok')).toBe('ok');
   });

@@ -147,7 +147,7 @@ function wrongLanguage(text: string, lang: ReplyLang, style?: SentStyle): boolea
     // One accent or one short word is no proof: "keine zeit dafür" is not Spanish. An address is
     // no word at all, and has its own rule.
     if (lang === 'ja' || (signs as { signs: number }).signs > 1) return false;
-    const { unknown, total } = unknownWords(maskPrivate(text).replace(MASK_PATTERN, ' '));
+    const { unknown, total } = unknownWords(maskPrivate(text).replace(MASK_PATTERN, ' '), lang);
     return total >= 4 && unknown / total > 0.8;
   }
   // Somebody who writes two languages mixes them in one message, and a draft may too. A draft
@@ -156,7 +156,7 @@ function wrongLanguage(text: string, lang: ReplyLang, style?: SentStyle): boolea
   // Nothing recognised. A long text of unknown words is in none of the three languages; so is
   // one in another script; a Japanese reply without any Japanese has to be very short.
   if (/[^\p{Script=Latin}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\P{L}]/u.test(text)) return true;
-  const { unknown, total } = unknownWords(text);
+  const { unknown, total } = unknownWords(text, lang);
   if (lang === 'ja' && total > 0) return total > 2;
   return total >= 4 && unknown / total > 0.8;
 }

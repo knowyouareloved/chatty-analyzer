@@ -69,9 +69,20 @@ export function hasSomeOf(text: string, lang: NarrativeLang): boolean {
   return words.some((w) => (lang === 'en' ? EN : ES).has(w)) || (lang === 'es' && /[ñ¿¡áéíóú]/iu.test(text));
 }
 
-/** How many words of a Latin-script text neither list knows, and how many there are. A long
- *  text of which nothing is known is in some other language. */
-export function unknownWords(text: string): { unknown: number; total: number } {
-  const words = text.normalize('NFKC').toLowerCase().replaceAll('’', "'").match(WORD) ?? [];
-  return { unknown: words.filter((w) => !EN.has(w) && !ES.has(w)).length, total: words.length };
+// Common words that do not settle which of the two it is, or that are too ordinary elsewhere to
+// be a sign, and still show that a sentence is no stranger.
+const SHARED = 'no me a i o ok ha u lol haha he ya se si';
+const FAMILIAR: Record<NarrativeLang, ReadonlySet<string>> = {
+  en: set(`${SHARED} give gave let someone everyone anyone something anything nothing everything few five three four ten minute minutes hour days weeks weekend please ask asked help hear means mean
+    keeps keep send sent dude person people place thing things pretty other another those these which than such own each both while until off over under near`),
+  es: set(`${SHARED} mas e u ni este ese esa esos esas aquel aquella tener tenía había haber sido hecho dejan deja dejar déjame dejame parece pensar piensas pienso siento sentí senti sentir necesito necesitas
+    interesa importa gustas gustan manera forma vez veces tiempo rato persona gente alguien ninguno ninguna cosa cosas nuestro nuestra vuestro usted ustedes vosotros mío mía tuyo tuya suyo cada mejor peor mismo misma dos tres cuatro cinco`),
+  ja: new Set(),
+};
+
+/** How many words of a Latin-script text no list knows, when it should be in `lang`, and how many
+ *  there are; numbers are not words. A long text of which nothing is known is in some other language. */
+export function unknownWords(text: string, lang: NarrativeLang): { unknown: number; total: number } {
+  const words = (text.normalize('NFKC').toLowerCase().replaceAll('’', "'").match(WORD) ?? []).filter((w) => !/^\p{N}/u.test(w));
+  return { unknown: words.filter((w) => !EN.has(w) && !ES.has(w) && !FAMILIAR[lang].has(w)).length, total: words.length };
 }
