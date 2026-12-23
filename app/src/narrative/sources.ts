@@ -117,10 +117,10 @@ export function sourceValue(path: string, value: number | string, { t, f }: Sour
   if (p[0] === 'shares' || path === 'totals.late_night_share') return f.percent(value);
   if (p[0] === 'reply_median_min') {
     const d = f.duration(value, { min: t('unit.min') });
-    return `${d.value} ${d.unit}`;
+    return f.amount(d.value, d.unit);
   }
   if (path === 'totals.longest_silence_days' || path === 'totals.longest_streak_days' || path === 'totals.days_active') {
-    return `${f.int(value)} ${t(value === 1 ? 'unit.days.one' : 'unit.days')}`;
+    return f.amount(f.int(value), t(value === 1 ? 'unit.days.one' : 'unit.days'));
   }
   return Number.isInteger(value) ? f.int(value) : f.decimal(value);
 }

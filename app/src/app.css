@@ -10,7 +10,6 @@
 .stat__label { order: 2; }
 .stat__more { order: 3; }
 .stat__note { order: 4; }
-.stat__value { white-space: normal; }
 
 /* A long name in a legend must not push the chart wider than its card. */
 .legend__name {
@@ -154,7 +153,7 @@ h1[tabindex="-1"]:focus { outline: none; }
     white-space: normal;
     overflow-wrap: break-word;
   }
-  .row__title--wrap { display: block; }
+  .row__title--message { display: block; }
   .stats,
   .tones,
   .answer { grid-template-columns: minmax(0, 1fr); }
@@ -162,7 +161,6 @@ h1[tabindex="-1"]:focus { outline: none; }
   .door > svg:last-child,
   .notice > svg:last-child { display: none; }
   .notice { grid-template-columns: minmax(0, 1fr); }
-  .stat--wide .stat__value { font-size: min(var(--text-stat), 17cqi); }
   .pager > .pager__next { grid-column: auto; }
   .legend { flex-wrap: wrap; }
   .part__head,

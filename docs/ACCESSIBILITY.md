@@ -16,6 +16,7 @@ screens, open dialogs and a service that is down included. A new state belongs o
 | --- | --- | --- |
 | Names, roles, contrast, order of headings, landmarks | axe-core, every WCAG 2.2 A and AA rule and its best practices; nothing may be left, of any impact | Chromium: English light, Spanish dark, Japanese light |
 | Text at 200% | no sideways scrolling, no control past the edge, no title cut off, no words squeezed into a column of letters, no number broken over two lines, no two controls over one another | the same |
+| Another font | all of these measurements once more in a wide font (DejaVu Sans, which a computer without our fonts falls back to), at 320 px and at 200%: a number stays on one line with its unit | Chromium: three languages |
 | A window 320 px wide (which is a desktop window at 400%) | the same checks | the same |
 | Size of what is pressed | at least 24 x 24 px, links inside a sentence excepted; the design asks for 44 | the same |
 | Keyboard alone | from the first screen to a copied draft with Tab, Space, Enter, arrows and Escape; the focus is visible at every stop, lands on the heading of a new screen, and goes back to the button that opened a dialog | Chromium, Firefox |

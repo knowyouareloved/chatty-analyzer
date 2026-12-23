@@ -89,7 +89,7 @@ export function themLines(them: SentThem, i18n: I18n): string[] {
   if (langs) lines.push(t('reply.style.lang', { list: langs }));
   if (them.replyMedianMin !== null) {
     const { value, unit } = f.duration(them.replyMedianMin, { min: t('unit.min') });
-    lines.push(t('reply.style.reply', { time: `${value} ${unit}` }));
+    lines.push(t('reply.style.reply', { time: f.amount(value, unit) }));
   }
   return lines;
 }
@@ -141,7 +141,7 @@ export function MomentView({ moment, name, children }: { moment: Moment; name: s
       <Message sender="them" themName={name} when={when} text={moment.them} />
       <Message sender="you" themName={name} when="" text={moment.you} />
       <p className="small muted" data-back={moment.backMin ?? 'none'}>
-        {moment.backMin === 0 ? t('reply.send.moment.back.now') : back ? t('reply.send.moment.back', { time: `${back.value} ${back.unit}` }) : t('reply.send.moment.noback')}
+        {moment.backMin === 0 ? t('reply.send.moment.back.now') : back ? t('reply.send.moment.back', { time: f.amount(back.value, back.unit) }) : t('reply.send.moment.noback')}
       </p>
       {children}
     </div>

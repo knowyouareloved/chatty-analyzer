@@ -78,6 +78,16 @@ describe('axis numbers', () => {
   });
 });
 
+describe('a number and its unit in a sentence', () => {
+  it('are one word, that no line can end in', () => {
+    expect(formatters('en').amount('5', 'min')).toBe('5\u00a0min');
+    expect(formatters('es').amount('2,5', 'h')).toBe('2,5\u00a0h');
+    expect(formatters('ja').amount('5', '分')).toBe('5\u2060分');
+    // The space that Intl writes before the Spanish sign does not break either.
+    expect(formatters('es').percent(0.113)).toBe('11,3\u00a0%');
+  });
+});
+
 describe('duration formatting', () => {
   it('uses minutes up to two hours', () => {
     expect(en.duration(5, units)).toEqual({ value: '5', unit: 'min' });

@@ -132,7 +132,7 @@ export function History() {
                         <Icon name={reply ? 'reply' : 'overview'} />
                       </span>
                       <span className="row__body">
-                        <span className="row__title row__title--wrap">{reply ? item.record.request.incoming.text : item.record.narrative.headline || t('narr.title')}</span>
+                        <span className="row__title row__title--wrap row__title--message">{reply ? item.record.request.incoming.text : item.record.narrative.headline || t('narr.title')}</span>
                         <span className="row__meta">
                           {reply
                             ? t('history.reply.meta', { date, name: nameOf(item.chatId), vibe: t(vibeWords(item.record.request.vibe, item.record.request.style !== undefined).title) })

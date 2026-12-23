@@ -481,7 +481,9 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
    .stats             2 columns on a phone, 4 from 60rem when there is room
    .stat              the tile
    .stat--wide        spans both columns (the headline number)
-   .stat__value       the number; .stat__unit a small unit after it ("min", "days")
+   .stat__value       the number; .stat__unit a small unit after it ("min", "days"). They stay on
+                      one line: set --em, their width in em in a wide font, and they shrink
+                      together when the tile is narrower than that
    .stat__label       what it counts, in plain words
    .stat__split       a two-part pen stroke: you / them. Set --a (0..100) on it. */
 .stats {
@@ -498,11 +500,12 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
+  container-type: inline-size;
 }
 .stat--wide { grid-column: 1 / -1; }
 .stat__value {
   font-family: var(--font-sans);
-  font-size: var(--text-2xl);
+  font-size: min(var(--text-2xl), 100cqi / var(--em, 4.2));
   line-height: var(--leading-2xl);
   font-weight: var(--weight-heavy);
   letter-spacing: var(--tracking-tight);
@@ -510,18 +513,19 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
   white-space: nowrap;
 }
 .stat--wide .stat__value {
-  font-size: var(--text-stat);
+  font-size: min(var(--text-stat), 100cqi / var(--em, 4.2));
   line-height: var(--leading-stat);
 }
 .stat__unit {
   margin-inline-start: 0.15em;
-  font-size: var(--text-md);
+  font-size: min(var(--text-md), 0.572em);
   font-weight: var(--weight-strong);
   letter-spacing: 0;
   color: var(--text-muted);
 }
 .stat__label {
-  font-size: var(--text-sm);
+  /* (a long word in a narrow tile: a little smaller before it is broken) */
+  font-size: min(var(--text-sm), max(var(--text-xs), 11.5cqi));
   line-height: var(--leading-sm);
   color: var(--text-muted);
 }
@@ -542,8 +546,9 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
 .stat__split::after { flex: calc(100 - var(--a, 50)) 0 0; background: var(--person-b); }
 .stat__legend {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: 0 var(--space-2);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   font-variant-numeric: tabular-nums;
@@ -1171,12 +1176,13 @@ textarea.field__input {
 .notice svg { width: 1.25rem; height: 1.25rem; color: var(--warn-text); }
 /* a few figures, each with a line that says what it counts. The term comes first in the markup
    (<dt>), but the number is shown first, as in a stat tile. */
-.figures { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; }
+.figures { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; container-type: inline-size; }
 .figures > div { display: flex; flex-direction: column; }
 .figures dt { order: 1; }
 .figures dd + dd { order: 2; }
 .figures dt + dd {
-  font-size: var(--text-2xl);
+  white-space: nowrap;
+  font-size: min(var(--text-2xl), 20cqi);
   line-height: var(--leading-2xl);
   font-weight: var(--weight-heavy);
   letter-spacing: var(--tracking-tight);
@@ -1699,9 +1705,12 @@ a.door:active, button.door:active { background: var(--accent-soft); }
   font-variant-numeric: tabular-nums;
 }
 .guide > li > * { padding-top: 0.25rem; }
-/* two-line titles for rows whose title is a message, not a name */
+/* titles that are a sentence and not a name are shown whole; of a message in a list, two lines */
 .row__title--wrap {
   white-space: normal;
+  overflow-wrap: break-word;
+}
+.row__title--message {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;

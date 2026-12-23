@@ -21,7 +21,7 @@ describe('sourceName', () => {
     ['totals.longest_silence_days', 'Longest silence'],
     ['totals.longest_silence.0', 'Longest silence'],
     ['totals.longest_streak_days', 'Longest streak'],
-    ['totals.late_night_share', 'Sent between 10 pm and 2 am'],
+    ['totals.late_night_share', 'Sent between 10\u00a0pm and 2\u00a0am'],
     ['monthly.2025-06.count.A', 'Text messages in June 2025, Maya'],
     ['monthly.2025-06.init.B', 'Conversations started in June 2025, You'],
     ['monthly.2025-06.avg_len.A', 'Average characters per message in June 2025, Maya'],
@@ -66,9 +66,9 @@ describe('sourceValue', () => {
   });
 
   it('gives lengths of time their unit', () => {
-    expect(value('totals.longest_silence_days', 5)).toBe('5 days');
-    expect(value('totals.longest_streak_days', 1)).toBe('1 day');
-    expect(value('reply_median_min.A', 5)).toBe('5 min');
+    expect(value('totals.longest_silence_days', 5)).toBe('5\u00a0days');
+    expect(value('totals.longest_streak_days', 1)).toBe('1\u00a0day');
+    expect(value('reply_median_min.A', 5)).toBe('5\u00a0min');
   });
 
   it('writes shares as percentages', () => {

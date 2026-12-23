@@ -3,6 +3,7 @@
 //   - axe-core, all WCAG 2.2 A and AA rules and its best practices: nothing may be left, of any impact;
 //   - text at 200%, and a window 320 px wide (WCAG reflow): nothing scrolls sideways, nothing
 //     that can be pressed is cut off, and no control is under 24 px (WCAG 2.2 target size);
+//   - the same measurements once more in a wide font (`wide`), because not every machine has ours;
 //   - the whole way from the first screen to a copied draft by keyboard alone, with the focus
 //     visible at every stop.
 // axe cannot judge whether words make sense or how a screen reader sounds: that part is on the
@@ -40,7 +41,27 @@ function misfits(large) {
     if (style.display !== 'inline' && box.height > 3 * parseFloat(style.lineHeight) && box.width < 3.5 * parseFloat(style.fontSize)) out.push(`"${own.slice(0, 30)}" is squeezed to ${Math.round(box.width)}px`);
     // (The name of a chat may end in dots on a narrow screen; RUMU's own words may not.)
     if ((large || !/Maya|Leo/.test(own)) && style.textOverflow === 'ellipsis' && style.overflow === 'hidden' && el.scrollWidth > el.clientWidth + 1) out.push(`"${own.slice(0, 30)}" is cut off`);
+    if (style.webkitLineClamp !== 'none' && el.scrollHeight > el.clientHeight + 2 && !el.matches('.row__title--message')) out.push(`"${own.slice(0, 30)}" is cut off after some lines`);
     if (/^[\d.,:%\s\u202f]+$/.test(own) && box.height > 1.6 * parseFloat(style.lineHeight)) out.push(`the number "${own}" is broken over two lines`);
+    // In a sentence too: a number and its unit are one word.
+    for (const node of el.childNodes) {
+      if (node.nodeType !== 3) continue;
+      for (const m of node.data.matchAll(/\d[\d.,]*[\s\u00a0\u202f]?(?:%|MB\b|min\b|hr?\b|分|時間)/g)) {
+        const range = document.createRange();
+        range.setStart(node, m.index);
+        range.setEnd(node, m.index + m[0].length);
+        const tops = [...range.getClientRects()].filter((r) => r.width > 0).map((r) => r.top);
+        if (Math.max(...tops) - Math.min(...tops) > 4) out.push(`"${m[0]}" is broken over two lines`);
+      }
+    }
+  }
+  // A tile's number stays on one line with its unit, and inside the tile.
+  for (const el of root.querySelectorAll('.stat__value')) {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const box = range.getBoundingClientRect();
+    if (box.height > 1.6 * parseFloat(getComputedStyle(el).lineHeight)) out.push(`the number "${el.textContent}" and its unit are on two lines`);
+    if (box.right > el.getBoundingClientRect().right + 1) out.push(`the number "${el.textContent}" sticks out of its tile (${Math.round(box.width)} of ${Math.round(el.getBoundingClientRect().width)}px, at ${getComputedStyle(el).fontSize})`);
   }
   // Two things to press that lie over one another, and words that stick out of their button.
   const pressed = [...root.querySelectorAll('.btn, .toggle')].filter((el) => el.checkVisibility());
@@ -57,7 +78,27 @@ function misfits(large) {
   return out;
 }
 
-export async function runAccess(browser, { app, dev, lang = 'en', scheme = 'light' }) {
+/** How wide "11,3 % mensajes 208" is in DejaVu Sans Bold, in em: what a computer without any
+ *  of our fonts may show instead of them (GitHub's machines do). */
+const WIDE_EM = 11.9;
+
+/** Show the page in a font that wide, whichever fonts this machine has: DejaVu Sans if it is
+ *  there, and otherwise the missing width as space between the letters. */
+function wideFont(em) {
+  if (document.getElementById('wide-font')) return;
+  const sample = '11,3 % mensajes 208';
+  const pen = document.createElement('canvas').getContext('2d');
+  pen.font = 'bold 100px "DejaVu Sans", Verdana, sans-serif';
+  const missing = Math.max(0, (em - pen.measureText(sample).width / 100) / sample.length);
+  const style = document.createElement('style');
+  style.id = 'wide-font';
+  style.textContent = `:root { --font-sans: "DejaVu Sans", Verdana, sans-serif !important; --font-ja: "DejaVu Sans", Verdana, "Noto Sans CJK JP", sans-serif !important; --font-mono: "DejaVu Sans Mono", monospace !important; }
+    ${missing > 0.005 ? `* { letter-spacing: ${missing.toFixed(3)}em !important; }` : ''}`;
+  document.head.append(style);
+}
+
+/** `wide`: only the measurements, in a wide font; the rules of axe do not depend on it. */
+export async function runAccess(browser, { app, dev, lang = 'en', scheme = 'light', wide = false }) {
   const LOCALE = { en: 'en-GB', es: 'es-ES', ja: 'ja-JP' };
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: LOCALE[lang], colorScheme: scheme, reducedMotion: 'reduce', serviceWorkers: 'block' });
   const page = await context.newPage();
@@ -71,23 +112,34 @@ export async function runAccess(browser, { app, dev, lang = 'en', scheme = 'ligh
       lang,
       visit: async (name) => {
         states++;
-        if (!(await page.evaluate(() => 'axe' in window))) await page.evaluate(AXE);
-        const violations = await page.evaluate(async (tags) => {
+        if (wide) await page.evaluate(wideFont, WIDE_EM);
+        else if (!(await page.evaluate(() => 'axe' in window))) await page.evaluate(AXE);
+        const violations = wide ? [] : await page.evaluate(async (tags) => {
           const result = await window.axe.run(document.querySelector('dialog[open]') ?? document, { runOnly: tags, resultTypes: ['violations'] });
           return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
         }, TAGS);
         for (const violation of violations) found.push(`${name}: ${violation}`);
         // (A frame later, when what measures itself, like the charts, has measured again.)
         const settled = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        /** What does not fit. A busy browser can take a few frames more to lay a page out again: what
+         *  is a fault is still there a moment later. */
+        const unfit = async (large) => {
+          let problems = [];
+          for (let i = 0; i < 4; i++) {
+            await settled();
+            problems = await page.evaluate(misfits, large);
+            if (problems.length === 0) break;
+            await page.waitForTimeout(100);
+          }
+          return problems;
+        };
         // The narrow window first: after the large text, a busy browser can still hold a few large
         // sizes for a moment, and they would be measured as if they were the page's own.
         await page.setViewportSize({ width: 320, height: 640 });
-        await settled();
-        for (const problem of await page.evaluate(misfits, false)) found.push(`${name}, 320 px wide: ${problem}`);
+        for (const problem of await unfit(false)) found.push(`${name}, 320 px wide: ${problem}`);
         await page.setViewportSize({ width: 390, height: 844 });
         await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
-        await settled();
-        for (const problem of await page.evaluate(misfits, true)) found.push(`${name}, text at 200%: ${problem}`);
+        for (const problem of await unfit(true)) found.push(`${name}, text at 200%: ${problem}`);
         await page.evaluate(() => (document.documentElement.style.fontSize = ''));
         await settled();
       },

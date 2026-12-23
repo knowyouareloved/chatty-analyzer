@@ -46,6 +46,8 @@ export interface Formatters {
   compact(n: number): string;
   /** A length of time given in minutes, as a number and its unit. */
   duration(minutes: number, units: { min: string }): { value: string; unit: string };
+  /** A number and its unit inside a sentence, as one word: "5 min", "5分". */
+  amount(value: string, unit: string): string;
 }
 
 function utcDate(iso: string): Date {
@@ -119,5 +121,6 @@ export function formatters(lang: Language): Formatters {
         .join('');
       return { value, unit };
     },
+    amount: (value, unit) => (lang === 'ja' ? `${value}\u2060${unit}` : `${value}\u00a0${unit}`),
   };
 }

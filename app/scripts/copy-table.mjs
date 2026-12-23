@@ -27,9 +27,19 @@ export function parseCopy(markdown) {
   return rows;
 }
 
+/**
+ * A number and its unit never stand on two lines: the space between them becomes one that does
+ * not break, and Japanese, which has none, gets a word joiner. The document keeps plain text.
+ */
+export function bindUnits(text) {
+  return text
+    .replace(/(\d|\{[a-z]+\}) (?=(?:%|MB|min|am|pm)(?![\p{L}\p{N}]))/gu, '$1\u00a0')
+    .replace(/(\d|\{[a-z]+\})(?=分|時間|日|件|回|か月)/gu, '$1\u2060');
+}
+
 export function renderModule(rows) {
   const table = (lang) =>
-    rows.map((r) => `  ${JSON.stringify(r.key)}: ${JSON.stringify(r[lang])},`).join('\n');
+    rows.map((r) => `  ${JSON.stringify(r.key)}: ${JSON.stringify(bindUnits(r[lang]))},`).join('\n');
   return [
     '// GENERATED from docs/PRODUCT.md by `npm run copy -w app`. Do not edit by hand:',
     '// change the words in PRODUCT.md (stream DESIGN owns them) and regenerate.',

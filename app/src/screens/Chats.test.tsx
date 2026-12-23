@@ -41,7 +41,7 @@ describe('chats screen, with chats', () => {
       renderScreen(<Chats />, { chats: [answered('one', oneDay)], lang }).container.querySelector('.row__meta')!.textContent;
     expect(meta('en')).toBe('2 messages · 13 Jan 2024');
     expect(meta('es')).toBe('2 mensajes · 13 ene 2024');
-    expect(meta('ja')).toBe('2件・2024年1月13日');
+    expect(meta('ja')).toBe('2\u2060件・2024年1月13日');
   });
 
   it('keeps the order it is given (newest import first) and offers to add another', () => {

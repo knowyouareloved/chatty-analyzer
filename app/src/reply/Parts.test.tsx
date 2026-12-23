@@ -46,7 +46,7 @@ describe('how someone writes, in lines', () => {
 
   it('has numbers only for the other person', () => {
     expect(themLines(them!, en).join(' ')).not.toMatch(/haha|😂|ok/);
-    expect(themLines(them!, en).at(-1)).toContain('12 min');
+    expect(themLines(them!, en).at(-1)).toContain('12\u00a0min');
   });
 });
 

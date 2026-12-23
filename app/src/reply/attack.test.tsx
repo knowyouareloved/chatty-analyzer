@@ -32,7 +32,7 @@ describe('is anything sent that the preview does not say in words', () => {
     const m = s.desk.chosen()!.moments!;
     expect(m[0]!.backMin).toBe(60);
     const page = s.container.cloneNode(true) as HTMLElement; page.querySelector('[data-raw]')?.remove();
-    expect(page.textContent, 'the hour is sent and not shown').toMatch(/60 min|1 h|1 hour/);
+    expect(page.textContent, 'the hour is sent and not shown').toMatch(/60\smin|1\sh|1\shour/);
   });
 });
 describe('a way round the coach', () => {

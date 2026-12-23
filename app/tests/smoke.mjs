@@ -514,6 +514,22 @@ if (NARRATIVE && ONLY !== 'gate' && ONLY !== 'import' && failed === 0 && (ran > 
           }
         }
       }
+      // A computer without any of our fonts shows a wider one (GitHub's own machines do), and
+      // in it a number once broke away from its "%".
+      if (name === 'chromium' && (!ONLY || ONLY === 'access')) {
+        for (const lang of (process.env.RUMU_SMOKE_WIDE ?? 'es,en,ja').split(',')) {
+          const label = `${name.padEnd(8)} a wide font, ${lang}`;
+          const started = Date.now();
+          ran++;
+          try {
+            const { states } = await runAccess(browser, { app, dev, lang, wide: true });
+            console.log(`ok       ${label}  ${Date.now() - started} ms  (${states} states)`);
+          } catch (error) {
+            failed++;
+            console.error(`FAILED   ${label}\n         ${error instanceof AccessFailure ? error.message : (error?.stack ?? error)}`);
+          }
+        }
+      }
       for (const viewport of VIEWPORTS) {
         for (const [part, [what, start]] of Object.entries(parts)) {
           if (ONLY && ONLY !== part) continue;
