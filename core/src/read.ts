@@ -1,7 +1,7 @@
 // readExport: the bytes of the file the user picked in, the chat text out. Runs on the device;
 // nothing here can reach the network.
 import { unzipSync } from 'fflate';
-export type ExportErrorCode = 'empty' | 'not-text' | 'zip-no-text' | 'zip-unreadable' | 'too-large';
+export type ExportErrorCode = 'empty' | 'not-text' | 'zip-no-text' | 'zip-unreadable' | 'too-large' | 'needs-json';
 
 /** A problem with the picked file. `code` is stable so the app can show its own words. */
 export class ExportError extends Error {
@@ -55,7 +55,7 @@ function textFrom(bytes: Uint8Array, entryName: string, opts: ReadOptions): Expo
   return { text: decodeUtf8(bytes), entryName };
 }
 
-function isZip(bytes: Uint8Array, fileName: string): boolean {
+export function isZip(bytes: Uint8Array, fileName: string): boolean {
   if (fileName.toLowerCase().endsWith('.zip')) return true;
   // "PK\x03\x04": a zip that was renamed, or picked from a place that hides the extension.
   return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
@@ -63,7 +63,7 @@ function isZip(bytes: Uint8Array, fileName: string): boolean {
 
 /** macOS adds a hidden "__MACOSX/._name" twin for each file when it makes a zip. It ends in
  *  .txt too, but it is binary metadata, never the chat. */
-function isResourceFork(name: string): boolean {
+export function isResourceFork(name: string): boolean {
   return name.startsWith('__MACOSX/') || (name.split('/').pop() as string).startsWith('._');
 }
 
