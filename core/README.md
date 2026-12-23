@@ -103,7 +103,9 @@ over, and so are edits that WhatsApp marks; without a mark, two texts are two me
 edited in Telegram stays in both versions. Exports carry the clock of the phone that wrote them, so
 after a move to another time zone every old message is some hours off: at least five messages with
 the same uncommon words must agree on the shift, and then the newer export is read on the stored
-clock (`clockShift`). Whether it is the same chat is for the caller to ask: compare the people.
+clock (`clockShift`). A stored chat that was read
+with day and month mixed up (possible only while no day is after the twelfth) is put right when the
+newer export proves the order (`datesTurned`). Whether it is the same chat is for the caller to ask: compare the people.
 
 ## The narrative: request, prompt and checker
 

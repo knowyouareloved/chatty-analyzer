@@ -24,6 +24,9 @@ export interface MergeResult {
   /** Hours and minutes the newer export's clock was ahead of the stored one, in minutes (the one
    *  most messages have). 0 almost always. */
   clockShift: number;
+  /** The stored chat had been read with day and month the wrong way round, and the newer export
+   *  shows it: all its dates were put right. */
+  datesTurned?: true;
 }
 
 const MINUTE = 60_000;
@@ -80,9 +83,36 @@ function shifts(stored: readonly Message[], newer: readonly Message[]): { each: 
   return { each, most };
 }
 
+/** The stored messages with day and month the other way round, or null when that cannot have
+ *  been mixed up: one day after the twelfth proves the order. */
+function turned(stored: readonly Message[]): Message[] | null {
+  const out: Message[] = [];
+  let different = false;
+  for (const m of stored) {
+    const [day, month] = [m.iso.slice(8, 10), m.iso.slice(5, 7)];
+    if (day > '12') return null;
+    if (day !== month) different = true;
+    const iso = `${m.iso.slice(0, 5)}${day}-${month}${m.iso.slice(10)}`;
+    out.push({ ...m, iso, ts: m.ts - Date.parse(`${m.iso}Z`) + Date.parse(`${iso}Z`) });
+  }
+  return different ? out.sort((a, b) => a.ts - b.ts) : null;
+}
+
 /** Put a newer export of the same chat together with the stored messages. Neither list is
  *  changed. The names have to be the same: that is for the caller to have checked. */
 export function mergeChats(stored: readonly Message[], newer: readonly Message[]): MergeResult {
+  const plain = join(stored, newer);
+  // A short first export (03/04, 05/04) does not show whether the day or the month comes first.
+  // Somebody said which, and a later export can prove them wrong: then hardly a message is found
+  // again until the stored dates are turned round.
+  const half = Math.min(stored.length, newer.length) / 2;
+  if (plain.already >= half) return plain;
+  const other = turned(stored);
+  const right = other === null ? plain : join(other, newer);
+  return right.already > plain.already && right.already >= half ? { ...right, datesTurned: true } : plain;
+}
+
+function join(stored: readonly Message[], newer: readonly Message[]): MergeResult {
   const { each, most } = shifts(stored, newer);
   const place = (m: Message, ts: number): string => `${minuteOf(ts)}\u0000${m.sender}`;
   const waiting = new Map<string, number[]>(); // stored messages by minute and writer, in order

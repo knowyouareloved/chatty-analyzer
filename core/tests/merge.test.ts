@@ -89,6 +89,19 @@ describe('mergeChats', () => {
     expect(r.messages).toHaveLength(messages.length);
     expect(JSON.stringify(messages.slice(0, 50))).toBe(copy);
   });
+  it('puts the stored dates right when the newer export proves that day and month were mixed up', () => {
+    const line = (d: string, who: string, t: string) => `[${d}, 10:00:00] ${who}: ${t}`;
+    const first = [line('01/02/2025', 'A', 'hola'), line('02/02/2025', 'B', 'hey'), line('03/02/2025', 'A', 'que tal'), line('01/03/2025', 'B', 'bien')].join('\n');
+    const wrong = parseChat(first, { dateOrder: 'mdy' }).messages;
+    const newer = parseChat(`${first}\n${line('14/03/2025', 'A', 'nuevo')}`);
+    expect(newer).toMatchObject({ dateOrder: 'dmy', dateOrderDecided: true });
+    const r = mergeChats(wrong, newer.messages);
+    expect(r).toMatchObject({ added: 1, already: 4, changed: 0, datesTurned: true });
+    expect(r.messages).toEqual(newer.messages);
+    // A day after the twelfth in the stored chat proves its order; so does finding the messages.
+    expect(mergeChats(newer.messages, wrong)).not.toHaveProperty('datesTurned');
+    expect(mergeChats(newer.messages.slice(0, 4), newer.messages)).not.toHaveProperty('datesTurned');
+  });
   it('nothing with something', () => {
     expect(mergeChats([], old)).toMatchObject({ added: 4, already: 0 });
     expect(mergeChats(old, [])).toEqual({ messages: old, added: 0, already: 0, changed: 0, clockShift: 0 });
