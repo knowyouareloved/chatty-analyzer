@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { SafetyFlag, Stats } from '../core';
 import { chatRecord, compact, narrativeRecord, statsFixture } from '../storage/fixtures.test-util';
 import { renderScreen, testServices } from '../test/app';
-import { settle } from '../test/render';
+import { settle, until } from '../test/render';
 import { leaveNote, noteFor } from '../flows/bringIn';
 import { Overview, OverviewEmpty } from './Overview';
 
@@ -98,7 +98,7 @@ describe('overview', () => {
     const services = testServices();
     const chat = chatRecord('one', { me: 'Leo Brandt', meAnswered: true });
     const view = renderScreen(<Overview chat={chat} />, { services });
-    await settle();
+    await until(() => view.container.querySelector('[role="alert"]') !== null, 'the alert');
     expect(view.container.querySelector('[role="alert"]')!.textContent).toContain('This file could not be read.');
   });
 });
