@@ -1,0 +1,338 @@
+import {
+  checkReplies,
+  rankReplies,
+  type BeforeLine,
+  type ModelStop,
+  type PreparedReply,
+  type ReplyFeedback,
+  type ReplyLang,
+  type ReplyRejection,
+  type ReplyRequest,
+  type Situation,
+  type Vibe,
+} from '../core';
+import { ChatGone } from '../flows/answerWho';
+import { prepareChatReply } from '../flows/replyRequest';
+import { NarratorError, NarratorStopped, type Narrator, type NarratorErrorCode } from '../narrator/client';
+import { ChatMissing, newId, type ChatRecord, type ReplyRecord, type Storage } from '../storage';
+import type { Engine } from '../engine/client';
+import { agreedParts, beyond, needsAnotherLook, NOTHING_OUT, replyText, sameContent, takeOut, type Out } from './parts';
+
+// The reply helper's state and its one path to the network. It belongs to the app, not to a
+// screen: going one step back keeps the draft, and leaving while a request is on its way
+// neither loses it nor sends it twice. It lives in memory only; what is KEPT is the finished
+// set of replies, in storage, with its chat.
+//
+//   draft ──look()──► stop: the coach, and no request exists
+//                 ├─► preview: the request, shown before it goes
+//                 ├─► send:    a standing agreement covers it
+//                 └─► local:   no service; what the device can say by itself
+
+export interface Draft {
+  chatId: string | null;
+  /** True once a chat (or none) was chosen here; until then the last opened one is offered. */
+  picked: boolean;
+  text: string;
+  note: string;
+  vibe: Vibe;
+  /** The lines before it, when they came from a screenshot the user has corrected. */
+  before: readonly BeforeLine[];
+  /** What the user chose to leave out. Kept while they go back and forth. */
+  out: Out;
+}
+export const EMPTY_DRAFT: Draft = { chatId: null, picked: false, text: '', note: '', vibe: 'usual', before: [], out: NOTHING_OUT };
+
+export type ReplyFailure = NarratorErrorCode | 'nothing_left';
+
+/** What the answer screen shows. */
+export type Answer =
+  | { state: 'none' }
+  /** By the rules on this device, or by the model, which sees refusals the rules miss. */
+  | { state: 'stop'; by: 'device'; situation: Situation }
+  | { state: 'stop'; by: 'model'; reason: ModelStop }
+  /** No service to ask: what the chat itself shows. `silence`: they have not answered, and
+   *  nothing about that looks like a reason to stop. */
+  | { state: 'local'; prepared: PreparedReply; silence: boolean }
+  | { state: 'sending'; step: 'send' | 'write' | 'check'; request: ReplyRequest }
+  | { state: 'stopped'; request: ReplyRequest }
+  | { state: 'failed'; code: ReplyFailure; at: number; request: ReplyRequest; retryAfterS?: number; rejected?: readonly ReplyRejection[] }
+  /** `kept` is false when the device had no room: the replies are shown all the same. */
+  | { state: 'done'; record: ReplyRecord; kept: boolean };
+
+export type Looked =
+  | 'stop'
+  | 'preview'
+  | 'send'
+  | 'local'
+  /** The chat is not stored any more. */
+  | 'gone'
+  | 'failed'
+  /** The draft changed (or was wiped) while this was being worked out: nothing to do. */
+  | 'late'
+  /** This very draft is already on its way: show how it is going, do not start again. */
+  | 'busy';
+
+export interface DeskState {
+  draft: Draft;
+  /** What would be sent before anything was left out; null until look() found nothing to stop. */
+  request: ReplyRequest | null;
+  answer: Answer;
+}
+
+/** How this request came to be allowed to leave. There is no other way to send one. */
+export type Agreement =
+  /** The preview was on the screen and the user agreed, this once or for later ones too. */
+  | { kind: 'seen'; remember: boolean }
+  /** The chat has a standing agreement; read again from storage right before sending. */
+  | { kind: 'standing' }
+  /** The same content as the request just answered, with another vibe or asking for new ones. */
+  | { kind: 'again'; after: ReplyRequest };
+
+export interface Desk {
+  get(): DeskState;
+  subscribe(listener: () => void): () => void;
+  /** Change the draft. Anything worked out from the old one is dropped, and a request still on
+   *  its way for it is abandoned: the question changed. An answer that arrived stays. */
+  edit(patch: Partial<Draft>): void;
+  leaveOut(out: Out): void;
+  /** The request as it would go now: without what was left out. Null when there is none. */
+  chosen(): ReplyRequest | null;
+  /** Work out, on this device, what happens next. Sends nothing. */
+  look(chat: ChatRecord | null, options: LookOptions): Promise<Looked>;
+  /** Send `chosen()`, once. Does nothing while one is on its way, or without a request. */
+  send(chat: ChatRecord | null, agreement: Agreement): Promise<void>;
+  /** The user pressed stop. */
+  stop(): void;
+  /** Show a kept set again (from the history). */
+  open(record: ReplyRecord): void;
+  /** The thumb changed: the set on the screen shows it. */
+  update(record: ReplyRecord): void;
+  /**
+   * The ground moved: the agreement was taken back, or "you" is someone else now. Whatever is
+   * on its way is abandoned, a late answer changes nothing, what was worked out is dropped. The
+   * draft stays. No chat named: for every chat.
+   */
+  forget(chatId?: string): void;
+  /** The chat was deleted (no chat named: everything was): the draft goes as well. */
+  wipe(chatId?: string): void;
+}
+
+export interface LookOptions {
+  lang: ReplyLang;
+  /** False when there is no service to ask: then the answer is the local half. */
+  canSend: boolean;
+  /** Replies already shown for this message. */
+  avoid?: readonly string[];
+  /** Always show the preview, whatever was agreed ("see what is sent"). */
+  show?: boolean;
+  /** They have not answered: look at the silence instead of at a message. */
+  silence?: boolean;
+}
+
+export interface DeskDeps {
+  narrator: Narrator | null;
+  storage: Pick<Storage, 'getMessages' | 'getReplyConsent' | 'saveReplyConsent' | 'saveReply' | 'listReplies'>;
+  engine: Pick<Engine, 'reply'>;
+  check?: typeof checkReplies;
+  rank?: typeof rankReplies;
+  now?: () => number;
+}
+
+export function createDesk({ narrator, storage, engine, check = checkReplies, rank = rankReplies, now = Date.now }: DeskDeps): Desk {
+  let state: DeskState = { draft: EMPTY_DRAFT, request: null, answer: { state: 'none' } };
+  const listeners = new Set<() => void>();
+  /** Counts changes of the draft, so work started for an older one can tell. */
+  let version = 0;
+  /** The request on its way, if any. A run that is no longer this one changes nothing. */
+  let running: { stop: AbortController; chatId: string | null } | null = null;
+
+  function set(patch: Partial<DeskState>): void {
+    state = { ...state, ...patch };
+    for (const listener of [...listeners]) listener();
+  }
+
+  function abandon(): void {
+    const run = running;
+    running = null;
+    run?.stop.abort();
+  }
+
+  /** Every thumb given in this chat, newest first; for the order of the options. */
+  async function feedbackFor(chatId: string | null): Promise<ReplyFeedback[]> {
+    const records = await storage.listReplies(chatId ?? undefined).catch(() => []);
+    return records.filter((r) => r.chatId === chatId).flatMap((r) => r.feedback);
+  }
+
+  async function run(chat: ChatRecord | null, request: ReplyRequest, agreement: Agreement, stop: AbortController): Promise<void> {
+    if (!narrator) return;
+    const mine = () => running?.stop === stop;
+    const show = (answer: Answer) => {
+      if (mine()) set({ answer });
+    };
+    try {
+      if (chat && agreement.kind === 'seen' && agreement.remember) {
+        await storage.saveReplyConsent({ chatId: chat.id, agreedAt: now(), parts: agreedParts(request) }, chat.me);
+      }
+      if (agreement.kind === 'standing') {
+        // It may have been taken back a moment ago, in another tab.
+        const standing = chat ? await storage.getReplyConsent(chat.id) : undefined;
+        if (!standing || beyond(request, standing).length > 0) {
+          show({ state: 'none' });
+          return;
+        }
+      }
+      if (stop.signal.aborted) throw new NarratorStopped();
+      show({ state: 'sending', step: 'write', request });
+      const answer = await narrator.replies(replyText(request), stop.signal);
+      if (stop.signal.aborted) throw new NarratorStopped();
+      show({ state: 'sending', step: 'check', request });
+      // Nothing of the answer is shown or kept before this: only what passes survives.
+      const checked = check(answer.replies, request);
+      if (checked.stop) {
+        show({ state: 'stop', by: 'model', reason: checked.stop });
+        return;
+      }
+      if (!checked.ok) {
+        show({ state: 'failed', code: 'nothing_left', at: now(), request, rejected: checked.rejected });
+        return;
+      }
+      const record: ReplyRecord = {
+        id: newId(),
+        chatId: chat?.id ?? null,
+        me: chat?.me ?? null,
+        createdAt: now(),
+        request,
+        options: rank(checked.options, request, await feedbackFor(chat?.id ?? null)),
+        rejected: checked.rejected,
+        model: answer.model,
+        feedback: [],
+        copied: [],
+      };
+      if (stop.signal.aborted) throw new NarratorStopped();
+      let kept = true;
+      try {
+        await storage.saveReply(record);
+      } catch (error) {
+        // Deleted meanwhile, or "you" changed: there is nothing to show and nowhere to show it.
+        if (error instanceof ChatMissing) throw error;
+        kept = false;
+      }
+      show({ state: 'done', record, kept });
+    } catch (error) {
+      if (error instanceof ChatMissing) show({ state: 'none' });
+      else if (error instanceof NarratorStopped || stop.signal.aborted) show({ state: 'stopped', request });
+      else if (error instanceof NarratorError) {
+        show({ state: 'failed', code: error.code, at: now(), request, ...(error.retryAfterS === undefined ? {} : { retryAfterS: error.retryAfterS }) });
+      } else show({ state: 'failed', code: 'unreadable', at: now(), request });
+    } finally {
+      if (mine()) running = null;
+    }
+  }
+
+  function chosen(): ReplyRequest | null {
+    return state.request && takeOut(state.request, state.draft.out);
+  }
+
+  return {
+    get: () => state,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+
+    edit(patch) {
+      version++;
+      abandon();
+      const draft = { ...state.draft, ...patch };
+      // Lines from a screenshot of one conversation do not belong to another.
+      if ('chatId' in patch && patch.chatId !== state.draft.chatId) draft.out = NOTHING_OUT;
+      set({ draft, request: null, ...(state.answer.state === 'sending' ? { answer: { state: 'none' } } : {}) });
+    },
+    leaveOut: (out) => set({ draft: { ...state.draft, out } }),
+    chosen,
+
+    async look(chat, options) {
+      if (running) return 'busy';
+      const at = ++version;
+      const { draft } = state;
+      let prepared: PreparedReply;
+      try {
+        prepared = await prepareChatReply({ storage, engine }, chat, {
+          incoming: options.silence ? null : draft.text,
+          vibe: draft.vibe,
+          lang: options.lang,
+          ...(draft.note.trim() ? { note: draft.note } : {}),
+          ...(draft.before.length > 0 ? { before: [...draft.before] } : {}),
+          ...(options.avoid && options.avoid.length > 0 ? { avoid: [...options.avoid] } : {}),
+          now: wallClock(now()),
+        });
+      } catch (error) {
+        return at !== version ? 'late' : error instanceof ChatGone ? 'gone' : 'failed';
+      }
+      if (at !== version) return 'late';
+      if (prepared.situation.stop) {
+        set({ request: null, answer: { state: 'stop', by: 'device', situation: prepared.situation } });
+        return 'stop';
+      }
+      const { request } = prepared;
+      // Without a message there is nothing to answer, whatever the core returned with it.
+      if (!options.canSend || !request || options.silence) {
+        set({ request: null, answer: { state: 'local', prepared, silence: options.silence === true } });
+        return 'local';
+      }
+      const standing = chat && !options.show ? await storage.getReplyConsent(chat.id).catch(() => undefined) : undefined;
+      if (at !== version) return 'late';
+      if (!standing) {
+        set({ request });
+        return 'preview';
+      }
+      // Kinds of part that were left out when agreeing stay out.
+      const parts = [...new Set([...state.draft.out.parts, ...beyond(request, standing)])];
+      set({ request, draft: { ...state.draft, out: { ...state.draft.out, parts } } });
+      return needsAnotherLook(takeOut(request, state.draft.out)) ? 'preview' : 'send';
+    },
+
+    send(chat, agreement) {
+      const request = chosen();
+      if (!narrator || !request || running) return Promise.resolve();
+      if (agreement.kind === 'again' && !sameContent(agreement.after, request)) return Promise.resolve();
+      const stop = new AbortController();
+      running = { stop, chatId: chat?.id ?? null };
+      set({ answer: { state: 'sending', step: 'send', request } });
+      return run(chat, request, agreement, stop);
+    },
+
+    stop: () => running?.stop.abort(),
+
+    open(record) {
+      abandon();
+      version++;
+      set({
+        draft: { ...EMPTY_DRAFT, chatId: record.chatId, picked: true, text: record.request.incoming.text, note: record.request.note ?? '', vibe: record.request.vibe },
+        request: null,
+        answer: { state: 'done', record, kept: true },
+      });
+    },
+    update(record) {
+      if (state.answer.state === 'done' && state.answer.record.id === record.id) set({ answer: { ...state.answer, record } });
+    },
+
+    forget(chatId) {
+      if (running && (chatId === undefined || running.chatId === chatId)) abandon();
+      if (chatId !== undefined && state.draft.chatId !== chatId) return;
+      version++;
+      set({ request: null, answer: { state: 'none' } });
+    },
+    wipe(chatId) {
+      if (running && (chatId === undefined || running.chatId === chatId)) abandon();
+      if (chatId !== undefined && state.draft.chatId !== chatId) return;
+      version++;
+      set({ draft: EMPTY_DRAFT, request: null, answer: { state: 'none' } });
+    },
+  };
+}
+
+/** An instant as this device's wall clock, written the way chat times are: as if it were UTC. */
+export function wallClock(ms: number): number {
+  return ms - new Date(ms).getTimezoneOffset() * 60_000;
+}

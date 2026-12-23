@@ -1,4 +1,4 @@
-import { buildNarrativeRequest, type CoreApi, type Message, type Stats } from '../core';
+import { buildNarrativeRequest, prepareReply, type CoreApi, type Message, type Stats } from '../core';
 
 // A tiny stand-in for the core, for testing the app's own plumbing (worker protocol, client,
 // fallback, storage flow). It lives only in test files and understands exactly one format:
@@ -87,8 +87,9 @@ export const standInCore: CoreApi = {
     return [{ flag: 'control', count: hits.length, firstIso: hits[0]!.iso, lastIso: hits[hits.length - 1]!.iso }];
   },
 
-  // Excerpt selection is not the app's plumbing: the stand-in uses whatever the app is bound to.
+  // What to send is not the app's plumbing: the stand-in uses whatever the app is bound to.
   buildNarrativeRequest,
+  prepareReply,
 };
 
 export const CHAT_TEXT = [

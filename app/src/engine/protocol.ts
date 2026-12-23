@@ -1,4 +1,4 @@
-import type { ChatSource, DateOrder, NarrativeLang, NarrativeRequest, Participant, SafetyFlag, Stats } from '../core';
+import type { ChatSource, DateOrder, NarrativeLang, NarrativeRequest, Participant, PreparedReply, ReplyInput, SafetyFlag, Stats } from '../core';
 import type { CompactMessages } from './compact';
 
 // The typed message protocol between the page and the engine worker. The same request and
@@ -40,7 +40,16 @@ export interface PrepareRequest {
   sendNames: boolean;
 }
 
-export type EngineRequest = ImportRequest | AnalyzeRequest | PrepareRequest;
+/** Work out what a message calls for: whether to stop, and if not, exactly what would be sent
+ *  to ask for replies. `chat` is null for a message that belongs to no stored chat. */
+export interface ReplyJobRequest {
+  type: 'reply';
+  id: number;
+  chat: { messages: CompactMessages; me: string } | null;
+  input: ReplyInput;
+}
+
+export type EngineRequest = ImportRequest | AnalyzeRequest | PrepareRequest | ReplyJobRequest;
 
 /** The stages a job goes through, in order. Progress is reported per stage because the core's
  *  functions are single synchronous calls: the bar is honest about steps, not fake percent. */
@@ -103,6 +112,7 @@ export type EngineEvent =
   | { type: 'imported'; id: number; result: ImportResult }
   | { type: 'analyzed'; id: number; result: AnalyzeResult }
   | { type: 'prepared'; id: number; result: PrepareResult }
+  | { type: 'replied'; id: number; result: PreparedReply }
   | { type: 'failed'; id: number; error: EngineError };
 
 export class EngineFailure extends Error {
@@ -123,11 +133,11 @@ export const MAX_INPUT_BYTES = 64 * 1024 * 1024;
 export function isEngineEvent(value: unknown): value is EngineEvent {
   if (typeof value !== 'object' || value === null) return false;
   const t = (value as { type?: unknown }).type;
-  return t === 'ready' || t === 'progress' || t === 'imported' || t === 'analyzed' || t === 'prepared' || t === 'failed';
+  return t === 'ready' || t === 'progress' || t === 'imported' || t === 'analyzed' || t === 'prepared' || t === 'replied' || t === 'failed';
 }
 
 export function isEngineRequest(value: unknown): value is EngineRequest {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as { type?: unknown; id?: unknown };
-  return (v.type === 'import' || v.type === 'analyze' || v.type === 'prepare') && typeof v.id === 'number';
+  return (v.type === 'import' || v.type === 'analyze' || v.type === 'prepare' || v.type === 'reply') && typeof v.id === 'number';
 }

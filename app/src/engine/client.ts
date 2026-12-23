@@ -1,3 +1,4 @@
+import type { PreparedReply } from '../core';
 import type { CompactMessages } from './compact';
 import {
   EngineFailure,
@@ -9,6 +10,7 @@ import {
   type ImportResult,
   type PrepareRequest,
   type PrepareResult,
+  type ReplyJobRequest,
   type Stage,
 } from './protocol';
 
@@ -59,6 +61,9 @@ export interface Engine {
   analyze(messages: CompactMessages, me: string | null, options?: JobOptions): Promise<AnalyzeResult>;
   /** Work out exactly what would be sent to the narrator. Sends nothing. */
   prepare(input: Omit<PrepareRequest, 'type' | 'id'>): Promise<PrepareResult>;
+  /** Work out whether to stop, and if not, exactly what would be sent to ask for replies. Sends
+   *  nothing. */
+  reply(input: Omit<ReplyJobRequest, 'type' | 'id'>): Promise<PreparedReply>;
   /** Where jobs run right now. Starts as 'worker' when one could be spawned. */
   readonly mode: EngineMode;
   dispose(): void;
@@ -184,6 +189,7 @@ export function createEngine(options: EngineOptions): Engine {
     analyze: (messages, me, o) =>
       submit<AnalyzeResult>((id) => ({ type: 'analyze', id, messages, me }), o?.onProgress),
     prepare: (input) => submit<PrepareResult>((id) => ({ type: 'prepare', id, ...input })),
+    reply: (input) => submit<PreparedReply>((id) => ({ type: 'reply', id, ...input })),
     get mode(): EngineMode {
       return worker ? 'worker' : 'in-process';
     },

@@ -1,4 +1,4 @@
-import type { CoreApi } from '../core';
+import type { CoreApi, PreparedReply } from '../core';
 import { pack, unpack } from './compact';
 import {
   ANALYZE_STAGES,
@@ -14,6 +14,7 @@ import {
   type ImportResult,
   type PrepareRequest,
   type PrepareResult,
+  type ReplyJobRequest,
   type Stage,
 } from './protocol';
 
@@ -172,6 +173,12 @@ export function runPrepare(core: CoreApi, request: PrepareRequest): PrepareResul
   };
 }
 
+/** What a message calls for, and what would be sent to ask for replies to it. */
+export function runReply(core: CoreApi, request: ReplyJobRequest): PreparedReply {
+  const chat = request.chat && { messages: unpack(request.chat.messages), me: request.chat.me };
+  return core.prepareReply(chat, request.input);
+}
+
 /** Run one request to completion, reporting everything through `emit`. Never throws. */
 export async function handleRequest(
   core: CoreApi,
@@ -184,6 +191,8 @@ export async function handleRequest(
       emit({ type: 'imported', id: request.id, result: await runImport(core, request, emit, pause) });
     } else if (request.type === 'analyze') {
       emit({ type: 'analyzed', id: request.id, result: await runAnalyze(core, request, emit, pause) });
+    } else if (request.type === 'reply') {
+      emit({ type: 'replied', id: request.id, result: runReply(core, request) });
     } else {
       emit({ type: 'prepared', id: request.id, result: runPrepare(core, request) });
     }

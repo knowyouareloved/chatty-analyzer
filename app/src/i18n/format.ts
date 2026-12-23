@@ -36,6 +36,10 @@ export interface Formatters {
   hour(h: number): string;
   /** 0..23 -> the label under a bar: "00", "06", "12", "18". */
   hourTick(h: number): string;
+  /** Things in a row, joined the way the language does it: "a, b and c". */
+  list(items: readonly string[]): string;
+  /** A share 0..1 as a whole number, for sentences that write the % sign themselves. */
+  whole(share: number): string;
   /** A count short enough for a chart axis: 600, "1.2k". */
   compact(n: number): string;
   /** A length of time given in minutes, as a number and its unit. */
@@ -59,6 +63,7 @@ export function formatters(lang: Language): Formatters {
     unitDisplay: 'short',
     maximumFractionDigits: 1,
   });
+  const list = new Intl.ListFormat(dateLocale, { style: 'long', type: 'conjunction' });
   const date = new Intl.DateTimeFormat(dateLocale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const dayMonth = new Intl.DateTimeFormat(dateLocale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const month = new Intl.DateTimeFormat(dateLocale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -89,6 +94,8 @@ export function formatters(lang: Language): Formatters {
     weekdayShort: (day) => weekdayShort.format(dayOfWeek(day)),
     hour,
     hourTick: (h) => String(((Math.trunc(h) % 24) + 24) % 24).padStart(2, '0'),
+    list: (items) => list.format(items),
+    whole: (share) => int.format(share * 100),
     compact: (n) => {
       if (n < 1000) return int.format(n);
       const k = Math.round(n / 100) / 10;
