@@ -32,3 +32,4 @@ export { assessSituation, type SituationOptions } from './situation';
 export { findSimilarMoments, type MomentOptions } from './moments';
 export { buildReplyRequest, prepareReply, type ReplyChat, type ReplyInput, type PreparedReply } from './reply-request';
 export { checkReplies, REPLY_CHECK_LIMITS } from './reply-check';
+export { rankReplies } from './reply-rank';
