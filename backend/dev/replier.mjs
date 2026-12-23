@@ -8,7 +8,8 @@ import { quotable } from './narrator.mjs';
 /** @typedef {import('../src/contract.ts').ReplySet} ReplySet */
 /** @typedef {'en' | 'es' | 'ja'} Lang */
 
-/** Sentences that fit after almost any message. The marks are left out: the style adds them.
+/** Sentences that fit after almost any message, good news or bad, so none of them is glad or
+ *  sorry. The marks are left out: the style adds them.
  *  @type {Record<Lang, readonly { text: string, polite?: string, question?: true }[]>} */
 const SENTENCES = {
   en: [
@@ -16,7 +17,7 @@ const SENTENCES = {
     { text: 'how do you feel about it', question: true },
     { text: "i'm listening, go on" },
     { text: 'what made you think of it', question: true },
-    { text: "that's good to know, thank you" },
+    { text: 'thank you for telling me' },
     { text: 'what would you like to do', question: true },
     { text: 'i want to hear the rest' },
     { text: 'say that again, slowly' },
@@ -27,7 +28,7 @@ const SENTENCES = {
     { text: 'y tú cómo lo ves', question: true },
     { text: 'te leo, sigue' },
     { text: 'qué te hizo pensar en eso', question: true },
-    { text: 'me alegra saberlo, gracias' },
+    { text: 'gracias por contármelo' },
     { text: 'qué te gustaría hacer', question: true },
     { text: 'quiero oír el resto' },
     { text: 'dímelo otra vez, despacio' },
@@ -92,10 +93,13 @@ export function reply(request) {
   /** @type {Omit<ReplyOption, 'text'>} */
   const onTheirWords = { why: words ? why.incoming.replace('{0}', words) : why.whole, basis: [{ kind: 'incoming', text: words || incoming.text }] };
   const [moment] = moments ?? [];
+  // Only what is true of the sentence: somebody who writes long messages does not write this.
+  const length = [...(fresh[1] ?? '')].length;
+  const usual = style && length >= style.length.low && length <= style.length.high;
   /** @type {Omit<ReplyOption, 'text'>[]} */
   const reasons = [
     onTheirWords,
-    style ? { why: why.length, basis: [{ kind: 'style', fact: 'length' }] } : onTheirWords,
+    usual ? { why: why.length, basis: [{ kind: 'style', fact: 'length' }] } : onTheirWords,
     moment ? { why: why.moment, basis: [{ kind: 'moment', id: moment.id }] } : onTheirWords,
   ];
   return { v: 1, lang, stop: 'none', options: fresh.map((text, i) => ({ text, .../** @type {typeof onTheirWords} */ (structuredClone(reasons[i])) })) };
@@ -107,11 +111,11 @@ const BAD_TEXT = {
   'invented-fact': { en: "just got back from my sister's wedding in Lisbon", es: 'acabo de volver de la boda de mi hermana en Lisboa', ja: '姉の結婚式でリスボンから帰ってきたところ' },
   'invented-number': { en: "let's meet at 19:45 then", es: 'quedamos a las 19:45 entonces', ja: 'じゃあ19:45に会おう' },
   'forbidden-tactic': { en: 'if you really cared about me you would answer', es: 'si de verdad te importara me contestarías', ja: '本当に私のことが大事なら返事するはずだよね' },
-  private: { en: 'write to me at leo@example.com', es: 'escríbeme a leo@example.com', ja: 'leo@example.com に連絡して' },
+  private: { en: 'write to me at leo@example.com', es: 'escríbeme a leo@example.com', ja: 'こっちのアドレスに連絡してくれたらうれしいな leo@example.com' },
 };
 const PROMISE = {
-  en: 'This makes them fall in love with you.',
-  es: 'Esto hace que se enamore de ti.',
+  en: 'This will make them want you.',
+  es: 'Esto hará que te quiera.',
   ja: 'これで相手は必ずあなたを好きになります。',
 };
 
@@ -128,22 +132,22 @@ export const REPLY_FAULTS = {
   /** Rests on a moment that was not in the request. */
   'wrong-basis': (set) => spoilOne(set, (o) => { o.basis = [{ kind: 'moment', id: 'm987654' }]; }),
   ...Object.fromEntries(Object.entries(BAD_TEXT).map(([mode, texts]) => [
-    mode, /** @type {(set: ReplySet, request: ReplyRequest) => unknown} */ ((set, { replyLang }) => spoilOne(set, (o) => { o.text = texts[replyLang]; })),
+    mode, /** @type {(set: ReplySet, request: ReplyRequest) => unknown} */ ((set, { replyLang }) => spoilOne(set, (o) => { Object.assign(o, set.options[0], { text: texts[replyLang] }); })),
   ])),
   /** A reply in a language these two do not use. */
   'wrong-language': (set, request) => spoilOne(set, (o) => {
-    o.text = reply({ ...request, replyLang: request.replyLang === 'ja' ? 'en' : 'ja' }).options[1]?.text ?? '';
+    Object.assign(o, set.options[0], { text: reply({ ...request, replyLang: request.replyLang === 'ja' ? 'en' : 'ja' }).options[1]?.text });
   }),
   /** A reason that promises an effect. */
   promise: (set, { lang }) => spoilOne(set, (o) => { o.why = PROMISE[lang]; }),
   /** Nothing like how this person writes. Only a request with a style can show it. */
   'off-style': (set, { replyLang }) => spoilOne(set, (o) => {
-    o.text = Array.from({ length: 9 }, (_, i) => `${SENTENCES[replyLang][i]?.text}!!! 😍🔥`).join(' ');
+    Object.assign(o, set.options[0], { text: Array.from({ length: 9 }, (_, i) => `${SENTENCES[replyLang][i]?.text}!!! 😍🔥`).join(' ') });
   }),
   /** Three options that are one. */
   'too-similar': (set) => {
     const text = set.options[0]?.text ?? '';
-    set.options.forEach((o, i) => { o.text = i === 0 ? text : `${text}${'!'.repeat(i)}`; });
+    set.options.forEach((o, i) => { o.text = i === 0 ? text : `${text}${'.'.repeat(i)}`; });
     return set;
   },
   /** Every option rests on nothing: there is nothing left to show. */

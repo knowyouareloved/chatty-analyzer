@@ -74,6 +74,8 @@ Decisions worth knowing:
 - **The model may say "leave it".** An answer with `stop` is a normal answer, costs what it cost
   and counts as a request. The log then holds `"stopped": true` and never the reason: "crisis"
   beside a time would already say something about a person.
+- **The fakes are held to the real checkers.** `checker.test.ts`, `replier.test.ts` and `reader.test.ts`
+  run them on requests the core builds, so what the app is tested against is what it will refuse.
 - **One call, no retries.** A retry could be paid for twice, and the person has a button.
 - **One Durable Object instead of KV.** KV is eventually consistent: requests arriving together
   could each see money that only one of them can have. The object handles one at a time.
@@ -210,7 +212,7 @@ API=https://rumu-backend.<your-name>.workers.dev
 ORIGIN=https://knowyouareloved.github.io
 
 curl -i $API/v1/health
-# 200 {"ok":true,"v":1}     503: a setting is missing (step 2 or 4)
+# 200 {"ok":true,"v":1,"features":{…}}     503: a setting is missing (step 2 or 4)
 
 curl -i -H 'Origin: https://example.org' $API/v1/health
 # 403 origin_not_allowed
