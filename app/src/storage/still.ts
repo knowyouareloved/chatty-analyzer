@@ -24,7 +24,7 @@ export const STILL_STORES: readonly StoreName[] = [STORES.chats, STORES.settings
  */
 export async function stillThere(tx: IDBTransaction, { chatId, me }: For): Promise<void> {
   if (chatId === null) {
-    const age = await requestToPromise<SettingRecord | undefined>(tx.objectStore(STORES.settings).get('ageConfirmedAt'));
+    const age = await requestToPromise<SettingRecord | undefined>(tx.objectStore(STORES.settings).get('ageConfirmed'));
     if (age === undefined) throw new ChatMissing();
     return;
   }

@@ -229,9 +229,10 @@ export function readCopy(text: string): ReadCopy {
   if (!isObject(file) || file.format !== COPY_FORMAT) throw new CopyProblem('format');
   if (file.version !== COPY_VERSION) throw new CopyProblem('version');
   if (!Array.isArray(file.chats) || !Array.isArray(file.replies)) throw new CopyProblem('lists');
-  const settings = take<Settings>(file.settings, 'settings', {
+  // An age confirmation in the file is left behind like the agreements: whoever reads a copy
+  // back has just answered that question for themselves, on this device.
+  const settings = take<Omit<Settings, 'ageConfirmed'>>(file.settings, 'settings', {
     language: optional(oneOf('en', 'es', 'ja')),
-    ageConfirmedAt: optional(isNumber),
     lastChatId: optional(isId),
   });
   const seen = new Set<string>();

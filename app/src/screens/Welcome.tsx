@@ -3,6 +3,7 @@ import { useI18n } from '../i18n';
 import { navigate } from '../router';
 import { useSession } from '../session';
 import { Page } from '../shell/Page';
+import { MIN_AGE } from '../shell/age';
 import { PromiseCard } from '../shell/Promise';
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
@@ -18,6 +19,9 @@ export function Welcome() {
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState(false);
   const [saving, setSaving] = useState(false);
+  /** Chats from an earlier version, whose owner confirmed a younger age. None of them is
+   *  shown, by name or by number, until the question is answered. */
+  const before = session.chats.length > 0;
   const box = useRef<HTMLInputElement>(null);
   const noteId = useId();
   const errorId = useId();
@@ -31,8 +35,9 @@ export function Welcome() {
     }
     setSaving(true);
     try {
-      await session.setSetting('ageConfirmedAt', Date.now());
-      navigate({ name: 'start' }, { replace: true });
+      await session.setSetting('ageConfirmed', { age: MIN_AGE, at: Date.now() });
+      // Someone who was here before stays at the address they came to; it opens now.
+      if (!before) navigate({ name: 'start' }, { replace: true });
     } finally {
       setSaving(false);
     }
@@ -46,6 +51,7 @@ export function Welcome() {
           <h1 className="display">{t('first.headline')}</h1>
           <p className="lead muted">{t('first.lead')}</p>
         </div>
+        {before && <Banner>{t('age.again')}</Banner>}
         <PromiseCard />
       </div>
       <form className="page__footer" onSubmit={onSubmit} noValidate>

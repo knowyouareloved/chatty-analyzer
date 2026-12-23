@@ -5,7 +5,7 @@ import { ChatMissing, createStorage } from './index';
 
 async function ready() {
   const s = createStorage(new IDBFactory());
-  await s.setSetting('ageConfirmedAt', 1);
+  await s.setSetting('ageConfirmed', { age: 18, at: 1 });
   await s.saveChat(chatRecord('one', { me: 'Leo Brandt', meAnswered: true }), compact());
   await s.saveChat(chatRecord('two', { me: 'Leo Brandt', meAnswered: true }), compact());
   return s;

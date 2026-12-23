@@ -68,7 +68,7 @@ export async function scene(ui: ReactElement, options: SceneOptions = {}): Promi
   };
   const services: Services = testServices({ narrator, engine });
   const chat = chatRecord('one', { me: ME, meAnswered: true });
-  await services.storage.setSetting('ageConfirmedAt', 1);
+  await services.storage.setSetting('ageConfirmed', { age: 18, at: 1 });
   if (!options.empty) {
     await services.storage.saveChat(chat, compact());
     const stats = statsFixture();

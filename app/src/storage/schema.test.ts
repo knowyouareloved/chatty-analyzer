@@ -53,7 +53,6 @@ describe('schema migrations', () => {
     expect(all.index).toBe(true);
     expect(all.narrative).toEqual(narrativeRecord('kept'));
     expect(all.consent).toBeDefined();
-    expect(DB_VERSION).toBe(4);
     await c.close();
   });
 
@@ -62,7 +61,7 @@ describe('schema migrations', () => {
     const old = await databaseAt(factory, 'rumu', 1);
     const tx = old.transaction(['chats', 'settings'], 'readwrite');
     tx.objectStore('chats').put(chatRecord('kept'));
-    tx.objectStore('settings').put({ name: 'ageConfirmedAt', value: 7 });
+    tx.objectStore('settings').put({ name: 'language', value: 'ja' });
     await new Promise<void>((done) => (tx.oncomplete = () => done()));
     old.close();
 
@@ -71,15 +70,33 @@ describe('schema migrations', () => {
     expect(names.sort()).toEqual([...ALL_STORES].sort());
     const chat = await c.run(STORES.chats, 'readonly', (t) => requestToPromise(t.objectStore(STORES.chats).get('kept')));
     expect(chat).toEqual(chatRecord('kept'));
-    const age = await c.run(STORES.settings, 'readonly', (t) => requestToPromise(t.objectStore(STORES.settings).get('ageConfirmedAt')));
-    expect(age).toEqual({ name: 'ageConfirmedAt', value: 7 });
+    const language = await c.run(STORES.settings, 'readonly', (t) => requestToPromise(t.objectStore(STORES.settings).get('language')));
+    expect(language).toEqual({ name: 'language', value: 'ja' });
+    await c.close();
+  });
+
+  it.each([1, 2, 3, 4])('takes the 17+ confirmation out of a version %i database, and nothing else', async (version) => {
+    const factory = new IDBFactory();
+    const old = await databaseAt(factory, 'rumu', version);
+    const tx = old.transaction(['chats', 'settings'], 'readwrite');
+    tx.objectStore('chats').put(chatRecord('kept'));
+    for (const [name, value] of [['ageConfirmedAt', 7], ['language', 'es'], ['lastChatId', 'kept']]) tx.objectStore('settings').put({ name, value });
+    await new Promise<void>((done) => (tx.oncomplete = () => done()));
+    old.close();
+    const c = new Connection(factory);
+    const left = await c.run([STORES.chats, STORES.settings], 'readonly', async (t) => ({
+      chats: await requestToPromise(t.objectStore(STORES.chats).getAll()),
+      settings: await requestToPromise(t.objectStore(STORES.settings).getAllKeys()),
+    }));
+    expect(left).toEqual({ chats: [chatRecord('kept')], settings: ['language', 'lastChatId'] });
+    expect(DB_VERSION).toBe(5);
     await c.close();
   });
 
   it('runs only the migrations a database has not had yet', () => {
     const made: string[] = [];
     const db = { createObjectStore: (name: string) => (made.push(name), { createIndex: () => undefined }) } as unknown as IDBDatabase;
-    upgrade(db, 1, {} as IDBTransaction);
+    upgrade(db, 1, { objectStore: () => ({ delete: () => undefined }) } as unknown as IDBTransaction);
     expect(made).toEqual(['consents', 'narratives', 'replies', 'replyConsents']);
   });
 });

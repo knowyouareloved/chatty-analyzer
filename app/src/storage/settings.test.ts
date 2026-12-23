@@ -13,8 +13,8 @@ describe('stored settings', () => {
   it('sets settings one at a time and reads them as one object', async () => {
     const c = new Connection(new IDBFactory());
     await setSetting(c, 'language', 'ja');
-    await setSetting(c, 'ageConfirmedAt', 123);
-    expect(await getSettings(c)).toEqual({ language: 'ja', ageConfirmedAt: 123 });
+    await setSetting(c, 'ageConfirmed', { age: 18, at: 123 });
+    expect(await getSettings(c)).toEqual({ language: 'ja', ageConfirmed: { age: 18, at: 123 } });
     await c.close();
   });
 

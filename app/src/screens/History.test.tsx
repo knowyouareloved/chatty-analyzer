@@ -12,7 +12,7 @@ beforeEach(() => window.history.replaceState(null, '', '#/history'));
 const chat = chatRecord('one', { me: 'Leo Brandt', meAnswered: true });
 async function kept(): Promise<Services> {
   const services = testServices({ narrator: testNarrator() });
-  await services.storage.setSetting('ageConfirmedAt', 1);
+  await services.storage.setSetting('ageConfirmed', { age: 18, at: 1 });
   await services.storage.saveChat(chat, compact());
   await services.storage.saveReply(replyRecord('with', { chatId: 'one', me: 'Leo Brandt', createdAt: 3, copied: ['wait yes. after 9 though'] }));
   await services.storage.saveReply(replyRecord('without', { createdAt: 1, request: replyRequestFixture({ incoming: { text: 'who dis' }, vibe: 'direct' }) }));

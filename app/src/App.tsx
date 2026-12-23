@@ -24,6 +24,7 @@ import { Welcome } from './screens/Welcome';
 import { Who } from './screens/Who';
 import { ServicesProvider, useServices, type Services } from './services';
 import { SessionProvider, useBoot, useSession } from './session';
+import { oldEnough } from './shell/age';
 import { Crash } from './shell/Crash';
 import type { ChatRecord, Language } from './storage';
 
@@ -51,7 +52,7 @@ function Screens() {
   const session = useSession();
 
   // Nothing is reachable before the age gate, whatever the address says.
-  if (!session.settings.ageConfirmedAt) return <Welcome />;
+  if (!oldEnough(session.settings)) return <Welcome />;
 
   const byId = (id: string) => session.chats.find((chat) => chat.id === id);
   // A screen about a chat starts afresh when "you" changes, here or in another tab: every

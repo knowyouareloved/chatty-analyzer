@@ -46,7 +46,7 @@ const counted = (records: unknown[]) => records.map((r) => ({ ...(r as object), 
 
 async function lived(): Promise<ReturnType<typeof device>> {
   const d = device();
-  await d.storage.setSetting('ageConfirmedAt', 5);
+  await d.storage.setSetting('ageConfirmed', { age: 18, at: 5 });
   await d.storage.setSetting('language', 'ja');
   const chat = await answerWho(d, (await importAndStore(d, { kind: 'text', name: 'sample.txt', text: SAMPLE }))!, 'Leo Brandt');
   await d.storage.setSetting('lastChatId', chat.id);
@@ -67,7 +67,7 @@ describe('a copy of my data', () => {
     const from = await lived();
     const file = await makeCopy(from);
     const to = device();
-    await to.storage.setSetting('ageConfirmedAt', 9);
+    await to.storage.setSetting('ageConfirmed', { age: 18, at: 9 });
     const result = await restoreCopy(to, file.blob);
     expect(result).toMatchObject({ back: 2, here: 0 });
     const [a, b] = [await everything(from.factory), await everything(to.factory)];
@@ -89,6 +89,17 @@ describe('a copy of my data', () => {
     await restoreCopy(to, new Blob([text]));
     expect(await to.storage.listConsents()).toEqual([]);
     expect(await to.storage.listReplyConsents()).toEqual([]);
+  }, 30_000);
+
+  it('never answers the age question for anybody, whatever the file says', async () => {
+    const text = await (await makeCopy(await lived())).blob.text();
+    const file = JSON.parse(text) as { settings: Record<string, unknown> };
+    // As a copy made under 17+ would have it, and as someone might write it in.
+    file.settings = { ...file.settings, ageConfirmedAt: 5, ageConfirmed: { age: 99, at: 1 } };
+    const to = device();
+    await restoreCopy(to, new Blob([JSON.stringify(file)]));
+    expect(await to.storage.listChats()).toHaveLength(2);
+    expect(await to.storage.getSettings()).toEqual({ language: 'ja' });
   }, 30_000);
 
   it('leaves what is already here alone, however often it is read', async () => {

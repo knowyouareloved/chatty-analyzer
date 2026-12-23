@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { renderScreen } from '../test/app';
 import { click, settle } from '../test/render';
 import { Welcome } from './Welcome';
-import { en } from '../i18n/copy.generated';
+import { en, es } from '../i18n/copy.generated';
 
 beforeEach(() => {
   window.history.replaceState(null, '', '#/');
@@ -59,15 +59,14 @@ describe('first run', () => {
     click(view.container.querySelector('button[type="submit"]'));
     await settle();
     expect(view.settingsSet).toHaveLength(1);
-    expect(view.settingsSet[0]![0]).toBe('ageConfirmedAt');
-    expect(typeof view.settingsSet[0]![1]).toBe('number');
-    expect((await view.services.storage.getSettings()).ageConfirmedAt).toBeTypeOf('number');
+    // Which age was confirmed is kept, so a later change of it can ask again.
+    expect((await view.services.storage.getSettings()).ageConfirmed).toEqual({ age: 18, at: expect.any(Number) as number });
     expect(window.location.hash).toBe('#/start');
   });
 
   it('speaks Japanese and Spanish with the exact words', () => {
     expect(renderScreen(<Welcome />, { lang: 'ja' }).container.querySelector('h1')!.textContent).toBe('そのトーク、数字で見てみよう。');
-    expect(renderScreen(<Welcome />, { lang: 'es' }).container.querySelector('label strong')!.textContent).toBe('Tengo 18 años o más.');
+    expect(renderScreen(<Welcome />, { lang: 'es' }).container.querySelector('label strong')!.textContent).toBe(es['age.check']);
   });
 
   it('confirms a delete-everything that just happened', () => {

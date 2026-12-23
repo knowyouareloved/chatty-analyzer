@@ -120,12 +120,18 @@ export interface ReplyRecord {
 
 export type Language = 'en' | 'es' | 'ja';
 
+export interface AgeConfirmed {
+  age: number;
+  at: number;
+}
+
 /** Every setting the app keeps. All optional: a missing key means "not chosen yet". */
 export interface Settings {
   /** Manual language choice; when missing the app follows the browser. */
   language?: Language;
-  /** Epoch ms at which the user confirmed they are 17 or older. */
-  ageConfirmedAt?: number;
+  /** The age the user confirmed to have reached, and when (epoch ms). It counts only while it is
+   *  at least the age RUMU asks for now (shell/age.ts); sections 1 and 2 asked for 17. */
+  ageConfirmed?: AgeConfirmed;
   /** The chat the overview shows when the app opens. */
   lastChatId?: string;
 }

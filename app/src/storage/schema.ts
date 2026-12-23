@@ -53,6 +53,12 @@ export const MIGRATIONS: readonly Migration[] = [
     replies.createIndex('chatId', 'chatId');
     db.createObjectStore(STORES.replyConsents, { keyPath: 'chatId' });
   },
+  // 4 -> 5: RUMU is for people of 18 and over now. "I am 17 or older" no longer answers the
+  // question, so that answer goes and everyone who gave it is asked once more. Their chats
+  // stay. (A new version also makes tabs still running the old app let go and reload.)
+  (_db, tx) => {
+    tx.objectStore(STORES.settings).delete('ageConfirmedAt');
+  },
 ];
 
 export const DB_VERSION = MIGRATIONS.length;

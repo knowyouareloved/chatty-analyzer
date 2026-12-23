@@ -25,7 +25,7 @@ async function seeded() {
     await saveReplyConsent(c, { chatId: id, agreedAt: 6, parts: ['style'] }, null);
   }
   await setSetting(c, 'language', 'es');
-  await setSetting(c, 'ageConfirmedAt', 42);
+  await setSetting(c, 'ageConfirmed', { age: 18, at: 42 });
   await saveReply(c, replyRecord('reply-none'));
   await setSetting(c, 'lastChatId', 'one');
   return { factory, c };

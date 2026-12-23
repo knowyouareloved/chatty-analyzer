@@ -70,7 +70,7 @@ describe('settings: your data', () => {
     const { container } = renderScreen(<Settings />);
     expect(container.querySelectorAll('.facts li')).toHaveLength(4);
     expect(container.textContent).toContain('Version 0.1.0');
-    expect(container.textContent).toContain('For ages 18 and over');
+    expect(container.textContent).toContain(en['settings.age']);
     expect(container.textContent).toContain('Rizz up, money up.');
   });
 });
@@ -81,7 +81,7 @@ describe('settings: delete everything', () => {
     const chat = chatRecord('one', { me: 'Leo Brandt', meAnswered: true });
     await services.storage.saveChat(chat, compact());
     await services.storage.saveStats({ chatId: 'one', me: 'Leo Brandt', stats: statsFixture(), flags: [], computedAt: 1 });
-    await services.storage.setSetting('ageConfirmedAt', 5);
+    await services.storage.setSetting('ageConfirmed', { age: 18, at: 5 });
     await services.storage.setSetting('language', 'ja');
     return { services, chat };
   }
@@ -115,7 +115,7 @@ describe('settings: delete everything', () => {
     await settle();
     expect(doomDialog(view.container).open).toBe(false);
     expect(await services.storage.listChats()).toHaveLength(1);
-    expect((await services.storage.getSettings()).ageConfirmedAt).toBe(5);
+    expect((await services.storage.getSettings()).ageConfirmed?.at).toBe(5);
   });
 
   it('removes every chat, number and setting, then starts over', async () => {
@@ -330,7 +330,7 @@ describe('your data, and what RUMU keeps from "sounds like me"', () => {
 
   it('counts the thumbs and forgets them, and leaves the drafts', async () => {
     const services = testServices();
-    await services.storage.setSetting('ageConfirmedAt', 1);
+    await services.storage.setSetting('ageConfirmed', { age: 18, at: 1 });
     const thumb = (text: string) => ({ text, vibe: 'usual' as const, up: true, at: '2026-01-01T00:00:00Z' });
     await services.storage.saveReply(replyRecord('a', { feedback: [thumb('x'), thumb('y')] }));
     const { container } = renderScreen(<Settings />, { services });
