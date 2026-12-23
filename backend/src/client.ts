@@ -3,7 +3,9 @@
 // with a random salt that is thrown away every day. The address itself is never stored.
 
 /** The network an address belongs to: an IPv4 address as it is, an IPv6 address cut to its
- *  first 64 bits (one household or phone; the rest changes at will). Anything unreadable
+ *  first 56 bits. One phone or network has at least 64 bits' worth of its own, and many homes are given
+ *  56: with a longer cut, one household would be 256 clients and could empty the day's budget for
+ *  everybody. Anything unreadable
  *  shares one place in the count, so hiding the address does not lift the limit. */
 export function networkOf(address: string | null): string {
   const text = (address ?? '').trim().toLowerCase();
@@ -17,7 +19,8 @@ export function networkOf(address: string | null): string {
   const zeros = halves.length === 2 ? 8 - head.length - tail.length : 0;
   if (head.length + tail.length + Math.max(zeros, 0) !== 8) return 'unknown';
   const groups = [...head, ...new Array<string>(zeros).fill('0'), ...tail];
-  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+  const first = groups.slice(0, 4).map((g) => parseInt(g || '0', 16));
+  return `${first.map((g, i) => (i === 3 ? g & 0xff00 : g).toString(16)).join(':')}::/56`;
 }
 
 /** A short one-way name for a client: the same all day, unlinkable to the next day's. */

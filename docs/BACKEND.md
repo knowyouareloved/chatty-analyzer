@@ -94,7 +94,7 @@ Decisions worth knowing:
 | The text goes to one place | The provider's address is fixed in the code, and redirects are not followed | `upstream.test.ts` |
 
 **What identifies a client.** Counting needs to tell clients apart, and the network address is
-all there is. The Worker cuts it to a network (IPv4 whole, IPv6 to its first 64 bits) and the
+all there is. The Worker cuts it to a network (IPv4 whole, IPv6 to its first 56 bits) and the
 ledger turns that into a SHA-256 hash with a random salt. The address is never written. The salt
 is made fresh each UTC day and deleted with everything else when the day ends, by an alarm if no
 request comes. While the salt exists, somebody with access to the Cloudflare account could test
