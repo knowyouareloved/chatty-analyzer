@@ -56,7 +56,7 @@ describe('StatTile', () => {
     }
     expect(widthInEm('1,234', '時間')).toBeGreaterThan(widthInEm('1,234', 'h'));
     const { container } = render(<StatTile value="11,3 %" label="l" />);
-    expect(container.querySelector<HTMLElement>('.stat__value')!.style.getPropertyValue('--em')).toBe(String(widthInEm('11,3 %')));
+    expect(container.querySelector<HTMLElement>('.stat__value .fit')!.style.getPropertyValue('--em')).toBe(String(widthInEm('11,3 %')));
   });
 
   it('adds a plain sentence under the number when given one', () => {

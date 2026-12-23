@@ -154,6 +154,7 @@ h1[tabindex="-1"]:focus { outline: none; }
     overflow-wrap: break-word;
   }
   .row__title--message { display: block; }
+  .stat { --room: calc(100cqi - 2 * var(--space-4) - 4px); }
   .stats,
   .tones,
   .answer { grid-template-columns: minmax(0, 1fr); }

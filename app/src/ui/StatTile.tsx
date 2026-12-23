@@ -40,6 +40,16 @@ export function widthInEm(value: string, unit = ''): number {
   return Math.round((em(value) + (unit === '' ? 0 : 0.572 * (em(unit) + 0.15))) * 100) / 100;
 }
 
+/** A big number with its unit, on one line whatever the font and the room. */
+export function Figure({ value, unit }: { value: string; unit?: string }) {
+  return (
+    <span className="fit" style={{ '--em': widthInEm(value, unit) } as CSSProperties}>
+      {value}
+      {unit && <span className="stat__unit">{unit}</span>}
+    </span>
+  );
+}
+
 /**
  * One number with its label. The label comes first in the DOM so a screen reader hears
  * "Messages, 11,739" while the number stays visually on top (CSS order).
@@ -49,9 +59,8 @@ export function StatTile({ value, unit, label, wide, split, legend, children, na
   return (
     <div className={cx('stat', wide && 'stat--wide')} data-stat={name} data-raw={raw === undefined ? undefined : String(raw)}>
       <dt className="stat__label">{label}</dt>
-      <dd className="stat__value" style={{ '--em': widthInEm(value, unit) } as CSSProperties}>
-        {value}
-        {unit && <span className="stat__unit">{unit}</span>}
+      <dd className="stat__value">
+        <Figure value={value} unit={unit} />
       </dd>
       {(split !== undefined || legend) && (
         <dd className="stat__more">

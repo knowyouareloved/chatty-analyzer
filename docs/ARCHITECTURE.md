@@ -272,6 +272,7 @@ If the two files were written in different time zones, the shift is found from t
 | App | Built app in Chromium, Firefox and WebKit, phone and desktop, worker on and blocked | `app/tests/smoke.mjs` |
 | App | An Instagram archive, Telegram, a newer WhatsApp export: what is listed, stored and counted | `app/tests/import.mjs` (run by `smoke.mjs`) |
 | App | Accessibility on every screen and state: axe, large text, a narrow window, the keyboard alone | `app/tests/access.mjs`, `app/tests/tour.mjs`, [ACCESSIBILITY.md](ACCESSIBILITY.md) |
+| App | The overview and the report while the window goes from 1280 to 320 px and back, and after a picture of the whole page: every number stays, whole and in its place | `app/tests/widths.mjs` (run by `smoke.mjs`) |
 | App | The written report's and the reply helper's whole way, against the dev server, same engines | `app/tests/narrative.mjs`, `app/tests/replies.mjs` (run by `smoke.mjs`) |
 | App | What the browser keeps by itself: a profile on disk, searched after everything was deleted | `app/tests/traces.mjs` |
 | App | The page inside the iPhone shell, with the phone played by the test: what was shared, saving, the notch | `app/tests/shell.mjs` |

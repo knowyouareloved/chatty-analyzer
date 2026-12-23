@@ -481,12 +481,17 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
    .stats             2 columns on a phone, 4 from 60rem when there is room
    .stat              the tile
    .stat--wide        spans both columns (the headline number)
-   .stat__value       the number; .stat__unit a small unit after it ("min", "days"). They stay on
-                      one line: set --em, their width in em in a wide font, and they shrink
-                      together when the tile is narrower than that
+   .stat__value       the line of the number; in it .fit holds the number and .stat__unit, a small
+                      unit after it ("min", "days"). They stay on one line: set --em on .fit, their
+                      width in em in a wide font, and they shrink together where the tile is
+                      narrower than that. How much room a tile has is worked out (--room) from the
+                      width of the page's column. Do not make the tile or the line a size container
+                      of its own: Chromium then left them empty after a full-page capture
+                      (app/tests/widths.mjs).
    .stat__label       what it counts, in plain words
    .stat__split       a two-part pen stroke: you / them. Set --a (0..100) on it. */
 .stats {
+  --room: calc((100cqi - var(--space-3)) / 2 - 2 * var(--space-4) - 4px);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
@@ -500,12 +505,11 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
-  container-type: inline-size;
 }
-.stat--wide { grid-column: 1 / -1; }
+.stat--wide { --room: calc(100cqi - 2 * var(--space-4) - 4px); grid-column: 1 / -1; }
 .stat__value {
   font-family: var(--font-sans);
-  font-size: min(var(--text-2xl), 100cqi / var(--em, 4.2));
+  font-size: var(--text-2xl);
   line-height: var(--leading-2xl);
   font-weight: var(--weight-heavy);
   letter-spacing: var(--tracking-tight);
@@ -513,8 +517,13 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
   white-space: nowrap;
 }
 .stat--wide .stat__value {
-  font-size: min(var(--text-stat), 100cqi / var(--em, 4.2));
+  font-size: var(--text-stat);
   line-height: var(--leading-stat);
+}
+.fit { font-size: min(1em, var(--room, 100cqi) / var(--em, 4.2)); }
+@media (min-width: 60rem) {
+  .page--wide .cols .stats { --room: calc(((100cqi - var(--space-8)) * 5 / 12 - var(--space-3)) / 2 - 2 * var(--space-4) - 4px); }
+  .page--wide .cols .stat--wide { --room: calc((100cqi - var(--space-8)) * 5 / 12 - 2 * var(--space-4) - 4px); }
 }
 .stat__unit {
   margin-inline-start: 0.15em;
@@ -525,7 +534,7 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
 }
 .stat__label {
   /* (a long word in a narrow tile: a little smaller before it is broken) */
-  font-size: min(var(--text-sm), max(var(--text-xs), 11.5cqi));
+  font-size: min(var(--text-sm), max(var(--text-xs), 4.2cqi));
   line-height: var(--leading-sm);
   color: var(--text-muted);
 }
@@ -1176,17 +1185,20 @@ textarea.field__input {
 .notice svg { width: 1.25rem; height: 1.25rem; color: var(--warn-text); }
 /* a few figures, each with a line that says what it counts. The term comes first in the markup
    (<dt>), but the number is shown first, as in a stat tile. */
-.figures { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; container-type: inline-size; }
+.figures { --room: calc(100cqi - 2 * var(--space-5) - 4px); display: flex; flex-direction: column; gap: var(--space-4); margin: 0; }
 .figures > div { display: flex; flex-direction: column; }
 .figures dt { order: 1; }
 .figures dd + dd { order: 2; }
 .figures dt + dd {
   white-space: nowrap;
-  font-size: min(var(--text-2xl), 20cqi);
+  font-size: var(--text-2xl);
   line-height: var(--leading-2xl);
   font-weight: var(--weight-heavy);
   letter-spacing: var(--tracking-tight);
   font-variant-numeric: tabular-nums;
+}
+@media (min-width: 60rem) {
+  .report .figures { --room: calc((100cqi - var(--space-5)) / 2 - 2 * var(--space-5) - 4px); }
 }
 .pager {
   display: grid;

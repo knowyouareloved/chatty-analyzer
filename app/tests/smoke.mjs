@@ -16,7 +16,7 @@
 // Then it builds the app once more WITH a backend configured (backend/dev-server.mjs, started
 // here on a free port) and runs the consent and narrative flow against it: see narrative.mjs
 // for what that proves, and the reply helper: see replies.mjs. RUMU_SMOKE_NARRATIVE=0 skips that
-// second half; RUMU_SMOKE_ONLY=replies (or narrative, gate, traces, import, access) runs only that part.
+// second half; RUMU_SMOKE_ONLY=replies (or narrative, gate, traces, widths, import, access) runs only that part.
 // What the browser keeps by itself (history, restored tabs, typed words): see traces.mjs.
 // Files with several chats, and a newer export of a stored chat: see import.mjs.
 //
@@ -35,6 +35,7 @@ import { Failure as GateFailure, runGate } from './gate.mjs';
 import { Failure as ImportFailure, runImport } from './import.mjs';
 import { Failure as NarrativeFailure, runNarrative } from './narrative.mjs';
 import { Failure as RepliesFailure, MESSAGE, runReplies } from './replies.mjs';
+import { Failure as WidthsFailure, runWidths } from './widths.mjs';
 import { loadPlaywright } from './playwright.mjs';
 import { serve } from './serve.mjs';
 import { Failure as TracesFailure, runTraces } from './traces.mjs';
@@ -450,6 +451,17 @@ try {
         console.error(`FAILED   ${name.padEnd(8)} 390x844  bringing chats in\n         ${error instanceof ImportFailure ? error.message : (error?.stack ?? error)}`);
       }
     }
+    if (!ONLY || ONLY === 'widths') {
+      ran++;
+      const started = Date.now();
+      try {
+        const { looks } = await runWidths(browser, { server, sample: SAMPLE, me: ME });
+        console.log(`ok       ${name.padEnd(8)} 1280 to 320 px and back  ${Date.now() - started} ms  (${looks} looks)`);
+      } catch (error) {
+        failed++;
+        console.error(`FAILED   ${name.padEnd(8)} 1280 to 320 px and back\n         ${error instanceof WidthsFailure ? error.message : (error?.stack ?? error)}`);
+      }
+    }
     for (const viewport of ONLY ? [] : VIEWPORTS) {
       for (const blockWorker of [false, true]) {
         const label = `${name.padEnd(8)} ${viewport.name.padEnd(8)} ${blockWorker ? 'worker blocked' : 'worker'}`;
@@ -471,7 +483,7 @@ try {
 }
 
 // ---------------------------------------------------------------- with a narrator backend
-if (NARRATIVE && ONLY !== 'gate' && ONLY !== 'traces' && ONLY !== 'import' && failed === 0 && (ran > 0 || ONLY)) {
+if (NARRATIVE && ONLY !== 'gate' && ONLY !== 'traces' && ONLY !== 'widths' && ONLY !== 'import' && failed === 0 && (ran > 0 || ONLY)) {
   const { rmSync } = await import('node:fs');
   // The static server first (its origin is what the backend allows), then the backend (its
   // origin is what the app is built to talk to), then the build.
