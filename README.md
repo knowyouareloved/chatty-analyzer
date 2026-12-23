@@ -48,7 +48,7 @@ The short list; [all of them are here](docs/ARCHITECTURE.md#known-limits).
 - **The iOS app has never been compiled.** There was no Mac. [docs/SHIPPING.md](docs/SHIPPING.md) goes from here to the App Store one action at a time, and says what only a Mac or a phone can show.
 - **The stop coach missed about half of the sentences it had never seen** (170 of 366: refusals, ages, crises in three languages) and stopped 4% of hard everyday ones by mistake (14 of 336). When it is in doubt it asks, which halves the misses again. The model may say stop as well; how well it does is unknown. The app tells people that a no can be missed.
 - **The check of the drafts catches plain manipulation, not subtle wording.** The prompt has to hold the rest.
-- LINE, Instagram, Telegram and WhatsApp exports with year-first dates are read from published descriptions of the formats. None has met a real file.
+- LINE exports are read from published descriptions of the format; Instagram, Telegram and WhatsApp with year-first dates from what is generally known of theirs, not from documentation. None of the four has met a real file.
 - No native speaker has checked the Spanish and the Japanese ([what to look at first](docs/NATIVE-READER.md)), and no lawyer the [legal pages](store/pages).
 
 ## How it is built

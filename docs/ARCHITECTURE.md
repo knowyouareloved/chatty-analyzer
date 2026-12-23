@@ -292,7 +292,7 @@ All of them, in one place. Where a number is given, the study behind it is in [e
 - **No real model has written a report or a draft, or read a screenshot.** Everything runs against deterministic fakes. How good, how safe and how expensive a
   real model is, is unknown until the first deployment. The pictures in `store/` and the README show drafts written by hand.
 - **The iOS app has never been compiled.** There was no Mac. Its Swift was type-checked on Linux against stand-ins. [SHIPPING.md](SHIPPING.md) separates what was checked from what only a Mac or a phone can show.
-- **Four of the formats have never met a real file.** LINE, Instagram, Telegram and WhatsApp's year-first dates are written from published descriptions and synthetic files. The other WhatsApp formats come from the original Python tool.
+- **Four of the formats have never met a real file.** LINE is written from published descriptions; Instagram, Telegram and WhatsApp's year-first dates from what is generally known of the formats, not from their documentation. All were tested with made-up files only. The other WhatsApp formats come from the original Python tool.
 - **The Worker has never run on Cloudflare**, only in its local runtime.
 - **No native reader has checked the Spanish and the Japanese** ([NATIVE-READER.md](NATIVE-READER.md)), and no lawyer the legal pages.
 
