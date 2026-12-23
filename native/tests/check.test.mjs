@@ -31,6 +31,8 @@ const edit = (file, from, to) => (copy) => {
   writeFileSync(path, text.replace(from, to));
 };
 const PROJECT = 'App.xcodeproj/project.pbxproj';
+// The owner chooses the id and raises the version (docs/SHIPPING.md): whatever stands there now.
+const setting = (name) => new RegExp(`^${name} = .*$`, 'm').exec(readFileSync(at('../ios/App/Rumu.xcconfig'), 'utf8'))[0];
 
 test('the project as it is passes', () => {
   assert.deepEqual(check(() => {}).status, 0);
@@ -42,8 +44,8 @@ const FAULTS = {
   'a reference to nothing': [edit(PROJECT, 'fileRef = 504EC3071FED79650016851F', 'fileRef = 504EC3071FED79650016851E'), /points at 504EC3071FED79650016851E/],
   'an extension that is not put into the app': [edit(PROJECT, 'dstSubfolderSpec = 13', 'dstSubfolderSpec = 10'), /App does not contain Share/],
   'a project file cut off': [(copy) => writeFileSync(join(copy, PROJECT), readFileSync(join(copy, PROJECT), 'utf8').slice(0, 9000)), /project\.pbxproj line \d+/],
-  'an id changed in one place only': [edit('Rumu.xcconfig', 'io.github.knowyouareloved.rumu', 'com.example.rumu'), /another appId/],
-  'a version the app does not show': [edit('Rumu.xcconfig', 'MARKETING_VERSION = 1.0', 'MARKETING_VERSION = 1.1'), /the app calls itself/],
+  'an id changed in one place only': [edit('Rumu.xcconfig', setting('RUMU_APP_ID'), 'RUMU_APP_ID = com.example.other'), /another appId/],
+  'a version the app does not show': [edit('Rumu.xcconfig', setting('MARKETING_VERSION'), 'MARKETING_VERSION = 98.7'), /the app calls itself/],
   'a version set in Xcode instead of the file': [edit(PROJECT, 'SKIP_INSTALL = YES;', 'SKIP_INSTALL = YES; MARKETING_VERSION = 2.0;'), /hides Rumu\.xcconfig/],
   'another group for the extension': [edit('Share/Share.entitlements', 'group.$(RUMU_APP_ID)', 'group.rumu'), /not exactly the one group/],
   'one more permission': [edit('App/Info.plist', '<key>NSCameraUsageDescription</key>', '<key>NSContactsUsageDescription</key><string>x</string><key>NSCameraUsageDescription</key>'), /asks for NSContactsUsageDescription/],
