@@ -354,6 +354,8 @@ What was considered and left out: a heat map of hour by weekday (needs a colour 
 | `icon.svg` | App icon and favicon: full-bleed paper square, indigo `n` and persimmon `u` clasped. The platform rounds the corners. |
 | `icon-maskable.svg` | The same mark at 80 %, inside the maskable safe circle. |
 | `icon-mono.svg` | One colour on transparent, the over-and-under kept as a cut gap. `currentColor`. |
+| `png/icon-1024.png` | App Store and iOS app icon: opaque, square, no rounded corners |
+| `splash-light.svg`, `splash-dark.svg`, `png/splash-<theme>@<n>x.png` | The launch screen: the mark alone, transparent, 128 points, centred on `--bg` (`#f6f3ec` / `#151412`). No words, no spinner. |
 | `png/icon-180.png` | `apple-touch-icon` |
 | `png/icon-192.png`, `png/icon-512.png` | manifest, `"purpose": "any"` |
 | `png/icon-maskable-192.png`, `png/icon-maskable-512.png` | manifest, `"purpose": "maskable"` |

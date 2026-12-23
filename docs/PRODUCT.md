@@ -4,7 +4,8 @@ RUMU ("rizz up, money up") is a private texting coach that knows your actual cha
 This file is what an engineer builds from: who it is for, what it promises, what it refuses,
 and the exact words on every screen in English, Spanish and Japanese. Sections 6 and 7 are
 section 1 (import, overview, chats, settings); section 8 is section 2 (the full report and the
-written report); section 9 is section 3 (the reply helper); section 10 is section 4 (starting, guides, history, data).
+written report); section 9 is section 3 (the reply helper); section 10 is section 4 (starting, guides, history, data);
+section 11 is what the iPhone app adds.
 
 ## 1. Who it is for
 
@@ -1383,3 +1384,37 @@ connection", not "you".
 | `narr.err.rate_limited.day.title` | That is all for today from this connection. | Por hoy es todo desde esta conexión. | この接続から使える分は、今日はここまでです。 |
 | `narr.err.rate_limited.day.body` | Each connection has a share per day, so that one cannot use it up for everyone. | Cada conexión tiene una parte al día, para que ninguna la agote por las demás. | 一部の接続だけで使い切らないように、接続ごとに1日の上限を設けています。 |
 | `narr.err.retry_in.hours` | You can try again in about {n} hours. | Puedes intentarlo de nuevo en unas {n} horas. | およそ{n}時間後に、もう一度試せます。 |
+
+## 11. Section 5: inside the iPhone app
+
+The same app, plus what only the phone can offer. The words of the share extension and the camera
+sentence are copied into `native/` from here; iOS shows them, not RUMU's own pages.
+
+### 11.1 Sharing something into RUMU
+
+The extension keeps the file for the app and does nothing else: it reads nothing and sends nothing. iOS
+gives an extension no proper way to open its app, so the text asks the person to. In the app, a shared
+file waits as one line above the current screen until it is opened or thrown away.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `native.share.ready` | Ready. Open RUMU to go on. | Listo. Abre RUMU para seguir. | 準備ができました。RUMUを開いて続けてください。 |
+| `native.share.kept` | It waits on this phone, unread and unsent, and is deleted if you do not open RUMU within a day. | Espera en este teléfono, sin leerse ni enviarse, y se borra si no abres RUMU en un día. | 読みとりも送信もせずに、このスマホで待っています。1日以内にRUMUを開かなければ、削除されます。 |
+| `native.share.single` | Share one thing at a time: a chat export, a picture or a text. | Comparte una sola cosa a la vez: un chat exportado, una imagen o un texto. | 一度に共有できるのは1つだけです。書き出したトーク、画像、テキストのどれかを選んでください。 |
+| `native.share.wrong` | RUMU can take a chat export (.zip, .txt or .json), a picture or a text. | RUMU admite un chat exportado (.zip, .txt o .json), una imagen o un texto. | RUMUが受けとれるのは、書き出したトーク（.zip、.txt、.json）、画像、テキストです。 |
+| `native.share.big` | This is too large for RUMU. | Es demasiado grande para RUMU. | 大きすぎて、RUMUでは扱えません。 |
+| `native.share.fail` | It could not be handed to RUMU. Open RUMU and choose the file there. | No se ha podido pasar a RUMU. Abre RUMU y elige allí el archivo. | RUMUに渡せませんでした。RUMUを開いて、そこでファイルを選んでください。 |
+| `native.share.done` | Done | Listo | 完了 |
+| `native.camera` | Only if you choose to take a photo: RUMU shows it to you first, and sends it only if you agree. | Solo si eliges hacer una foto: RUMU te la enseña primero y la envía solo si aceptas. | 写真を撮ることを選んだときだけ使います。先に画面で確認し、同意した場合だけ送信します。 |
+| `native.inbox.file` | You shared a file with RUMU. | Has compartido un archivo con RUMU. | RUMUにファイルが共有されました。 |
+| `native.inbox.image` | You shared a picture with RUMU. | Has compartido una imagen con RUMU. | RUMUに画像が共有されました。 |
+| `native.inbox.text` | You shared a text with RUMU. | Has compartido un texto con RUMU. | RUMUにテキストが共有されました。 |
+| `native.inbox.open` | Open it | Abrir | 開く |
+| `native.inbox.discard` | Throw it away | Descartar | 破棄する |
+| `guide.share` | In the iPhone app there is a shorter way: when the list of apps appears, choose RUMU, then open it. | En la app para iPhone hay un camino más corto: cuando salga la lista de apps, elige RUMU y luego ábrela. | iPhoneアプリならもっと簡単です。アプリの一覧が出たらRUMUを選び、そのあとRUMUを開いてください。 |
+
+### 11.2 Backups and a new phone
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `native.backup` | Not included in phone backups. On a new phone, add your chats again. | No se incluye en las copias de seguridad del teléfono. En un teléfono nuevo, añade tus chats otra vez. | スマホのバックアップには含まれません。機種変更をしたら、トークを追加し直してください。 |

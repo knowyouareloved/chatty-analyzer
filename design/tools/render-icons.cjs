@@ -12,6 +12,9 @@ const jobs = [
   ['icon.svg', 512, 'icon-512.png'],
   ['icon-maskable.svg', 192, 'icon-maskable-192.png'],  // manifest, purpose "maskable"
   ['icon-maskable.svg', 512, 'icon-maskable-512.png'],
+  ['icon.svg', 1024, 'icon-1024.png'],        // App Store and the iOS app: no transparency allowed
+  // Launch screen: the mark alone, transparent, at 1x, 2x and 3x of 128 points.
+  ...['light', 'dark'].flatMap((theme) => [1, 2, 3].map((x) => [`splash-${theme}.svg`, 128 * x, `splash-${theme}@${x}x.png`])),
 ];
 
 (async () => {
@@ -21,7 +24,7 @@ const jobs = [
     const page = await browser.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1 });
     const markup = fs.readFileSync(path.join(brand, svg), 'utf8').replace('<svg ', `<svg width="${size}" height="${size}" `);
     await page.setContent(`<body style="margin:0">${markup}</body>`);
-    await page.screenshot({ path: path.join(brand, 'png', out), clip: { x: 0, y: 0, width: size, height: size } });
+    await page.screenshot({ path: path.join(brand, 'png', out), clip: { x: 0, y: 0, width: size, height: size }, omitBackground: svg.startsWith('splash') });
     await page.close();
     console.log(out);
   }
