@@ -53,7 +53,7 @@ describe('first run', () => {
     expect(view.container.querySelector('[role="alert"]')).toBeNull();
   });
 
-  it('stores the confirmation on the device and moves on to import', async () => {
+  it('stores the confirmation on the device and moves on to the start screen', async () => {
     const view = renderScreen(<Welcome />);
     click(view.container.querySelector('input[type="checkbox"]'));
     click(view.container.querySelector('button[type="submit"]'));
@@ -62,7 +62,7 @@ describe('first run', () => {
     expect(view.settingsSet[0]![0]).toBe('ageConfirmedAt');
     expect(typeof view.settingsSet[0]![1]).toBe('number');
     expect((await view.services.storage.getSettings()).ageConfirmedAt).toBeTypeOf('number');
-    expect(window.location.hash).toBe('#/import');
+    expect(window.location.hash).toBe('#/start');
   });
 
   it('speaks Japanese and Spanish with the exact words', () => {

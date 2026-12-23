@@ -4,6 +4,7 @@ import { useI18n, type Key } from '../i18n';
 import { isolate } from '../overview/chatNames';
 import { REPORT_PARTS, routeHref, type ReportPart, type Route } from '../router';
 import { Page } from '../shell/Page';
+import { SampleNote } from '../shell/SampleNote';
 import type { ChatRecord, StatsRecord } from '../storage';
 import { Banner } from '../ui/Banner';
 import { Icon } from '../ui/Icon';
@@ -106,6 +107,7 @@ export function ReportPage({ chat, part, children }: ReportPageProps) {
           <p className="mono muted">{t('overview.heading', { name })}</p>
           <h1>{title}</h1>
         </div>
+        <SampleNote chat={chat} />
         {flagged && <SafetyNotice chatId={chat.id} />}
         <div className="report">{children(record)}</div>
         <Pager chatId={chat.id} part={part} />

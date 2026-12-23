@@ -32,7 +32,7 @@ export function Welcome() {
     setSaving(true);
     try {
       await session.setSetting('ageConfirmedAt', Date.now());
-      navigate({ name: 'import' }, { replace: true });
+      navigate({ name: 'start' }, { replace: true });
     } finally {
       setSaving(false);
     }

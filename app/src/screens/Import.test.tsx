@@ -1,9 +1,12 @@
 import { act } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CHAT_TEXT } from '../engine/stand-in-core.test-util';
+import { makeCopy } from '../copy/save';
+import { importAndStore } from '../flows/importChat';
+import { en } from '../i18n/copy.generated';
 import { chatRecord } from '../storage/fixtures.test-util';
 import { renderScreen, testEngine, testServices } from '../test/app';
-import { click, settle } from '../test/render';
+import { click, settle, until } from '../test/render';
 import { Import } from './Import';
 
 beforeEach(() => {
@@ -28,20 +31,18 @@ const button = (c: HTMLElement, label: string) =>
   Array.from(c.querySelectorAll('button')).find((b) => b.textContent === label)!;
 
 describe('import screen', () => {
-  it('leads with the file picker, says the file stays on the device, and folds the how-to away', () => {
+  it('leads with the file picker, says the file stays on the device, and leads to a guide for each app', () => {
     const { container } = renderScreen(<Import />);
     expect(container.querySelector('h1')!.textContent).toBe('Add a chat');
     const input = container.querySelector<HTMLInputElement>('label.picker input[type="file"]')!;
-    expect(input.accept).toBe('.zip,.txt,text/plain,application/zip');
+    expect(input.accept).toBe('.zip,.txt,.json,text/plain,application/zip,application/json');
     expect(container.querySelector('.picker__title')!.textContent).toBe('Choose a file');
     expect(container.querySelector('.inline-note')!.textContent).toBe('The file is read on this device. Nothing is uploaded.');
-    const how = container.querySelector('details')!;
-    expect(how.open).toBe(false);
-    expect(how.querySelectorAll('li')).toHaveLength(4);
+    expect(Array.from(container.querySelectorAll('[data-guide]')).map((a) => a.getAttribute('href'))).toEqual(['#/guide/whatsapp', '#/guide/line', '#/guide/telegram', '#/guide/instagram']);
   });
 
-  it('has no back link on the very first import and one once chats exist', () => {
-    expect(renderScreen(<Import />).container.querySelector('header a')).toBeNull();
+  it('goes back to the start screen on the very first import, and to the chats once there are some', () => {
+    expect(renderScreen(<Import />).container.querySelector('header a')!.getAttribute('href')).toBe('#/start');
     const withChats = renderScreen(<Import />, { chats: [chatRecord('one')] });
     expect(withChats.container.querySelector('header a')!.getAttribute('href')).toBe('#/chats');
   });
@@ -102,7 +103,9 @@ describe('import screen', () => {
     click(button(view.container, 'Try the sample chat'));
     await settle(8);
     const chats = await view.services.storage.listChats();
-    expect(chats[0]).toMatchObject({ sample: true, fileName: 'sample_chat.txt' });
+    expect(chats[0]).toMatchObject({ sample: true, fileName: 'sample_chat.txt', me: 'Leo Brandt', meAnswered: true });
+    // RUMU knows who "you" is in its own sample: it opens, it does not ask.
+    expect(window.location.hash).toBe(`#/chat/${chats[0]!.id}`);
   });
 
   it('explains a wrong file above the picker, which stays usable, and stores nothing', async () => {
@@ -189,5 +192,42 @@ describe('import progress', () => {
     pick(view.container, new File([CHAT_TEXT], 'a.txt'));
     await settle(8);
     expect(seen).toEqual(['reading:', 'parsing:', 'counting:3']);
+  });
+
+  it('opens the sample that is already stored instead of storing it twice', async () => {
+    const services = testServices();
+    const first = renderScreen(<Import />, { services });
+    click(button(first.container, 'Try the sample chat'));
+    await settle(8);
+    const chats = await services.storage.listChats();
+    first.unmount();
+    const again = renderScreen(<Import />, { services, chats });
+    click(button(again.container, 'Try the sample chat'));
+    await settle(8);
+    expect(await services.storage.listChats()).toHaveLength(1);
+    expect(window.location.hash).toBe(`#/chat/${chats[0]!.id}`);
+  });
+
+  it('takes one of RUMU\'s own copies back instead of reading it as a chat, and says what returned', async () => {
+    const from = testServices();
+    await importAndStore(from, { kind: 'text', name: 'a.txt', text: CHAT_TEXT });
+    const { blob } = await makeCopy(from);
+    const text = await blob.text();
+    const view = renderScreen(<Import />);
+    pick(view.container, new File([text], 'rumu-copy.json'));
+    await until(() => view.container.querySelector('[data-restored]') !== null, 'the copy to be read');
+    expect(view.container.querySelector('[data-restored]')!.getAttribute('data-restored')).toBe('1/0');
+    expect(view.container.textContent).toContain(en['data.back.done.one']);
+    expect(await view.services.storage.listChats()).toHaveLength(1);
+    pick(renderScreen(<Import />, { services: view.services }).container, new File([text], 'rumu-copy.json'));
+    await until(() => document.querySelector('[data-restored="0/1"]') !== null, 'the copy to be read again');
+  });
+
+  it('says that a damaged copy changed nothing', async () => {
+    const view = renderScreen(<Import />);
+    pick(view.container, new File(['{"format": "rumu-copy", "version": 1, "chats": ['], 'rumu-copy.json'));
+    await until(() => view.container.querySelector('.banner--bad') !== null, 'the refusal');
+    expect(view.container.querySelector('.banner--bad')!.textContent).toContain(en['data.back.bad.title']);
+    expect(await view.services.storage.listChats()).toEqual([]);
   });
 });

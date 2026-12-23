@@ -9,6 +9,7 @@ import { SafetyCard } from '../overview/SafetyCard';
 import { routeHref } from '../router';
 import { useStatsRecord } from '../report/useStatsRecord';
 import { Page } from '../shell/Page';
+import { SampleNote } from '../shell/SampleNote';
 import type { ChatRecord } from '../storage';
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
@@ -79,6 +80,7 @@ export function Overview({ chat }: { chat: ChatRecord }) {
               : t('overview.range', { from: f.date(stats.range[0]), to: f.date(stats.range[1]) })}
           </p>
         </div>
+        <SampleNote chat={chat} />
         <SafetyCard flags={flags} />
         <div className="cols stack" style={{ '--gap': 'var(--space-5)' } as React.CSSProperties}>
           <HeadlineTiles stats={stats} />
@@ -90,6 +92,12 @@ export function Overview({ chat }: { chat: ChatRecord }) {
         <p className="small muted">{t('overview.footnote')}</p>
         <ReplyEntry chatId={chat.id} />
         <ReportList chatId={chat.id} />
+        {chat.sample && (
+          <Button variant="primary" block href={routeHref({ name: 'import' })}>
+            <Icon name="plus" />
+            {t('start.chat')}
+          </Button>
+        )}
       </div>
     </Page>
   );

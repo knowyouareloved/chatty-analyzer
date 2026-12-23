@@ -3,6 +3,7 @@ import { messageCount } from '../engine/compact';
 import { EngineFailure, MAX_INPUT_BYTES, type ImportInput, type ImportResult } from '../engine/protocol';
 import type { Key, Params } from '../i18n';
 import type { Services } from '../services';
+import { answerWho } from './answerWho';
 import { newId, type ChatRecord } from '../storage';
 
 // Importing a chat, start to finish: read it with the engine, then store it on the device.
@@ -39,6 +40,8 @@ export function describeProblem(error: unknown): ImportProblem {
         return { title: 'err.group.title', body: 'err.solo.body' };
       case 'too-large':
         return { title: 'err.big.title', body: 'err.big.body' };
+      case 'bad-copy':
+        return { title: 'data.back.bad.title', body: 'data.back.bad.body' };
       case 'unreadable-file':
       case 'unknown':
         return { title: 'err.read.title', body: 'err.read.body' };
@@ -125,4 +128,27 @@ export async function importAndStore(
   // Best effort: ask the browser not to evict what the user just imported.
   void services.storage.requestPersistence();
   return chat;
+}
+
+/** The bundled sample is fictional (reference/examples/sample_chat.txt), and so is its "you". */
+export const SAMPLE_NAME = 'sample_chat.txt';
+export const SAMPLE_YOU = 'Leo Brandt';
+
+/**
+ * The sample chat, ready to read: RUMU knows who "you" is in its own sample, so nothing is
+ * asked. When it is already stored it is opened as it is, not stored a second time.
+ */
+export async function storeSample(services: Services, chats: readonly ChatRecord[], options: ImportOptions = {}): Promise<ChatRecord | null> {
+  const there = chats.find((chat) => chat.sample && chat.meAnswered);
+  if (there) return there;
+  let text: string;
+  try {
+    text = await services.loadSample();
+  } catch (error) {
+    throw new EngineFailure({ code: 'unreadable-file', detail: String(error) });
+  }
+  const chat = await importAndStore(services, { kind: 'text', name: SAMPLE_NAME, text }, { ...options, sample: true });
+  if (!chat || options.cancelled?.()) return null;
+  const you = chat.participants.find((p) => p.name === SAMPLE_YOU) ?? chat.participants[1]!;
+  return answerWho(services, chat, you.name);
 }

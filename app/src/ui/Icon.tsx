@@ -25,6 +25,8 @@ export const ICON_NAMES = [
   'copy',
   'image',
   'pause',
+  'history',
+  'download',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
