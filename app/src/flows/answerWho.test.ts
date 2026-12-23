@@ -1,7 +1,9 @@
+import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
 import { CHAT_TEXT, standInCore } from '../engine/stand-in-core.test-util';
 import { testEngine, testServices } from '../test/app';
 import { chatRecord, compact, narrativeRecord, replyRecord } from '../storage/fixtures.test-util';
+import { createStorage } from '../storage';
 import { answerWho, ChatGone } from './answerWho';
 import { importAndStore } from './importChat';
 
@@ -49,6 +51,31 @@ describe('answerWho', () => {
     };
     await expect(answerWho(services, chat, 'Leo Brandt')).rejects.toBeInstanceOf(ChatGone);
     expect([await services.storage.listChats(), await services.storage.getMessages(chat.id), await services.storage.getStats(chat.id)]).toEqual([[], undefined, undefined]);
+  });
+
+  it('does not write over a newer export that another tab added meanwhile', async () => {
+    const services = testServices();
+    const chat = (await importAndStore(services, text))!;
+    const grown = { ...chat, messageCount: 99, importedAt: chat.importedAt + 5, lastIso: '2030-01-01T00:00:00' };
+    const analyze = services.engine.analyze;
+    services.engine.analyze = async (...args) => {
+      const counted = await analyze(...args);
+      await services.storage.saveChat(grown, compact());
+      return counted;
+    };
+    await expect(answerWho(services, chat, 'Leo Brandt')).rejects.toBeInstanceOf(ChatGone);
+    expect(await services.storage.getChat(chat.id)).toEqual(grown);
+  });
+
+  it('tells the other tabs, whose numbers say "you" about the wrong person now', async () => {
+    const services = testServices();
+    const chat = (await importAndStore(services, text))!;
+    const heard: unknown[] = [];
+    services.storage = createStorage(new IDBFactory(), { channel: { postMessage: (m: unknown) => void heard.push(m), addEventListener: () => undefined } as never });
+    await services.storage.saveChat(chat, compact());
+    heard.length = 0;
+    await answerWho(services, chat, 'Leo Brandt');
+    expect(heard).toContainEqual(expect.objectContaining({ chatId: chat.id, what: 'changed' }));
   });
 
   it('reads the chat again when the user corrects the date order, then forgets the text', async () => {

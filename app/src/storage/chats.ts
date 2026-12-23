@@ -47,10 +47,11 @@ export function updateChat(
   });
 }
 
-/** What a newer export makes of a stored chat. */
+/** What a newer export, or an answer to "which one is you", makes of a stored chat. */
 export interface ChatUpdate {
   chat: ChatRecord;
-  messages: CompactMessages;
+  /** Left out when they stay as they are. */
+  messages?: CompactMessages;
   numbers: StatsRecord;
 }
 
@@ -68,8 +69,10 @@ export function replaceChat(c: Connection, from: ChatRecord, { chat, messages, n
     const now = await requestToPromise<ChatRecord | undefined>(store.get(from.id));
     if (!now || now.me !== from.me || now.messageCount !== from.messageCount || now.importedAt !== from.importedAt) throw new ChatMissing();
     store.put({ ...chat, id: from.id });
-    const record: MessagesRecord = { chatId: from.id, messages };
-    tx.objectStore(STORES.messages).put(record);
+    if (messages) {
+      const record: MessagesRecord = { chatId: from.id, messages };
+      tx.objectStore(STORES.messages).put(record);
+    }
     tx.objectStore(STORES.stats).put({ ...numbers, chatId: from.id });
   });
 }

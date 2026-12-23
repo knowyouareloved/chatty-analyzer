@@ -64,6 +64,8 @@ export function Who({ chat }: { chat: ChatRecord }) {
       await session.refreshChats();
       navigate({ name: 'overview', chatId: next.id }, { replace: true });
     } catch {
+      // Changed in another tab: what is stored now is what the next press works from.
+      await session.refreshChats().catch(() => undefined);
       if (alive.current) setFailed(true);
     } finally {
       if (alive.current) setWorking(false);

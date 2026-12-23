@@ -1,6 +1,6 @@
 import { messageCount } from '../engine/compact';
 import type { Services } from '../services';
-import type { ChatRecord } from '../storage';
+import { ChatMissing, type ChatRecord } from '../storage';
 
 /** Thrown when the chat was deleted (for example in another tab) before the answer arrived. */
 export class ChatGone extends Error {
@@ -51,15 +51,18 @@ export async function answerWho(
 
   const { stats, flags } = await engine.analyze(messages, me);
   next = { ...next, firstIso: stats.range[0] ?? null, lastIso: stats.range[1] ?? null };
-  if (chat.dateOrderDecided) {
-    // The messages are as they were: only the chat's own record changes, if it is still there.
-    const { id, ...fields } = next;
-    if (!(await storage.updateChat(id, fields))) throw new ChatGone();
-  } else {
-    // Saving without the text drops it: it was only kept to answer the date question.
-    await storage.saveChat(next, messages);
+  try {
+    await storage.replaceChat(chat, {
+      chat: next,
+      // They are written again only to drop the text that was kept for the date question.
+      ...(chat.dateOrderDecided ? {} : { messages }),
+      numbers: { chatId: chat.id, me, stats, flags, computedAt: Date.now() },
+    });
+  } catch (error) {
+    // Deleted, or joined with a newer export, in another tab while this was being counted.
+    if (error instanceof ChatMissing) throw new ChatGone();
+    throw error;
   }
-  await storage.saveStats({ chatId: chat.id, me, stats, flags, computedAt: Date.now() });
   // A report written while "you" was someone else (or the dates were read the other way
   // round) describes a different chat: it goes. The agreement needs no clearing: it only
   // ever covers the exact text it was given for, and that text has now changed.
