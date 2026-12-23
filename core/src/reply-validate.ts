@@ -3,7 +3,8 @@
 // what was in it. An unknown key is refused, not ignored: the user agreed to send what the
 // preview showed, so anything else in the body is a mistake worth stopping.
 import { cpLength } from './py';
-import { SAFETY_FLAG_NAMES } from './safety';
+import { visible } from './reading';
+import { CARE_TOPICS } from './safety';
 import { EVIDENCE_COMPARISONS, EVIDENCE_KEYS, REPLY_LIMITS as L, VIBES, type ReplyRequest } from './reply-types';
 
 export type ReplyRequestCheck =
@@ -37,7 +38,9 @@ function object(v: unknown, where: string, required: readonly string[], optional
 function text(v: unknown, where: string, max: number, min = 1): void {
   if (typeof v !== 'string') throw new Bad(where);
   if (v.length > max * 2 || cpLength(v) > max) throw new Bad(where, true);
-  if (cpLength(v) < min || (min > 0 && v.trim() === '')) throw new Bad(where);
+  // Nothing a reader cannot see: the preview would not show it, and half a character or a NUL
+  // can make a provider refuse the whole call.
+  if (cpLength(v) < min || (min > 0 && v.trim() === '') || !visible(v)) throw new Bad(where);
 }
 function list(v: unknown, where: string, max: number, each: (item: unknown, at: string) => void): void {
   if (!Array.isArray(v)) throw new Bad(where);
@@ -105,7 +108,7 @@ function run(v: unknown): ReplyRequest {
     });
   }
   if (o.note !== undefined) text(o.note, 'note', L.note);
-  list(o.care, 'care', SAFETY_FLAG_NAMES.length, (x, at) => oneOf(x, at, SAFETY_FLAG_NAMES));
+  list(o.care, 'care', CARE_TOPICS.length, (x, at) => oneOf(x, at, CARE_TOPICS));
   if (o.style !== undefined) style(o.style);
   if (o.them !== undefined) {
     const t = object(o.them, 'them', ['messages', 'length', 'emoji', 'replyMedianMin', 'langs']);

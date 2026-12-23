@@ -138,7 +138,7 @@ export function recall(lang: Lang, kind: Pair['kind'], size: number, repeats: nu
 /** Chats that hold nothing like the message: how often the product still brings something. */
 export function emptyHanded(lang: Lang, size: number, seed = 900): { n: number; something: number; examples: [string, string][] } {
   const out = { n: 0, something: 0, examples: [] as [string, string][] };
-  CHECKING.filter((p) => p.lang === lang).forEach((p, i) => {
+  [...CHOOSING, ...CHECKING].filter((p) => p.lang === lang).forEach((p, i) => {
     const { messages } = plantedChat(lang, size, seed + i);
     const got = findSimilarMoments(messages, p.now, { me: 'Me' });
     out.n++;

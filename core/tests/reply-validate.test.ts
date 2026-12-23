@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EVIDENCE_KEYS, MODEL_STOPS, readingJsonSchema, REPLY_LIMITS as L, REPLY_PARTS, REPLY_REJECT_REASONS, replyJsonSchema, SAFETY_FLAG_NAMES, STOP_REASONS, STYLE_FACTS, validateReplyRequest,
+  EVIDENCE_KEYS, MODEL_STOPS, readingJsonSchema, REPLY_LIMITS as L, REPLY_PARTS, REPLY_REJECT_REASONS, replyJsonSchema, CARE_TOPICS, STOP_REASONS, STYLE_FACTS, validateReplyRequest,
   type ReplyRequest,
 } from '../src/index';
 import { validate } from './helpers/jsonschema';
@@ -67,6 +67,11 @@ describe('validateReplyRequest', () => {
     expect(where(value)).toBe(expected);
   });
 
+  it('refuses what a reader cannot see', () => {
+    for (const t of ['a\u0000b', 'a\ud800', 'a\u202eb', 'a\u200b']) expect(where(change((r) => { r.incoming.text = t; })), JSON.stringify(t)).toBe('incoming.text');
+    expect(where(change((r) => { r.before[0].text = 'x\u0007'; }))).toBe('before[0].text');
+    expect(where(change((r) => { r.incoming.text = 'two\nlines 👩‍👩‍👧 ❤️'; }))).toBe('ok');
+  });
   it('never repeats what was in the request', () => {
     const r = validateReplyRequest(change((x) => { x['SECRET-key'] = 'SECRET'; x.incoming.text = ''; }));
     expect(JSON.stringify(r)).not.toContain('SECRET');
@@ -85,7 +90,7 @@ describe('validateReplyRequest', () => {
       ...full(),
       incoming: { text: x(L.incoming) },
       note: x(L.note),
-      care: [...SAFETY_FLAG_NAMES],
+      care: [...CARE_TOPICS],
       before: Array.from({ length: L.before }, (_, i) => ({ sender: 'them' as const, text: x(L.beforeText), id: id(i), iso })),
       moments: Array.from({ length: L.moments }, (_, i) => ({ id: id(i), iso, them: x(L.momentText), you: x(L.momentText), backMin: 1440 })),
       evidence: Array.from({ length: L.evidence }, (_, i) => ({ id: id(100 + i), claim: 'question-after-question' as const, n: 1e7, of: 1e8, low: 0.123, high: 0.456, rest: { n: 1e7, of: 1e8 }, minutes: 1440 })),

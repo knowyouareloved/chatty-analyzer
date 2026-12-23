@@ -63,9 +63,11 @@ const K1 = 1.2;
 const B = 0.6;
 /** When a moment is alike enough to be called similar: it shares a word that is rare in this
  *  chat (its weight at least this share of the weight of a word said once) and a tenth of the
- *  message's weight; or it is most of the message. Under that, "similar" would be a lie. */
+ *  message's weight; or two telling words and a third of the weight ("free later"); or it is
+ *  most of the message. Under that, "similar" would be a lie. */
 const RARE = 0.6;
 const SOME = 0.1;
+const THIRD = 1 / 3;
 const MOST = 0.6;
 
 interface Doc {
@@ -108,13 +110,17 @@ export function rankTexts(query: string, texts: readonly string[]): number[] {
     let score = 0;
     let matched = 0;
     let rarest = 0;
+    let told = 0;
     for (const [at, tf] of counts) {
       const v = weight[at] as number;
       matched += v;
-      if (tells[at]) rarest = Math.max(rarest, v);
+      if (tells[at]) {
+        rarest = Math.max(rarest, v);
+        told++;
+      }
       score += v * ((tf * (K1 + 1)) / (tf + K1 * (1 - B + (B * size) / mean)));
     }
-    const alike = (rarest >= RARE * once && matched >= SOME * whole) || matched >= MOST * whole;
+    const alike = (rarest >= RARE * once && matched >= SOME * whole) || (told >= 2 && matched >= THIRD * whole) || matched >= MOST * whole;
     return alike && matched > 0 ? score : 0;
   });
 }

@@ -33,6 +33,16 @@ describe('without a chat', () => {
     expect(buildReplyRequest(null, input('i took a pregnancy test', { vibe: 'playful' }))).toMatchObject({ care: ['sexual_health'] });
     expect(buildReplyRequest(null, input('i took a pregnancy test', { vibe: 'playful' }))).not.toHaveProperty('slang');
   });
+  it('is sober about a loss, which is no reason to stop', () => {
+    for (const t of ['my grandma died last night', 'mi abuelo falleció ayer', 'おばあちゃんが亡くなった', 'i got fired today', 'we broke up', '彼女に振られた']) {
+      const p = prepareReply(null, input(t, { vibe: 'playful' }));
+      expect(p.situation, t).toEqual({ stop: false, care: ['loss'] });
+      expect(p.request, t).toMatchObject({ care: ['loss'] });
+      expect(p.request, t).not.toHaveProperty('slang');
+      valid(p.request);
+    }
+    for (const t of ['my phone died', 'im dead 😂', 'se me murió la batería', 'スマホ死んだ', 'the wifi is dead', 'i died laughing', 'my dad passed the exam', 'she left me a voice note', 'my dad passed the salt']) expect(prepareReply(null, input(t)).situation.care, t).toEqual([]);
+  });
   it('is nothing without a message', () => {
     for (const t of [null, '', '  ', '\u200b']) expect(buildReplyRequest(null, input(t))).toBeNull();
   });
@@ -40,7 +50,7 @@ describe('without a chat', () => {
 
 describe('with a chat', () => {
   it('adds the style, the other person in numbers, moments and counts, inside every limit', () => {
-    const r = buildReplyRequest(leo, input('u free later? we could get food'))!;
+    const r = buildReplyRequest(leo, input('u free later?'))!;
     valid(r);
     expect(r.style!.messages).toBeGreaterThan(4000);
     expect(r.style).not.toHaveProperty('enough');
@@ -66,7 +76,8 @@ describe('with a chat', () => {
   const before = (incoming: string, now?: string) => buildReplyRequest({ messages: talk, me: 'Me' }, input(incoming, now === undefined ? {} : { now: at(now) }))!.before?.map((b) => b.text);
   it('takes the lines before from the chat when the message is one of its last', () => {
     expect(before('How was yours?')).toEqual(['morning', 'hey', 'exam today', 'good luck!', 'it went ok i think']);
-    expect(before('exam today')).toEqual(['morning', 'hey']);
+    expect(before('it went ok i think')).toEqual(['morning', 'hey', 'exam today', 'good luck!']);
+    expect(before('exam today')).toBeUndefined(); // the reader has written since: it was answered
     expect(before('How was yours?', '2026-01-01T00:00:00')).toHaveLength(5);
   });
   it('or when the chat ends less than a day ago, and never from an old export', () => {
@@ -80,7 +91,8 @@ describe('with a chat', () => {
   it('replies in the language they share, not the one of the interface', () => {
     const es = chat(Array.from({ length: 80 }, (_, i): [string, string, string] => [`2025-01-01T10:${String(i % 60).padStart(2, '0')}:00`, i % 2 ? 'Me' : 'Them', i % 2 ? 'vale, nos vemos luego en casa' : '¿qué haces?']));
     expect(buildReplyRequest({ messages: es, me: 'Me' }, input('ok'))!.replyLang).toBe('es');
-    expect(buildReplyRequest({ messages: es, me: 'Me' }, input('where are you now?'))!.replyLang).toBe('es');
+    expect(buildReplyRequest({ messages: es, me: 'Me' }, input('sorry!'))!.replyLang).toBe('es'); // one borrowed word
+    expect(buildReplyRequest({ messages: es, me: 'Me' }, input('where are you now?'))!.replyLang).toBe('en'); // they switched
   });
   it('is the same every time, and changes nothing it was given', () => {
     const copy = JSON.stringify(talk);

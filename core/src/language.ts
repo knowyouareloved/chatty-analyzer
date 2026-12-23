@@ -39,12 +39,13 @@ export function wordsOf(text: string): string[] {
   return japaneseSegments(lower);
 }
 
-/** The language of a message, or null when nothing in it says. */
-export function detectLang(text: string): NarrativeLang | null {
+/** The language of a message with how many signs speak for it, or null when nothing says. One
+ *  sign ("gracias") can be a borrowed word; two or more are a language. */
+export function langSigns(text: string): { lang: NarrativeLang; signs: number } | null {
   const letters = text.match(LETTER);
   if (letters === null) return null;
   const ja = count(text, JA_LETTER);
-  if (ja > 0 && ja / letters.length >= 0.3) return 'ja';
+  if (ja > 0 && ja / letters.length >= 0.3) return { lang: 'ja', signs: ja };
   if (letters.filter((c) => OTHER_SCRIPT.test(c)).length > letters.length / 2) return null;
   let es = count(text, /[ñ¿¡]/giu) * 2 + count(text, /[áéíóúü]/giu);
   let en = 0;
@@ -53,7 +54,12 @@ export function detectLang(text: string): NarrativeLang | null {
     if (ES.has(w) || /^(?:ja){2,}j?$|^(?:je){2,}$/.test(w)) es++;
   }
   if (es === en) return null;
-  return es > en ? 'es' : 'en';
+  return es > en ? { lang: 'es', signs: es - en } : { lang: 'en', signs: en - es };
+}
+
+/** The language of a message, or null when nothing in it says. */
+export function detectLang(text: string): NarrativeLang | null {
+  return langSigns(text)?.lang ?? null;
 }
 
 /** How many words of a Latin-script text neither list knows, and how many there are. A long

@@ -19,6 +19,11 @@ export function visibleText(text: string): string {
   return text.replace(/\r\n?|\u2028|\u2029/g, '\n').replaceAll('\t', ' ').replace(INVISIBLE, '').replace(LONE, '\ufffd').trim();
 }
 
+/** Does a text hold only what a reader can see? */
+export function visible(text: string): boolean {
+  return text.search(INVISIBLE) < 0 && text.search(LONE) < 0;
+}
+
 const SENDERS: readonly unknown[] = ['you', 'them', 'unknown'];
 
 export function checkReading(value: unknown): { ok: boolean; reading: ScreenshotReading } {

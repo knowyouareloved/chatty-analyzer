@@ -9,6 +9,7 @@ import { detectLang, wordsOf } from './language';
 import { maskPrivate, MASK_PATTERN } from './mask';
 import type { Message } from './model';
 import { cpLength, pyRound } from './py';
+import { visible } from './reading';
 import { REPLY_LIMITS, type StyleProfile } from './reply-types';
 import { flagsOfText } from './safety';
 
@@ -158,7 +159,7 @@ export function buildStyleProfile(messages: readonly Message[], who: string): St
   const nameWords = new Set([...names].flatMap((n) => wordsOf(n)).filter((w) => cpLength(w) > 1));
   const japaneseNames = [...nameWords].filter((w) => /[\u3040-\u30ff\u3400-\u9fff]/.test(w));
   const blocked = (phrase: string): boolean =>
-    maskPrivate(phrase) !== phrase || flagsOfText(phrase).length > 0 || phrase.split(' ').some((w) => nameWords.has(w)) || japaneseNames.some((n) => phrase.includes(n));
+    !visible(phrase) || maskPrivate(phrase) !== phrase || flagsOfText(phrase).length > 0 || phrase.split(' ').some((w) => nameWords.has(w)) || japaneseNames.some((n) => phrase.includes(n));
 
   const n = texts.length;
   const lengths = texts.map(cpLength).sort((x, y) => x - y);

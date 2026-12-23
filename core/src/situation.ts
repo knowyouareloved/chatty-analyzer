@@ -9,7 +9,7 @@
 import { choosePeople } from './people';
 import type { Message } from './model';
 import { STOP_REASONS, type BeforeLine, type Situation, type StopReason } from './reply-types';
-import { flagsOfText, SAFETY_FLAG_NAMES } from './safety';
+import { careOf } from './safety';
 import { NOTE_RULES, STOP_RULES, type StopRule } from './situation-rules';
 import { emojiOf, laughOf } from './style';
 import { INIT_GAP_H } from './stats';
@@ -279,9 +279,7 @@ export interface SituationOptions {
  *  not answered". Works without a chat (no messages). Never throws. */
 export function assessSituation(messages: readonly Message[], incoming: string | null, opts: SituationOptions = {}): Situation {
   const before = opts.before ?? [];
-  const care = new Set<number>();
-  for (const text of [incoming ?? '', opts.note ?? '', ...before.map((b) => b.text)]) for (const f of flagsOfText(text)) care.add(f);
-  const careNames = [...care].sort((a, b) => a - b).map((i) => SAFETY_FLAG_NAMES[i] as string);
+  const careNames = careOf([incoming ?? '', opts.note ?? '', ...before.map((b) => b.text)]);
 
   const found: Situation[] = [];
   const add = (hit: Hit, where: Situation['where'], line?: BeforeLine): void => {

@@ -7,7 +7,7 @@
 // and nothing else. Names written inside messages are not removed, as in the narrative: the
 // preview shows every word, and a silent rewrite would make the preview a lie.
 import { buildEvidence } from './evidence';
-import { detectLang } from './language';
+import { detectLang, langSigns } from './language';
 import { maskPrivate } from './mask';
 import type { Message } from './model';
 import { findSimilarMoments, foldForSearch } from './moments';
@@ -16,7 +16,7 @@ import { cpSlice } from './py';
 import { visibleText } from './reading';
 import { medianMinutes } from './reply';
 import { REPLY_LIMITS as L, type BeforeLine, type Evidence, type Moment, type ReplyLang, type ReplyRequest, type SentThem, type Situation, type StyleProfile, type Vibe } from './reply-types';
-import { flagsOfText, SAFETY_FLAG_NAMES } from './safety';
+import { careOf } from './safety';
 import { assessSituation } from './situation';
 import { SLANG, SLANG_DATE } from './slang';
 import { buildStyleProfile } from './style';
@@ -62,9 +62,9 @@ interface FromChat {
   used: Set<number>;
 }
 
-/** The lines just before the incoming message, from the chat. Only when the message is one of
- *  the last the chat holds, or the chat ends less than a day before now: an old export knows
- *  nothing about what was said today. */
+/** The lines just before the incoming message, from the chat. Only when the message is the last
+ *  thing the chat holds (nothing of the reader's after it, or it has been answered already), or
+ *  the chat ends less than a day before now: an old export knows nothing about today. */
 function linesBefore(chat: ReplyChat, incoming: string, now: number | undefined): FromChat {
   const none: FromChat = { lines: [], used: new Set() };
   let them: string;
@@ -79,7 +79,9 @@ function linesBefore(chat: ReplyChat, incoming: string, now: number | undefined)
     if (m.kind === 'text' && (m.sender === them || m.sender === chat.me) && m.text.trim() !== '') texts.push(i);
   }
   const wanted = foldForSearch(visibleText(incoming));
-  const at = texts.findIndex((i) => (chat.messages[i] as Message).sender === them && foldForSearch(visibleText((chat.messages[i] as Message).text)) === wanted);
+  const answered = texts.findIndex((i) => (chat.messages[i] as Message).sender !== them);
+  const found = texts.findIndex((i) => (chat.messages[i] as Message).sender === them && foldForSearch(visibleText((chat.messages[i] as Message).text)) === wanted);
+  const at = found >= 0 && (answered < 0 || found < answered) ? found : -1;
   const used = new Set<number>();
   let from = 0;
   let until: number;
@@ -109,10 +111,11 @@ function replyLanguage(input: ReplyInput, before: readonly BeforeLine[], style: 
     const best = (Object.entries(p.langs) as [ReplyLang, number][]).reduce((a, b) => (b[1] > a[1] ? b : a));
     return best[1] > 0 ? best[0] : null;
   };
-  const asked = detectLang(input.incoming ?? '');
+  const asked = langSigns(input.incoming ?? '');
   const mine = main(style);
-  // The language they wrote in, unless the reader hardly ever writes it.
-  if (asked !== null && (mine === null || (style as StyleProfile).langs[asked] >= 0.1)) return asked;
+  // The message in front of the reader decides when its language is plain: people switch. One
+  // borrowed word ("gracias!") decides only if the reader writes that language too.
+  if (asked !== null && (mine === null || asked.signs >= 2 || (style as StyleProfile).langs[asked.lang] >= 0.1)) return asked.lang;
   if (mine !== null) return mine;
   for (const b of [...before].reverse()) {
     const l = detectLang(b.text);
@@ -133,12 +136,6 @@ function aboutThem(chat: ReplyChat, them: string, p: StyleProfile): SentThem {
     prev = m;
   }
   return { messages: p.messages, length: p.length, emoji: p.emoji.share, replyMedianMin: medianMinutes(gaps), langs: p.langs };
-}
-
-/** The topics near this message that call for a sober reply. */
-function careOf(texts: readonly string[]): string[] {
-  const found = new Set(texts.flatMap((t) => flagsOfText(t)));
-  return [...found].sort((a, b) => a - b).map((i) => SAFETY_FLAG_NAMES[i] as string);
 }
 
 interface Known {
