@@ -20,6 +20,8 @@ export interface Settings extends JobSettings {
   PRICE_OUTPUT_USD_PER_MTOK?: string;
   /** All jobs and all users together. */
   DAILY_BUDGET_USD?: string;
+  /** The most of it that one client may take. */
+  CLIENT_DAILY_USD?: string;
 }
 
 export interface JobConfig {
@@ -42,6 +44,7 @@ export interface Config {
   priceOut: number;
   /** Millionths of a dollar per UTC day. */
   budgetMicroUsd: number;
+  clientBudgetMicroUsd: number;
   /** Names of settings without which nothing can be asked. */
   missing: string[];
   /** Names of money settings that are missing or not a number: spending is then not allowed. */
@@ -52,6 +55,7 @@ export const DEFAULTS = {
   MODEL: 'claude-sonnet-5-6',
   MODEL_API_VERSION: '2026-10-21',
   DAILY_BUDGET_USD: '1',
+  CLIENT_DAILY_USD: '0.40',
   NARRATIVE: 'on',
   NARRATIVE_MAX_OUTPUT_TOKENS: '12000',
   NARRATIVE_TIMEOUT_MS: '120000',
@@ -81,6 +85,8 @@ export function readConfig(env: Settings): Config {
     return 0;
   };
 
+  const microUsd = (name: keyof Settings) => Math.round(number(name, 0, unpriced) * 1_000_000);
+
   const origins = parseOrigins(env.ALLOWED_ORIGINS);
   const apiKey = value('ANTHROPIC_API_KEY');
   if (origins.length === 0) missing.push('ALLOWED_ORIGINS');
@@ -106,7 +112,8 @@ export function readConfig(env: Settings): Config {
     // A price of zero would switch the daily cap off without saying so.
     priceIn: number('PRICE_INPUT_USD_PER_MTOK', 0.000001, unpriced),
     priceOut: number('PRICE_OUTPUT_USD_PER_MTOK', 0.000001, unpriced),
-    budgetMicroUsd: Math.floor(number('DAILY_BUDGET_USD', 0, unpriced) * 1_000_000),
+    budgetMicroUsd: microUsd('DAILY_BUDGET_USD'),
+    clientBudgetMicroUsd: microUsd('CLIENT_DAILY_USD'),
     missing,
     unpriced,
   };

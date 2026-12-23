@@ -11,7 +11,7 @@ describe('readConfig', () => {
         screenshot: { enabled: true, maxOutputTokens: 4000, timeoutMs: 60000, perHour: 15, perDay: 30 },
       },
       origins: [APP], apiKey: 'test-key', model: 'claude-sonnet-5-6', apiVersion: '2026-10-21',
-      priceIn: 2, priceOut: 10, budgetMicroUsd: 1_000_000, missing: [], unpriced: [],
+      priceIn: 2, priceOut: 10, budgetMicroUsd: 1_000_000, clientBudgetMicroUsd: 400_000, missing: [], unpriced: [],
     });
   });
 

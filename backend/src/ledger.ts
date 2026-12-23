@@ -2,8 +2,8 @@
 // client asked. One Durable Object holds it, because its storage is consistent: two requests
 // at the same moment cannot both take the last of the budget, which a KV counter would allow.
 //
-// Storage, all of it: "day" { date, salt, spent } · "c:<hash>" { hour, inHour, inDay } per job ·
-// "r:<random id>" the amount set aside for a call that has not reported back.
+// Storage, all of it: "day" { date, salt, spent } · "c:<hash>" { hour, inHour, inDay, spent } ·
+// "r:<random id>" { client, amount } set aside for a call that has not reported back.
 // Everything is deleted when the UTC day ends, by an alarm if nobody asks.
 import { clientHash } from './client.ts';
 import type { JobName } from './endpoints.ts';
@@ -18,6 +18,8 @@ export interface AdmitRequest {
   /** Millionths of a dollar: the most this call can cost, and the most a day may cost. */
   worst: number;
   budget: number;
+  /** The part of the day's budget one client may take, so that nobody can empty it alone. */
+  clientBudget: number;
 }
 export type AdmitAnswer =
   | { ok: true; id: string }
@@ -25,7 +27,8 @@ export type AdmitAnswer =
 
 interface Day { date: string; salt: string; spent: number }
 type Counts = Partial<Record<JobName, number>>;
-interface Client { hour: number; inHour: Counts; inDay: Counts }
+interface Client { hour: number; inHour: Counts; inDay: Counts; spent: number }
+interface SetAside { client: string; amount: number }
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -51,17 +54,19 @@ export class LedgerBook {
       const day = await this.today(now);
       const key = `c:${await clientHash(ask.network, day.salt)}`;
       const hour = Math.floor(now / HOUR_MS);
-      const seen = (await this.storage.get<Client>(key)) ?? { hour, inHour: {}, inDay: {} };
+      const seen = (await this.storage.get<Client>(key)) ?? { hour, inHour: {}, inDay: {}, spent: 0 };
       const hourly = seen.hour === hour ? seen.inHour : {};
       const inHour = hourly[ask.job] ?? 0;
       const inDay = seen.inDay[ask.job] ?? 0;
       if (inDay >= ask.perDay) return { ok: false, reason: 'rate_limited', retryAfterS: secondsLeft(now, DAY_MS) };
       if (inHour >= ask.perHour) return { ok: false, reason: 'rate_limited', retryAfterS: secondsLeft(now, HOUR_MS) };
+      // Written as "not within", so that a broken number refuses instead of allowing.
+      if (!(seen.spent + ask.worst <= ask.clientBudget)) return { ok: false, reason: 'rate_limited', retryAfterS: secondsLeft(now, DAY_MS) };
       if (!(day.spent + ask.worst <= ask.budget)) return { ok: false, reason: 'budget_exhausted', retryAfterS: secondsLeft(now, DAY_MS) };
       const id = crypto.randomUUID();
       await this.storage.put<Day>('day', { ...day, spent: day.spent + ask.worst });
-      await this.storage.put(`r:${id}`, ask.worst);
-      await this.storage.put<Client>(key, { hour, inHour: { ...hourly, [ask.job]: inHour + 1 }, inDay: { ...seen.inDay, [ask.job]: inDay + 1 } });
+      await this.storage.put<SetAside>(`r:${id}`, { client: key, amount: ask.worst });
+      await this.storage.put<Client>(key, { hour, inHour: { ...hourly, [ask.job]: inHour + 1 }, inDay: { ...seen.inDay, [ask.job]: inDay + 1 }, spent: seen.spent + ask.worst });
       return { ok: true, id };
     });
   }
@@ -72,10 +77,13 @@ export class LedgerBook {
   settle(id: string, cost: number): Promise<void> {
     return this.oneAtATime(async () => {
       const day = await this.today(this.now());
-      const setAside = await this.storage.get<number>(`r:${id}`);
-      if (setAside === undefined) return;
+      const setAside = await this.storage.get<SetAside>(`r:${id}`);
+      if (!setAside) return;
+      const change = cost - setAside.amount;
+      const client = await this.storage.get<Client>(setAside.client);
       await this.storage.delete(`r:${id}`);
-      await this.storage.put<Day>('day', { ...day, spent: day.spent - setAside + cost });
+      await this.storage.put<Day>('day', { ...day, spent: day.spent + change });
+      if (client) await this.storage.put<Client>(setAside.client, { ...client, spent: client.spent + change });
     });
   }
 

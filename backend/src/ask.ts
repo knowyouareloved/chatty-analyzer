@@ -35,7 +35,7 @@ export async function ask(job: JobName, question: Question, { config, ledger, fe
   const worst = costOf(call.atMost, config);
 
   const admitted = await ledger
-    .admit({ job, network: networkOf(address), perHour, perDay, worst, budget: config.budgetMicroUsd })
+    .admit({ job, network: networkOf(address), perHour, perDay, worst, budget: config.budgetMicroUsd, clientBudget: config.clientBudgetMicroUsd })
     .catch(() => {
       // Without the ledger nobody knows what was spent, so nothing more is.
       facts.fault = 'ledger';

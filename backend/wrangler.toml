@@ -36,6 +36,8 @@ PRICE_INPUT_USD_PER_MTOK = ""
 PRICE_OUTPUT_USD_PER_MTOK = ""
 # The most that may be spent per day (UTC), all users together.
 DAILY_BUDGET_USD = "1"
+# The most of it that one client (one network address) may take, so that nobody empties it alone.
+CLIENT_DAILY_USD = "0.40"
 
 # Each job: "on" or "off" (off: the app says that it is unavailable), the longest answer it may
 # pay for, how long to wait for it, and how often one client (one network address) may ask.
