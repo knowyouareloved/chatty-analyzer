@@ -177,7 +177,9 @@ every count. Cancel returns to import and keeps nothing.
 ### 6.4 Which one is you
 
 Purpose: learn which participant is the user so every later number says "you" and "them"
-correctly. Two `.choice` rows, most active first, nothing preselected. If the parser could not
+correctly. Two `.choice` rows, most active first, nothing preselected, unless the file itself tells:
+one name that is in every chat of an Instagram or Telegram file is its owner's, and `me.owner` says
+why it is already chosen. If the parser could not
 decide the date order (`dateOrderDecided === false`), the same screen asks that too, with a
 `.seg`, preselected to the parser's guess.
 
@@ -185,6 +187,7 @@ decide the date order (`dateOrderDecided === false`), the same screen asks that 
 | --- | --- | --- | --- |
 | `me.title` | Which one is you? | ¿Cuál eres tú? | あなたはどちらですか？ |
 | `me.lead` | So RUMU gets “you” and “them” the right way round. | Para que RUMU sepa quién eres tú y quién es la otra persona. | 「あなた」と「相手」を正しく表示するために使います。 |
+| `me.owner` | Already chosen, because this name is in every chat of that file. Change it if it is not you. | Ya está elegido, porque este nombre aparece en todos los chats de ese archivo. Cámbialo si no eres tú. | ファイル内のすべてのトークに出てくる名前なので、先に選んであります。違う場合は変更してください。 |
 | `me.count` | {n} messages | {n} mensajes | {n}件 |
 | `me.count.one` | 1 message | 1 mensaje | 1件 |
 | `me.error` | Choose one to continue. | Elige una opción para continuar. | どちらかを選んでください。 |
@@ -1300,6 +1303,8 @@ Several chats in one file (Instagram always, Telegram when the whole account was
 | `pick.search.none` | No chat with that name. | No hay ningún chat con ese nombre. | その名前のトークはありません。 |
 | `pick.groups` | {n} group chats are left out. RUMU reads chats between two people. | Se han dejado fuera {n} chats de grupo. RUMU lee chats entre dos personas. | グループトーク{n}件は除いています。RUMUは2人のトーク専用です。 |
 | `pick.groups.one` | 1 group chat is left out. RUMU reads chats between two people. | Se ha dejado fuera 1 chat de grupo. RUMU lee chats entre dos personas. | グループトーク1件は除いています。RUMUは2人のトーク専用です。 |
+| `pick.solo` | {n} chats are left out because only one person wrote in them. | Se han dejado fuera {n} chats en los que solo escribió una persona. | 1人だけが書いたトーク{n}件は除いています。 |
+| `pick.solo.one` | 1 chat is left out because only one person wrote in it. | Se ha dejado fuera 1 chat en el que solo escribió una persona. | 1人だけが書いたトーク1件は除いています。 |
 | `progress.long` | This is a very long chat. It can take a minute. | Es un chat muy largo. Puede tardar un minuto. | とても長いトークなので、1分ほどかかることがあります。 |
 | `err.html.title` | This export is made of web pages. RUMU needs JSON. | Esta exportación está hecha de páginas web. RUMU necesita JSON. | Webページ形式で書き出されています。RUMUにはJSON形式が必要です。 |
 | `err.html.body` | Instagram and Telegram choose web pages (HTML) by themselves. Export again and set the format to JSON. | Instagram y Telegram eligen páginas web (HTML) por su cuenta. Exporta otra vez y pon el formato JSON. | InstagramとTelegramは、最初からWebページ（HTML）が選ばれています。形式を「JSON」に変えて、もう一度書き出してください。 |
@@ -1308,20 +1313,32 @@ Several chats in one file (Instagram always, Telegram when the whole account was
 
 ### 10.3 A newer export of a chat you already have
 
-Asked only when the file and a stored chat have the same two people and overlap. Updating never loses a message
-that is already stored. Nothing about it is automatic: two people can have two chats.
+Asked when the file and a stored chat of the same app have the same two names. If messages are in both, "Update it"
+comes first; if none is, the names may belong to two different people, so the words are `merge.apart.*` and "Keep both"
+comes first. When the file holds nothing the stored chat lacks, there is no question, only `merge.none` on the overview.
+Updating never drops a stored message: one missing from the newer file stays, one that was edited or deleted since is
+shown as it is now. Drafts, the written report and the agreements stay; the report says how many messages came after it.
+`merge.clock` appears only when the two files were written in different time zones.
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
 | `merge.title` | You already have this chat. | Ya tienes este chat. | このトークはすでにあります。 |
-| `merge.body` | This looks like another export of your chat with {name}. Messages you already have stay as they are. | Parece otra exportación de tu chat con {name}. Los mensajes que ya tienes se quedan como están. | {name}とのトークを、もう一度書き出したもののようです。すでにあるメッセージはそのまま残ります。 |
+| `merge.body` | This looks like another export of your chat with {name}. Updating adds what is new. A message that was edited or deleted in the meantime changes here too. Everything else stays as it is. | Parece otra exportación de tu chat con {name}. Al actualizar se añade lo nuevo. Un mensaje editado o eliminado entretanto cambia también aquí. Todo lo demás se queda como está. | {name}とのトークを、もう一度書き出したもののようです。更新すると、新しい分が追加されます。その間に編集・削除されたメッセージは、ここでも同じように変わります。ほかはそのまま残ります。 |
+| `merge.count` | New messages: {n}. Already here: {m}. | Mensajes nuevos: {n}. Ya estaban aquí: {m}. | 新しいメッセージ：{n}件。すでにあるもの：{m}件。 |
+| `merge.count.changed` | Edited or deleted since: {n}. | Editados o eliminados desde entonces: {n}. | その間に編集・削除されたもの：{n}件。 |
+| `merge.clock` | The two exports come from different time zones. The times in the new one are moved to match the one you have. | Las dos exportaciones vienen de zonas horarias distintas. Las horas de la nueva se ajustan a las de la que ya tienes. | 2つのファイルは、別のタイムゾーンで書き出されています。新しいほうの時刻は、すでにあるほうに合わせます。 |
+| `merge.apart.title` | You have a chat with the same two names. | Ya tienes un chat con los mismos dos nombres. | 同じ2人の名前のトークがあります。 |
+| `merge.apart.body` | No message is in both. It can be someone else with the same name, or another stretch of the same chat. Only you can tell. | Ningún mensaje está en los dos. Puede ser otra persona con el mismo nombre u otra parte del mismo chat. Solo tú puedes saberlo. | 両方に入っているメッセージはありません。同じ名前の別の人か、同じトークの別の期間かもしれません。わかるのはあなただけです。 |
 | `merge.update` | Update it | Actualizarlo | 更新する |
 | `merge.keep` | Keep both | Conservar los dos | 別々に残す |
+| `merge.join` | Put them together | Juntarlos | 1つにまとめる |
 | `merge.done` | {n} new messages added. {m} were already here. | {n} mensajes nuevos añadidos. {m} ya estaban aquí. | 新しいメッセージを{n}件追加しました。{m}件はすでにありました。 |
 | `merge.done.one` | 1 new message added. {m} were already here. | 1 mensaje nuevo añadido. {m} ya estaban aquí. | 新しいメッセージを1件追加しました。{m}件はすでにありました。 |
 | `merge.none` | Nothing new. All {m} messages were already here. | Nada nuevo. Los {m} mensajes ya estaban aquí. | 新しいメッセージはありません。{m}件はすべて追加済みです。 |
-| `merge.report` | Written before {n} newer messages were added. | Escrito antes de añadir {n} mensajes más recientes. | このあとに追加された{n}件は含まれていません。 |
-| `merge.report.one` | Written before 1 newer message was added. | Escrito antes de añadir 1 mensaje más reciente. | このあとに追加された1件は含まれていません。 |
+| `merge.changed` | {n} had been edited or deleted in the meantime. They are changed here too. | {n} se habían editado o eliminado entretanto. Aquí también han cambiado. | {n}件は、その間に編集または削除されていたので、ここでも変更しました。 |
+| `merge.changed.one` | 1 had been edited or deleted in the meantime. It is changed here too. | 1 se había editado o eliminado entretanto. Aquí también ha cambiado. | 1件は、その間に編集または削除されていたので、ここでも変更しました。 |
+| `merge.report` | Written before {n} more messages were added. | Escrito antes de añadir {n} mensajes más. | このあとに追加された{n}件は含まれていません。 |
+| `merge.report.one` | Written before 1 more message was added. | Escrito antes de añadir 1 mensaje más. | このあとに追加された1件は含まれていません。 |
 | `chats.update` | Add a newer export | Añadir una exportación más reciente | 新しく書き出したファイルを追加 |
 
 ### 10.4 History

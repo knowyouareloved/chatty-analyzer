@@ -65,7 +65,11 @@ const screens = {
       <div class="field"><label class="field__label" for="q">${x.t('pick.search')}</label><input class="field__input" id="q" type="search"></div>
       <ul class="list">${x.names.map((n, i) => row({ lead: esc([...n][0]), title: esc(n), meta: x.t('pick.meta', { n: x.f.n([4821, 1203, 310, 96][i]), date: x.f.date(['2026-02-27', '2026-02-20', '2025-11-02', '2025-12-25'][i]) }) })).join('')}</ul>
       <p class="small muted">${x.t('pick.groups', { n: 6 })}</p>`),
-  merge: (x) => wrap(x, x.w['import.title'], `${head(x.t('import.title'), x.t('import.lead'))}${picker(x)}`, dialog(x.t('merge.title'), `<p>${x.t('merge.body', { name: x.names[0] })}</p>`, `<button class="btn btn--primary btn--block" type="button">${x.t('merge.update')}</button>`, `<button class="btn btn--block" type="button">${x.t('merge.keep')}</button>`)),
+  merge: (x) => wrap(x, x.w['merge.title'], `${head(x.t('merge.title'), x.t('merge.body', { name: x.names[0] }))}
+      <p class="num">${x.t('merge.count', { n: x.f.n(212), m: x.f.n(4821) })}</p>
+      <button class="btn btn--primary btn--block" type="button">${x.t('merge.update')}</button>
+      <button class="btn btn--block" type="button">${x.t('merge.keep')}</button>
+      <button class="btn btn--quiet btn--block" type="button">${x.t('common.cancel')}</button>`),
   history: (x, v) => {
     const { t, f, s } = x, day = (iso) => f.date(iso);
     if (v === 'empty') return wrap(x, x.w['history.title'], `${head(t('history.title'))}<div class="empty">${icon('history')}<h2 class="card__title">${t('history.empty.title')}</h2><p class="muted">${t('history.empty.body')}</p></div>`);
