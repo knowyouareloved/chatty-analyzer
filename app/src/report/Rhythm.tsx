@@ -108,7 +108,7 @@ export function QuietSection({ stats }: { stats: Stats }) {
       {listed.length > 0 && (
         <details className="chart-table">
           <summary>{t('silence.list.title')}</summary>
-          <div className="chart-table__scroll">
+          <div className="chart-table__scroll" tabIndex={0} role="group" aria-label={t('silence.list.title')}>
             <table>
               <caption className="visually-hidden">{t('silence.list.title')}</caption>
               <thead>

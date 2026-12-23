@@ -38,7 +38,7 @@ export function SaveCopy() {
           <Icon name="download" />
         </span>
         <span className="row__body">
-          <span className="row__title">{t('data.copy')}</span>
+          <span className="row__title row__title--wrap">{t('data.copy')}</span>
           <span className="row__meta">{t('data.copy.meta')}</span>
         </span>
         <span className="row__trail">

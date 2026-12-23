@@ -87,7 +87,7 @@ export function ChartCard({ id, title, themName, explain, fact, lines, caption, 
       ))}
       <details className="chart-table" onToggle={(event) => setOpen(event.currentTarget.open)}>
         <summary>{t(open ? 'chart.table.hide' : 'chart.table.show')}</summary>
-        <div className="chart-table__scroll">
+        <div className="chart-table__scroll" tabIndex={0} role="group" aria-label={title}>
           <table>
             <caption className="visually-hidden">{title}</caption>
             <thead>

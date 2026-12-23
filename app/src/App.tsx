@@ -183,7 +183,7 @@ function Booted({ pwa }: { pwa: boolean }) {
       <I18nProvider lang={boot.session.lang}>
         <RunnerProvider>
           <DeskProvider>
-            {pwa && <UpdatePrompt />}
+            {pwa && <UpdatePrompt held={!oldEnough(boot.session.settings)} />}
             <OtherTabs />
             <Guarded lang={boot.session.lang} />
           </DeskProvider>

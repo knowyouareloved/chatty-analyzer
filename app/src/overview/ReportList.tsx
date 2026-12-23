@@ -48,7 +48,7 @@ export function ReportList({ chatId }: { chatId: string }) {
           <li key={part}>
             <a className="row" href={routeHref({ name: 'report', chatId, part })} data-part={part}>
               <span className="row__body">
-                <span className="row__title">{t(PART_TITLE[part])}</span>
+                <span className="row__title row__title--wrap">{t(PART_TITLE[part])}</span>
                 <span className="row__meta">{t(PART_META[part])}</span>
               </span>
               <span className="row__trail">
@@ -65,7 +65,7 @@ export function ReportList({ chatId }: { chatId: string }) {
               <Icon name="send" />
             </span>
             <span className="row__body">
-              <span className="row__title">{t('narr.title')}</span>
+              <span className="row__title row__title--wrap">{t('narr.title')}</span>
               <span className="row__meta">
                 {madeAt === null ? t('narr.pitch') : t('narr.made', { date: f.date(new Date(madeAt).toISOString()) })}
               </span>
@@ -91,7 +91,7 @@ export function ReplyEntry({ chatId }: { chatId: string }) {
             <Icon name="reply" />
           </span>
           <span className="row__body">
-            <span className="row__title">{t('reply.entry')}</span>
+            <span className="row__title row__title--wrap">{t('reply.entry')}</span>
             <span className="row__meta">{t('reply.entry.meta')}</span>
           </span>
           <span className="row__trail">

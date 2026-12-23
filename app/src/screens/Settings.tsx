@@ -120,7 +120,7 @@ export function Settings() {
                   <Icon name="device" />
                 </span>
                 <span className="row__body">
-                  <span className="row__title">{stored}</span>
+                  <span className="row__title row__title--wrap">{stored}</span>
                   <span className="row__meta">{t('chats.local')}</span>
                 </span>
               </div>
@@ -131,7 +131,7 @@ export function Settings() {
                   <Icon name="history" />
                 </span>
                 <span className="row__body">
-                  <span className="row__title">{t('history.title')}</span>
+                  <span className="row__title row__title--wrap">{t('history.title')}</span>
                   <span className="row__meta">{t('history.lead')}</span>
                 </span>
                 <span className="row__trail">
@@ -148,7 +148,7 @@ export function Settings() {
                   <Icon name="trash" />
                 </span>
                 <span className="row__body">
-                  <span className="row__title">{t('settings.delete')}</span>
+                  <span className="row__title row__title--wrap">{t('settings.delete')}</span>
                   <span className="row__meta">{t('settings.delete.meta')}</span>
                 </span>
               </button>
@@ -203,7 +203,7 @@ export function Settings() {
               <li key={page}>
                 <a className="row" href={`./legal/${page}.${lang}.html`} data-legal={page}>
                   <span className="row__body">
-                    <span className="row__title">{t(`settings.${page}`)}</span>
+                    <span className="row__title row__title--wrap">{t(`settings.${page}`)}</span>
                   </span>
                   <span className="row__trail">
                     <Icon name="chevron" />

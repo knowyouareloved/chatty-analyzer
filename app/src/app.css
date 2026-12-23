@@ -68,9 +68,8 @@
 .update {
   position: fixed;
   z-index: 30;
-  /* Below the top bar, never on it: the back arrow lives there, and a notice lying on it
-     took the press (the "new version" one stays until it is answered). */
-  top: calc(var(--safe-top) + var(--tap) + 2 * var(--space-2) + var(--space-2));
+  /* Above the navigation, never on it or on a heading (see hasRoom in pwa/UpdatePrompt). */
+  bottom: calc(var(--nav-height) + var(--safe-bottom) + var(--space-3));
   left: 50%;
   transform: translateX(-50%);
   width: min(calc(100% - 2 * var(--gutter)), var(--page-max));
@@ -80,6 +79,10 @@
   align-items: center;
   pointer-events: auto;
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}
+
+@media (min-width: 60rem) {
+  .update { bottom: var(--space-6); }
 }
 
 /* Headings receive focus when a screen opens (so reading starts at the top); they are not
@@ -129,3 +132,57 @@ h1[tabindex="-1"]:focus { outline: none; }
 .range input:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
 .settings__small { align-self: flex-start; }
 .list > li > .banner { border-radius: 0; }
+
+/* ---------------------------------------------------------------- Large text
+   Someone who reads at 200% gets the same content in fewer columns: no word broken into
+   letters, no title cut off, nothing beside the page. The switch is made by how much text fits
+   (rem against the width of the box), not by the size of the screen, so a small phone and a
+   large font are the same case. Checked in tests/access.mjs. */
+.list,
+.doors,
+.page > .stack {
+  container-type: inline-size;
+}
+.row { flex-wrap: wrap; }
+.row > .row__body { flex: 1 1 9rem; }
+.row > .row__trail,
+.row > .btn { margin-inline-start: auto; }
+@container (max-width: 15rem) {
+  .row__title,
+  .choice__title {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  .row__title--wrap { display: block; }
+  .stats,
+  .tones,
+  .answer { grid-template-columns: minmax(0, 1fr); }
+  .door { grid-template-columns: minmax(0, 1fr); }
+  .door > svg:last-child,
+  .notice > svg:last-child { display: none; }
+  .notice { grid-template-columns: minmax(0, 1fr); }
+  .stat--wide .stat__value { font-size: min(var(--text-stat), 17cqi); }
+  .pager > .pager__next { grid-column: auto; }
+  .legend { flex-wrap: wrap; }
+  .part__head,
+  .pair,
+  .draft__actions,
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .ledger__row { grid-template-columns: minmax(0, 1fr); }
+}
+.seg {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
+}
+.part__head > .card__title { min-width: 0; }
+.switch { max-width: 100%; }
+.page-head__row { flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+/* A field shows all of what is in it (where the browser can; elsewhere it scrolls as before). */
+textarea { field-sizing: content; min-block-size: 3lh; max-block-size: 60vh; }
+/* Four words have to stay side by side at the foot of the page: they grow by a third, not
+   more, as the bars of the phones' own apps do. */
+.nav__item { font-size: min(var(--text-xs), max(12px, 4vw)); }
+@media (min-width: 60rem) {
+  .nav__item { font-size: var(--text-xs); }
+}
