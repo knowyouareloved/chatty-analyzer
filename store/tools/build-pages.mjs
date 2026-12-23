@@ -29,8 +29,9 @@ ${parts.map((p) => (Array.isArray(p) ? `      <ul>\n${p.map((li) => `        <li
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>${esc(page.title)} · RUMU</title>
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="legal.css">
 </head>
 <body>

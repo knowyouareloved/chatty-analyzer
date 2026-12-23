@@ -329,7 +329,7 @@ Table: day, you, them, total.
 
 - First line: the phrase, then your count, then theirs, in the two text colours and always in that
   order, at least 2.5 rem each and right-aligned so digits line up. Each count has a visually hidden
-  name in front of it; or give the row `ledger.row.alt` as its label.
+  name in front of it.
 - Under it two strokes, 6 px high, 3 px apart, yours on top. Length is the count divided by the
   largest single count in the whole ledger (not in the row), so rows compare with each other;
   minimum 6 px for a count of 1. A zero has no stroke and prints 0. When one side is 0, `ledger.only.*`

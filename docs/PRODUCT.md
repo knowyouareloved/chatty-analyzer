@@ -124,7 +124,7 @@ pressing it with the box empty shows the error under the box and moves focus to 
 ### 6.2 Import
 
 Purpose: get one export file (or pasted text) into the app with as little doubt as possible.
-The picker is the main action; paste is the second; the how-to is folded away (`<details>`).
+The picker is the main action; paste is the second; below them a list of the four apps opens the guides (10.2).
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
@@ -139,10 +139,6 @@ The picker is the main action; paste is the second; the how-to is folded away (`
 | `import.paste.hint` | Paste the whole export, starting from the first line. | Pega la exportación completa, desde la primera línea. | 最初の行から、全文を貼りつけてください。 |
 | `import.paste.go` | Read this chat | Leer este chat | このトークを読み込む |
 | `import.how.title` | How to export a chat | Cómo exportar un chat | トーク履歴の書き出し方 |
-| `import.how.wa.ios` | WhatsApp on iPhone: open the chat, tap the name, Export Chat, Without Media. | WhatsApp en iPhone: abre el chat, toca el nombre, Exportar chat, Sin archivos. | WhatsApp（iPhone）：トークを開く → 名前をタップ → チャットをエクスポート → メディアなし |
-| `import.how.wa.android` | WhatsApp on Android: open the chat, ⋮, More, Export chat, Without media. | WhatsApp en Android: abre el chat, ⋮, Más, Exportar chat, Sin archivos. | WhatsApp（Android）：トークを開く → ⋮ → その他 → チャットをエクスポート → メディアなし |
-| `import.how.line` | LINE: open the chat, ≡, Settings, Export chat history. | LINE: abre el chat, ≡, Ajustes, Exportar historial del chat. | LINE：トークを開く → ≡ → 設定 → トーク履歴を送信 |
-| `import.how.save` | Save the file to your phone, then come back and choose it. | Guarda el archivo en tu teléfono, vuelve aquí y elígelo. | ファイルをスマホに保存してから、ここで選んでください。 |
 
 Errors (a `.banner--bad` above the picker; the picker stays usable):
 
@@ -160,7 +156,6 @@ Errors (a `.banner--bad` above the picker; the picker stays usable):
 | `err.read.body` | Nothing was uploaded or saved. Try again, or export the chat once more. | No se subió ni se guardó nada. Inténtalo de nuevo o vuelve a exportar el chat. | 何もアップロード・保存されていません。もう一度試すか、トーク履歴を書き出し直してください。 |
 | `err.save.title` | This chat could not be saved on your device. | No se pudo guardar este chat en tu dispositivo. | このトークを端末に保存できませんでした。 |
 | `err.save.body` | Free up some space, or delete a chat you no longer need. | Libera espacio o borra un chat que ya no necesites. | 空き容量を増やすか、不要なトークを削除してください。 |
-| `err.retry` | Choose another file | Elegir otro archivo | 別のファイルを選ぶ |
 
 ### 6.3 Progress
 
@@ -391,13 +386,7 @@ silently missing.
 | `report.thin.title` | Not enough messages for this chart. | No hay mensajes suficientes para este gráfico. | メッセージが少ないため、グラフを表示できません。 |
 | `report.thin.body` | With so few, the picture would say more than the chat does. | Con tan pocos, el gráfico diría más de lo que dice el chat. | この件数でグラフにすると、実際以上の意味があるように見えてしまいます。 |
 | `chart.col.day` | Day | Día | 曜日 |
-| `chart.col.phrase` | Phrase | Frase | フレーズ |
-| `chart.col.word` | Word | Palabra | 言葉 |
-| `chart.col.emoji` | Emoji | Emoji | 絵文字 |
 | `chart.col.times` | Times | Veces | 回数 |
-| `chart.col.share` | Share | Porcentaje | 割合 |
-| `chart.col.date` | Date | Fecha | 日付 |
-| `chart.col.length` | Characters | Caracteres | 文字数 |
 | `chart.col.from` | Last message before | Último mensaje antes | 直前のメッセージ |
 | `chart.col.to` | Next message | Mensaje siguiente | 次のメッセージ |
 | `chart.col.days` | Quiet days | Días sin mensajes | 空いた日数 |
@@ -435,7 +424,6 @@ to neither, so the two numbers may add up to less than the number of months.
 | `starts.month.explain` | How many conversations each of you started. | Cuántas conversaciones empezó cada persona. | それぞれが会話を始めた回数です。 |
 | `starts.month.caption` | Out of {n} months, you started more often in {a} and {name} in {b}. | De {n} meses, tú empezaste más veces en {a} y {name}, en {b}. | {n}か月のうち、あなたのほうが多かったのは{a}か月、{name}のほうが多かったのは{b}か月です。 |
 | `starts.month.alt` | Bar chart of conversations started each month from {from} to {to}, you and {name}. Out of {n} months, you started more often in {a} and {name} in {b}. | Gráfico de barras de las conversaciones iniciadas cada mes, de {from} a {to}, tú y {name}. De {n} meses, tú empezaste más veces en {a} y {name}, en {b}. | {from}から{to}まで、あなたと{name}が会話を始めた回数を月ごとに示した棒グラフ。{n}か月のうち、あなたのほうが多かったのは{a}か月、{name}のほうが多かったのは{b}か月。 |
-| `reply.explain` | Half of the replies came faster than this and half came slower. Gaps of a day or more are left out. | La mitad de las respuestas llegó antes y la otra mitad, después. No cuentan las pausas de un día o más. | 返信の半分はこれより早く、半分はこれより遅いという時間です。1日以上空いたものは含みません。 |
 
 ### 8.4 When you talk
 
@@ -451,7 +439,6 @@ languages.
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
-| `rhythm.title` | When you talk | A qué horas y qué días | やりとりの多い時間 |
 | `rhythm.week.title` | Day of the week | Día de la semana | 曜日 |
 | `rhythm.week.explain` | Text messages, by the day of the week they were sent. | Mensajes de texto, según el día de la semana en que se enviaron. | テキストメッセージを、送った曜日ごとに数えています。 |
 | `rhythm.week.explain.all` | Every message in the chat, by the day it was sent. | Todos los mensajes del chat, según el día en que se enviaron. | すべてのメッセージを、送った曜日ごとに数えています。 |
@@ -504,7 +491,6 @@ out, 8 rows before "show all". A message counts once per phrase however often it
 | `ledger.title` | Who says what | Quién dice qué | よく言うのはどちら？ |
 | `ledger.explain` | How many messages contain each phrase, spelling variants included. | Cuántos mensajes contienen cada frase, con sus variantes. | それぞれのフレーズが入ったメッセージの数です。書き方の違いもまとめています。 |
 | `ledger.alt` | Paired bars for {n} phrases, you and {name}. The most used is “{phrase}”: you {a}, {name} {b}. | Barras en pares para {n} frases, tú y {name}. La más usada es “{phrase}”: tú {a}, {name} {b}. | {n}個のフレーズを、あなたと{name}で比べた棒グラフ。最も多いのは「{phrase}」で、あなた{a}件、{name}{b}件。 |
-| `ledger.row.alt` | {phrase}: you {a}, {name} {b}. | {phrase}: tú {a}, {name} {b}. | {phrase}：あなた{a}件、{name}{b}件。 |
 | `ledger.only.you` | only you | solo tú | あなただけ |
 | `ledger.only.them` | only {name} | solo {name} | {name}だけ |
 | `ledger.more` | Show all {n} phrases | Ver las {n} frases | {n}個すべて見る |
@@ -549,8 +535,6 @@ when it was used at least twice; a person with none gets `words.none`. When the 
 | `words.explain` | The words each of you uses most. Everyday ones like “the” or “and” are left out. | Las palabras que más usa cada persona. No cuentan las comunes, como “que” o “de”. | それぞれがよく使う言葉です。「the」「and」のようなありふれた言葉は除いています。 |
 | `words.explain.ja` | The words each of you uses most. Everyday ones like “the” or “今日” are left out. | Las palabras que más usa cada persona. No cuentan las comunes, como “que” o “今日”. | それぞれがよく使う言葉です。「今日」「時間」のようなありふれた言葉は除いています。 |
 | `words.none` | Nothing stands out yet. | Todavía no destaca ninguna. | 目立って多い言葉は、まだありません。 |
-| `words.times` | {n} times | {n} veces | {n}回 |
-| `words.times.one` | once | 1 vez | 1回 |
 | `emoji.title` | Emoji | Emojis | 絵文字 |
 | `emoji.explain` | The emoji each of you sends most. | Los emojis que más envía cada persona. | それぞれがよく送る絵文字です。 |
 | `emoji.none` | No emoji. | Ningún emoji. | 絵文字はありません。 |
@@ -743,7 +727,6 @@ so instead of offering an empty list.
 | `rests.hide` | Hide | Ocultar | 閉じる |
 | `rests.stat` | From your numbers | De tus números | 集計結果から |
 | `rests.quote` | From your chat | De tu chat | トークから |
-| `rests.quote.meta` | {who}, {date} | {who}, {date} | {who}・{date} |
 | `rests.closing` | A closing thought. It makes no claim about your chat. | Una reflexión final. No afirma nada sobre tu chat. | しめくくりの言葉です。トークについての事実は述べていません。 |
 
 Plain names for a claim's `path`. `A` in a path is the other person and `B` is you, as in
@@ -1000,9 +983,9 @@ request has no card, instead of a card that says it is empty. `consent.where`, `
 `consent.masked`, `consent.masked.miss`, `consent.agree` and `consent.no` are reused, so that the same promise has the same
 words everywhere. No joke on this screen. The two buttons are equal, the remember box is never pre-ticked.
 
-Remembering covers one chat and the kinds of part that were on when the person agreed. The preview comes
-back by itself when a new kind of part would be sent or when an earlier message touches a
-safety topic. With no chat, the preview is shown every time.
+Remembering covers one chat and the kinds of part that were on when the person agreed. A kind that was not
+is left out, without asking. The preview comes back by itself when a serious topic is near, when an earlier message
+touches one, and when the stop coach is in doubt. With no chat, the preview is shown every time.
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
@@ -1258,12 +1241,10 @@ file picker itself.
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
-| `guide.choose` | Which app is the chat in? | ¿En qué app está el chat? | どのアプリのトークですか？ |
 | `guide.title` | Export from {app} | Exportar desde {app} | {app}から書き出す |
 | `guide.device` | Your device | Tu dispositivo | お使いの端末 |
 | `guide.ios` | iPhone | iPhone | iPhone |
 | `guide.android` | Android | Android | Android |
-| `guide.computer` | Computer | Ordenador | パソコン |
 | `guide.moved` | Menus move. If a name here is different on your phone, look for one that means the same. | Los menús cambian. Si en tu móvil un nombre es distinto, busca uno que signifique lo mismo. | メニューの名前は変わることがあります。見つからないときは、同じ意味のものを探してください。 |
 | `guide.trouble` | If it does not work | Si no funciona | うまくいかないとき |
 | `guide.then` | Got the file? Choose it here. | ¿Ya tienes el archivo? Elígelo aquí. | ファイルができたら、ここで選んでください。 |
