@@ -1,6 +1,7 @@
 // Checks a request body before anything is spent on it. Hand-written so that the rules can be
 // read in one place. Every message names the field and never repeats what was in it.
 import type { NarrativeRequest } from './contract.ts';
+import { EXCERPT_WHYS } from './core.ts';
 import { ApiError } from './errors.ts';
 
 type Obj = Record<string, unknown>;
@@ -32,9 +33,6 @@ function text(v: unknown, where: string, max: number, min = 0): string {
 
 const LANGS = ['en', 'es', 'ja'] as const;
 const SENDERS = ['you', 'them'] as const;
-/** The core's EXCERPT_WHYS, repeated because this file must run without the core (the dev
- *  server). A test holds the two lists together. */
-export const EXCERPT_REASONS = ['safety', 'context', 'pivot', 'long', 'recent'] as const;
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
 
 /** The largest request the Worker takes. All of these are upper bounds against abuse; what the
@@ -65,7 +63,7 @@ function checkExcerpts(list: unknown): void {
     if (typeof e.iso !== 'string' || !ISO.test(e.iso)) throw bad(`${where}.iso must look like 2025-01-31T09:30:00.`);
     oneOf(e.sender, `${where}.sender`, SENDERS);
     text(e.text, `${where}.text`, LIMITS.excerptChars, 1);
-    oneOf(e.why, `${where}.why`, EXCERPT_REASONS);
+    oneOf(e.why, `${where}.why`, EXCERPT_WHYS);
   });
 }
 

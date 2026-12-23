@@ -3,15 +3,17 @@
 //
 //   node backend/dev-server.mjs [--port 8787] [--mode ok] [--allow-origin http://localhost:5173] [--slow-ms 3000]
 //
-// Needs no install and no build: Node 22.18 or later reads the few TypeScript files it shares
-// with the Worker (request check, origins, error codes) as they are.
+// Needs no build: Node 22.18 or later reads the TypeScript it shares with the Worker (addresses,
+// request checks, origins, error codes) and with the core as it is.
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import './dev/load-core.mjs';
 import { FAULTS, narrateWith, UNCAUGHT } from './dev/faults.mjs';
 import { corsHeaders, preflightHeaders } from './src/cors.ts';
-import { ENDPOINTS, jobAt, JOBS } from './src/endpoints.ts';
 import { ApiError, STATUS } from './src/errors.ts';
+
+const { ENDPOINTS, jobAt, JOBS } = await import('./src/endpoints.ts');
 
 const ERROR_MODES = /** @type {import('./src/errors.ts').ErrorCode[]} */ (Object.keys(STATUS));
 

@@ -1,3 +1,4 @@
-// What the Worker takes from the core and bundles at build time: the narrator's prompt and the
-// schema of what it must write. Both are passed on unchanged in meaning; the core tests them.
-export { buildNarratorPrompt, narrativeJsonSchema } from '@rumu/core';
+// What the backend takes from the core: the prompts, the schemas of what the model must write
+// and the lists a request is checked against. All of it is passed on unchanged in meaning; the
+// core tests it.
+export { buildNarratorPrompt, EXCERPT_WHYS, narrativeJsonSchema } from '@rumu/core';

@@ -1,5 +1,5 @@
 // What the backend can be asked for: the address, the size limit, the check of the body and the
-// name of the answer's field. Shared by the Worker and the dev server, so it loads no core.
+// name of the answer's field. Shared by the Worker and the dev server.
 import { LIMITS, validateRequest } from './validate.ts';
 
 export const JOBS = ['narrative'] as const;

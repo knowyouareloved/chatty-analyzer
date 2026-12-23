@@ -25,7 +25,7 @@ checkNarrative on the device: only what holds is shown
 | Route | Answer |
 | --- | --- |
 | `POST /v1/narrative` | `{ v: 1, narrative, model, usage: { input_tokens, output_tokens } }` |
-| `GET /v1/health` | `{ ok: true, v: 1 }`, or 503 when no narrative could be written (switched off, no key, no prices) |
+| `GET /v1/health` | `{ ok: true, v: 1, features: { narrative: true } }`, or 503 when nothing could be written (switched off, no key, no prices) |
 
 Every refusal is `{ error: { code, message, retry_after_s? } }`:
 
@@ -45,7 +45,8 @@ The code, in `backend/src/`:
 | --- | --- |
 | `worker.ts` | Routes, origins, one log line per request. The network, the clock and the log are passed in |
 | `body.ts`, `validate.ts` | Size limit while reading; hand-written check of the shape. Extra fields are refused |
-| `narrate.ts` | Ledger, model, bill, in that order |
+| `endpoints.ts`, `jobs.ts` | One entry per route: its address, size limit, check, prompt and schema |
+| `ask.ts` | Ledger, model, bill, in that order. The only place that spends |
 | `upstream.ts`, `schema.ts` | The provider's request and answer. The only place that knows them |
 | `ledger.ts`, `client.ts`, `cost.ts` | The Durable Object: spend cap and rate limit |
 | `config.ts`, `cors.ts`, `errors.ts`, `log.ts` | Settings, allowed origins, codes, the shape of a log line |
@@ -96,7 +97,7 @@ Two settings hold the bill, and both fail closed.
 
 **The daily cap** (`DAILY_BUDGET_USD`, default 1, all users together, UTC days):
 
-1. Before a call, the most it can cost is set aside: `MAX_OUTPUT_TOKENS` at the output price,
+1. Before a call, the most it can cost is set aside: `NARRATIVE_MAX_OUTPUT_TOKENS` at the output price,
    plus one input token for every two bytes sent at the input price. If that does not fit in
    what is left of today, the answer is `budget_exhausted` and nobody is called.
 2. After it, the real cost (the provider's own token counts times your prices) replaces that.
@@ -118,7 +119,7 @@ writes 4,000 costs 6,000 × 2 + 4,000 × 10 = 52,000 millionths, about 5 cents. 
 $1 that is up to 17 narratives a day, as long as 14 cents are still free when each starts. A cap
 smaller than one worst case refuses everything.
 
-**Per client**: `CLIENT_PER_HOUR` (5) and `CLIENT_PER_DAY` (15). Requests refused for their shape,
+**Per client**: `NARRATIVE_PER_HOUR` (5) and `NARRATIVE_PER_DAY` (15). Requests refused for their shape,
 for the budget or by this limit are not counted; calls that fail at the provider are.
 
 The cap is this Worker's own arithmetic. **Also set a monthly spend limit in the provider's
@@ -225,7 +226,7 @@ To check on the first deploy, with where to look:
    provider's models and pricing pages.
 3. **Length and time.** Whether 12,000 output tokens are enough: some models think before they write, and
    those tokens count. If log lines show `upstream_failed` with `upstream_status` 200 and
-   `output_tokens` near the limit, raise `MAX_OUTPUT_TOKENS` (the worst case rises with it). Whether 120 s
+   `output_tokens` near the limit, raise `NARRATIVE_MAX_OUTPUT_TOKENS` (the worst case rises with it). Whether 120 s
    is enough: look at `duration_ms`.
 4. **The bill.** Compare `cost_micro_usd` of a few log lines with the provider's usage page.
 5. **The logs.** In Cloudflare's dashboard, Workers → rumu-backend → Logs: only our own lines should
