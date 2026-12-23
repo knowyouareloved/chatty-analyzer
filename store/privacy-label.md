@@ -33,6 +33,7 @@ writes, stores and answers for planted text and addresses.
 | Nothing is sent before the person agrees | `app/tests/smoke.mjs` with its report and reply parts, in three browser engines |
 | What is sent is what was shown, byte for byte | the same tests compare the request body with the preview |
 | Phone numbers, addresses, links and @names are replaced; it can miss one | `core/src/mask.ts`, `core/tests/mask.test.ts`; the limits in `core/README.md` |
+| If what is sent or to whom changes, the app asks again | `app/src/reply/desk.test.ts`: an agreement holds for one receiver |
 | The server does not store or log text | `backend/tests/privacy.test.ts` |
 | The address becomes a daily code that is deleted | `backend/src/ledger.ts`, `backend/tests/ledger.test.ts` |
 | A picture has no hidden data | `app/src/reply/picture.test.ts` |

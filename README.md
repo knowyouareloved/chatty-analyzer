@@ -12,7 +12,7 @@ The chat is read and counted on your own device. Two features use a language mod
 <p>
   <img src="docs/screens/reply-preview.png" alt="The page before sending: where the text would go, who keeps it, and every part with its own switch" width="250">
   <img src="docs/screens/reply-stop.png" alt="The stop coach: 'They said no.' It says why there are no drafts and what one can do instead" width="250">
-  <img src="docs/screens/report-balance.png" alt="The Balance screen of the full report, with who starts conversations month by month" width="250">
+  <img src="docs/screens/report-balance.png" alt="The Balance screen of the full report, with who writes more and each one's share month by month" width="250">
 </p>
 
 <sub>All chats are made up. The three drafts were written by hand and passed the app's real checker: no real model has drafted a reply yet.</sub>

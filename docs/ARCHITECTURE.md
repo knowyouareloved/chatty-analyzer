@@ -312,7 +312,7 @@ All of them, in one place. Where a number is given, the study behind it is in [e
 
 **Counts describe an export.** It ends on some day and may lack messages. Statistics assume two people; groups are refused. The weekday, hour and month charts count text messages, the headline counts everything.
 Spanish WhatsApp system lines are counted as text, as in the Python reference. A message edited in Telegram stays twice after a newer export is
-added: without the app's own edit mark RUMU keeps both rather than lose one.
+added: without the app's own edit mark RUMU keeps both rather than lose one. Somebody whose name in the contacts changed between two exports is a new chat.
 
 **Privacy has edges.**
 
@@ -324,6 +324,9 @@ added: without the app's own edit mark RUMU keeps both rather than lose one.
 **The service can be used up.** A client is a network address, so a campus shares one allowance. The origin check stops other web sites, not a program. Around midnight UTC two days' budgets can be spent.
 
 **Accessibility was checked by machines and by keyboard only.** No screen reader has been run ([ACCESSIBILITY.md](ACCESSIBILITY.md) has the list for a person with a phone), and there has been no outside audit.
+
+**Very long chats.** Measured on a shared two-core machine under load, so read them as orders of size: 500,000 messages (34 MB) take 18 s to import in Chromium and 39 s in WebKit, the first reply for such a chat 19 and 27 s,
+later ones 1 to 2 s, and all processes together grow by 0.9 GB and 1.2 to 1.6 GB. 100,000 messages: 4 to 7 s, first reply 5 to 11 s, 0.2 to 0.5 GB (`app/tests/large.mjs`). On a phone nobody has tried; iOS may end a page at the larger size.
 
 **Very large files.** Up to 256 MB for a zip is a limit that was set, not one that was measured on a phone: the whole file is in the worker's memory while it is opened, and iOS may end a page before that.
 

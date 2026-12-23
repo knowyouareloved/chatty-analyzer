@@ -143,6 +143,10 @@ try {
       await MOMENTS.preview(view, s); await save('reply-preview');
       await MOMENTS.drafts(view); await save('reply-drafts');
       await MOMENTS.stop(view, s); await save('reply-stop');
+      // The sample that comes with the app is the longer chat, and has something to take seriously.
+      await view.go('#/start'); await view.page.locator('[data-door="sample"]').click();
+      await view.page.locator('.card--warn').waitFor({ timeout: 60_000 }); await view.settle(); await save('overview');
+      await view.page.locator('[data-part="balance"]').click(); await view.page.locator('.report').waitFor(); await view.settle(); await save('report-balance');
       await view.context.close();
     }
   }

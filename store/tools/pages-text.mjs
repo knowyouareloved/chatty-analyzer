@@ -9,7 +9,7 @@ const privacy = {
     lead: 'RUMU reads your chats on your device. Some features can send something out, and only after you have seen what and agreed. There is no copy of your chats anywhere else.',
     sections: [
       { h: 'Who is responsible', body: ['{name}, {country}. Contact: {contact}.'] },
-      { h: 'What stays on your device', body: ['The chats you add, the numbers counted from them, written reports, reply drafts, what you marked as like you or not, your agreements and your settings are stored in the app’s own storage on your device. There is no account and no copy on a server. RUMU has no analytics, no advertising, no tracking and no cookies.'] },
+      { h: 'What stays on your device', body: ['The chats you add, the numbers counted from them, written reports, reply drafts, what you marked as like you or not, your agreements and your settings are stored in the app’s own storage on your device. There is no account and no copy on a server. RUMU has no analytics, no advertising, no tracking and no cookies.', 'In the iPhone app, something you share with RUMU from another app waits in a folder of the app, unread, until you open it or throw it away. If you do not open RUMU within a day, it is deleted the next time RUMU starts. “Delete everything” empties that folder too.'] },
       { h: 'What can leave it, and when', body: [
         'Nothing is sent on its own. Three requests exist, each started by you:',
         [
@@ -44,7 +44,7 @@ const privacy = {
     lead: 'RUMU lee tus chats en tu dispositivo. Hay funciones que pueden enviar algo fuera, y solo después de que lo hayas visto y aceptado. No hay ninguna copia de tus chats en otro sitio.',
     sections: [
       { h: 'Quién es responsable', body: ['{name}, {country}. Contacto: {contact}.'] },
-      { h: 'Lo que se queda en tu dispositivo', body: ['Los chats que añades, los números que salen de ellos, los informes escritos, los borradores de respuesta, lo que has marcado como tuyo o no, tus permisos y tus ajustes se guardan en el espacio propio de la app, en tu dispositivo. No hay cuenta ni copia en un servidor. RUMU no tiene analíticas, publicidad, rastreo ni cookies.'] },
+      { h: 'Lo que se queda en tu dispositivo', body: ['Los chats que añades, los números que salen de ellos, los informes escritos, los borradores de respuesta, lo que has marcado como tuyo o no, tus permisos y tus ajustes se guardan en el espacio propio de la app, en tu dispositivo. No hay cuenta ni copia en un servidor. RUMU no tiene analíticas, publicidad, rastreo ni cookies.', 'En la app para iPhone, lo que compartes con RUMU desde otra app espera en una carpeta de la app, sin leer, hasta que lo abres o lo descartas. Si no abres RUMU en un día, se borra la próxima vez que se inicia. «Borrar todo» también vacía esa carpeta.'] },
       { h: 'Lo que puede salir, y cuándo', body: [
         'Nada se envía por su cuenta. Existen tres peticiones, y las tres las empiezas tú:',
         [
@@ -79,7 +79,7 @@ const privacy = {
     lead: 'RUMUは、トークをあなたの端末の中で読みとります。外に送ることのある機能もありますが、送るのは、あなたが内容を見て同意したあとだけです。トークのコピーが、ほかの場所に置かれることはありません。',
     sections: [
       { h: '運営者', body: ['{name}（{country}）。連絡先：{contact}'] },
-      { h: '端末に残るもの', body: ['追加したトーク、その集計結果、文章のレポート、返信の下書き、「自分らしい」かどうかの記録、同意の記録、設定は、端末の中のアプリ専用の領域に保存されます。アカウントはなく、サーバーにコピーもありません。アクセス解析、広告、追跡、Cookieは使っていません。'] },
+      { h: '端末に残るもの', body: ['追加したトーク、その集計結果、文章のレポート、返信の下書き、「自分らしい」かどうかの記録、同意の記録、設定は、端末の中のアプリ専用の領域に保存されます。アカウントはなく、サーバーにコピーもありません。アクセス解析、広告、追跡、Cookieは使っていません。', 'iPhoneアプリでは、ほかのアプリからRUMUに共有したものは、開くか破棄するまで、読みとらないままアプリのフォルダーで待ちます。1日以内にRUMUを開かなかったときは、次にRUMUが起動したときに削除されます。「すべて削除」を選ぶと、このフォルダーも空になります。'] },
       { h: '外に送ることがあるもの', body: [
         '自動で送るものはありません。次の3つだけが、あなたの操作で送られます。',
         [
@@ -131,7 +131,7 @@ const terms = {
       { h: 'Availability', body: ['The parts that use the writing service have daily limits, may be unavailable, and may end. The parts that work on your device keep working without it.'] },
       { h: 'Liability', body: ['RUMU is offered as it is. We answer without limit for intent and gross negligence, for harm to life, body or health, and wherever the law does not allow a limit. Otherwise we do not answer for loss that comes from relying on a number, a report or a draft. Your rights as a consumer are not affected.'] },
       { h: 'The iPhone app', body: ['If you got RUMU from the App Store, Apple is not a party to these terms and does not provide support for the app. Apple’s standard licence agreement for apps applies as well.'] },
-      { h: 'Changes and law', body: ['If these terms change in a way that matters, the app says so before the change applies. The law of {country} applies; the protection your own country gives you as a consumer stays. In force since {effective}.'] },
+      { h: 'Changes and law', body: ['If these terms change, this page says so, with the date. The law of {country} applies; the protection your own country gives you as a consumer stays. In force since {effective}.'] },
     ],
   },
   es: {
@@ -153,7 +153,7 @@ const terms = {
       { h: 'Disponibilidad', body: ['Las partes que usan el servicio que escribe tienen límites diarios, pueden no estar disponibles y pueden terminar. Las que funcionan en tu dispositivo siguen funcionando sin él.'] },
       { h: 'Responsabilidad', body: ['RUMU se ofrece tal como es. Respondemos sin límite por dolo y negligencia grave, por daños a la vida, el cuerpo o la salud, y siempre que la ley no permita limitarlo. En lo demás, no respondemos de las pérdidas que vengan de confiar en un número, un informe o un borrador. Tus derechos como consumidor o consumidora no cambian.'] },
       { h: 'La app para iPhone', body: ['Si has conseguido RUMU en el App Store, Apple no es parte de estas condiciones ni da soporte para la app. También se aplica el contrato de licencia estándar de Apple para apps.'] },
-      { h: 'Cambios y ley aplicable', body: ['Si estas condiciones cambian en algo importante, la app lo dirá antes de que el cambio se aplique. Se aplica la ley de {country}; la protección que te da tu propio país como consumidor o consumidora se mantiene. En vigor desde {effective}.'] },
+      { h: 'Cambios y ley aplicable', body: ['Si estas condiciones cambian, esta página lo dice, con la fecha. Se aplica la ley de {country}; la protección que te da tu propio país como consumidor o consumidora se mantiene. En vigor desde {effective}.'] },
     ],
   },
   ja: {
@@ -175,7 +175,7 @@ const terms = {
       { h: '提供の範囲', body: ['文章作成サービスを使う機能には1日の上限があり、使えないことや、終了することがあります。端末の中で動く機能は、それがなくても使えます。'] },
       { h: '責任', body: ['RUMUは現状のまま提供します。故意または重大な過失による場合、生命・身体・健康への損害、そのほか法律で制限できない場合の責任は制限しません。それ以外について、数字、レポート、下書きを信頼したことで生じた損失の責任は負いません。消費者としての権利は変わりません。'] },
       { h: 'iPhoneアプリ', body: ['App Storeで入手した場合、Appleはこの規約の当事者ではなく、アプリのサポートも行いません。Appleの標準使用許諾契約もあわせて適用されます。'] },
-      { h: '変更と準拠法', body: ['重要な変更があるときは、適用される前にアプリでお知らせします。準拠法は{country}の法律です。お住まいの国の消費者保護はそのまま適用されます。施行日：{effective}'] },
+      { h: '変更と準拠法', body: ['変更したときは、このページに日付とともに記載します。準拠法は{country}の法律です。お住まいの国の消費者保護はそのまま適用されます。施行日：{effective}'] },
     ],
   },
 };
@@ -187,7 +187,7 @@ const support = {
     sections: [
       { h: 'If this is urgent', body: ['RUMU cannot help in an emergency and nobody reads messages here around the clock. If someone is in danger, call your local emergency number. If you are thinking about hurting yourself, talk to someone today: a person you trust or a crisis line where you live.'] },
       { h: 'My file cannot be read', body: ['Export the chat again without media and choose the new file as it is, without opening or renaming it. RUMU reads chats between two people from WhatsApp, LINE, Instagram (JSON) and Telegram (JSON). Group chats do not work. If it still fails, write to us and say which app, which phone and which language it is set to. Please do not send us the chat.'] },
-      { h: 'A number looks wrong', body: ['Check two things first: which person is “you” and whether the dates are written day first or month first. An export can also be incomplete. If it is still wrong, tell us which number, and what you count.'] },
+      { h: 'A number looks wrong', body: ['Check two things first. Which person is “you”: the overview says it, and you can change it there. And the dates: if days and months are mixed up, delete the chat, add it again and answer the question about dates. An export can also be incomplete. If it is still wrong, tell us which number, and what you count.'] },
       { h: 'Why are there no drafts?', body: ['Either the app is offline, today’s limit has been reached, or the stop coach thinks that a reply would not be right. In that case it says why. It cannot be switched off, and it can be wrong: if it misread something, tell us the words, without names.'] },
       { h: 'What does RUMU send?', body: ['Only what you agreed to: the page before sending shows it, and the privacy policy lists it.'] },
       { h: 'I have a new phone', body: ['Chats stay on the old one, because they are not part of the phone’s backup. On the old phone, open Settings and save a copy of your data; on the new one, choose that file under Add a chat. RUMU then asks for your agreement again before it sends anything.'] },
@@ -201,7 +201,7 @@ const support = {
     sections: [
       { h: 'Si es urgente', body: ['RUMU no puede ayudar en una emergencia y aquí nadie lee mensajes a todas horas. Si alguien está en peligro, llama al número de emergencias de tu zona. Si piensas en hacerte daño, habla con alguien hoy: una persona de confianza o una línea de ayuda de donde vives.'] },
       { h: 'No se puede leer mi archivo', body: ['Exporta el chat otra vez sin archivos multimedia y elige el archivo nuevo tal cual, sin abrirlo ni cambiarle el nombre. RUMU lee chats entre dos personas de WhatsApp, LINE, Instagram (JSON) y Telegram (JSON). Los chats de grupo no funcionan. Si sigue fallando, escríbenos y dinos qué app, qué móvil y en qué idioma está. No nos mandes el chat, por favor.'] },
-      { h: 'Un número parece incorrecto', body: ['Comprueba antes dos cosas: quién eres tú en el chat y si las fechas empiezan por el día o por el mes. Una exportación también puede estar incompleta. Si sigue mal, dinos qué número es y cuánto cuentas tú.'] },
+      { h: 'Un número parece incorrecto', body: ['Comprueba antes dos cosas. Quién eres tú en el chat: lo dice el resumen, y allí puedes cambiarlo. Y las fechas: si los días y los meses están cambiados, borra el chat, añádelo otra vez y responde a la pregunta sobre las fechas. Una exportación también puede estar incompleta. Si sigue mal, dinos qué número es y cuánto cuentas tú.'] },
       { h: '¿Por qué no hay borradores?', body: ['O la app no tiene conexión, o se ha alcanzado el límite de hoy, o RUMU cree que no conviene responder. En ese caso dice por qué. Ese aviso no se puede desactivar y puede equivocarse: si ha leído algo mal, dinos las palabras, sin nombres.'] },
       { h: '¿Qué envía RUMU?', body: ['Solo lo que has aceptado: la página previa al envío lo enseña y la política de privacidad lo detalla.'] },
       { h: 'Tengo un teléfono nuevo', body: ['Los chats se quedan en el antiguo, porque no entran en la copia de seguridad del teléfono. En el antiguo, abre Ajustes y guarda una copia de tus datos; en el nuevo, elige ese archivo en Añadir un chat. Después, RUMU vuelve a pedirte permiso antes de enviar nada.'] },
@@ -215,7 +215,7 @@ const support = {
     sections: [
       { h: '緊急のとき', body: ['RUMUは緊急のときには役に立ちません。お問い合わせを24時間確認しているわけでもありません。危険な状況なら、緊急通報の番号に電話してください。自分を傷つけたい気持ちがあるなら、今日のうちに、信頼できる人か相談窓口に話してみてください。'] },
       { h: 'ファイルを読み込めない', body: ['メディアなしでトークを書き出し直して、新しいファイルを開かず、名前も変えずに選んでください。対応しているのは、WhatsApp、LINE、Instagram（JSON）、Telegram（JSON）の2人のトークです。グループトークには対応していません。それでも読み込めないときは、アプリ、スマホの機種、言語設定をお知らせください。トークそのものは送らないでください。'] },
-      { h: '数字がおかしい', body: ['まず、「あなた」がどちらになっているか、日付が日・月の順か月・日の順かを確かめてください。書き出したファイルが不完全なこともあります。それでもちがうときは、どの数字か、ご自身で数えるといくつかをお知らせください。'] },
+      { h: '数字がおかしい', body: ['まず、2つのことを確かめてください。1つは「あなた」がどちらか。「まとめ」に出ていて、そこで変更できます。もう1つは日付です。月と日が入れかわっているときは、トークを削除してもう一度追加し、日付の質問に答えてください。書き出したファイルが不完全なこともあります。それでもちがうときは、どの数字か、ご自身で数えるといくつかをお知らせください。'] },
       { h: '下書きが出ない', body: ['オフラインか、今日の上限に達したか、返信を控えたほうがよいとRUMUが判断したかのどれかです。最後の場合は理由を表示します。この案内はオフにできませんが、まちがえることもあります。読みまちがいがあれば、名前を除いた言葉だけをお知らせください。'] },
       { h: 'RUMUは何を送りますか？', body: ['あなたが同意したものだけです。送る前のページで確認できます。詳しくはプライバシーポリシーをご覧ください。'] },
       { h: '機種変更をした', body: ['トークはスマホのバックアップに含まれないため、前のスマホに残ります。前のスマホの「設定」でデータのコピーを保存し、新しいスマホの「トークを追加」でそのファイルを選んでください。何かを送る前には、もう一度同意を確認します。'] },

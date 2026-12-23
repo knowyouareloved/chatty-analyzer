@@ -17,7 +17,7 @@ Everything the App Store asks for that is not the app itself.
 node store/tools/build-pages.mjs        # after changing pages-text.mjs or owner.json
 node store/tools/check.mjs              # lengths, banned words, languages in step, pages up to date
 node store/tools/check.mjs --release    # the same, and refuses while owner.json has gaps
-node store/tools/screens.mjs            # needs Playwright; writes screenshots/ and docs/screens/reply*.png
+node store/tools/screens.mjs            # needs Playwright; writes screenshots/ and docs/screens/*.png
 node store/tools/screens.mjs --api=https://rumu-backend.<your-name>.workers.dev   # drafts from the real model
 ```
 

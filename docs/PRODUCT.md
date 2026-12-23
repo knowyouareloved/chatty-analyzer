@@ -188,6 +188,9 @@ decide the date order (`dateOrderDecided === false`), the same screen asks that 
 | `me.title` | Which one is you? | ¿Cuál eres tú? | あなたはどちらですか？ |
 | `me.lead` | So RUMU gets “you” and “them” the right way round. | Para que RUMU sepa quién eres tú y quién es la otra persona. | 「あなた」と「相手」を正しく表示するために使います。 |
 | `me.owner` | Already chosen, because this name is in every chat of that file. Change it if it is not you. | Ya está elegido, porque este nombre aparece en todos los chats de ese archivo. Cámbialo si no eres tú. | ファイル内のすべてのトークに出てくる名前なので、先に選んであります。違う場合は変更してください。 |
+| `me.again` | If you choose the other person, the chat is counted again, and its report, drafts and agreements are deleted. They had you the wrong way round. | Si eliges a la otra persona, el chat se vuelve a contar y se borran su informe, sus borradores y sus permisos. Estaban hechos al revés. | もう一方を選ぶと、トークを数え直します。レポート、下書き、同意の記録は、立場が逆のまま作られたものなので削除されます。 |
+| `overview.me` | You are {name} in this chat. | En este chat eres {name}. | このトークの「あなた」は{name}です。 |
+| `overview.me.change` | Change | Cambiar | 変更 |
 | `me.count` | {n} messages | {n} mensajes | {n}件 |
 | `me.count.one` | 1 message | 1 mensaje | 1件 |
 | `me.error` | Choose one to continue. | Elige una opción para continuar. | どちらかを選んでください。 |
@@ -1325,6 +1328,7 @@ shown as it is now. Drafts, the written report and the agreements stay; the repo
 | `merge.count` | New messages: {n}. Already here: {m}. | Mensajes nuevos: {n}. Ya estaban aquí: {m}. | 新しいメッセージ：{n}件。すでにあるもの：{m}件。 |
 | `merge.count.changed` | Edited or deleted since: {n}. | Editados o eliminados desde entonces: {n}. | その間に編集・削除されたもの：{n}件。 |
 | `merge.clock` | The two exports come from different time zones. The times in the new one are moved to match the one you have. | Las dos exportaciones vienen de zonas horarias distintas. Las horas de la nueva se ajustan a las de la que ya tienes. | 2つのファイルは、別のタイムゾーンで書き出されています。新しいほうの時刻は、すでにあるほうに合わせます。 |
+| `merge.dates` | In the chat you have, days and months were read the wrong way round. Updating puts them right. | En el chat que tienes, los días y los meses se leyeron al revés. Al actualizar se corrige. | すでにあるトークでは、月と日が逆に読まれていました。更新すると直ります。 |
 | `merge.apart.title` | You have a chat with the same two names. | Ya tienes un chat con los mismos dos nombres. | 同じ2人の名前のトークがあります。 |
 | `merge.apart.body` | No message is in both. It can be someone else with the same name, or another stretch of the same chat. Only you can tell. | Ningún mensaje está en los dos. Puede ser otra persona con el mismo nombre u otra parte del mismo chat. Solo tú puedes saberlo. | 両方に入っているメッセージはありません。同じ名前の別の人か、同じトークの別の期間かもしれません。わかるのはあなただけです。 |
 | `merge.update` | Update it | Actualizarlo | 更新する |
