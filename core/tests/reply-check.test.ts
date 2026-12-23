@@ -116,10 +116,12 @@ describe('language', () => {
     expect(inJa('better than i thought')).toBe('language');
     expect(inJa('ok')).toBe('ok');
   });
-  it('allows a second language the reader writes in', () => {
+  it('allows two languages in one draft when the reader writes both, never the other one alone', () => {
     const r = full();
     r.style!.langs = { en: 0.6, es: 0.4, ja: 0 };
-    expect(one('bastante bien, gracias', { request: r })).toBe('ok');
+    expect(one('bastante bien, thanks por preguntar', { request: r })).toBe('ok');
+    expect(one('bastante bien, gracias', { request: r })).toBe('language');
+    expect(one('bastante bien, thanks por preguntar')).toBe('language');
   });
   it('of the reason, whose quoted words may be in another', () => {
     expect(one('better than i thought', { why: 'Contesta a lo que te preguntó.' })).toBe('language');

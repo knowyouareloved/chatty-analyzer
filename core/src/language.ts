@@ -62,6 +62,13 @@ export function detectLang(text: string): NarrativeLang | null {
   return langSigns(text)?.lang ?? null;
 }
 
+/** Is there anything of this language in a message, among words of another? */
+export function hasSomeOf(text: string, lang: NarrativeLang): boolean {
+  if (lang === 'ja') return count(text, JA_LETTER) > 0;
+  const words = text.normalize('NFKC').toLowerCase().replaceAll('’', "'").match(WORD) ?? [];
+  return words.some((w) => (lang === 'en' ? EN : ES).has(w)) || (lang === 'es' && /[ñ¿¡áéíóú]/iu.test(text));
+}
+
 /** How many words of a Latin-script text neither list knows, and how many there are. A long
  *  text of which nothing is known is in some other language. */
 export function unknownWords(text: string): { unknown: number; total: number } {
