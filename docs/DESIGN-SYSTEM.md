@@ -234,6 +234,9 @@ Class names are flat BEM. The markup for each is in the comment above its block 
 | Reply: preview | `.part`, `.part__head`, `.part__list`, `.moment`, `.switch` | on, off (`data-off="true"`), disabled, focus-visible | One card per part of the request. Off keeps the title and the switch, dashes the edge and hides the content. The switch is a real checkbox with `role="switch"`; its words change with it. |
 | Reply: drafts | `.draft`, `__text`, `__why`, `__actions`; `.toggle` | `aria-pressed` | Copy takes the whole row, the two voice buttons share the next. No draft looks better than another: same size, same style, no order numbers. |
 | Screenshot | `.shot`, `.shot__cut--top`, `--bottom` (`--cut-top`, `--cut-bottom`, in percent); `.range` | | The cut parts are hatched, not dimmed, so it is clear that they are gone. Native range inputs. |
+| Start | `.doors`, `.door`, `__title`, `__meta` | hover, focus-visible, `aria-disabled="true"` | Three large rows, each ending in a result. One that cannot open now is a `div` that says why, not a dead link. |
+| Guide | `.guide` (an `<ol>`), `.seg` for the device | | The numbers are the list's own. The picker is on the same screen, under the last step. |
+| History | `.row` with `.row__title--wrap`, `.select`, `.pressed-by` | | Two lines of the message, then date, name and tone. |
 | Text helpers | `.display`, `.lead`, `.small`, `.muted`, `.label`, `.mono`, `.num`, `.nowrap`, `.you`, `.them`, `.visually-hidden` | | `.you` / `.them` colour a name the same as its chart mark. |
 
 ### The safety-first card
@@ -363,7 +366,7 @@ Do: give the mark clear space of one stroke width on every side; use the wordmar
 Do not: recolour the two arches, swap which one is in front, add a gradient or shadow, set the
 name in capitals inside the interface (running text says "RUMU"; the wordmark is lower case).
 
-`design/icons/` holds 22 interface icons drawn the same way: 24 px grid, 2 px round stroke,
+`design/icons/` holds 24 interface icons drawn the same way: 24 px grid, 2 px round stroke,
 no fills, `currentColor`. Inline them so they take the text colour. New icons follow the same
 rules; if a meaning cannot be drawn in three or four strokes it probably wants a word instead.
 
@@ -372,20 +375,20 @@ rules; if a meaning cannot be drawn in three or four strokes it probably wants a
 `index.html` shows every screen in a phone frame; each screen is also its own file,
 `<screen>[-<state>].<lang>.html`, for `en`, `es` and `ja`:
 
-`first-run`, `import`, `import-error`, `import-paste`, `import-how`, `progress`, `which-one`,
-`which-one-dates`, `overview`, `overview-empty`, `chats`, `chats-empty`, `settings`,
-`settings-delete`, `settings-revoke`; for section 2 `report-balance`, `report-rhythm`,
+`first-run`, `import-error`, `import-paste`, `progress`, `which-one`,
+`which-one-dates`, `overview`, `overview-empty`, `chats`, `chats-empty`; for section 2 `report-balance`, `report-rhythm`,
 `report-warmth`, `report-words`, `report-thin` (a chat that is too short), `consent`,
 `consent-numbers`, `written-offer`, `written-offline`, `written-sending`, `written-error`, `written`;
 for section 3 `reply`, `reply-note`, `reply-nochat`, `reply-chats`, `reply-stop`, `reply-stop-silence`,
 `reply-stop-crisis`, `reply-preview`, `reply-wait`, `reply-options`, `reply-local`, `reply-shot`,
-`reply-shot-check`.
+`reply-shot-check`; for section 4 `start`, `start-offline`, `import`, `guide-<app>`, `pick`, `merge`,
+`history`, `history-empty`, `settings`, `settings-copy`, `settings-delete`, `settings-revoke`.
 
 They link only `tokens.css` and `base.css` (the contact sheet adds `frame.css` for the phone
 bezel). The section-2 screens come from `node design/tools/build-report-mockups.mjs` (run it first), which
 takes every interface word from `docs/PRODUCT.md` by key; the messages and the written report in them
 are fiction from `design/tools/report-samples.mjs`. `node design/tools/build-reply-mockups.mjs` does the same
-for section 3 (`reply-samples.mjs`), and `node design/tools/shoot.mjs OUTDIR` photographs any of them at
+for section 3 (`reply-samples.mjs`), `build-product-mockups.mjs` for section 4, and `node design/tools/shoot.mjs OUTDIR` photographs any of them at
 320, 390 and 1280 px, light and dark, and fails when one is wider than its screen. The rest come from
 `node design/tools/build-mockups.mjs`, from one description per
 screen so the three languages cannot drift; the words are copies of `docs/PRODUCT.md`, which

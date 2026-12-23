@@ -1643,3 +1643,91 @@ textarea.field__input--message { min-height: 6rem; font-family: inherit; }
 .quiet-link:hover { text-decoration: underline; }
 .links { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
 .quiet-link svg { width: 1.25rem; height: 1.25rem; }
+
+/* ================================================================ 22. Starting, guides, history
+   .doors          the start screen: large rows, one idea each; a door that cannot open now is a div
+                   with aria-disabled="true" and says why in its second line
+   .guide          numbered steps with the number in the margin; the numbers are real list numbers
+   .pressed-by     a small mark on a stored draft: "You copied this one" */
+.doors { display: flex; flex-direction: column; gap: var(--space-3); }
+.door {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 1.25rem;
+  gap: var(--space-4);
+  align-items: center;
+  width: 100%;
+  padding: var(--space-5) var(--space-4);
+  border: var(--stroke) solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-align: start;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+a.door:hover, button.door:hover { background: var(--surface-sunk); }
+a.door:active, button.door:active { background: var(--accent-soft); }
+.door > svg:first-child { width: 2rem; height: 2rem; color: var(--accent-text); }
+.door > svg:last-child { width: 1.25rem; height: 1.25rem; color: var(--text-muted); }
+.door__title { display: block; font-size: var(--text-lg); line-height: var(--leading-lg); font-weight: var(--weight-strong); }
+:lang(ja) .door__title { font-size: var(--text-md); line-height: 1.6; }
+.door__meta { display: block; margin-top: var(--space-1); font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--text-muted); }
+:lang(ja) .door__meta { line-height: 1.7; }
+.door[aria-disabled="true"] { border-style: dashed; background: transparent; color: var(--text-muted); cursor: default; }
+.door[aria-disabled="true"] > svg:first-child { color: var(--text-muted); }
+
+.guide { counter-reset: guide; display: flex; flex-direction: column; gap: var(--space-4); }
+.guide > li {
+  counter-increment: guide;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+.guide > li::before {
+  content: counter(guide);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: var(--stroke-pen) solid var(--accent-text);
+  border-radius: var(--radius-full);
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  line-height: 1;
+  font-weight: var(--weight-heavy);
+  font-variant-numeric: tabular-nums;
+}
+.guide > li > * { padding-top: 0.25rem; }
+/* two-line titles for rows whose title is a message, not a name */
+.row__title--wrap {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.pressed-by {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--good);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-strong);
+}
+.pressed-by svg { width: 1.25rem; height: 1.25rem; }
+/* a native select with the pen's own arrow */
+.select { position: relative; }
+.select .field__input { padding-inline-end: var(--space-10); }
+.select svg {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: var(--space-4);
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: -0.625rem;
+  color: var(--text-muted);
+  transform: rotate(90deg);
+  pointer-events: none;
+}

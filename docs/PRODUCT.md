@@ -4,12 +4,12 @@ RUMU ("rizz up, money up") is a private texting coach that knows your actual cha
 This file is what an engineer builds from: who it is for, what it promises, what it refuses,
 and the exact words on every screen in English, Spanish and Japanese. Sections 6 and 7 are
 section 1 (import, overview, chats, settings); section 8 is section 2 (the full report and the
-written report); section 9 is section 3 (the reply helper).
+written report); section 9 is section 3 (the reply helper); section 10 is section 4 (starting, guides, history, data).
 
 ## 1. Who it is for
 
 People of 17 to about 25 who are texting someone they like (talking stage, situationship, new
-or long relationship) on WhatsApp or LINE, and who have at some point screenshotted a chat to a
+or long relationship) on WhatsApp, LINE, Instagram or Telegram, and who have at some point screenshotted a chat to a
 friend and asked "what do I say?" or "am I reading this right?". They are comfortable with
 apps, tired of subscriptions that shout, and protective of their chats.
 
@@ -107,7 +107,7 @@ pressing it with the box empty shows the error under the box and moves focus to 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
 | `first.headline` | See what your chat actually says. | Mira lo que tu chat dice de verdad. | そのトーク、数字で見てみよう。 |
-| `first.lead` | RUMU reads a WhatsApp or LINE chat you export and gives you an honest read of it, numbers first. No account. | RUMU lee un chat de WhatsApp o LINE que tú exportas y te lo cuenta con honestidad, con los números por delante. Sin cuenta. | WhatsAppやLINEのトーク履歴を読み込んで、やりとりを数字で正直に見せます。アカウント登録はいりません。 |
+| `first.lead` | RUMU gives you an honest read of a chat you export, numbers first, and helps you answer in your own voice. No account. | RUMU te da una lectura honesta de un chat que exportas, con los números por delante, y te ayuda a responder con tu propia voz. Sin cuenta. | 書き出したトークを数字で正直にふり返り、あなたらしい返信も一緒に考えます。アカウント登録はいりません。 |
 | `promise.title` | What stays on this device | Lo que se queda en este dispositivo | この端末から出ないもの |
 | `promise.read` | Your chat is read and counted here, on this device. RUMU sends nothing on its own. | Tu chat se lee y se cuenta aquí, en este dispositivo. RUMU no envía nada por su cuenta. | トークの読み込みも集計も、この端末の中で行います。RUMUが勝手に何かを送ることはありません。 |
 | `promise.none` | No account, no analytics, no ads. | Sin cuenta, sin analíticas, sin anuncios. | アカウントも、アクセス解析も、広告もありません。 |
@@ -296,7 +296,7 @@ a `.dialog`; focus starts on the keep button; the destructive button is `.btn--d
 | `settings.delete.fail` | Could not delete everything. Close other RUMU tabs and try again. | No se pudo borrar todo. Cierra las demás pestañas de RUMU e inténtalo de nuevo. | 削除できませんでした。ほかのタブでRUMUを開いている場合は閉じて、もう一度お試しください。 |
 | `settings.about` | About | Acerca de | このアプリについて |
 | `settings.version` | Version {v} | Versión {v} | バージョン {v} |
-| `settings.age` | For ages 17 and over | Para mayores de 17 años | 17歳以上対象 |
+| `settings.age` | For ages 17 and over | A partir de 17 años | 17歳以上対象 |
 
 Language names in the switch are never translated: `English`, `Español`, `日本語`. The first
 language is the browser's if it is one of the three, otherwise English.
@@ -1197,3 +1197,189 @@ One row per chat that skips the preview. Taking it back means that the preview i
 | `settings.reply.none` | RUMU shows what is sent every time. | RUMU enseña siempre lo que se envía. | 送る内容を毎回確認しています。 |
 | `settings.reply.revoke` | Show it again | Volver a mostrarla | また確認する |
 | `settings.reply.revoke.done` | Done. RUMU will show you what is sent from this chat before sending it. | Hecho. RUMU te enseñará lo que se envía de este chat antes de enviarlo. | 変更しました。このトークの内容を送る前に、毎回確認します。 |
+
+## 10. Section 4: getting in, coming back, taking it with you
+
+### 10.1 Where to start
+
+One screen after the age gate, once. Three doors, and each one ends in a result, not in another
+explanation. No tour, no carousel, no permission prompt. When there is no writing service, or no
+connection, the second door has nothing to give without a chat: it stays, says why, cannot be pressed, and
+moves to the end. The third opens the sample's overview at
+once: RUMU knows who "you" is in its own sample. Every screen of the sample carries `sample.note`.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `start.title` | Where do you want to start? | ¿Por dónde quieres empezar? | 何から始めますか？ |
+| `start.chat` | Add my chat | Añadir mi chat | 自分のトークを追加する |
+| `start.chat.meta` | See what the numbers say. You need the exported file, and RUMU shows you how to get it. | Mira lo que dicen los números. Hace falta el archivo exportado; RUMU te explica cómo conseguirlo. | 数字でふり返ります。書き出したファイルが必要ですが、手順はRUMUが案内します。 |
+| `start.reply` | Answer one message | Responder a un mensaje | 1通のメッセージに返信する |
+| `start.reply.meta` | Paste it and get three drafts. No chat needed. | Pégalo y recibe tres borradores. No hace falta ningún chat. | 貼りつけると、下書きが3つできます。トークの追加はいりません。 |
+| `start.reply.unset` | This copy of RUMU has no writing service connected, so it cannot draft replies. | Esta versión de RUMU no tiene conectado el servicio que escribe, así que no puede preparar respuestas. | このRUMUには、文章を書くサービスがつながっていないため、下書きは作れません。 |
+| `start.reply.offline` | This needs a connection, and you are offline. | Esto necesita conexión y ahora no tienes. | 接続が必要ですが、いまはオフラインです。 |
+| `start.sample` | Look around first | Echar un vistazo primero | まずは見てみる |
+| `start.sample.meta` | A made-up chat between two fictional people, ready to read. | Un chat inventado entre dos personas ficticias, listo para leer. | 架空の2人の作りもののトークを、すぐに見られます。 |
+| `sample.note` | This is a sample. The two people are made up, the counting is real. | Esto es un ejemplo. Las dos personas son inventadas; el recuento es de verdad. | これはサンプルです。2人は架空の人物ですが、集計は実際に行っています。 |
+
+### 10.2 How to export, app by app
+
+`#/guide/<app>`. A list of the four apps, then numbered steps for the device in hand (guessed, and changeable
+with a `.seg`), what the file is, and the one thing that most often goes wrong. It ends in the
+file picker itself.
+
+> **Verify on real phones before the store.** Every menu name below is written from memory of
+> these apps, not checked against a current version. Where to look: WhatsApp Help Centre "How to
+> export your chat history", LINE Help "Save chat history", Telegram Desktop's own export
+> dialog, Instagram Help "Export your information". The screen itself says that menus move.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `guide.choose` | Which app is the chat in? | ¿En qué app está el chat? | どのアプリのトークですか？ |
+| `guide.title` | Export from {app} | Exportar desde {app} | {app}から書き出す |
+| `guide.device` | Your device | Tu dispositivo | お使いの端末 |
+| `guide.ios` | iPhone | iPhone | iPhone |
+| `guide.android` | Android | Android | Android |
+| `guide.computer` | Computer | Ordenador | パソコン |
+| `guide.moved` | Menus move. If a name here is different on your phone, look for one that means the same. | Los menús cambian. Si en tu móvil un nombre es distinto, busca uno que signifique lo mismo. | メニューの名前は変わることがあります。見つからないときは、同じ意味のものを探してください。 |
+| `guide.trouble` | If it does not work | Si no funciona | うまくいかないとき |
+| `guide.then` | Got the file? Choose it here. | ¿Ya tienes el archivo? Elígelo aquí. | ファイルができたら、ここで選んでください。 |
+| `guide.whatsapp.ios.1` | Open the chat in WhatsApp and tap the name at the top. | Abre el chat en WhatsApp y toca el nombre, arriba. | WhatsAppでトークを開き、上の名前をタップします。 |
+| `guide.whatsapp.ios.2` | Scroll down and tap Export Chat. | Baja y toca Exportar chat. | 下にスクロールして「チャットをエクスポート」をタップします。 |
+| `guide.whatsapp.ios.3` | Choose Without Media. | Elige Sin archivos. | 「メディアなし」を選びます。 |
+| `guide.whatsapp.ios.4` | Choose Save to Files. You get a .zip: leave it as it is. | Elige Guardar en Archivos. Es un .zip: déjalo tal cual. | 「“ファイル”に保存」を選びます。.zipのままで大丈夫です。 |
+| `guide.whatsapp.android.1` | Open the chat in WhatsApp and tap ⋮ at the top. | Abre el chat en WhatsApp y toca ⋮, arriba. | WhatsAppでトークを開き、上の「⋮」をタップします。 |
+| `guide.whatsapp.android.2` | Tap More, then Export chat. | Toca Más y luego Exportar chat. | 「その他」→「チャットをエクスポート」をタップします。 |
+| `guide.whatsapp.android.3` | Choose Without media. | Elige Sin archivos. | 「メディアなし」を選びます。 |
+| `guide.whatsapp.android.4` | Save the file on your phone or in your Drive. | Guarda el archivo en el móvil o en tu Drive. | ファイルをスマホかドライブに保存します。 |
+| `guide.whatsapp.trouble` | If exporting is blocked, someone in the chat has turned on advanced chat privacy. RUMU does not get around that. | Si no deja exportar, alguien del chat ha activado la privacidad avanzada. RUMU no se la salta. | 書き出せない場合は、トークのどちらかが「チャットの高度なプライバシー」をオンにしています。RUMUはそれを回避しません。 |
+| `guide.line.phone.1` | Open the chat in LINE and tap ≡ at the top. | Abre el chat en LINE y toca ≡, arriba. | LINEでトークを開き、上の「≡」をタップします。 |
+| `guide.line.phone.2` | Tap Settings, then Export chat history. | Toca Ajustes y luego Exportar historial del chat. | 「設定」→「トーク履歴を送信」をタップします。 |
+| `guide.line.phone.3` | Save the .txt file on your phone. | Guarda el archivo .txt en el móvil. | .txtファイルをスマホに保存します。 |
+| `guide.line.trouble` | LINE exports what is on this phone. After changing phones, older messages may be missing. | LINE exporta lo que hay en este móvil. Si has cambiado de teléfono, pueden faltar mensajes antiguos. | 書き出されるのは、このスマホにあるトークだけです。機種変更をした場合、古いメッセージがないことがあります。 |
+| `guide.telegram.computer.1` | Open Telegram Desktop on a computer. The phone app cannot export. | Abre Telegram Desktop en un ordenador. La app del móvil no puede exportar. | パソコンでTelegram Desktopを開きます。スマホのアプリでは書き出せません。 |
+| `guide.telegram.computer.2` | Open the chat, click ⋮ and then Export chat history. | Abre el chat, pulsa ⋮ y luego Exportar historial del chat. | トークを開き、「⋮」→「チャット履歴をエクスポート」をクリックします。 |
+| `guide.telegram.computer.3` | Untick photos, videos and files. As the format, choose JSON. | Desmarca fotos, vídeos y archivos. Como formato, elige JSON. | 写真、動画、ファイルのチェックを外し、形式は「JSON」を選びます。 |
+| `guide.telegram.computer.4` | Choose result.json here, on the computer or after sending it to your phone. | Elige aquí result.json, en el ordenador o después de pasarlo al móvil. | できたresult.jsonをここで選びます。パソコンのままでも、スマホに送ってからでも使えます。 |
+| `guide.telegram.trouble` | If you get a web page instead, the format was HTML. Export again and choose JSON. | Si sale una página web, el formato era HTML. Exporta otra vez y elige JSON. | Webページができた場合は、形式がHTMLになっています。JSONを選んで、もう一度書き出してください。 |
+| `guide.instagram.phone.1` | In Instagram, open your profile, tap ≡ and then Accounts Centre. | En Instagram, abre tu perfil, toca ≡ y luego Centro de cuentas. | Instagramでプロフィールを開き、「≡」→「アカウントセンター」をタップします。 |
+| `guide.instagram.phone.2` | Tap Your information and permissions, then Export your information. | Toca Tu información y permisos y luego Exportar tu información. | 「あなたの情報とアクセス許可」→「情報をエクスポート」をタップします。 |
+| `guide.instagram.phone.3` | Choose only Messages, all dates, and JSON as the format. | Elige solo Mensajes, todas las fechas y el formato JSON. | 「メッセージ」だけを選び、期間は全期間、形式は「JSON」にします。 |
+| `guide.instagram.phone.4` | Instagram tells you when the file is ready, sometimes much later. Download the .zip and choose it here. | Instagram te avisa cuando el archivo está listo, a veces bastante más tarde. Descarga el .zip y elígelo aquí. | 準備ができるとInstagramから知らせが届きます。時間がかかることもあります。.zipをダウンロードして、ここで選んでください。 |
+| `guide.instagram.trouble` | That file holds all your conversations. RUMU reads the list on this device, you pick one, and the others are not kept. | Ese archivo contiene todas tus conversaciones. RUMU lee la lista en este dispositivo, tú eliges una y las demás no se guardan. | このファイルには、すべての会話が入っています。一覧はこの端末の中で読みとり、選んだものだけを保存します。 |
+
+Several chats in one file (Instagram always, Telegram when the whole account was exported):
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `pick.title` | Which chat? | ¿Qué chat? | どのトークですか？ |
+| `pick.lead` | This file holds {n} chats between two people. Choose one. The others are not stored. | En este archivo hay {n} chats entre dos personas. Elige uno. Los demás no se guardan. | このファイルには、2人のトークが{n}件あります。1つ選んでください。ほかは保存しません。 |
+| `pick.meta` | {n} messages, the last on {date} | {n} mensajes, el último el {date} | {n}件・最後は{date} |
+| `pick.meta.one` | 1 message, on {date} | 1 mensaje, el {date} | 1件・{date} |
+| `pick.search` | Search by name | Buscar por nombre | 名前で探す |
+| `pick.search.none` | No chat with that name. | No hay ningún chat con ese nombre. | その名前のトークはありません。 |
+| `pick.groups` | {n} group chats are left out. RUMU reads chats between two people. | Se han dejado fuera {n} chats de grupo. RUMU lee chats entre dos personas. | グループトーク{n}件は除いています。RUMUは2人のトーク専用です。 |
+| `pick.groups.one` | 1 group chat is left out. RUMU reads chats between two people. | Se ha dejado fuera 1 chat de grupo. RUMU lee chats entre dos personas. | グループトーク1件は除いています。RUMUは2人のトーク専用です。 |
+| `progress.long` | This is a very long chat. It can take a minute. | Es un chat muy largo. Puede tardar un minuto. | とても長いトークなので、1分ほどかかることがあります。 |
+| `err.html.title` | This file is a web page, not a chat RUMU can read. | Este archivo es una página web, no un chat que RUMU pueda leer. | これはWebページのファイルで、RUMUでは読み込めません。 |
+| `err.html.body` | Export it again and choose JSON as the format. | Expórtalo otra vez y elige el formato JSON. | 形式で「JSON」を選んで、もう一度書き出してください。 |
+| `err.nochats.title` | There is no chat between two people in this file. | En este archivo no hay ningún chat entre dos personas. | このファイルに、2人のトークはありません。 |
+| `err.nochats.body` | Group chats are not supported. Check that Messages was included in the export. | No funciona con chats de grupo. Comprueba que la exportación incluye los mensajes. | グループトークには対応していません。書き出すときに「メッセージ」が含まれていたか確かめてください。 |
+
+### 10.3 A newer export of a chat you already have
+
+Asked only when the file and a stored chat have the same two people and overlap. Updating never loses a message
+that is already stored. Nothing about it is automatic: two people can have two chats.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `merge.title` | You already have this chat. | Ya tienes este chat. | このトークはすでにあります。 |
+| `merge.body` | This looks like another export of your chat with {name}. Messages you already have stay as they are. | Parece otra exportación de tu chat con {name}. Los mensajes que ya tienes se quedan como están. | {name}とのトークを、もう一度書き出したもののようです。すでにあるメッセージはそのまま残ります。 |
+| `merge.update` | Update it | Actualizarlo | 更新する |
+| `merge.keep` | Keep both | Conservar los dos | 別々に残す |
+| `merge.done` | {n} new messages added. {m} were already here. | {n} mensajes nuevos añadidos. {m} ya estaban aquí. | 新しいメッセージを{n}件追加しました。{m}件はすでにありました。 |
+| `merge.done.one` | 1 new message added. {m} were already here. | 1 mensaje nuevo añadido. {m} ya estaban aquí. | 新しいメッセージを1件追加しました。{m}件はすでにありました。 |
+| `merge.none` | Nothing new. All {m} messages were already here. | Nada nuevo. Los {m} mensajes ya estaban aquí. | 新しいメッセージはありません。{m}件はすべて追加済みです。 |
+| `merge.report` | Written before {n} newer messages were added. | Escrito antes de añadir {n} mensajes más recientes. | このあとに追加された{n}件は含まれていません。 |
+| `merge.report.one` | Written before 1 newer message was added. | Escrito antes de añadir 1 mensaje más reciente. | このあとに追加された1件は含まれていません。 |
+| `chats.update` | Add a newer export | Añadir una exportación más reciente | 新しく書き出したファイルを追加 |
+
+### 10.4 History
+
+`#/history`, reached from the reply screen and from Settings. Drafts and written reports, newest first. A row
+opens the stored result as it was; nothing is sent. The line about the stored copy says how long: until
+the person deletes it. No streaks, no counts of use, no "you have not opened RUMU for a while".
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `history.title` | History | Historial | 履歴 |
+| `history.lead` | What you asked RUMU to write. It stays on this device until you delete it. | Lo que le has pedido a RUMU que escriba. Se queda en este dispositivo hasta que lo borres. | RUMUに頼んで書いたものです。削除するまで、この端末に残ります。 |
+| `history.open` | Earlier drafts | Borradores anteriores | これまでの下書き |
+| `history.filter` | Show | Mostrar | 表示 |
+| `history.all` | Everything | Todo | すべて |
+| `history.nochat` | Without a chat | Sin chat | トークなし |
+| `history.reply.meta` | {date} · {name} · {vibe} | {date} · {name} · {vibe} | {date}・{name}・{vibe} |
+| `history.report.meta` | {date} · {name} · Written report | {date} · {name} · Informe escrito | {date}・{name}・文章のレポート |
+| `history.seen` | From {date}. Opening it sends nothing. | Del {date}. Abrirlo no envía nada. | {date}のものです。開いても、何も送りません。 |
+| `history.copied` | You copied this one | Copiaste este | コピーした下書き |
+| `history.reuse` | Use this message again | Usar este mensaje otra vez | このメッセージをもう一度使う |
+| `history.delete` | Delete this | Borrar esto | これを削除 |
+| `history.delete.title` | Delete these drafts? | ¿Borrar estos borradores? | この下書きを削除しますか？ |
+| `history.delete.body` | Their message and the drafts will be removed from this device. This cannot be undone. | Su mensaje y los borradores se eliminarán de este dispositivo. No se puede deshacer. | 相手のメッセージと下書きがこの端末から消えます。元に戻せません。 |
+| `history.delete.yes` | Delete | Borrar | 削除する |
+| `history.delete.no` | Keep them | Conservarlos | 残しておく |
+| `history.clear` | Clear the history | Borrar el historial | 履歴をすべて削除 |
+| `history.clear.title` | Clear the whole history? | ¿Borrar todo el historial? | 履歴をすべて削除しますか？ |
+| `history.clear.body` | Every draft and every written report will be removed from this device. Your chats and their numbers stay. | Se eliminarán de este dispositivo todos los borradores y todos los informes escritos. Tus chats y sus números se quedan. | すべての下書きと文章のレポートがこの端末から消えます。トークと集計結果は残ります。 |
+| `history.clear.yes` | Clear it | Borrarlo | すべて削除する |
+| `history.clear.no` | Keep it | Conservarlo | 残しておく |
+| `history.clear.done` | The history is empty. | El historial está vacío. | 履歴を空にしました。 |
+| `history.empty.title` | Nothing here yet. | Todavía no hay nada. | まだ何もありません。 |
+| `history.empty.body` | Drafts and written reports are kept here once you have made some. | Aquí se guardan los borradores y los informes escritos cuando los haya. | 下書きや文章のレポートを作ると、ここに残ります。 |
+
+### 10.5 A copy of my data
+
+One file, made on the device, with everything RUMU stores: chats, numbers, reports, drafts,
+agreements, settings. It holds the other person's words in plain text, so the warning comes before the
+file and not after.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `data.copy` | Save a copy of my data | Guardar una copia de mis datos | データのコピーを保存 |
+| `data.copy.meta` | One file with everything RUMU keeps on this device. | Un archivo con todo lo que RUMU guarda en este dispositivo. | RUMUがこの端末に保存しているすべてを、1つのファイルにします。 |
+| `data.copy.title` | Before you save it | Antes de guardarla | 保存する前に |
+| `data.copy.body` | The file holds your chats as plain text, the other person’s messages included. Anyone who opens it can read them, so keep it somewhere safe. | El archivo contiene tus chats como texto normal, también los mensajes de la otra persona. Quien lo abra puede leerlos, así que guárdalo en un sitio seguro. | ファイルには、相手のメッセージも含めたトークが、だれでも読める文字のまま入ります。開いた人は読めてしまうので、安全な場所に保管してください。 |
+| `data.copy.back` | It is for you to keep. RUMU cannot load it back in. | Es para que la conserves tú. RUMU no puede volver a cargarla. | 手元に残すためのものです。RUMUに読み込み直すことはできません。 |
+| `data.copy.yes` | Save the file | Guardar el archivo | ファイルを保存 |
+| `data.copy.busy` | Making the file | Creando el archivo | ファイルを作っています |
+| `data.copy.done` | The file is ready: {file} | El archivo está listo: {file} | ファイルができました：{file} |
+| `data.copy.fail` | The file could not be made. Nothing was changed. | No se ha podido crear el archivo. No se ha cambiado nada. | ファイルを作れませんでした。データはそのままです。 |
+
+### 10.6 Settings, complete
+
+Order: language; your data (what is stored, history, a copy, delete everything); what you agreed to (written reports,
+replies); what you said about drafts; the promise; about.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `settings.voice.title` | What you said about drafts | Lo que has dicho de los borradores | 下書きへの評価 |
+| `settings.voice.count` | {n} drafts marked as like you or not like you | {n} borradores marcados como tuyos o no | 自分らしいかどうかを記録した下書き：{n}件 |
+| `settings.voice.count.one` | 1 draft marked as like you or not like you | 1 borrador marcado como tuyo o no | 自分らしいかどうかを記録した下書き：1件 |
+| `settings.voice.none` | Nothing marked yet. | Todavía no has marcado nada. | まだ記録はありません。 |
+| `settings.voice.meta` | Used only on this device, to order the next drafts. | Solo se usa en este dispositivo, para ordenar los próximos borradores. | この端末の中で、次の下書きの並び順を決めるためだけに使います。 |
+| `settings.voice.clear` | Forget them | Olvidarlos | 消す |
+| `settings.voice.done` | Forgotten. | Olvidados. | 消しました。 |
+| `settings.privacy` | Privacy policy | Política de privacidad | プライバシーポリシー |
+| `settings.terms` | Terms of use | Condiciones de uso | 利用規約 |
+| `settings.support` | Help and contact | Ayuda y contacto | ヘルプ・お問い合わせ |
+
+### 10.7 When a limit is reached
+
+Two more words for the limits of the writing service, shared by reports, replies and screenshots. A client is one
+network address, so people at home or on a campus can share one allowance: the text says "this
+connection", not "you".
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `narr.err.rate_limited.day.title` | That is all for today from this connection. | Por hoy es todo desde esta conexión. | この接続から使える分は、今日はここまでです。 |
+| `narr.err.rate_limited.day.body` | Each connection has a share per day, so that one cannot use it up for everyone. | Cada conexión tiene una parte al día, para que ninguna la agote por las demás. | 一部の接続だけで使い切らないように、接続ごとに1日の上限を設けています。 |
+| `narr.err.retry_in.hours` | You can try again in about {n} hours. | Puedes intentarlo de nuevo en unas {n} horas. | およそ{n}時間後に、もう一度試せます。 |

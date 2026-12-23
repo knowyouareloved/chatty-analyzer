@@ -400,57 +400,13 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
   </main>`, { nav: 'chats' });
   },
 
-  settings: (t, lang, v = '') => {
-    const s = t.set;
-    return page(lang, s.title, `${topbar(wordmark)}
-  <main class="page">
-    <div class="stack" style="--gap: var(--space-6)">
-      <h1>${s.title}</h1>
-      <section class="stack stack--tight">
-        <h2 class="label" id="set-lang">${s.language}</h2>
-        <fieldset class="seg" aria-labelledby="set-lang">
-          ${[['en', 'English'], ['es', 'Español'], ['ja', '日本語']].map(([code, name]) => `<label class="seg__option"><input type="radio" name="lang" value="${code}"${code === lang ? ' checked' : ''}><span lang="${code}">${name}</span></label>`).join('\n          ')}
-        </fieldset>
-      </section>
-      <section class="stack stack--tight">
-        <h2 class="label">${s.data}</h2>
-        <ul class="list">
-          <li><div class="row"><span class="row__lead" aria-hidden="true">${icon('device')}</span><span class="row__body"><span class="row__title">${s.stored(3)}</span><span class="row__meta">${t.chats.local}</span></span></div></li>
-          <li><button class="row row--danger" type="button" aria-haspopup="dialog"><span class="row__lead" aria-hidden="true">${icon('trash')}</span><span class="row__body"><span class="row__title">${s.del}</span><span class="row__meta">${copy[lang]['settings.delete.meta']}</span></span></button></li>
-        </ul>
-      </section>
-      <section class="stack stack--tight">
-        <h2 class="label">${copy[lang]['settings.narr.title']}</h2>
-        <ul class="list">
-          <li><div class="row"><span class="row__body"><span class="row__title">${esc(t.them)}</span><span class="row__meta">${esc(copy[lang]['settings.consent.on'].replace('{date}', fmt(t).date('2026-03-02')))}</span></span><button class="btn btn--small" type="button" aria-haspopup="dialog">${copy[lang]['settings.consent.revoke']}</button></div></li>
-        </ul>
-      </section>
-      ${promiseCard(t, copy[lang])}
-      <section class="stack stack--tight">
-        <h2 class="label">${s.about}</h2>
-        <ul class="list">
-          <li><div class="row"><span class="row__body"><span class="row__title">RUMU</span><span class="row__meta">Rizz up, money up.</span></span><span class="row__trail mono">${s.version}</span></div></li>
-          <li><div class="row"><span class="row__body"><span class="row__meta">${s.age}</span></span></div></li>
-        </ul>
-      </section>
-    </div>
-  </main>
-${v ? `  <dialog class="dialog" aria-labelledby="del-title" aria-describedby="del-body">
-    <h2 class="dialog__title" id="del-title">${v === 'revoke' ? copy[lang]['settings.consent.revoke.title'] : s.delTitle}</h2>
-    <p class="dialog__body" id="del-body">${copy[lang][v === 'revoke' ? 'settings.consent.revoke.body' : 'settings.delete.body']}</p>
-    <div class="dialog__actions">
-      <button class="btn btn--block" type="button" autofocus>${v === 'revoke' ? copy[lang]['settings.consent.revoke.no'] : s.delNo}</button>
-      <button class="btn btn--danger btn--block" type="button">${v === 'revoke' ? copy[lang]['settings.consent.revoke.yes'] : s.delYes}</button>
-    </div>
-  </dialog>` : ''}`, { nav: 'settings', script: v ? '<script>document.querySelector("dialog").showModal();</script>\n' : '' });
-  },
 };
 
 // ---------------------------------------------------------------- write
 const variants = [
-  ['first-run'], ['import'], ['import', 'error'], ['import', 'paste'], ['import', 'how'], ['progress'],
+  ['first-run'], ['import', 'error'], ['import', 'paste'], ['progress'],
   ['which-one'], ['which-one', 'dates'], ['overview'], ['overview', 'empty'],
-  ['chats'], ['chats', 'empty'], ['settings'], ['settings', 'delete'], ['settings', 'revoke'],
+  ['chats'], ['chats', 'empty'],
 ];
 const written = [];
 for (const lang of Object.keys(T)) {
@@ -462,7 +418,7 @@ for (const lang of Object.keys(T)) {
 }
 
 // the contact sheet: every screen in a phone frame
-const section2 = (lang) => readdirSync(out).filter((f) => /^(report|consent|written|reply)/.test(f) && f.endsWith(`.${lang}.html`));
+const section2 = (lang) => readdirSync(out).filter((f) => /^(start|import\.|guide|pick|merge|settings|history|report|consent|written|reply)/.test(f) && f.endsWith(`.${lang}.html`));
 const frames = (lang) => [...variants.map(([name, v]) => `${name}${v ? '-' + v : ''}.${lang}.html`), ...section2(lang)].map((file) => {
   return `<figure class="phone"><div class="phone__body"><iframe src="${file}" title="${file}" loading="lazy"></iframe></div><figcaption><a href="${file}">${file}</a></figcaption></figure>`;
 }).join('\n    ');

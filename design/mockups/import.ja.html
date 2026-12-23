@@ -13,27 +13,9 @@
   <header class="topbar"><button class="icon-btn icon-btn--back" type="button" aria-label="戻る"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button></header>
   <main class="page">
     <div class="stack" style="--gap: var(--space-5)">
-      <div class="page-head">
-        <h1>トークを追加</h1>
-        <p class="muted">WhatsAppかLINEでトーク履歴を書き出して、そのファイルを選んでください。</p>
-      </div>
-      <label class="picker">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M4 15v2.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V15"/></svg>
-        <span class="picker__title">ファイルを選ぶ</span>
-        <span class="picker__meta">.zip または .txt（WhatsApp・LINE）</span>
-        <input type="file" accept=".zip,.txt,text/plain,application/zip">
-      </label>
-      <p class="inline-note"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>ファイルはこの端末の中で読み込みます。アップロードはしません。</span></p>
+      <div class="page-head"><h1>トークを追加</h1><p class="muted">WhatsAppかLINEでトーク履歴を書き出して、そのファイルを選んでください。</p></div><label class="picker"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M4 15v2.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V15"/></svg><span class="picker__title">ファイルを選ぶ</span><span class="picker__meta">.zip または .txt（WhatsApp・LINE）</span><input type="file"></label><p class="inline-note"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>ファイルはこの端末の中で読み込みます。アップロードはしません。</span></p>
       <button class="btn btn--block" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5" width="13" height="15.5" rx="2.5"/><path d="M9.5 5V4.5A1.5 1.5 0 0 1 11 3h2a1.5 1.5 0 0 1 1.5 1.5V5"/><path d="M9 11h6"/><path d="M9 15h4"/></svg>テキストを貼りつける</button>
-      <details class="disclosure">
-        <summary>トーク履歴の書き出し方<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></summary>
-        <ol class="disclosure__body" role="list">
-          <li>WhatsApp（iPhone）：トークを開く → 名前をタップ → チャットをエクスポート → メディアなし</li>
-          <li>WhatsApp（Android）：トークを開く → ⋮ → その他 → チャットをエクスポート → メディアなし</li>
-          <li>LINE：トークを開く → ≡ → 設定 → トーク履歴を送信</li>
-          <li>ファイルをスマホに保存してから、ここで選んでください。</li>
-        </ol>
-      </details>
+      <section class="stack stack--tight"><h2 class="label">トーク履歴の書き出し方</h2><ul class="list"><li><a class="row" href="guide-whatsapp.ja.html"><span class="row__body"><span class="row__title">WhatsApp</span></span><span class="row__trail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></span></a></li><li><a class="row" href="guide-line.ja.html"><span class="row__body"><span class="row__title">LINE</span></span><span class="row__trail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></span></a></li><li><a class="row" href="guide-instagram.ja.html"><span class="row__body"><span class="row__title">Instagram</span></span><span class="row__trail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></span></a></li><li><a class="row" href="guide-telegram.ja.html"><span class="row__body"><span class="row__title">Telegram</span></span><span class="row__trail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></span></a></li></ul></section>
     </div>
   </main>
 </div>
