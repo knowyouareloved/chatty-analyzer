@@ -296,6 +296,14 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     const again = await readOverview(page);
     same(again.raw, expected.raw, 'headline numbers after reload');
     same(again.heading, shown.heading, 'overview heading after reload');
+    // The wrong "you" can be put right, and back: the numbers follow.
+    for (const [you, them] of [[expected.them, ME], [ME, expected.them]]) {
+      await page.locator('[data-me] a').click();
+      await page.locator('.choice', { hasText: you }).click();
+      await page.locator('button[type="submit"]').click();
+      await page.locator('h1', { hasText: `You and ${them}` }).waitFor({ timeout: 60_000 });
+    }
+    same((await readOverview(page)).raw, expected.raw, 'headline numbers after "you" was changed and changed back');
     const stored = await page.evaluate(storageReport);
     check(stored.records > 0, 'nothing was stored on the device');
     same([stored.local, stored.session, stored.cookies], [0, 0, 0], 'localStorage, sessionStorage, cookies');

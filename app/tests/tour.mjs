@@ -95,6 +95,10 @@ export async function tour({ page, app, dev, lang = 'en', visit }) {
   await page.locator('.choice').nth(1).click();
   await press('button[type="submit"]');
   await see('overview', '.stats');
+  await press('[data-me] a');
+  await see('which one is you, asked again', '.choice input:checked');
+  await press('.icon-btn--back');
+  await at('.stats');
   await press('details.chart-table summary');
   await see('overview, chart as a table', 'details.chart-table[open]');
   await give(whatsapp());

@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { answerWho } from '../flows/answerWho';
 import { importAndStore } from '../flows/importChat';
 import { CHAT_TEXT, standInCore } from '../engine/stand-in-core.test-util';
 import { useRunner } from '../narrator/RunnerContext';
 import type { Runner } from '../narrator/runner';
-import { narrativeFixture, requestFixture } from '../storage/fixtures.test-util';
-import { renderScreen, testEngine, testNarrator, testServices } from '../test/app';
+import { narrativeFixture, narrativeRecord, requestFixture } from '../storage/fixtures.test-util';
+import { renderScreen, testEngine, testNarrator, testServices, words } from '../test/app';
 import { click, settle } from '../test/render';
 import { Who } from './Who';
 
@@ -40,6 +41,27 @@ describe('which one is you', () => {
     submit(container);
     await settle(8);
     expect((await services.storage.getChat(chat.id))!.me).toBe('Maya Ortiz');
+  });
+
+  it('asked a second time: says what goes, and does nothing when the answer is the same', async () => {
+    const { services, chat } = await imported();
+    const answered = await answerWho(services, chat, 'Leo Brandt');
+    await services.storage.saveNarrative(narrativeRecord(chat.id), 'Leo Brandt');
+    const same = renderScreen(<Who chat={answered} />, { services });
+    expect(same.container.textContent).toContain(words()('me.again'));
+    expect(same.container.querySelector('.icon-btn--back')!.getAttribute('href')).toBe(`#/chat/${chat.id}`);
+    submit(same.container);
+    await settle(8);
+    expect(window.location.hash).toBe(`#/chat/${chat.id}`);
+    expect(await services.storage.getNarrative(chat.id)).toBeDefined();
+    same.unmount();
+
+    const other = renderScreen(<Who chat={answered} />, { services });
+    click(other.container.querySelector('input[value="Maya Ortiz"]'));
+    submit(other.container);
+    await settle(8);
+    expect((await services.storage.getStats(chat.id))!.stats.people.B).toBe('Maya Ortiz');
+    expect(await services.storage.getNarrative(chat.id)).toBeUndefined();
   });
 
   it('will not continue without a choice: says so and moves focus to the first option', async () => {

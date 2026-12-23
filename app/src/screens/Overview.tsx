@@ -111,6 +111,14 @@ export function Overview({ chat }: { chat: ChatRecord }) {
           </div>
         </div>
         <p className="small muted">{t('overview.footnote')}</p>
+        {chat.me !== null && (
+          <p className="small muted" data-me>
+            {t('overview.me', { name: isolate(chat.me) })}{' '}
+            <a className="quiet-link" href={routeHref({ name: 'who', chatId: chat.id })}>
+              {t('overview.me.change')}
+            </a>
+          </p>
+        )}
         <ReplyEntry chatId={chat.id} />
         <ReportList chatId={chat.id} />
         {!chat.sample && (

@@ -38,6 +38,8 @@ export function Who({ chat }: { chat: ChatRecord }) {
     [],
   );
 
+  /** They were here before, and an answer that rests on the first one goes with it. */
+  const again = chat.meAnswered;
   const askDates = !chat.dateOrderDecided && chat.dateOrder !== 'ymd';
 
   async function onSubmit(event: FormEvent) {
@@ -48,6 +50,8 @@ export function Who({ chat }: { chat: ChatRecord }) {
       form.current?.querySelector<HTMLInputElement>('input[type="radio"]')?.focus();
       return;
     }
+    // The same answer once more changes nothing, so nothing is counted again or deleted.
+    if (again && me === chat.me && !askDates) return navigate({ name: 'overview', chatId: chat.id }, { replace: true });
     setWorking(true);
     setFailed(false);
     try {
@@ -67,7 +71,7 @@ export function Who({ chat }: { chat: ChatRecord }) {
   }
 
   return (
-    <Page title={t('me.title')} back={{ name: 'chats' }}>
+    <Page title={t('me.title')} back={again ? { name: 'overview', chatId: chat.id } : { name: 'chats' }}>
       <form
         ref={form}
         id="who-form"
@@ -79,6 +83,7 @@ export function Who({ chat }: { chat: ChatRecord }) {
         <div className="page-head">
           <h1>{t('me.title')}</h1>
           <p className="muted">{t('me.lead')}</p>
+          {again && <p className="muted">{t('me.again')}</p>}
         </div>
 
         {failed && <Banner tone="bad" title={t('err.read.title')}>{t('err.read.body')}</Banner>}
