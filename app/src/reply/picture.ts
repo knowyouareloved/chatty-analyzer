@@ -55,6 +55,15 @@ export function plan(width: number, height: number, trim: Trim, maxSide = PICTUR
   return { sy, sh, w: Math.max(1, Math.round(width * scale)), h: Math.max(1, Math.round(sh * scale)) };
 }
 
+/** Under this width a phone's text is a blur: a long scrolling screenshot scaled to fit. */
+const READABLE_WIDTH = 320;
+
+/** Will the text still be legible once the picture has been scaled down to what is sent? */
+export function readable(decoded: Pick<Decoded, 'width' | 'height'>, trim: Trim): boolean {
+  const { w } = plan(decoded.width, decoded.height, trim);
+  return w >= Math.min(READABLE_WIDTH, decoded.width);
+}
+
 /** Sizes and qualities to try, best first, until the file is small enough. */
 const TRIES: readonly { side: number; quality: number }[] = [
   { side: PICTURE_MAX_SIDE, quality: 0.85 },
