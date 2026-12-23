@@ -47,12 +47,14 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !url.href.startsWith(scope())) return;
 
-  // Opening the app: answer with the cached page, whatever the hash route.
+  // Opening the app: answer with the cached page, whatever the hash route. A page of its own
+  // that is part of the shell (the privacy policy, the terms) is that page.
   if (request.mode === 'navigate') {
+    const page = url.origin + url.pathname;
     event.respondWith(
       caches
         .open(CACHE)
-        .then((cache) => cache.match(new URL('index.html', scope()).href))
+        .then((cache) => cache.match(shellUrls().has(page) ? page : new URL('index.html', scope()).href))
         .then((cached) => cached || fetch(request)),
     );
     return;

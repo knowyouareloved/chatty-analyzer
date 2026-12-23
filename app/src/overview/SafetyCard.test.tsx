@@ -78,7 +78,7 @@ describe('SafetyCard', () => {
 
   it('formats dates for the language and keeps the range together in Japanese', () => {
     const { container } = renderScreen(<SafetyCard flags={[flag('control', 12)]} />, { lang: 'ja' });
-    expect(container.querySelector('.facts .small')!.textContent).toBe('12件・2025年6月14日〜2025年11月2日');
+    expect(container.querySelector('.facts .small')!.textContent).toBe('12\u2060件・2025年6月14日〜2025年11月2日');
     expect(container.querySelector('.nowrap')!.textContent).toBe('2025年6月14日〜2025年11月2日');
   });
 

@@ -5,6 +5,12 @@ import { narrativeFixture, requestFixture } from '../storage/fixtures.test-util'
 import { NarratorError, NarratorStopped, type Narrator, type NarratorReply } from './client';
 import { createRunner, requestText, type RunState } from './runner';
 
+/** The parts of a narrator the report's runner never uses. */
+const never = async () => {
+  throw new Error('not used by the report');
+};
+const REST = { health: async () => null, replies: never, readScreenshot: never };
+
 function harness(write: (body: string, signal?: AbortSignal) => Promise<NarratorReply>, failSave = false) {
   const bodies: string[] = [];
   const consents: ConsentRecord[] = [];
@@ -12,7 +18,7 @@ function harness(write: (body: string, signal?: AbortSignal) => Promise<Narrator
   const order: string[] = [];
   const narrator: Narrator = {
     origin: 'https://api.example',
-    health: async () => true,
+    ...REST,
     write: (body, signal) => {
       bodies.push(body);
       order.push('POST');
@@ -39,7 +45,7 @@ function harness(write: (body: string, signal?: AbortSignal) => Promise<Narrator
 }
 
 const good = async (): Promise<NarratorReply> => ({ narrative: narrativeFixture(), model: 'm-1' });
-const agreed = { sendNames: false, remember: true };
+const agreed = { me: 'Leo Brandt', sendNames: false, remember: true };
 
 describe('runner', () => {
   it('is idle for a chat nothing was asked for', () => {
@@ -52,7 +58,7 @@ describe('runner', () => {
     await h.runner.start('one', request, agreed);
     expect(h.order).toEqual(['consent', 'POST']);
     expect(h.bodies).toEqual([requestText(request)]);
-    expect(h.consents).toEqual([{ chatId: 'one', agreedAt: 1234, sendNames: false, request: requestText(request) }]);
+    expect(h.consents).toEqual([{ chatId: 'one', agreedAt: 1234, sendNames: false, request: requestText(request), to: 'https://api.example #1' }]);
     expect(h.seen.map((s) => (s.state === 'sending' ? s.step : s.state))).toEqual(['send', 'write', 'check', 'done']);
     const state = h.runner.get('one');
     expect(state.state).toBe('done');
@@ -63,7 +69,7 @@ describe('runner', () => {
 
   it('does not keep the agreement when the user chose "just this once"', async () => {
     const h = harness(good);
-    await h.runner.start('one', requestFixture(), { sendNames: false, remember: false });
+    await h.runner.start('one', requestFixture(), { me: 'Leo Brandt', sendNames: false, remember: false });
     expect(h.consents).toEqual([]);
     expect(h.bodies).toHaveLength(1);
   });
@@ -172,7 +178,7 @@ describe('runner', () => {
   it('does not send when the agreement could not be kept because the chat is gone', async () => {
     const h = harness(good);
     const runner = createRunner({
-      narrator: { origin: 'https://api.example', health: async () => true, write: async (body) => (h.bodies.push(body), good()) },
+      narrator: { origin: 'https://api.example', ...REST, write: async (body) => (h.bodies.push(body), good()) },
       storage: { saveConsent: async () => { throw new ChatMissing(); }, saveNarrative: async () => undefined },
     });
     await runner.start('one', requestFixture(), agreed);
@@ -182,7 +188,7 @@ describe('runner', () => {
 
   it('drops the report without an error when its chat was deleted while it was written', async () => {
     const runner = createRunner({
-      narrator: { origin: 'https://api.example', health: async () => true, write: good },
+      narrator: { origin: 'https://api.example', ...REST, write: good },
       storage: { saveConsent: async () => undefined, saveNarrative: async () => { throw new ChatMissing(); } },
     });
     await runner.start('one', requestFixture(), agreed);

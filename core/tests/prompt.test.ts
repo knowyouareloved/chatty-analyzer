@@ -78,6 +78,9 @@ describe('buildNarratorPrompt: the system message', () => {
   it.each(LANGS)('%s: forbids jokes, emoji and exclamation marks in the safety section', (lang) => {
     expect(narratorSystemPrompt(lang)).toMatch({ en: /No jokes, no emoji, no exclamation marks/, es: /Sin bromas, sin emojis, sin signos de exclamación/, ja: /冗談、絵文字、感嘆符/ }[lang]);
   });
+  it.each(LANGS)('%s: asks for what happened and never for why', (lang) => {
+    expect(narratorSystemPrompt(lang)).toMatch({ en: /Say what happened, never why/, es: /Di qué pasó, nunca por qué/, ja: /理由は書きません/ }[lang]);
+  });
   it('the three versions have the same structure', () => {
     const shape = (s: string): string => s.split('\n').map((line) => (line === '' ? '' : /^[1-8]\. /.test(line) ? 'n' : line.startsWith('- ') ? '-' : 'p')).join('');
     expect(shape(narratorSystemPrompt('es'))).toBe(shape(narratorSystemPrompt('en')));

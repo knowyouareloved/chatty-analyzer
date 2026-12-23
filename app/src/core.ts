@@ -7,5 +7,14 @@ export * from '@rumu/core';
  *  pass a stand-in and the real core is bound in exactly one place (engine/real-core.ts). */
 export type CoreApi = Pick<
   typeof Core,
-  'parseChat' | 'readExport' | 'participants' | 'computeStats' | 'findSafetyFlags' | 'buildNarrativeRequest'
+  | 'parseChat'
+  | 'openExport'
+  | 'mergeChats'
+  | 'participants'
+  | 'computeStats'
+  | 'findSafetyFlags'
+  | 'buildNarrativeRequest'
+  | 'prepareReply'
+  | 'checkReplies'
+  | 'rankReplies'
 >;

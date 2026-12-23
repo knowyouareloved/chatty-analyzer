@@ -1,14 +1,17 @@
+import { useEffect, useState } from 'react';
 import { HourlyChart } from '../charts/HourlyChart';
 import { MonthlyChart } from '../charts/MonthlyChart';
 import { THEM } from '../charts/series';
+import { leaveNote, noteFor, type UpdateNote } from '../flows/bringIn';
 import { useI18n } from '../i18n';
 import { isolate } from '../overview/chatNames';
 import { HeadlineTiles } from '../overview/HeadlineTiles';
-import { ReportList } from '../overview/ReportList';
+import { ReplyEntry, ReportList } from '../overview/ReportList';
 import { SafetyCard } from '../overview/SafetyCard';
 import { routeHref } from '../router';
 import { useStatsRecord } from '../report/useStatsRecord';
 import { Page } from '../shell/Page';
+import { SampleNote } from '../shell/SampleNote';
 import type { ChatRecord } from '../storage';
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
@@ -32,6 +35,21 @@ export function OverviewEmpty() {
   );
 }
 
+/** What adding a newer export did, once, on the overview it led to (PRODUCT.md 10.3). */
+function UpdateBanner({ note }: { note: UpdateNote }) {
+  const { t, f, join } = useI18n();
+  const { added, already, changed } = note;
+  const m = f.int(already);
+  return (
+    <Banner tone="good">
+      {join(
+        already > 0 && added === 0 ? t('merge.none', { m }) : added === 1 ? t('merge.done.one', { m }) : t('merge.done', { n: f.int(added), m }),
+        ...(changed === 0 ? [] : [changed === 1 ? t('merge.changed.one') : t('merge.changed', { n: f.int(changed) })]),
+      )}
+    </Banner>
+  );
+}
+
 /**
  * The honest read (PRODUCT.md 6.5). The order is fixed: safety card (if any flags), headline
  * numbers, messages per month, time of day, footnote, then the way into the full report and
@@ -40,6 +58,9 @@ export function OverviewEmpty() {
 export function Overview({ chat }: { chat: ChatRecord }) {
   const { t, f } = useI18n();
   const loaded = useStatsRecord(chat.id);
+  const [note] = useState(() => noteFor(chat.id));
+  // News is told once: leaving the overview is having read it.
+  useEffect(() => () => leaveNote(null), []);
 
   if (loaded.state === 'loading') {
     return (
@@ -69,7 +90,7 @@ export function Overview({ chat }: { chat: ChatRecord }) {
   const heading = t('overview.heading', { name });
 
   return (
-    <Page title={t('overview.heading', { name: isolate(name) })} nav="overview" wide>
+    <Page title={t('nav.overview')} about={name} nav="overview" wide>
       <div className="stack" style={{ '--gap': 'var(--space-5)' } as React.CSSProperties}>
         <div className="page-head">
           <h1>{heading}</h1>
@@ -79,6 +100,8 @@ export function Overview({ chat }: { chat: ChatRecord }) {
               : t('overview.range', { from: f.date(stats.range[0]), to: f.date(stats.range[1]) })}
           </p>
         </div>
+        {note && <UpdateBanner note={note} />}
+        <SampleNote chat={chat} />
         <SafetyCard flags={flags} />
         <div className="cols stack" style={{ '--gap': 'var(--space-5)' } as React.CSSProperties}>
           <HeadlineTiles stats={stats} />
@@ -88,7 +111,28 @@ export function Overview({ chat }: { chat: ChatRecord }) {
           </div>
         </div>
         <p className="small muted">{t('overview.footnote')}</p>
+        {chat.me !== null && (
+          <p className="small muted" data-me>
+            {t('overview.me', { name: isolate(chat.me) })}{' '}
+            <a className="quiet-link" href={routeHref({ name: 'who', chatId: chat.id })}>
+              {t('overview.me.change')}
+            </a>
+          </p>
+        )}
+        <ReplyEntry chatId={chat.id} />
         <ReportList chatId={chat.id} />
+        {!chat.sample && (
+          <Button variant="quiet" block href={routeHref({ name: 'import' })}>
+            <Icon name="plus" />
+            {t('chats.update')}
+          </Button>
+        )}
+        {chat.sample && (
+          <Button variant="primary" block href={routeHref({ name: 'import' })}>
+            <Icon name="plus" />
+            {t('start.chat')}
+          </Button>
+        )}
       </div>
     </Page>
   );

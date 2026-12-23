@@ -53,7 +53,7 @@ function tools(lang) {
   const muted = (html) => `<p class="small muted">${html}</p>`;
   const msg = (who, iso, text, { time = false, extra = '', why = '' } = {}) => {
     const date = f.date(iso) + (time ? ` ${iso.slice(11, 16)}` : '');
-    const body = esc(text).replace(/\[(phone|email|link)\]/g, '<span class="mask">[$1]</span>');
+    const body = esc(text).replace(/\[(phone|email|link|handle)\]/g, '<span class="mask">[$1]</span>');
     return `<div class="msg${who === 'them' ? ' msg--them' : ''}"><p class="msg__meta"><span class="msg__who ${who}">${who === 'them' ? esc(s.them) : t('common.you')}</span><span>${extra || date}</span></p><p class="msg__text">${body}</p>${why ? `<p class="msg__why">${why}</p>` : ''}</div>`;
   };
   const sp = lang === 'ja' ? '' : ' '; // between two sentences

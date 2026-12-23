@@ -78,6 +78,34 @@ describe('axis numbers', () => {
   });
 });
 
+describe('the day RUMU did something', () => {
+  const at = (iso: string, zone: string) => {
+    const before = process.env.TZ;
+    process.env.TZ = zone;
+    try {
+      return formatters('en').day(new Date(iso).getTime());
+    } finally {
+      if (before === undefined) delete process.env.TZ;
+      else process.env.TZ = before;
+    }
+  };
+  it('is the day on this device, not in Greenwich', () => {
+    expect(at('2026-12-23T23:00:00Z', 'Asia/Tokyo')).toBe('24 Dec 2026'); // eight in the morning in Tokyo
+    expect(at('2026-12-24T03:00:00Z', 'America/Monterrey')).toBe('23 Dec 2026'); // nine in the evening in Monterrey
+    expect(at('2026-12-24T12:00:00Z', 'Europe/Madrid')).toBe('24 Dec 2026');
+  });
+});
+
+describe('a number and its unit in a sentence', () => {
+  it('are one word, that no line can end in', () => {
+    expect(formatters('en').amount('5', 'min')).toBe('5\u00a0min');
+    expect(formatters('es').amount('2,5', 'h')).toBe('2,5\u00a0h');
+    expect(formatters('ja').amount('5', '分')).toBe('5\u2060分');
+    // The space that Intl writes before the Spanish sign does not break either.
+    expect(formatters('es').percent(0.113)).toBe('11,3\u00a0%');
+  });
+});
+
 describe('duration formatting', () => {
   it('uses minutes up to two hours', () => {
     expect(en.duration(5, units)).toEqual({ value: '5', unit: 'min' });

@@ -103,3 +103,13 @@ export function japaneseWords(text: string, useSegmenter = true): string[] {
 export function japaneseWordsOfAll(texts: readonly string[], useSegmenter = true): string[] {
   return japaneseWords(texts.join('\n'), useSegmenter);
 }
+
+/** Every word-like piece of an already normalised text, particles included, in order: for
+ *  comparing texts rather than counting content. Without Intl.Segmenter: runs of one script. */
+export function japaneseSegments(text: string, useSegmenter = true): string[] {
+  const seg = useSegmenter ? wordSegmenter() : null;
+  if (seg === null) return text.match(/[\u3400-\u9fff々〆ヶ]+|[\u3040-\u309f]+|[\u30a0-\u30ff]+|[\p{L}\p{N}]+/gu) ?? [];
+  const out: string[] = [];
+  for (const piece of seg.segment(text)) if (piece.isWordLike) out.push(piece.segment);
+  return out;
+}

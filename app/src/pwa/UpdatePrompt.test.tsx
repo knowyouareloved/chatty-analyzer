@@ -31,6 +31,22 @@ describe('UpdatePrompt', () => {
     expect(view.container.innerHTML).toBe('');
   });
 
+  it.each(['#/start', '#/import', '#/chat/one/you', '#/chat/one/narrative/send', '#/reply/send', '#/reply/options', '#/reply/picture'])('never lies over %s: it waits until that page is left', (hash) => {
+    vi.useFakeTimers();
+    window.history.replaceState(null, '', hash);
+    const view = mount();
+    act(() => view.events().onOfflineReady());
+    act(() => void vi.advanceTimersByTime(20_000));
+    expect(view.container.innerHTML).toBe('');
+    act(() => {
+      window.history.replaceState(null, '', '#/');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(view.container.querySelector('.banner')).not.toBeNull();
+    act(() => void vi.advanceTimersByTime(6100));
+    expect(view.container.innerHTML).toBe('');
+  });
+
   it('offers a new version as a status banner with a Reload button, not a dialog', () => {
     const view = mount();
     const apply = vi.fn();

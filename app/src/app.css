@@ -10,7 +10,6 @@
 .stat__label { order: 2; }
 .stat__more { order: 3; }
 .stat__note { order: 4; }
-.stat__value { white-space: normal; }
 
 /* A long name in a legend must not push the chart wider than its card. */
 .legend__name {
@@ -68,9 +67,8 @@
 .update {
   position: fixed;
   z-index: 30;
-  /* Below the top bar, never on it: the back arrow lives there, and a notice lying on it
-     took the press (the "new version" one stays until it is answered). */
-  top: calc(var(--safe-top) + var(--tap) + 2 * var(--space-2) + var(--space-2));
+  /* Above the navigation, never on it or on a heading (see hasRoom in pwa/UpdatePrompt). */
+  bottom: calc(var(--nav-height) + var(--safe-bottom) + var(--space-3));
   left: 50%;
   transform: translateX(-50%);
   width: min(calc(100% - 2 * var(--gutter)), var(--page-max));
@@ -80,6 +78,10 @@
   align-items: center;
   pointer-events: auto;
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}
+
+@media (min-width: 60rem) {
+  .update { bottom: var(--space-6); }
 }
 
 /* Headings receive focus when a screen opens (so reading starts at the top); they are not
@@ -97,4 +99,108 @@ h1[tabindex="-1"]:focus { outline: none; }
   color: inherit;
   border-radius: var(--radius-sm);
   padding: 0 0.125rem;
+}
+
+/* The picture sits where it belongs within the whole one, which keeps its height while the
+   sliders move: nothing slides away under the finger. The hatched ends stay on this device. */
+.shot { width: min(16rem, 100%); }
+.shot > img {
+  position: absolute;
+  inset-inline: 0;
+  width: 100%;
+  object-fit: fill;
+}
+.shot__cut { z-index: 1; }
+.check__meta { display: block; font-weight: var(--weight-regular); }
+.draft__status:empty { display: none; }
+/* A label that opens the file picker and looks like the button beside it. The input keeps the
+   focus, so the ring is drawn on the label around it. */
+.file-button { position: relative; overflow: hidden; }
+.file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-button:focus-within { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.stop__title { font-size: var(--text-xl); line-height: var(--leading-xl); }
+.sent > summary { flex-wrap: wrap; }
+.sent__what { color: var(--text-muted); font-weight: var(--weight-regular); }
+.banner .quiet-link { display: flex; }
+/* The ring of a slider stays off the words above it. */
+.range input:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
+.settings__small { align-self: flex-start; }
+.list > li > .banner { border-radius: 0; }
+
+/* ---------------------------------------------------------------- Large text
+   Someone who reads at 200% gets the same content in fewer columns: no word broken into
+   letters, no title cut off, nothing beside the page. The switch is made by how much text fits
+   (rem against the width of the box), not by the size of the screen, so a small phone and a
+   large font are the same case. Checked in tests/access.mjs. */
+.list,
+.doors,
+.page > .stack {
+  container-type: inline-size;
+}
+.row { flex-wrap: wrap; }
+.row > .row__body { flex: 1 1 9rem; }
+.row > .row__trail,
+.row > .btn { margin-inline-start: auto; }
+@container (max-width: 15rem) {
+  .row__title,
+  .choice__title {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  .row__title--message { display: block; }
+  .stat { --room: calc(100cqi - 2 * var(--space-4) - 4px); }
+  .stats,
+  .tones,
+  .answer { grid-template-columns: minmax(0, 1fr); }
+  .door { grid-template-columns: minmax(0, 1fr); }
+  .door > svg:last-child,
+  .notice > svg:last-child { display: none; }
+  .notice { grid-template-columns: minmax(0, 1fr); }
+  .pager > .pager__next { grid-column: auto; }
+  .legend { flex-wrap: wrap; }
+  .part__head,
+  .pair,
+  .draft__actions,
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .ledger__row { grid-template-columns: minmax(0, 1fr); }
+}
+.seg {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
+}
+.part__head > .card__title { min-width: 0; }
+.switch { max-width: 100%; }
+.page-head__row { flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+/* A field shows all of what is in it (where the browser can; elsewhere it scrolls as before). */
+textarea { field-sizing: content; min-block-size: 3lh; max-block-size: 60vh; }
+/* Four words have to stay side by side at the foot of the page: they grow by a third, not
+   more, as the bars of the phones' own apps do. */
+.nav__item { font-size: min(var(--text-xs), max(12px, 4vw)); }
+@media (min-width: 60rem) {
+  .nav__item { font-size: var(--text-xs); }
+}
+
+/* ---------------------------------------------------------------- Inside the iPhone app
+   What another app shared, above the page: it pushes the page down and covers nothing. */
+.shared { width: 100%; max-width: var(--page-max); margin-inline: auto; padding-inline: var(--gutter); }
+.shared__card { padding: var(--space-3) var(--space-4); display: grid; gap: var(--space-3); }
+.shared__name { display: block; overflow-wrap: anywhere; }
+/* A page without the navigation ends above the home bar (a footer sees to that itself). */
+.app:not(.app--with-nav) > .page:not(:has(.page__footer)) { padding-bottom: calc(var(--space-8) + var(--safe-bottom)); }
+/* The page reaches under the clock and the battery. What scrolls up there would be read through
+   them, so that strip stays the colour of the page. In a browser it has no height. */
+.app::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--safe-top);
+  background: var(--bg);
+  z-index: calc(var(--z-nav) - 1);
+  pointer-events: none;
 }

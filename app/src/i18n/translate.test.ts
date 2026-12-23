@@ -30,8 +30,8 @@ describe('translate', () => {
 
   it('fills holes', () => {
     expect(translator('en')('overview.heading', { name: 'Maya Ortiz' })).toBe('You and Maya Ortiz');
-    expect(translator('ja')('me.count', { n: '6,890' })).toBe('6,890件');
-    expect(translator('es')('stat.share', { a: 41, name: 'Maya', b: 59 })).toBe('Tú 41 % · Maya 59 %');
+    expect(translator('ja')('me.count', { n: '6,890' })).toBe('6,890\u2060件');
+    expect(translator('es')('stat.share', { a: 41, name: 'Maya', b: 59 })).toBe('Tú 41\u00a0% · Maya 59\u00a0%');
   });
 
   it('leaves an unfilled hole visible instead of printing "undefined"', () => {

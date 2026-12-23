@@ -57,7 +57,7 @@ export async function showFor(
   if (options.store !== false) {
     await services.storage.saveStats({ chatId: 'one', me: 'Leo Brandt', stats: options.stats ?? richStats(), flags: options.flags ?? [], computedAt: 1 });
   }
-  const view = renderScreen(ui(chat), { services, lang: options.lang ?? 'en', chats: [chat], settings: { ageConfirmedAt: 1 } });
+  const view = renderScreen(ui(chat), { services, lang: options.lang ?? 'en', chats: [chat], settings: { ageConfirmed: { age: 18, at: 1 } } });
   await settle();
   return view;
 }

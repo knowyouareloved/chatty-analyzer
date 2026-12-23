@@ -1,7 +1,8 @@
-import { ChatMissing, type Connection } from './connection';
+import type { Connection } from './connection';
 import { requestToPromise } from './idb';
 import type { ConsentRecord } from './records';
 import { STORES } from './schema';
+import { STILL_STORES, stillThere } from './still';
 
 /** Remember that the user agreed to send exactly this request for this chat. */
 export function saveConsent(c: Connection, record: ConsentRecord): Promise<void> {
@@ -12,10 +13,9 @@ export function saveConsent(c: Connection, record: ConsentRecord): Promise<void>
 
 /** The same, but only for a chat that is still stored (see saveNarrativeForChat): an
  *  agreement for a deleted chat would be an agreement nobody can see or take back. */
-export function saveConsentForChat(c: Connection, record: ConsentRecord): Promise<void> {
-  return c.run([STORES.chats, STORES.consents], 'readwrite', async (tx) => {
-    const chat = await requestToPromise<unknown>(tx.objectStore(STORES.chats).get(record.chatId));
-    if (chat === undefined) throw new ChatMissing();
+export function saveConsentForChat(c: Connection, record: ConsentRecord, me?: string | null): Promise<void> {
+  return c.run([...STILL_STORES, STORES.consents], 'readwrite', async (tx) => {
+    await stillThere(tx, { chatId: record.chatId, me });
     tx.objectStore(STORES.consents).put(record);
   });
 }
@@ -43,8 +43,8 @@ export function deleteConsent(c: Connection, chatId: string): Promise<void> {
 
 /**
  * Does a stored agreement cover what would be sent now? Only when the text is the very same:
- * agreeing to one request is not agreeing to a different one.
+ * agreeing to one request is not agreeing to a different one, nor to another reader.
  */
-export function consentCovers(record: ConsentRecord | undefined, requestJson: string): boolean {
-  return record !== undefined && record.request === requestJson;
+export function consentCovers(record: ConsentRecord | undefined, requestJson: string, to: string): boolean {
+  return record !== undefined && record.request === requestJson && record.to === to;
 }

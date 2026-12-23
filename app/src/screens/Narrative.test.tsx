@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NarratorError, NarratorStopped, type NarratorReply } from '../narrator/client';
 import { chatRecord, compact, narrativeFixture, narrativeRecord, statsFixture } from '../storage/fixtures.test-util';
-import { renderScreen, testNarrator, testServices } from '../test/app';
+import { EVERYTHING, renderScreen, testNarrator, testServices } from '../test/app';
 import { click, settle, until } from '../test/render';
 import { useRunner } from '../narrator/RunnerContext';
 import { requestText, type Runner } from '../narrator/runner';
 import { prepareRequest } from '../flows/narrativeRequest';
-import { minutesLeft, Narrative } from './Narrative';
+import { minutesLeft } from '../narrator/useWait';
+import { Narrative } from './Narrative';
 import type { Language } from '../storage';
 
 let runner: Runner | null = null;
@@ -17,15 +18,15 @@ function Grab() {
 
 type TestNarrator = ReturnType<typeof testNarrator>;
 
-async function show(options: { narrator?: TestNarrator | null; record?: boolean; lang?: Language; consent?: boolean } = {}) {
+async function show(options: { narrator?: TestNarrator | null; record?: boolean; lang?: Language; consent?: boolean; messageCount?: number } = {}) {
   const narrator = options.narrator === undefined ? testNarrator() : options.narrator;
   const services = testServices({ narrator });
-  const chat = chatRecord('one', { me: 'Leo Brandt', meAnswered: true });
+  const chat = chatRecord('one', { me: 'Leo Brandt', meAnswered: true, messageCount: options.messageCount ?? 3 });
   await services.storage.saveChat(chat, compact());
   await services.storage.saveStats({ chatId: 'one', me: 'Leo Brandt', stats: statsFixture(), flags: [], computedAt: 1 });
   if (options.record) await services.storage.saveNarrative(narrativeRecord('one', { createdAt: Date.UTC(2026, 2, 2, 12) }));
   const request = await prepareRequest(services, chat, options.lang ?? 'en', false);
-  if (options.consent) await services.storage.saveConsent({ chatId: 'one', agreedAt: 1, sendNames: false, request: requestText(request) });
+  if (options.consent) await services.storage.saveConsent({ chatId: 'one', agreedAt: 1, sendNames: false, request: requestText(request), to: 'https://api.rumu.example #1' });
   const view = renderScreen(
     <>
       <Grab />
@@ -97,7 +98,7 @@ describe('written report: not available', () => {
 
   it('says the service is not answering, and that nothing was sent', async () => {
     let up = false;
-    const { container } = await show({ narrator: testNarrator({ health: async () => up }) });
+    const { container } = await show({ narrator: testNarrator({ health: async () => (up ? EVERYTHING : null) }) });
     expect(state(container)).toBe('down');
     expect(container.querySelector('.banner')!.textContent).toContain('The writing service is not answering. Nothing from your chat was sent.');
     expect(container.querySelector('a.btn--primary')).toBeNull();
@@ -125,7 +126,7 @@ describe('written report: while it is being written', () => {
       write: (_body, signal) => new Promise<NarratorReply>((_r, reject) => signal!.addEventListener('abort', () => reject(new NarratorStopped()))),
     });
     const { container, request } = await show({ narrator });
-    void runner!.start('one', request, { sendNames: false, remember: true });
+    void runner!.start('one', request, { me: 'Leo Brandt', sendNames: false, remember: true });
     await until(() => state(container) === 'sending' && container.querySelector('[data-state="current"]')?.textContent === 'Waiting for the text', 'the waiting step');
     expect(container.querySelector('h1')!.textContent).toBe('Writing your report');
     expect(Array.from(container.querySelectorAll('.steps li')).map((li) => [li.textContent, li.getAttribute('data-state')])).toEqual([
@@ -146,7 +147,7 @@ describe('written report: while it is being written', () => {
 
   it('shows the report as soon as it has passed the check', async () => {
     const { container, request, services } = await show();
-    await runner!.start('one', request, { sendNames: false, remember: true });
+    await runner!.start('one', request, { me: 'Leo Brandt', sendNames: false, remember: true });
     await settle();
     expect(state(container)).toBe('done');
     expect(container.querySelector('h1')!.textContent).toBe('A short chat that opens warmly.');
@@ -162,7 +163,7 @@ describe('written report: when it does not work', () => {
       },
     });
     const view = await show({ narrator, consent });
-    await runner!.start('one', view.request, { sendNames: false, remember: true });
+    await runner!.start('one', view.request, { me: 'Leo Brandt', sendNames: false, remember: true });
     await settle();
     return view;
   }
@@ -200,7 +201,7 @@ describe('written report: when it does not work', () => {
       },
     });
     const { container, request } = await show({ narrator, consent: true });
-    await runner!.start('one', request, { sendNames: false, remember: true });
+    await runner!.start('one', request, { me: 'Leo Brandt', sendNames: false, remember: true });
     await settle();
     expect(container.querySelector('[role="alert"] strong')!.textContent).toBe('The connection was lost.');
     click(container.querySelector('[data-narrative] button.btn'));
@@ -223,7 +224,7 @@ describe('written report: when it does not work', () => {
       },
     });
     const { container, request } = await show({ narrator, record: true });
-    await runner!.start('one', request, { sendNames: false, remember: true });
+    await runner!.start('one', request, { me: 'Leo Brandt', sendNames: false, remember: true });
     await settle();
     expect(container.querySelector('.prose')).toBeNull();
     // The failure is not headed by the headline of the report it failed to replace.
@@ -240,7 +241,7 @@ describe('written report: when it does not work', () => {
     const empty = narrativeFixture();
     empty.sections = [{ id: 'summary', paragraphs: [{ text: 'Invented.', claims: [] }] }];
     const { container, request } = await show({ narrator: testNarrator({ write: async () => ({ narrative: empty, model: 'm' }) }), consent: true });
-    await runner!.start('one', request, { sendNames: false, remember: true });
+    await runner!.start('one', request, { me: 'Leo Brandt', sendNames: false, remember: true });
     await settle();
     expect(container.querySelector('[role="alert"] strong')!.textContent).toBe('Nothing in the report could be backed up.');
     expect(container.textContent).not.toContain('Invented.');
@@ -256,6 +257,13 @@ describe('written report: reading and deleting it', () => {
     expect(container.querySelector('.prose')).not.toBeNull();
     // Reading a stored report asks nothing of the service.
     expect(narrator!.healthChecks).toBe(0);
+  });
+
+  it('says how many messages were added after it was written', async () => {
+    const said = async (messageCount: number) => (await show({ record: true, messageCount })).container.textContent;
+    expect(await said(3)).not.toContain('Written before');
+    expect(await said(4)).toContain('Written before 1 more message was added.');
+    expect(await said(1203)).toContain('Written before 1,200 more messages were added.');
   });
 
   it('uses its own title when the headline did not pass the check', async () => {

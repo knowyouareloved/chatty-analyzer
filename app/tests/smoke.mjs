@@ -15,7 +15,10 @@
 //   - with no backend configured, the written report says so and nothing is ever sent.
 // Then it builds the app once more WITH a backend configured (backend/dev-server.mjs, started
 // here on a free port) and runs the consent and narrative flow against it: see narrative.mjs
-// for what that proves. RUMU_SMOKE_NARRATIVE=0 skips that second half.
+// for what that proves, and the reply helper: see replies.mjs. RUMU_SMOKE_NARRATIVE=0 skips that
+// second half; RUMU_SMOKE_ONLY=replies (or narrative, gate, traces, widths, import, access) runs only that part.
+// What the browser keeps by itself (history, restored tabs, typed words): see traces.mjs.
+// Files with several chats, and a newer export of a stored chat: see import.mjs.
 //
 // Playwright is not a dependency of the app. It is looked up at $PLAYWRIGHT_PATH, then
 // /opt/npm-tools/node_modules/playwright, then as an installed package. If it cannot be found
@@ -26,9 +29,16 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { Failure as ShellFailure, runShell } from './shell.mjs';
+import { Failure as AccessFailure, runAccess, runKeyboard } from './access.mjs';
+import { Failure as GateFailure, runGate } from './gate.mjs';
+import { Failure as ImportFailure, runImport } from './import.mjs';
 import { Failure as NarrativeFailure, runNarrative } from './narrative.mjs';
+import { Failure as RepliesFailure, MESSAGE, runReplies } from './replies.mjs';
+import { Failure as WidthsFailure, runWidths } from './widths.mjs';
 import { loadPlaywright } from './playwright.mjs';
 import { serve } from './serve.mjs';
+import { Failure as TracesFailure, runTraces } from './traces.mjs';
 
 const OPTIONAL = process.env.RUMU_SMOKE_OPTIONAL === '1';
 const ENGINES = (process.env.RUMU_SMOKE_ENGINES ?? 'chromium,firefox,webkit').split(',').filter(Boolean);
@@ -40,6 +50,7 @@ const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 const DIST = here('../dist');
 /** The second build, with a backend configured. Under node_modules so git never sees it. */
 const DIST_NARRATOR = here('../node_modules/.rumu-smoke-narrator');
+const ONLY = process.env.RUMU_SMOKE_ONLY ?? '';
 const NARRATIVE = process.env.RUMU_SMOKE_NARRATIVE !== '0';
 const SAMPLE = here('../../reference/examples/sample_chat.txt');
 const ME = 'Leo Brandt';
@@ -92,6 +103,8 @@ async function expectedFromCore() {
     return {
       // Exactly what the app must send for this chat when the user agrees with the defaults.
       requestJson: JSON.stringify(core.buildNarrativeRequest(messages, stats, { me: ME, lang: 'en', sendNames: false })),
+      // The same for a reply to MESSAGE, with everything left switched on.
+      replyJson: JSON.stringify(core.prepareReply({ messages, me: ME }, { incoming: MESSAGE, vibe: 'usual', lang: 'en', now: Date.now() - new Date().getTimezoneOffset() * 60_000 }).request),
       textSplit: `${stats.totals.text.B ?? 0}/${stats.totals.text.A ?? 0}`,
       startsSplit: `${stats.totals.initiations.B ?? 0}/${stats.totals.initiations.A ?? 0}`,
       ledgerTop: `${ledger[0]}/${ledger[1]}`,
@@ -200,8 +213,14 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     if (request.method() !== 'GET') writes.push(`${request.method()} ${url}`);
   });
   if (blockWorker) {
-    // The engine worker's script cannot be fetched: the app must fall back to the page.
-    await context.route(/\/assets\/worker-[^/]*\.js$/, (route) => route.abort());
+    // The engine worker's script cannot be fetched: the app must fall back to the page. (Asked
+    // for under a name that does not exist, because the service worker has the real one.)
+    await context.addInitScript(() => {
+      const Real = window.Worker;
+      window.Worker = function (url, options) {
+        return new Real(String(url).replace(/\.js$/, '.missing.js'), options);
+      };
+    });
   }
   const page = await context.newPage();
   page.on('console', (message) => {
@@ -220,21 +239,19 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     await page.goto(server.url);
     await page.locator('h1').waitFor();
     same(await page.locator('h1').textContent(), 'See what your chat actually says.', 'first-run heading');
-    // The "works offline" notice arrives a moment after first load. It must not move the page:
-    // a Start button that shifts between press and release loses the click.
-    const startTop = () => page.locator('button[type="submit"]').evaluate((el) => el.getBoundingClientRect().top);
-    const before = await page.locator('.update').count() ? null : await startTop();
-    // (Where the worker was already active by now the notice does not show; nothing to compare.)
-    const noticeShown = await page.locator(".update").waitFor({ timeout: 8_000 }).then(() => true, () => false);
-    if (noticeShown && before !== null) same(await startTop(), before, 'the Start button stayed where it was when the offline notice appeared');
     await page.locator('button[type="submit"]').click();
     await page.locator('[role="alert"]').waitFor();
     check(!page.url().includes('#/import'), 'the age gate let an unticked box through');
     await page.locator('input[type="checkbox"]').check();
     await page.locator('button[type="submit"]').click();
 
-    // Import: the bundled sample chat.
-    await page.locator('.sample button').click();
+    // Where to start: no backend in this build, so "answer one message" cannot be pressed.
+    await page.locator('[data-door="chat"]').waitFor();
+    same(await page.locator('[data-door]').evaluateAll((all) => all.map((d) => `${d.dataset.door}:${d.tagName}`)), ['chat:A', 'sample:BUTTON', 'reply:DIV'], 'the doors of the start screen');
+    await page.locator('[data-door="chat"]').click();
+
+    // Import: a file, picked as a person would (the same chat the app ships as its sample).
+    await page.locator('input[type="file"]').setInputFiles(SAMPLE);
 
     // Which one is you: nothing preselected; pick Leo.
     await page.locator('.choice').first().waitFor({ timeout: 90_000 });
@@ -252,6 +269,20 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     check(shown.safetyBeforeNumbers, 'the safety card is not above the numbers');
     check(shown.charts > 30, `charts drew only ${shown.charts} bars`);
     same(shown.engine, blockWorker ? 'in-process' : 'worker', 'where the engine ran');
+    // The "works offline" notice waits for a screen with room, and lies on no heading and on
+    // nothing one could press in the navigation.
+    if (!blockWorker) {
+      const notice = page.locator('.update');
+      if (await notice.waitFor({ timeout: 8_000 }).then(() => true, () => false)) {
+        const clash = await page.evaluate(() => {
+          const box = document.querySelector('.update')?.getBoundingClientRect();
+          if (!box) return null;
+          const hit = (el) => { const r = el.getBoundingClientRect(); return r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top; };
+          return [...document.querySelectorAll('h1, .nav__item')].filter(hit).map((el) => el.textContent);
+        });
+        same(clash ?? [], [], 'what the offline notice lies on');
+      }
+    }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check(overflow <= 0, `the overview scrolls sideways by ${overflow}px`);
 
@@ -260,20 +291,6 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     await page.locator('[data-part="narrative"]').click();
     await page.locator('[data-narrative="unset"]').waitFor();
     same(await page.locator('[data-narrative] .btn').count(), 0, 'buttons on the written report with no backend configured');
-    // A notice ("works offline", "new version ready") floats over the page. It must not lie
-    // on the back arrow: the first leaves after six seconds, the second stays until pressed.
-    const arrowFree = await page.evaluate(() => {
-      const notice = document.createElement('div');
-      notice.className = 'update';
-      notice.innerHTML = '<div class="banner"><div class="banner__body">A new version is ready.</div></div>';
-      document.body.append(notice);
-      const arrow = document.querySelector('.icon-btn--back');
-      const box = arrow.getBoundingClientRect();
-      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-      notice.remove();
-      return arrow.contains(hit);
-    });
-    check(arrowFree, 'a notice covers the back arrow: a press there does not go back');
     check((await page.locator('main .banner').textContent()).includes('no writing service connected'), 'the reason the written report is unavailable is not given');
     await page.goto(server.url + '#/chat/x/narrative/send');
     await page.locator('h1').waitFor();
@@ -286,6 +303,14 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     const again = await readOverview(page);
     same(again.raw, expected.raw, 'headline numbers after reload');
     same(again.heading, shown.heading, 'overview heading after reload');
+    // The wrong "you" can be put right, and back: the numbers follow.
+    for (const [you, them] of [[expected.them, ME], [ME, expected.them]]) {
+      await page.locator('[data-me] a').click();
+      await page.locator('.choice', { hasText: you }).click();
+      await page.locator('button[type="submit"]').click();
+      await page.locator('h1', { hasText: `You and ${them}` }).waitFor({ timeout: 60_000 });
+    }
+    same((await readOverview(page)).raw, expected.raw, 'headline numbers after "you" was changed and changed back');
     const stored = await page.evaluate(storageReport);
     check(stored.records > 0, 'nothing was stored on the device');
     same([stored.local, stored.session, stored.cookies], [0, 0, 0], 'localStorage, sessionStorage, cookies');
@@ -316,6 +341,30 @@ async function run(browser, server, expected, viewport, { blockWorker, engineNam
     );
     same(refused, 'connect-src', 'what the content security policy said to a request to another origin');
     await probe.close();
+
+    // The legal pages are pages of their own, also from the cache.
+    await page.goto(server.url + '#/settings');
+    await page.locator('[data-legal="privacy"]').click();
+    await page.locator('h1', { hasText: 'Privacy policy' }).waitFor();
+    await page.locator('header a').first().click();
+    await readOverview(page);
+
+    // A copy of everything: saved as a file, everything deleted, and brought back from it.
+    await page.goto(server.url + '#/settings');
+    await page.locator('[data-copy]').click();
+    const [saved] = await Promise.all([page.waitForEvent('download'), page.locator('dialog[open] button').nth(1).click()]);
+    const copy = { name: saved.suggestedFilename(), mimeType: 'application/json', buffer: readFileSync(await saved.path()) };
+    check(/^rumu-copy-\d{4}-\d\d-\d\d\.json$/.test(copy.name), `the copy is called ${copy.name}`);
+    await page.locator('button.row--danger').click();
+    await page.locator('dialog[open] .btn--danger').click();
+    await page.locator('main .banner--good').waitFor();
+    await page.locator('input[type="checkbox"]').check();
+    await page.locator('button[type="submit"]').click();
+    await page.locator('[data-door="chat"]').click();
+    await page.locator('input[type="file"]').setInputFiles(copy);
+    await page.locator('[data-restored="1/0"]').waitFor({ timeout: 90_000 });
+    await page.locator('main .btn--primary').click();
+    same((await readOverview(page)).raw, expected.raw, 'headline numbers after bringing a copy back');
 
     // A second tab is open on the chats list while the first one deletes everything.
     const otherTab = await context.newPage();
@@ -369,7 +418,51 @@ try {
       failed++;
       continue;
     }
-    for (const viewport of VIEWPORTS) {
+    if (!ONLY || ONLY === 'gate') {
+      ran++;
+      const started = Date.now();
+      try {
+        await runGate(browser, server);
+        console.log(`ok       ${name.padEnd(8)} 390x844  age gate after 17+  ${Date.now() - started} ms`);
+      } catch (error) {
+        failed++;
+        console.error(`FAILED   ${name.padEnd(8)} 390x844  age gate after 17+\n         ${error instanceof GateFailure ? error.message : (error?.stack ?? error)}`);
+      }
+    }
+    if (!ONLY || ONLY === 'traces') {
+      ran++;
+      const started = Date.now();
+      try {
+        await runTraces(playwright[name], name, server);
+        console.log(`ok       ${name.padEnd(8)} 390x844  what the browser itself keeps  ${Date.now() - started} ms`);
+      } catch (error) {
+        failed++;
+        console.error(`FAILED   ${name.padEnd(8)} 390x844  what the browser itself keeps\n         ${error instanceof TracesFailure ? error.message : (error?.stack ?? error)}`);
+      }
+    }
+    if (!ONLY || ONLY === 'import') {
+      ran++;
+      const started = Date.now();
+      try {
+        await runImport(browser, { server, expected, viewport: { width: 390, height: 844 }, readOverview });
+        console.log(`ok       ${name.padEnd(8)} 390x844  bringing chats in  ${Date.now() - started} ms`);
+      } catch (error) {
+        failed++;
+        console.error(`FAILED   ${name.padEnd(8)} 390x844  bringing chats in\n         ${error instanceof ImportFailure ? error.message : (error?.stack ?? error)}`);
+      }
+    }
+    if (!ONLY || ONLY === 'widths') {
+      ran++;
+      const started = Date.now();
+      try {
+        const { looks } = await runWidths(browser, { server, sample: SAMPLE, me: ME });
+        console.log(`ok       ${name.padEnd(8)} 1280 to 320 px and back  ${Date.now() - started} ms  (${looks} looks)`);
+      } catch (error) {
+        failed++;
+        console.error(`FAILED   ${name.padEnd(8)} 1280 to 320 px and back\n         ${error instanceof WidthsFailure ? error.message : (error?.stack ?? error)}`);
+      }
+    }
+    for (const viewport of ONLY ? [] : VIEWPORTS) {
       for (const blockWorker of [false, true]) {
         const label = `${name.padEnd(8)} ${viewport.name.padEnd(8)} ${blockWorker ? 'worker blocked' : 'worker'}`;
         const started = Date.now();
@@ -390,7 +483,7 @@ try {
 }
 
 // ---------------------------------------------------------------- with a narrator backend
-if (NARRATIVE && failed === 0 && ran > 0) {
+if (NARRATIVE && ONLY !== 'gate' && ONLY !== 'traces' && ONLY !== 'widths' && ONLY !== 'import' && failed === 0 && (ran > 0 || ONLY)) {
   const { rmSync } = await import('node:fs');
   // The static server first (its origin is what the backend allows), then the backend (its
   // origin is what the app is built to talk to), then the build.
@@ -413,17 +506,71 @@ if (NARRATIVE && failed === 0 && ran > 0) {
       } catch {
         continue; // already reported above
       }
-      for (const viewport of VIEWPORTS) {
-        const label = `${name.padEnd(8)} ${viewport.name.padEnd(8)} consent and narrative`;
-        const started = Date.now();
+      const size = (viewport) => ({ width: viewport.width, height: viewport.height });
+      const parts = {
+        narrative: ['consent and narrative', (viewport) => runNarrative(browser, { app, dev, expected: narrated, viewport: size(viewport) })],
+        replies: ['replies', (viewport) => runReplies(browser, { app, dev, expected, viewport: size(viewport), engineName: name })],
+        shell: ['inside the iPhone shell', (viewport) => runShell(browser, { app, dev, viewport: size(viewport), shots: process.env.RUMU_SHELL_SHOTS })],
+      };
+      // (Playwright's WebKit follows the Mac setting under which Tab skips links.)
+      if (name !== 'webkit' && (!ONLY || ONLY === 'access')) {
         ran++;
-        dev.setMode('ok');
         try {
-          const counts = await runNarrative(browser, { app, dev, expected: narrated, viewport: { width: viewport.width, height: viewport.height } });
-          console.log(`ok       ${label}  ${Date.now() - started} ms  (${counts.posts} POSTs, one per agreement or retry; ${counts.health} health checks)`);
+          const { stops } = await runKeyboard(browser, { app, dev });
+          console.log(`ok       ${name.padEnd(8)} keyboard alone, first screen to a copied draft  (${stops} stops, all visible)`);
         } catch (error) {
           failed++;
-          console.error(`FAILED   ${label}\n         ${error instanceof NarrativeFailure ? error.message : (error?.stack ?? error)}`);
+          console.error(`FAILED   ${name.padEnd(8)} keyboard alone\n         ${error instanceof AccessFailure ? error.message : (error?.stack ?? error)}`);
+        }
+      }
+      if (name === 'chromium' && (!ONLY || ONLY === 'access')) {
+        // Spanish has the longest words and Japanese breaks its lines anywhere.
+        for (const look of (process.env.RUMU_SMOKE_LOOKS ?? 'en-light,es-dark,ja-light').split(',')) {
+          const [lang, scheme] = look.split('-');
+          const label = `${name.padEnd(8)} accessibility, ${lang}, ${scheme}`;
+          const started = Date.now();
+          ran++;
+          try {
+            const { states } = await runAccess(browser, { app, dev, lang, scheme });
+            console.log(`ok       ${label}  ${Date.now() - started} ms  (${states} states)`);
+          } catch (error) {
+            failed++;
+            console.error(`FAILED   ${label}\n         ${error instanceof AccessFailure ? error.message : (error?.stack ?? error)}`);
+          }
+        }
+      }
+      // A computer without any of our fonts shows a wider one (GitHub's own machines do), and
+      // in it a number once broke away from its "%".
+      if (name === 'chromium' && (!ONLY || ONLY === 'access')) {
+        for (const lang of (process.env.RUMU_SMOKE_WIDE ?? 'es,en,ja').split(',')) {
+          const label = `${name.padEnd(8)} a wide font, ${lang}`;
+          const started = Date.now();
+          ran++;
+          try {
+            const { states } = await runAccess(browser, { app, dev, lang, wide: true });
+            console.log(`ok       ${label}  ${Date.now() - started} ms  (${states} states)`);
+          } catch (error) {
+            failed++;
+            console.error(`FAILED   ${label}\n         ${error instanceof AccessFailure ? error.message : (error?.stack ?? error)}`);
+          }
+        }
+      }
+      for (const viewport of VIEWPORTS) {
+        for (const [part, [what, start]] of Object.entries(parts)) {
+          if (ONLY && ONLY !== part) continue;
+          // An iPhone, and an iPad would be the same page: its web view is WebKit.
+          if (part === 'shell' && (name === 'firefox' || viewport.width > 600)) continue;
+          const label = `${name.padEnd(8)} ${viewport.name.padEnd(8)} ${what}`;
+          const started = Date.now();
+          ran++;
+          dev.setMode('ok');
+          try {
+            const counts = await start(viewport);
+            console.log(`ok       ${label}  ${Date.now() - started} ms  (${counts.posts} POSTs, one per press; ${counts.health} health checks)`);
+          } catch (error) {
+            failed++;
+            console.error(`FAILED   ${label}\n         ${error instanceof NarrativeFailure || error instanceof ShellFailure || error instanceof RepliesFailure ? error.message : (error?.stack ?? error)}`);
+          }
         }
       }
       await browser.close();

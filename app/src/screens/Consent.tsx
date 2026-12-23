@@ -107,7 +107,7 @@ export function Consent({ chat }: { chat: ChatRecord }) {
   function agree() {
     if (stale || !runner) return;
     // Exactly the object on this screen. The runner remembers the agreement, then sends once.
-    void runner.start(chat.id, request, { sendNames, remember: true });
+    void runner.start(chat.id, request, { me: chat.me, sendNames, remember: true });
     navigate(back, { replace: true });
   }
 

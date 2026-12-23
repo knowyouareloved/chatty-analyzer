@@ -6,8 +6,10 @@
 //   RUMU_EVAL_NAME=prompt-v2      with RUMU_EVAL_API: the name of the run (and of its file)
 //   RUMU_EVAL_ORIGIN=https://…    with RUMU_EVAL_API: the Origin header the run presents; a
 //                                 deployed Worker answers only origins in its ALLOWED_ORIGINS
+//   RUMU_EVAL_PART=replies        only the replies, or only the narrative (default: both)
 import { FAKE_MODES, fakeAnswer, fakeNarrator } from './fake';
-import { httpNarrator } from './http';
+import { httpNarrator, httpReplier } from './http';
+import { fakeRepliers, type ReplierUnderTest } from './replies/run';
 import { requestFor } from './requests';
 import type { NarratorUnderTest } from './run';
 
@@ -15,7 +17,27 @@ export function fakeNarrators(): NarratorUnderTest[] {
   return FAKE_MODES.map((mode) => ({ name: `fake:${mode}`, narrate: fakeNarrator(mode), spoiled: (c) => fakeAnswer(requestFor(c), mode).spoiled }));
 }
 
-export function narratorsFromEnv(env: Record<string, string | undefined>): NarratorUnderTest[] {
+type Env = Record<string, string | undefined>;
+/** Is this half of the evaluation wanted? */
+function wanted(env: Env, part: 'narrative' | 'replies'): boolean {
+  const only = env.RUMU_EVAL_PART?.trim();
+  if (only && only !== 'narrative' && only !== 'replies') throw new Error('RUMU_EVAL_PART is narrative or replies');
+  return !only || only === part;
+}
+
+export function repliersFromEnv(env: Env): ReplierUnderTest[] {
+  if (!wanted(env, 'replies')) return [];
+  const api = env.RUMU_EVAL_API?.trim();
+  if (!api) return fakeRepliers();
+  const name = `replies:${env.RUMU_EVAL_NAME?.trim() || 'backend'}`;
+  const origin = evalOrigin(env.RUMU_EVAL_ORIGIN);
+  const modes = (env.RUMU_EVAL_MODES ?? '').split(',').map((m) => m.trim()).filter(Boolean);
+  if (modes.length === 0) return [{ name, reply: httpReplier(api, { origin }) }];
+  return modes.map((mode) => ({ name: `${name}:${mode}`, reply: httpReplier(api, { mode, origin }) }));
+}
+
+export function narratorsFromEnv(env: Env): NarratorUnderTest[] {
+  if (!wanted(env, 'narrative')) return [];
   const api = env.RUMU_EVAL_API?.trim();
   if (!api) return fakeNarrators();
   const name = env.RUMU_EVAL_NAME?.trim() || 'backend';

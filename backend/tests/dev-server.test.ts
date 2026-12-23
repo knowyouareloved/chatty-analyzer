@@ -6,6 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { MODES, startDevServer, type DevServer } from '../dev-server.mjs';
 import type { Narrative } from '../src/contract.ts';
 import { problems } from './helpers/claims.ts';
+import { EVERY_JOB, SAMPLES } from './helpers/jobs.ts';
 import { sampleRequest } from './helpers/request.ts';
 
 let dev: DevServer;
@@ -19,7 +20,7 @@ const answer = async (r: Response | Promise<Response>) => { const res = await r;
 
 describe('dev server: routes', () => {
   it('says it is there', async () => {
-    expect(await answer(fetch(`${dev.origin}/v1/health`))).toEqual({ status: 200, body: { ok: true, v: 1 } });
+    expect(await answer(fetch(`${dev.origin}/v1/health`))).toEqual({ status: 200, body: { ok: true, v: 1, features: { narrative: true, replies: true, screenshot: true } } });
   });
 
   it('answers with a true narrative in the shape of the contract', async () => {
@@ -64,6 +65,35 @@ describe('dev server: origins', () => {
     const status = async (origin: string) => (await fetch(`${strict.origin}/v1/health`, { headers: { origin } })).status;
     expect([await status('https://app.example'), await status('http://localhost:5173')]).toEqual([200, 403]);
     await strict.close();
+  });
+});
+
+describe('dev server: every route', () => {
+  it.each(EVERY_JOB)('%s: a good request is answered in the shape of the contract', async (_job, { path, key, body }) => {
+    const got = await answer(post(body(), path));
+    expect([got.status, Object.keys(got.body).sort()]).toEqual([200, ['v', key, 'model', 'usage'].sort()]);
+  });
+
+  it("a mode of one route leaves the others honest, so that a test can break one at a time", async () => {
+    const honest = async (path: string, body: object, mode = 'ok') => (await answer(post(body, `${path}?mode=${mode}`))).body;
+    const { narrative, replies, screenshot } = SAMPLES;
+    expect(await honest(narrative.path, narrative.body(), 'too-similar')).toEqual(await honest(narrative.path, narrative.body()));
+    expect(await honest(replies.path, replies.body(), 'wrong-number')).toEqual(await honest(replies.path, replies.body()));
+    expect(await honest(screenshot.path, screenshot.body(), 'wrong-basis')).toEqual(await honest(screenshot.path, screenshot.body()));
+  });
+
+  it.each(EVERY_JOB)('%s: fails in every way the app must survive', async (_job, { path, body }) => {
+    expect((await answer(post(body(), `${path}?mode=rate_limited`))).body.error).toMatchObject({ code: 'rate_limited', retry_after_s: 60 });
+    await expect((await post(body(), `${path}?mode=malformed`)).json()).rejects.toThrow(SyntaxError);
+    await expect(post(body(), `${path}?mode=drop`)).rejects.toThrow();
+    // Headers arrive at once, the body never ends: only the client's own time limit helps.
+    const stop = new AbortController();
+    const stalled = await fetch(`${dev.origin}${path}?mode=stall-body`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body()), signal: stop.signal });
+    expect(stalled.status).toBe(200);
+    const reading = stalled.text().catch(() => 'given up');
+    expect(await Promise.race([reading, new Promise((resolve) => setTimeout(() => resolve('still waiting'), 80))])).toBe('still waiting');
+    stop.abort();
+    expect(await reading).toBe('given up');
   });
 });
 
@@ -114,6 +144,15 @@ describe('dev server: modes', () => {
     expect(() => dev.setMode('sarcastic')).toThrow(/no mode "sarcastic"/);
     expect((await answer(post(sampleRequest(), '/v1/narrative?mode=nope'))).body.error.message).toContain('wrong-number');
     expect(new Set(MODES).size).toBe(MODES.length);
+  });
+});
+
+describe('the deploy guide', () => {
+  it('asks for replies with a request that is taken as it stands', async () => {
+    const docs = readFileSync(new URL('../../docs/BACKEND.md', import.meta.url), 'utf8');
+    const body = /\/v1\/replies -d '(\{[\s\S]*?\n\s*\})'/.exec(docs)?.[1] ?? '';
+    const got = await answer(post(body, '/v1/replies'));
+    expect([got.status, got.body.replies.options.length]).toEqual([200, 3]);
   });
 });
 

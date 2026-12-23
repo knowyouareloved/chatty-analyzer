@@ -70,10 +70,10 @@ export function stacked({ a, b, labels, alt, id, tickEvery, maxBar = 14 }) {
 }
 
 // ---------------------------------------------------------------- page pieces
-export function page(lang, title, body, { nav = -1, script = '' } = {}) {
+export function page(lang, title, body, { nav = '', script = '' } = {}) {
   const w = copy[lang];
-  const items = ['overview', 'chats', 'settings'].map((name, i) =>
-    `<a class="nav__item" href="${name}.${lang}.html"${i === nav ? ' aria-current="page"' : ''}>${icon(name)}<span>${w[`nav.${name}`]}</span></a>`).join('\n      ');
+  const items = ['overview', 'reply', 'chats', 'settings'].map((name) =>
+    `<a class="nav__item" href="${name}.${lang}.html"${name === nav ? ' aria-current="page"' : ''}>${icon(name)}<span>${w[`nav.${name}`]}</span></a>`).join('\n      ');
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -85,9 +85,9 @@ export function page(lang, title, body, { nav = -1, script = '' } = {}) {
 <link rel="stylesheet" href="../base.css">
 </head>
 <body>
-<div class="app${nav >= 0 ? ' app--with-nav' : ''}">
+<div class="app${nav ? ' app--with-nav' : ''}">
 ${body}
-${nav >= 0 ? `  <nav class="nav" aria-label="${w['nav.label']}">
+${nav ? `  <nav class="nav" aria-label="${w['nav.label']}">
       ${items}
   </nav>\n` : ''}</div>
 ${script}</body>

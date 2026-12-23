@@ -1,0 +1,33 @@
+# Checks that need no install and take a second each: the words, the store texts, and the iOS
+# project as far as it can be checked without a Mac (native.yml builds it, by hand).
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  texts:
+    name: Words, store texts and the iOS project
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Every word in three languages (docs/PRODUCT.md)
+        run: node design/tools/check-copy.mjs
+      - name: Store texts within Apple's lengths, legal pages up to date
+        run: node store/tools/check.mjs
+      - name: The iOS project fits together
+        run: npm test
+        working-directory: native

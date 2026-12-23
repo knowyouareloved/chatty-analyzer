@@ -31,13 +31,13 @@ describe('headline tiles for the sample chat', () => {
       { label: 'conversations started', value: '172/ 239', legend: 'YouMaya Ortiz', note: null },
       { label: 'longest silence', value: '5days', legend: null, note: null },
       { label: 'busiest day, 24 May 2025', value: '67', legend: null, note: null },
-      { label: 'of messages sent between 10 pm and 2 am', value: '11.3%', legend: null, note: null },
+      { label: 'of messages sent between 10\u00a0pm and 2\u00a0am', value: '11.3%', legend: null, note: null },
     ]);
   });
 
   it('formats every number for Spanish', () => {
     const es = tiles('es');
-    expect(es[0]).toEqual({ label: 'mensajes', value: '11.739', legend: 'Tú 41 %\u2068Maya Ortiz\u2069 59 %', note: null });
+    expect(es[0]).toEqual({ label: 'mensajes', value: '11.739', legend: 'Tú 41\u00a0%\u2068Maya Ortiz\u2069 59\u00a0%', note: null });
     expect(es[2]!.value).toBe('208días');
     expect(es[7]!.label).toBe('día con más mensajes, 24 may 2025');
     expect(es[8]!.value.replace(/\s/g, ' ')).toBe('11,3 %');

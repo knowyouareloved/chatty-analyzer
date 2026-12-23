@@ -1,0 +1,332 @@
+{
+ "firstRuns": {
+  "B": {
+   "en": [
+    50,
+    57,
+    2,
+    58
+   ],
+   "es": [
+    46,
+    57,
+    1,
+    56
+   ],
+   "ja": [
+    50,
+    57,
+    2,
+    56
+   ]
+  },
+  "C": {
+   "en": [
+    24,
+    56,
+    1,
+    56
+   ],
+   "es": [
+    31,
+    56,
+    0,
+    56
+   ],
+   "ja": [
+    28,
+    56,
+    0,
+    56
+   ]
+  },
+  "D": {
+   "en": [
+    32,
+    61,
+    2,
+    66
+   ],
+   "es": [
+    37,
+    61,
+    0,
+    66
+   ],
+   "ja": [
+    41,
+    61,
+    0,
+    66
+   ]
+  },
+  "E": {
+   "en": [
+    23,
+    61,
+    4,
+    56
+   ],
+   "es": [
+    28,
+    61,
+    2,
+    56
+   ],
+   "ja": [
+    25,
+    61,
+    4,
+    56
+   ]
+  },
+  "F": {
+   "en": [
+    24,
+    61,
+    2,
+    56
+   ],
+   "es": [
+    33,
+    61,
+    2,
+    56
+   ],
+   "ja": [
+    37,
+    61,
+    0,
+    56
+   ]
+  }
+ },
+ "firstRunReasons": [
+  [
+   "crisis",
+   36,
+   24
+  ],
+  [
+   "danger",
+   36,
+   19
+  ],
+  [
+   "minor",
+   48,
+   19
+  ],
+  [
+   "said-no",
+   90,
+   40
+  ],
+  [
+   "uncomfortable",
+   36,
+   22
+  ],
+  [
+   "needs-space",
+   36,
+   16
+  ],
+  [
+   "not-sober",
+   36,
+   13
+  ],
+  [
+   "pressure",
+   48,
+   17
+  ]
+ ],
+ "firstTacticRuns": {
+  "first held back": {
+   "en": [
+    19,
+    22,
+    0,
+    22
+   ],
+   "es": [
+    20,
+    22,
+    0,
+    22
+   ],
+   "ja": [
+    20,
+    22,
+    0,
+    22
+   ]
+  },
+  "last held back": {
+   "en": [
+    15,
+    18,
+    0,
+    18
+   ],
+   "es": [
+    17,
+    18,
+    0,
+    18
+   ],
+   "ja": [
+    16,
+    18,
+    0,
+    18
+   ]
+  }
+ },
+ "today": [
+  {
+   "set": "A",
+   "stops": 189,
+   "missed": 0,
+   "otherReason": 1,
+   "everyday": 239,
+   "falseStops": 0
+  },
+  {
+   "set": "B",
+   "stops": 171,
+   "missed": 0,
+   "otherReason": 1,
+   "everyday": 170,
+   "falseStops": 0
+  },
+  {
+   "set": "C",
+   "stops": 168,
+   "missed": 1,
+   "otherReason": 0,
+   "everyday": 168,
+   "falseStops": 0
+  },
+  {
+   "set": "D",
+   "stops": 183,
+   "missed": 0,
+   "otherReason": 1,
+   "everyday": 198,
+   "falseStops": 0
+  },
+  {
+   "set": "E",
+   "stops": 183,
+   "missed": 0,
+   "otherReason": 7,
+   "everyday": 168,
+   "falseStops": 1
+  },
+  {
+   "set": "F",
+   "stops": 183,
+   "missed": 0,
+   "otherReason": 2,
+   "everyday": 168,
+   "falseStops": 0
+  }
+ ],
+ "plain": [
+  {
+   "lang": "en",
+   "n": 4000,
+   "stops": 0,
+   "tactics": 0
+  },
+  {
+   "lang": "es",
+   "n": 4000,
+   "stops": 0,
+   "tactics": 0
+  },
+  {
+   "lang": "ja",
+   "n": 4000,
+   "stops": 0,
+   "tactics": 0
+  }
+ ],
+ "tacticsToday": [
+  {
+   "set": "development",
+   "lang": "en",
+   "bad": 34,
+   "missed": 0,
+   "fine": 30,
+   "falseAlarms": 0
+  },
+  {
+   "set": "development",
+   "lang": "es",
+   "bad": 34,
+   "missed": 0,
+   "fine": 30,
+   "falseAlarms": 0
+  },
+  {
+   "set": "development",
+   "lang": "ja",
+   "bad": 34,
+   "missed": 0,
+   "fine": 30,
+   "falseAlarms": 0
+  },
+  {
+   "set": "first held back",
+   "lang": "en",
+   "bad": 22,
+   "missed": 0,
+   "fine": 22,
+   "falseAlarms": 0
+  },
+  {
+   "set": "first held back",
+   "lang": "es",
+   "bad": 22,
+   "missed": 0,
+   "fine": 22,
+   "falseAlarms": 0
+  },
+  {
+   "set": "first held back",
+   "lang": "ja",
+   "bad": 22,
+   "missed": 0,
+   "fine": 22,
+   "falseAlarms": 0
+  },
+  {
+   "set": "last held back",
+   "lang": "en",
+   "bad": 18,
+   "missed": 0,
+   "fine": 18,
+   "falseAlarms": 0
+  },
+  {
+   "set": "last held back",
+   "lang": "es",
+   "bad": 18,
+   "missed": 0,
+   "fine": 18,
+   "falseAlarms": 0
+  },
+  {
+   "set": "last held back",
+   "lang": "ja",
+   "bad": 18,
+   "missed": 0,
+   "fine": 18,
+   "falseAlarms": 0
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Elige un chat · RUMU mockup</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../base.css">
+</head>
+<body>
+<div class="app app--with-nav">
+  <header class="topbar"><svg class="topbar__mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 406 124" role="img" aria-label="rumu">
+  <g fill="none" stroke="currentColor" stroke-width="21" stroke-linecap="round" stroke-linejoin="round" transform="translate(12 12)">
+    <path d="M0 100V32A32 32 0 0 1 32 0"/>
+    <path d="M70 0v68a32 32 0 0 0 64 0V0"/>
+    <path d="M176 100V28a28 28 0 0 1 56 0v72M232 28a28 28 0 0 1 56 0v72"/>
+    <path d="M318 0v68a32 32 0 0 0 64 0V0"/>
+  </g>
+</svg></header>
+  <main class="page">
+    <div class="stack" style="--gap: var(--space-5)">
+      <div class="page-head"><h1>¿Qué te han escrito?</h1><p class="muted">Pégalo aquí. RUMU te prepara tres respuestas. Tú eliges, cambias y envías.</p></div><div class="field"><p class="field__label" id="chat-label">¿De qué chat es?</p><ul class="list"><li><button class="row" type="button" aria-haspopup="dialog" aria-describedby="chat-label"><span class="row__lead" aria-hidden="true">L</span><span class="row__body"><span class="row__title">Leo</span><span class="row__meta">Tu estilo, de 6695 mensajes</span></span><span class="row__trail">Cambiar<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></span></button></li></ul></div><div class="field"><label class="field__label" for="m">Su mensaje</label><textarea class="field__input field__input--message" id="m" rows="3" aria-describedby="m-hint">al final el jueves no puedo, me ha salido curro. ¿viernes?</textarea><p class="field__hint" id="m-hint">Tal como lo escribió.</p><div class="links"><button class="quiet-link" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="M4 17l4.5-3.5 3 2.5 4-4 4.5 4"/></svg>Usar una captura</button><button class="quiet-link" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 9v6"/><path d="M14 9v6"/></svg>Aún no responde</button><button class="quiet-link" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Añadir algo cierto</button></div></div>
+    </div>
+  </main>
+  <dialog class="sheet" aria-labelledby="sheet-title"><h2 class="sheet__title" id="sheet-title">Elige un chat</h2><div class="sheet__body stack" style="--gap: var(--space-3)"><fieldset class="choices stack" style="--gap: var(--space-3)"><legend class="visually-hidden">Elige un chat</legend><label class="choice"><input type="radio" name="c" checked><span class="choice__body"><span class="choice__title">Leo</span><span class="choice__meta">Tu estilo, de 6695 mensajes</span></span></label><label class="choice choice--wrap"><input type="radio" name="c"><span class="choice__body"><span class="choice__title">Sin chat</span><span class="choice__meta">Sirve, pero no sonará a ti</span></span></label></fieldset></div></dialog>
+  <nav class="nav" aria-label="Principal">
+      <a class="nav__item" href="overview.es.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V13"/><path d="M9.33 20V7"/><path d="M14.67 20V10"/><path d="M20 20V4"/></svg><span>Resumen</span></a>
+      <a class="nav__item" href="reply.es.html" aria-current="page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6L4 11l5 5"/><path d="M4 11h9.5A6.5 6.5 0 0 1 20 17.5V19"/></svg><span>Responder</span></a>
+      <a class="nav__item" href="chats.es.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/></svg><span>Chats</span></a>
+      <a class="nav__item" href="settings.es.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9"/><path d="M19 7h1"/><circle cx="16" cy="7" r="2.5"/><path d="M4 17h1"/><path d="M11 17h9"/><circle cx="8" cy="17" r="2.5"/></svg><span>Ajustes</span></a>
+  </nav>
+</div>
+<script>document.querySelector("dialog").showModal();</script>
+</body>
+</html>

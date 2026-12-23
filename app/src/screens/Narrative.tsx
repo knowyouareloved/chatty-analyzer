@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { prepareRequest } from '../flows/narrativeRequest';
 import { useI18n, type Key } from '../i18n';
 import { Written } from '../narrative/Written';
+import { sentTo } from '../narrator/client';
 import { useRunner, useRunState } from '../narrator/RunnerContext';
 import { requestText, type FailureCode, type RunState } from '../narrator/runner';
-import { chatTitle, isolate } from '../overview/chatNames';
+import { useAvailability, type Availability } from '../narrator/useAvailability';
+import { DAY_WORDS, useWait, waitWords } from '../narrator/useWait';
+import { chatTitle } from '../overview/chatNames';
 import { navigate, routeHref, type Route } from '../router';
 import { useServices } from '../services';
 import { InlineNote } from '../shell/Promise';
@@ -14,9 +17,6 @@ import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
 import { Progress, Steps, type Step } from '../ui/Progress';
 import { Sheet } from '../ui/Sheet';
-
-/** Why the written report cannot be offered right now, or that it can. */
-export type Availability = 'checking' | 'ready' | 'unset' | 'offline' | 'down';
 
 const OFF_REASON: Record<Exclude<Availability, 'checking' | 'ready'>, Key> = {
   unset: 'narr.off.unset',
@@ -41,62 +41,6 @@ const ERROR_WORDS: Record<FailureCode, { title: Key; body: Key }> = {
 
 /** Trying again cannot help with these: the same request would get the same answer. */
 const NO_RETRY: ReadonlySet<FailureCode> = new Set(['too_large', 'refused', 'origin_not_allowed']);
-
-/** Whole minutes still to wait before trying again, rounded up; 0 when no wait (is left). */
-export function minutesLeft(failedAt: number, retryAfterS: number | undefined, now: number): number {
-  if (!retryAfterS) return 0;
-  const left = failedAt + retryAfterS * 1000 - now;
-  return left > 0 ? Math.ceil(left / 60_000) : 0;
-}
-
-const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
-
-/**
- * Whether the narrator can be asked. This is the only place the health check is made, and
- * only when `enabled`: it runs when this screen is offering to write, never on the overview.
- * The check carries nothing about the chat.
- */
-function useAvailability(enabled: boolean): { availability: Availability; check: () => void } {
-  const { narrator } = useServices();
-  const [availability, setAvailability] = useState<Availability>(narrator ? 'checking' : 'unset');
-  const [round, setRound] = useState(0);
-  const check = useCallback(() => setRound((n) => n + 1), []);
-
-  useEffect(() => {
-    if (!narrator) {
-      setAvailability('unset');
-      return;
-    }
-    if (!enabled) return;
-    if (!online()) {
-      setAvailability('offline');
-      return;
-    }
-    const stop = new AbortController();
-    let alive = true;
-    setAvailability('checking');
-    void narrator.health(stop.signal).then((ok) => {
-      if (alive) setAvailability(ok ? 'ready' : online() ? 'down' : 'offline');
-    });
-    return () => {
-      alive = false;
-      stop.abort();
-    };
-  }, [narrator, enabled, round]);
-
-  // Going offline or coming back changes the answer without anyone pressing "check again".
-  useEffect(() => {
-    if (!narrator || !enabled) return;
-    window.addEventListener('online', check);
-    window.addEventListener('offline', check);
-    return () => {
-      window.removeEventListener('online', check);
-      window.removeEventListener('offline', check);
-    };
-  }, [narrator, enabled, check]);
-
-  return { availability, check };
-}
 
 function Sending({ run, title, onStop }: { run: Extract<RunState, { state: 'sending' }>; title: string; onStop: () => void }) {
   const { t } = useI18n();
@@ -123,15 +67,10 @@ function Sending({ run, title, onStop }: { run: Extract<RunState, { state: 'send
 }
 
 function Failed({ run, onRetry, busy }: { run: Extract<RunState, { state: 'failed' }>; onRetry: () => void; busy: boolean }) {
-  const { t, f } = useI18n();
-  const words = ERROR_WORDS[run.code];
-  const [now, setNow] = useState(() => Date.now());
-  const wait = minutesLeft(run.at, run.retryAfterS, now);
-  useEffect(() => {
-    if (wait === 0) return;
-    const timer = setInterval(() => setNow(Date.now()), 5_000);
-    return () => clearInterval(timer);
-  }, [wait]);
+  const i18n = useI18n();
+  const { t } = i18n;
+  const words = run.scope === 'day' ? DAY_WORDS : ERROR_WORDS[run.code];
+  const wait = useWait(run.at, run.retryAfterS);
   return (
     <>
       <div data-error={run.code}>
@@ -143,7 +82,7 @@ function Failed({ run, onRetry, busy }: { run: Extract<RunState, { state: 'faile
         <>
           {wait > 0 && (
             <p className="muted num" id="retry-wait">
-              {wait === 1 ? t('narr.err.retry_in.one') : t('narr.err.retry_in', { n: f.int(wait) })}
+              {waitWords(wait, i18n)}
             </p>
           )}
           <Button block onClick={onRetry} disabled={wait > 0} busy={busy} describedBy={wait > 0 ? 'retry-wait' : undefined}>
@@ -173,6 +112,7 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
   const [asking, setAsking] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleted, setDeleted] = useState(false);
+  const [undeleted, setUndeleted] = useState(false);
   const [retrying, setRetrying] = useState(false);
 
   useEffect(() => {
@@ -193,7 +133,7 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
   const record = run.state === 'done' ? run.record : stored.state === 'loaded' ? stored.record : null;
   const busy = run.state === 'sending' || run.state === 'failed';
   const offering = stored.state === 'loaded' && !busy && !record;
-  const { availability, check } = useAvailability(offering);
+  const { availability, check } = useAvailability('narrative', offering);
 
   const name = chatTitle(chat);
   const who = t('overview.heading', { name });
@@ -207,8 +147,8 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
       const agreed = await storage.getConsent(chat.id);
       const request = agreed ? await prepareRequest(services, chat, lang, agreed.sendNames) : null;
       // Only the very text that was agreed to may go again without asking.
-      if (agreed && request && consentCovers(agreed, requestText(request))) {
-        void runner.start(chat.id, request, { sendNames: agreed.sendNames, remember: true });
+      if (narrator && agreed && request && consentCovers(agreed, requestText(request), sentTo(narrator))) {
+        void runner.start(chat.id, request, { me: chat.me, sendNames: agreed.sendNames, remember: true });
       } else {
         runner.clear(chat.id);
         navigate({ name: 'consent', chatId: chat.id });
@@ -228,6 +168,8 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
       runner?.clear(chat.id);
       setStored({ state: 'loaded', record: null });
       setDeleted(true);
+    } catch {
+      setUndeleted(true);
     } finally {
       setDeleting(false);
       setAsking(false);
@@ -244,16 +186,18 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
     );
   }
 
+  // The report rests on the messages there were when it was asked for: its own request says how many.
+  const since = record ? chat.messageCount - record.request.stats.totals.messages : 0;
   const showing = record && run.state !== 'sending' && run.state !== 'failed';
   // The model's headline heads the screen only while its text is what the screen shows.
   const heading =
     run.state === 'sending' ? t('narr.sending.title') : showing && !record.headlineDropped && record.narrative.headline ? record.narrative.headline : t('narr.title');
 
   return (
-    <Page title={`${t('narr.title')} · ${t('overview.heading', { name: isolate(name) })}`} nav="overview" back={back}>
+    <Page title={t('narr.title')} about={name} nav="overview" back={back}>
       <div className="stack" style={{ '--gap': 'var(--space-5)' } as React.CSSProperties} data-narrative={showing ? 'done' : run.state === 'idle' || run.state === 'done' ? availability : run.state}>
         <div className="page-head">
-          <p className="mono muted">{showing ? t('narr.made', { date: f.date(new Date(record.createdAt).toISOString()) }) : who}</p>
+          <p className="mono muted">{showing ? t('narr.made', { date: f.day(record.createdAt) }) : who}</p>
           <h1 lang={showing && heading === record.narrative.headline ? record.narrative.lang : undefined}>{heading}</h1>
         </div>
 
@@ -269,6 +213,8 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
 
         {showing && (
           <>
+            {undeleted && <Banner tone="bad" title={t('settings.delete.fail')} />}
+            {since > 0 && <p className="small muted num">{since === 1 ? t('merge.report.one') : t('merge.report', { n: f.int(since) })}</p>}
             <Written record={record} themName={name} />
             <div className="answer">
               {narrator && (

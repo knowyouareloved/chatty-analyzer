@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { answerWho } from '../flows/answerWho';
 import { importAndStore } from '../flows/importChat';
 import { CHAT_TEXT, standInCore } from '../engine/stand-in-core.test-util';
 import { useRunner } from '../narrator/RunnerContext';
 import type { Runner } from '../narrator/runner';
-import { narrativeFixture, requestFixture } from '../storage/fixtures.test-util';
-import { renderScreen, testEngine, testNarrator, testServices } from '../test/app';
+import { narrativeFixture, narrativeRecord, requestFixture } from '../storage/fixtures.test-util';
+import { renderScreen, testEngine, testNarrator, testServices, words } from '../test/app';
 import { click, settle } from '../test/render';
 import { Who } from './Who';
 
@@ -29,6 +30,38 @@ describe('which one is you', () => {
     expect(Array.from(container.querySelectorAll('.choice__meta')).map((e) => e.textContent)).toEqual(['2 messages', '1 message']);
     expect(container.querySelectorAll('input[type="radio"]:checked')).toHaveLength(0);
     expect(container.querySelector('#dates-title')).toBeNull();
+  });
+
+  it('chooses the owner of the file beforehand, says why, and lets it be changed', async () => {
+    const { services, chat } = await imported();
+    const { container } = renderScreen(<Who chat={{ ...chat, owner: 'Leo Brandt' }} />, { services });
+    expect(container.querySelector<HTMLInputElement>('input[type="radio"]:checked')!.value).toBe('Leo Brandt');
+    expect(container.textContent).toContain('Already chosen, because this name is in every chat of that file.');
+    click(container.querySelector('input[value="Maya Ortiz"]'));
+    submit(container);
+    await settle(8);
+    expect((await services.storage.getChat(chat.id))!.me).toBe('Maya Ortiz');
+  });
+
+  it('asked a second time: says what goes, and does nothing when the answer is the same', async () => {
+    const { services, chat } = await imported();
+    const answered = await answerWho(services, chat, 'Leo Brandt');
+    await services.storage.saveNarrative(narrativeRecord(chat.id), 'Leo Brandt');
+    const same = renderScreen(<Who chat={answered} />, { services });
+    expect(same.container.textContent).toContain(words()('me.again'));
+    expect(same.container.querySelector('.icon-btn--back')!.getAttribute('href')).toBe(`#/chat/${chat.id}`);
+    submit(same.container);
+    await settle(8);
+    expect(window.location.hash).toBe(`#/chat/${chat.id}`);
+    expect(await services.storage.getNarrative(chat.id)).toBeDefined();
+    same.unmount();
+
+    const other = renderScreen(<Who chat={answered} />, { services });
+    click(other.container.querySelector('input[value="Maya Ortiz"]'));
+    submit(other.container);
+    await settle(8);
+    expect((await services.storage.getStats(chat.id))!.stats.people.B).toBe('Maya Ortiz');
+    expect(await services.storage.getNarrative(chat.id)).toBeUndefined();
   });
 
   it('will not continue without a choice: says so and moves focus to the first option', async () => {
@@ -110,14 +143,15 @@ describe('which one is you', () => {
       },
     });
     const services = testServices({ narrator });
-    const chat = (await importAndStore(services, { kind: 'text', name: 'a.txt', text: CHAT_TEXT }))!;
+    const imported = (await importAndStore(services, { kind: 'text', name: 'a.txt', text: CHAT_TEXT }))!;
+    const chat = (await services.storage.updateChat(imported.id, { me: 'Maya Ortiz', meAnswered: true }))!;
     const grab: { runner: Runner | null } = { runner: null };
     function Grab() {
       grab.runner = useRunner();
       return null;
     }
-    const { container } = renderScreen(<><Grab /><Who chat={{ ...chat, me: 'Maya Ortiz', meAnswered: true }} /></>, { services });
-    const run = grab.runner!.start(chat.id, requestFixture(), { sendNames: false, remember: true });
+    const { container } = renderScreen(<><Grab /><Who chat={chat} /></>, { services });
+    const run = grab.runner!.start(chat.id, requestFixture(), { me: 'Maya Ortiz', sendNames: false, remember: true });
     await settle();
     click(container.querySelectorAll('.choice')[1]!); // Leo Brandt
     submit(container);
@@ -128,5 +162,17 @@ describe('which one is you', () => {
     expect(aborted).toBe(true);
     expect(await services.storage.getNarrative(chat.id)).toBeUndefined();
     expect(grab.runner!.get(chat.id)).toEqual({ state: 'idle' });
+  });
+
+  it('says that there is no room, not that the file is bad, when the device is full', async () => {
+    const { services, chat } = await imported();
+    services.storage.replaceChat = async () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+    const { container } = renderScreen(<Who chat={chat} />, { services });
+    click(container.querySelector('input[value="Leo Brandt"]'));
+    submit(container);
+    await settle(8);
+    expect(container.querySelector('.banner--bad')!.textContent).toContain('This chat could not be saved on your device.');
   });
 });

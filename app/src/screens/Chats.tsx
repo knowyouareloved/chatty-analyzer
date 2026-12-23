@@ -3,6 +3,7 @@ import { splitAtSeparator } from '../i18n/split';
 import { useI18n } from '../i18n';
 import { useRunner } from '../narrator/RunnerContext';
 import { chatTitle, initial } from '../overview/chatNames';
+import { useDesk } from '../reply/DeskContext';
 import { routeHref } from '../router';
 import { useServices } from '../services';
 import { useSession } from '../session';
@@ -17,9 +18,10 @@ import { Sheet } from '../ui/Sheet';
 /** Every chat stored on this device, newest import first (PRODUCT.md 6.6). */
 export function Chats() {
   const { t, f } = useI18n();
-  const { storage } = useServices();
+  const { storage, engine } = useServices();
   const session = useSession();
   const runner = useRunner();
+  const desk = useDesk();
   const [doomed, setDoomed] = useState<ChatRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -30,9 +32,11 @@ export function Chats() {
     setDeleting(true);
     setFailed(false);
     try {
-      // A report being written for this chat is abandoned with it.
+      // A report being written for this chat, or replies on their way, are abandoned with it.
       runner?.forget(doomed.id);
+      desk.wipe(doomed.id);
       await storage.deleteChat(doomed.id);
+      engine.forget();
       if (session.settings.lastChatId === doomed.id) await session.setSetting('lastChatId', undefined);
       await session.refreshChats();
       setDoomed(null);

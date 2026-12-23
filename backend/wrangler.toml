@@ -25,21 +25,41 @@ enabled = true
 invocation_logs = false
 
 [vars]
-# "off" stops all narratives; the app then says that the feature is unavailable.
-NARRATIVE = "on"
 # Web origins that may use this backend, separated by commas. Exactly scheme and host: no path,
 # no slash at the end. GitHub Pages serves the app under /rumu/, but its origin has no path.
-ALLOWED_ORIGINS = "https://knowyouareloved.github.io"
+# capacitor://localhost is the iOS app (native/).
+ALLOWED_ORIGINS = "https://knowyouareloved.github.io, capacitor://localhost"
 MODEL = "claude-sonnet-5-6"
 MODEL_API_VERSION = "2026-10-21"
-MAX_OUTPUT_TOKENS = "12000"
-UPSTREAM_TIMEOUT_MS = "120000"
 # US dollars per million tokens for MODEL, from the provider's price list. While these are
-# empty the backend refuses every narrative with budget_exhausted.
+# empty the backend refuses everything with budget_exhausted.
 PRICE_INPUT_USD_PER_MTOK = ""
 PRICE_OUTPUT_USD_PER_MTOK = ""
 # The most that may be spent per day (UTC), all users together.
 DAILY_BUDGET_USD = "1"
-# How often one client (one network address) may ask.
-CLIENT_PER_HOUR = "5"
-CLIENT_PER_DAY = "15"
+# The most of it that one client (one network address) may take, so that nobody empties it alone.
+CLIENT_DAILY_USD = "0.40"
+
+# Each job: "on" or "off" (off: the app says that it is unavailable), the longest answer it may
+# pay for, how long to wait for it, how much the model may think first ("" leaves it to the model,
+# "low" is the least), and how often one client (one network address) may ask.
+NARRATIVE = "on"
+NARRATIVE_MAX_OUTPUT_TOKENS = "12000"
+NARRATIVE_TIMEOUT_MS = "120000"
+NARRATIVE_EFFORT = ""
+NARRATIVE_PER_HOUR = "5"
+NARRATIVE_PER_DAY = "15"
+
+REPLIES = "on"
+REPLIES_MAX_OUTPUT_TOKENS = "4000"
+REPLIES_TIMEOUT_MS = "60000"
+REPLIES_EFFORT = ""
+REPLIES_PER_HOUR = "40"
+REPLIES_PER_DAY = "80"
+
+SCREENSHOT = "on"
+SCREENSHOT_MAX_OUTPUT_TOKENS = "4000"
+SCREENSHOT_TIMEOUT_MS = "60000"
+SCREENSHOT_EFFORT = ""
+SCREENSHOT_PER_HOUR = "15"
+SCREENSHOT_PER_DAY = "30"

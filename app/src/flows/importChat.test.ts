@@ -1,5 +1,7 @@
+import { IDBObjectStore } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
-import { EngineFailure, MAX_INPUT_BYTES } from '../engine/protocol';
+import { textsOf } from '../engine/compact';
+import { EngineFailure, MAX_INPUT_BYTES, MAX_ZIP_BYTES } from '../engine/protocol';
 import { CHAT_TEXT, standInCore } from '../engine/stand-in-core.test-util';
 import { testEngine, testServices } from '../test/app';
 import { describeProblem, importAndStore, inputFromFile, SaveFailure } from './importChat';
@@ -21,7 +23,7 @@ describe('importAndStore', () => {
     });
     expect(chat.participants.map((p) => p.name)).toEqual(['Maya Ortiz', 'Leo Brandt']);
     expect(await services.storage.getChat(chat.id)).toEqual(chat);
-    expect((await services.storage.getMessages(chat.id))?.text).toEqual(['hiii', 'ya', 'pasta?']);
+    expect(textsOf((await services.storage.getMessages(chat.id))!)).toEqual(['hiii', 'ya', 'pasta?']);
     expect((await services.storage.getStats(chat.id))?.me).toBeNull();
     expect(await services.storage.getRawText(chat.id)).toBeUndefined();
   });
@@ -61,24 +63,33 @@ describe('importAndStore', () => {
 
   it('leaves no half-stored chat behind when saving fails', async () => {
     const services = testServices();
-    services.storage.saveStats = vi.fn(() => Promise.reject(new DOMException('full', 'QuotaExceededError')));
-    await expect(importAndStore(services, text)).rejects.toBeInstanceOf(SaveFailure);
+    const real = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, value: unknown, ...rest) {
+      if (this.name === 'stats') throw new DOMException('full', 'QuotaExceededError');
+      return real.call(this, value, ...rest);
+    };
+    try {
+      await expect(importAndStore(services, text)).rejects.toBeInstanceOf(SaveFailure);
+    } finally {
+      IDBObjectStore.prototype.put = real;
+    }
     expect(await services.storage.listChats()).toEqual([]);
   });
 });
 
 describe('inputFromFile', () => {
-  it('reads a file into bytes with its name', async () => {
-    const input = await inputFromFile(new File([CHAT_TEXT], 'WhatsApp Chat - Leo.txt'));
-    expect(input.kind).toBe('file');
-    expect(input.name).toBe('WhatsApp Chat - Leo.txt');
-    expect(input.kind === 'file' && new TextDecoder().decode(input.bytes)).toBe(CHAT_TEXT);
+  it('hands the file over as it is, with its name', () => {
+    const file = new File([CHAT_TEXT], 'WhatsApp Chat - Leo.txt');
+    expect(inputFromFile(file)).toEqual({ kind: 'blob', name: 'WhatsApp Chat - Leo.txt', blob: file });
   });
 
-  it('refuses a file over the limit without reading it', async () => {
-    const big = { name: 'backup.zip', size: MAX_INPUT_BYTES + 1, arrayBuffer: vi.fn() } as unknown as File;
-    await expect(inputFromFile(big)).rejects.toMatchObject({ code: 'too-large' });
+  it('refuses a file over the limit without reading it; a zip may carry photos along', () => {
+    const file = (name: string, size: number) => ({ name, size, arrayBuffer: vi.fn() }) as unknown as File;
+    const big = file('chat.txt', MAX_INPUT_BYTES + 1);
+    expect(() => inputFromFile(big)).toThrow(expect.objectContaining({ code: 'too-large' }));
     expect(big.arrayBuffer).not.toHaveBeenCalled();
+    expect(inputFromFile(file('chat.zip', MAX_INPUT_BYTES + 1)).kind).toBe('blob');
+    expect(() => inputFromFile(file('chat.zip', MAX_ZIP_BYTES + 1))).toThrow(EngineFailure);
   });
 });
 

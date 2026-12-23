@@ -1,26 +1,44 @@
 // The call to the model provider: Anthropic's Messages API with structured output.
 //
 // The request and answer shapes were read from the type definitions of the provider's own
-// package (@anthropic-ai/sdk 1.24.0, December 2026), not tried against the live service: see
+// package (@anthropic-ai/sdk 1.25.0, December 2026), not tried against the live service: see
 // "Verify on the first deploy" in docs/BACKEND.md.
-import type { Config } from './config.ts';
-import type { NarrativeRequest } from './contract.ts';
-import { buildNarratorPrompt, narrativeJsonSchema } from './core.ts';
+import type { Config, JobConfig } from './config.ts';
+import { inputAtMost } from './cost.ts';
 import { ApiError } from './errors.ts';
 import { toProviderSchema } from './schema.ts';
 
 /** Fixed, not a setting: this is where the key and the user's words go. */
 export const MODEL_URL = 'https://api.anthropic.com/v1/messages';
 
+/** What the model is asked, whoever asks it. */
+export interface Question {
+  system: string;
+  content: string;
+  /** A picture to look at, shown before the text. */
+  image?: { type: string; data: string; tokensAtMost: number };
+  /** JSON Schema of the answer. */
+  schema: unknown;
+}
+
 export interface ModelCall {
   url: string;
   headers: Record<string, string>;
   body: string;
+  /** What this call can use at most, for the ledger. */
+  atMost: Usage;
 }
 
-/** The HTTP request that asks the model for one narrative. */
-export function buildModelCall(request: NarrativeRequest, config: Config): ModelCall {
-  const { system, user } = buildNarratorPrompt(request);
+/** The HTTP request that puts one question to the model. */
+export function buildModelCall({ system, content, image, schema }: Question, { maxOutputTokens, effort }: Pick<JobConfig, 'maxOutputTokens' | 'effort'>, config: Pick<Config, 'model' | 'apiKey' | 'apiVersion'>): ModelCall {
+  const picture = image && { type: 'image', source: { type: 'base64', media_type: image.type, data: image.data } };
+  const body = JSON.stringify({
+    model: config.model,
+    max_tokens: maxOutputTokens,
+    system,
+    messages: [{ role: 'user', content: picture ? [picture, { type: 'text', text: content }] : content }],
+    output_config: { format: { type: 'json_schema', schema: toProviderSchema(schema) }, ...(effort ? { effort } : {}) },
+  });
   return {
     url: MODEL_URL,
     headers: {
@@ -28,13 +46,8 @@ export function buildModelCall(request: NarrativeRequest, config: Config): Model
       'x-api-key': config.apiKey,
       'anthropic-version': config.apiVersion,
     },
-    body: JSON.stringify({
-      model: config.model,
-      max_tokens: config.maxOutputTokens,
-      system,
-      messages: [{ role: 'user', content: user }],
-      output_config: { format: { type: 'json_schema', schema: toProviderSchema(narrativeJsonSchema) } },
-    }),
+    body,
+    atMost: { input_tokens: inputAtMost(body, image), output_tokens: maxOutputTokens },
   };
 }
 
@@ -45,7 +58,7 @@ export interface Usage {
 
 export interface ModelResult {
   /** The model's JSON, or why there is none. */
-  answer: { narrative: unknown; model: string } | ApiError;
+  answer: { json: unknown; model: string } | ApiError;
   /** What the call used. 'nothing' when the provider refused it before writing; 'unknown' when
    *  it may have written something that never arrived, which has to be counted at its worst. */
   usage: Usage | 'nothing' | 'unknown';
@@ -72,20 +85,20 @@ function readUsage(message: Json): Usage | 'unknown' {
   };
 }
 
-/** Turns the provider's answer to a successful call into a narrative or a reason. */
+/** Turns the provider's answer to a successful call into its JSON or a reason. */
 export function readModelMessage(message: unknown): ModelResult {
-  if (!isObject(message)) return { answer: failed('The writer sent something unreadable.'), usage: 'unknown' };
+  if (!isObject(message)) return { answer: failed('The model sent something unreadable.'), usage: 'unknown' };
   const usage = readUsage(message);
-  if (message.stop_reason === 'refusal') return { answer: new ApiError('refused', 'The writer declined to write about this chat.'), usage };
+  if (message.stop_reason === 'refusal') return { answer: new ApiError('refused', 'The model declined to do this.'), usage };
   // Anything but a normal end (cut off at the token limit, schema not met) means the JSON is
   // incomplete or not in the agreed shape, even if it happens to parse.
-  if (message.stop_reason !== 'end_turn') return { answer: failed('The writer did not finish.'), usage };
+  if (message.stop_reason !== 'end_turn') return { answer: failed('The model did not finish.'), usage };
   const blocks = Array.isArray(message.content) ? message.content.filter(isObject) : [];
   const text = blocks.filter((b) => b.type === 'text' && typeof b.text === 'string').map((b) => b.text as string).join('');
   try {
-    return { answer: { narrative: JSON.parse(text), model: typeof message.model === 'string' ? message.model : 'unknown' }, usage };
+    return { answer: { json: JSON.parse(text), model: typeof message.model === 'string' ? message.model : 'unknown' }, usage };
   } catch {
-    return { answer: failed('The writer sent something unreadable.'), usage };
+    return { answer: failed('The model sent something unreadable.'), usage };
   }
 }
 
@@ -108,13 +121,13 @@ export async function callModel(call: ModelCall, timeoutMs: number, fetcher: typ
     if (response.ok) message = await response.json();
   } catch {
     // Timed out, cut off, or not JSON: the provider may have written (and charged for) it.
-    return { answer: failed('The writer could not be reached or took too long.'), usage: 'unknown', status };
+    return { answer: failed('The model could not be reached or took too long.'), usage: 'unknown', status };
   }
   if (response.ok) return { ...readModelMessage(message), status };
   // The error text is dropped unread: it can repeat parts of the request.
   await response.body?.cancel();
   const busy = response.status === 429 || response.status === 529 || response.status === 503;
-  if (!busy) return { answer: failed('The writer is not available.'), usage: 'nothing', status };
+  if (!busy) return { answer: failed('The model is not available.'), usage: 'nothing', status };
   const wait = Number(response.headers.get('retry-after'));
-  return { answer: failed('The writer is busy.', wait > 0 && wait <= 3600 ? Math.ceil(wait) : 60), usage: 'nothing', status };
+  return { answer: failed('The model is busy.', wait > 0 && wait <= 3600 ? Math.ceil(wait) : 60), usage: 'nothing', status };
 }

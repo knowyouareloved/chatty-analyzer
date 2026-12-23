@@ -121,7 +121,7 @@ describe('streaks and silences', () => {
   it('shows the busiest day and the late-night share', () => {
     const c = show(<QuietSection stats={richStats()} />);
     expect(figure(c, 'record').textContent).toBe('busiest day, 14 Feb 202567');
-    expect(figure(c, 'late').textContent).toBe('of messages sent between 10 pm and 2 am11.3%');
+    expect(figure(c, 'late').textContent).toBe('of messages sent between 10\u00a0pm and 2\u00a0am11.3%');
   });
 
   it('lists the longest silences, with who wrote first afterwards, only when the stats carry them', () => {

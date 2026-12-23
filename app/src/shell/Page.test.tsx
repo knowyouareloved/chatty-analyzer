@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { act, useState } from 'react';
 import { describe, expect, it } from 'vitest';
+import { I18nProvider, useI18n } from '../i18n';
+import type { Language } from '../storage';
 import { renderScreen } from '../test/app';
 import { click } from '../test/render';
 import { Page } from './Page';
@@ -29,7 +31,7 @@ describe('Page', () => {
     function Late() {
       const [ready, setReady] = useState(false);
       return ready ? (
-        <Page title="You and Maya">
+        <Page title="Overview" about="Maya">
           <h1>You and Maya</h1>
         </Page>
       ) : (
@@ -41,6 +43,36 @@ describe('Page', () => {
     const view = renderScreen(<Late />);
     click(view.container.querySelector('main button'));
     expect(document.activeElement).toBe(view.container.querySelector('h1'));
+    expect(document.title).toBe('Overview · RUMU');
+  });
+
+  it('leaves the focus where it is when only the language changes', () => {
+    function Choosing() {
+      const { t } = useI18n();
+      return (
+        <Page title={t('settings.title')}>
+          <h1>{t('settings.title')}</h1>
+          <button>next</button>
+        </Page>
+      );
+    }
+    const show = (lang: Language) => (
+      <I18nProvider lang={lang}>
+        <Choosing />
+      </I18nProvider>
+    );
+    function Switch() {
+      const [lang, setLang] = useState<Language>('en');
+      return (
+        <div onKeyDown={() => setLang('es')}>{show(lang)}</div>
+      );
+    }
+    const { container } = renderScreen(<Switch />);
+    const button = container.querySelector<HTMLButtonElement>('main button')!;
+    act(() => button.focus());
+    act(() => void button.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowRight' })));
+    expect(container.querySelector('h1')!.textContent).toBe('Ajustes');
+    expect(document.activeElement).toBe(button);
   });
 
   it('shows the navigation with the current item only when asked', () => {
@@ -60,7 +92,7 @@ describe('Page', () => {
     ).container;
     expect(withNav.querySelector('.app')!.className).toBe('app app--with-nav');
     const links = Array.from(withNav.querySelectorAll('nav a'));
-    expect(links.map((a) => a.textContent)).toEqual(['まとめ', 'トーク', '設定']);
+    expect(links.map((a) => a.textContent)).toEqual(['まとめ', '返信', 'トーク', '設定']);
     expect(withNav.querySelector('nav [aria-current="page"]')!.textContent).toBe('トーク');
   });
 

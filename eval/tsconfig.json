@@ -17,5 +17,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "run", "vitest.config.ts", "vitest.eval.config.ts"]
+  "include": ["src", "tests", "run", "studies", "sheets", "vitest.sheet.config.ts", "vitest.studies.config.ts", "vitest.config.ts", "vitest.eval.config.ts"]
 }

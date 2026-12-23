@@ -1,6 +1,7 @@
-// A narrator that asks a RUMU backend (the Worker, or backend/dev-server.mjs) over HTTP:
-// POST {api}/v1/narrative with the request as the body, exactly as the app does.
+// A narrator and a replier that ask a RUMU backend (the Worker, or backend/dev-server.mjs) over
+// HTTP: POST {api}/v1/narrative or /v1/replies with the request as the body, as the app does.
 import type { Narrator } from './fake';
+import type { Replier } from './replies/run';
 
 export interface HttpNarratorOptions {
   /** Sent as the `x-rumu-mode` header: the dev server's switch for its faulty modes. */
@@ -13,11 +14,11 @@ export interface HttpNarratorOptions {
   fetch?: typeof fetch;
 }
 
-/** The backend's answer is `{ v, narrative, model, usage }`; the narrator gives back
- *  `narrative`, unchecked. Anything else (an error code, a body that is not JSON, a timeout)
- *  is thrown, and the runner records it as a failure of the narrator. */
-export function httpNarrator(api: string, opts: HttpNarratorOptions = {}): Narrator {
-  const url = `${api.replace(/\/+$/, '')}/v1/narrative`;
+/** The backend's answer is `{ v, <what>, model, usage }`; this gives back that one part,
+ *  unchecked. Anything else (an error code, a body that is not JSON, a timeout) is thrown, and
+ *  the runner records it as a failure. */
+function ask(api: string, what: 'narrative' | 'replies', opts: HttpNarratorOptions): (request: unknown) => Promise<unknown> {
+  const url = `${api.replace(/\/+$/, '')}/v1/${what}`;
   const send = opts.fetch ?? fetch;
   return async (request) => {
     const headers: Record<string, string> = { 'content-type': 'application/json' };
@@ -31,10 +32,13 @@ export function httpNarrator(api: string, opts: HttpNarratorOptions = {}): Narra
     } catch {
       throw new Error(`HTTP ${response.status}: the body is not JSON`);
     }
-    const b = body as { narrative?: unknown; error?: { code?: unknown } } | null;
-    if (!response.ok || b === null || typeof b !== 'object' || !('narrative' in b)) {
-      throw new Error(`HTTP ${response.status}: ${typeof b?.error?.code === 'string' ? b.error.code : 'no narrative in the answer'}`);
+    const b = body as { [part: string]: unknown; error?: { code?: unknown } } | null;
+    if (!response.ok || b === null || typeof b !== 'object' || !(what in b)) {
+      throw new Error(`HTTP ${response.status}: ${typeof b?.error?.code === 'string' ? b.error.code : `no ${what} in the answer`}`);
     }
-    return b.narrative;
+    return b[what];
   };
 }
+
+export const httpNarrator = (api: string, opts: HttpNarratorOptions = {}): Narrator => ask(api, 'narrative', opts);
+export const httpReplier = (api: string, opts: HttpNarratorOptions = {}): Replier => ask(api, 'replies', opts);

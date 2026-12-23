@@ -12,7 +12,7 @@ function Probe({ grab }: { grab: (s: Session) => void }) {
   if (boot.state !== 'ready') return <p>{boot.state}</p>;
   grab(boot.session);
   const s = boot.session;
-  return <p>{`${s.lang}|${s.chats.map((c) => c.id).join(',')}|${s.settings.ageConfirmedAt ?? ''}|${s.justDeleted}`}</p>;
+  return <p>{`${s.lang}|${s.chats.map((c) => c.id).join(',')}|${s.settings.ageConfirmed?.at ?? ''}|${s.justDeleted}`}</p>;
 }
 
 async function boot() {
@@ -40,7 +40,7 @@ describe('session', () => {
     const { view, session } = await boot();
     // Deliberately outside act(): this is what happens in a browser when a screen awaits the
     // session and then navigates. The next screen must already see the new state.
-    await session().setSetting('ageConfirmedAt', 7);
+    await session().setSetting('ageConfirmed', { age: 18, at: 7 });
     expect(view.container.textContent).toBe('en||7|false');
     await act(async () => undefined);
   });
@@ -68,8 +68,8 @@ describe('session', () => {
     await services.storage.saveChat(chatRecord('one'), compact());
     await session().refreshChats();
     session().reset();
-    expect(view.container.textContent).toBe('en|||true');
-    await session().setSetting('ageConfirmedAt', 9);
+    expect(view.container.textContent).toBe('en|||everything');
+    await session().setSetting('ageConfirmed', { age: 18, at: 9 });
     expect(view.container.textContent).toBe('en||9|false');
     await act(async () => undefined);
   });

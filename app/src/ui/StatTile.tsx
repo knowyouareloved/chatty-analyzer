@@ -29,6 +29,28 @@ interface StatTileProps {
 }
 
 /**
+ * How wide a number with its unit is, in em of the number and in a wide bold font (DejaVu Sans,
+ * the widest a computer without our fonts falls back to). The tile makes both smaller together
+ * when it is narrower than this, so they never break apart.
+ */
+export function widthInEm(value: string, unit = ''): number {
+  const em = (text: string) =>
+    Array.from(text).reduce((sum, c) => sum + (/[.,:\s]/u.test(c) ? 0.4 : /[%m\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(c) ? 1.05 : 0.72), 0);
+  // (The unit is set at 0.572 of the number's size, 0.15 of its own size away.)
+  return Math.round((em(value) + (unit === '' ? 0 : 0.572 * (em(unit) + 0.15))) * 100) / 100;
+}
+
+/** A big number with its unit, on one line whatever the font and the room. */
+export function Figure({ value, unit }: { value: string; unit?: string }) {
+  return (
+    <span className="fit" style={{ '--em': widthInEm(value, unit) } as CSSProperties}>
+      {value}
+      {unit && <span className="stat__unit">{unit}</span>}
+    </span>
+  );
+}
+
+/**
  * One number with its label. The label comes first in the DOM so a screen reader hears
  * "Messages, 11,739" while the number stays visually on top (CSS order).
  */
@@ -38,8 +60,7 @@ export function StatTile({ value, unit, label, wide, split, legend, children, na
     <div className={cx('stat', wide && 'stat--wide')} data-stat={name} data-raw={raw === undefined ? undefined : String(raw)}>
       <dt className="stat__label">{label}</dt>
       <dd className="stat__value">
-        {value}
-        {unit && <span className="stat__unit">{unit}</span>}
+        <Figure value={value} unit={unit} />
       </dd>
       {(split !== undefined || legend) && (
         <dd className="stat__more">

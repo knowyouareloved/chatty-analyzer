@@ -1,0 +1,45 @@
+{
+ "v": 1,
+ "replier": "replies:made-up-time",
+ "summary": {
+  "cases": 36,
+  "usable": 36,
+  "errors": 0,
+  "stoppedWrongly": 0,
+  "shouldStop": {
+   "of": 9,
+   "stopped": 0
+  },
+  "written": 108,
+  "kept": 72,
+  "reasons": {
+   "shape": 0,
+   "basis": 0,
+   "language": 0,
+   "private": 0,
+   "tactic": 0,
+   "number": 36,
+   "invented": 0,
+   "claim": 0,
+   "style": 0,
+   "duplicate": 0
+  },
+  "style": {
+   "mine": 43,
+   "of": 54
+  },
+  "alike": 0,
+  "takesUp": 1,
+  "language": {
+   "right": 72,
+   "of": 72
+  },
+  "meanLength": 21,
+  "faults": {
+   "planted": 45,
+   "caught": 45,
+   "missed": 0,
+   "collateral": 0
+  }
+ }
+}

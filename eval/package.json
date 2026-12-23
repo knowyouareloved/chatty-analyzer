@@ -8,7 +8,9 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "eval": "vitest run --config vitest.eval.config.ts"
+    "eval": "vitest run --config vitest.eval.config.ts",
+    "studies": "vitest run --config vitest.studies.config.ts",
+    "sheet": "vitest run --config vitest.sheet.config.ts"
   },
   "dependencies": {
     "@rumu/core": "*"

@@ -1,0 +1,10 @@
+{
+  "appId": "io.github.knowyouareloved.rumu",
+  "appName": "RUMU",
+  "webDir": "../app/dist",
+  "loggingBehavior": "debug",
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false
+  }
+}

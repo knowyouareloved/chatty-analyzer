@@ -15,7 +15,8 @@ describe('report page', () => {
     expect(container.querySelector('h1')!.textContent).toBe('Balance');
     expect(container.querySelectorAll('h1')).toHaveLength(1);
     expect(container.querySelector('.report [data-total]')!.textContent).toBe('1550');
-    expect(document.title).toBe('Balance · You and \u2068Maya Ortiz\u2069 · RUMU');
+    expect(document.title).toBe('Balance · RUMU');
+    expect(document.activeElement).toBe(container.querySelector('h1'));
   });
 
   it('goes back to the overview of the same chat and keeps the overview current in the navigation', async () => {

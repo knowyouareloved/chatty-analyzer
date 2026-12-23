@@ -1,6 +1,6 @@
 import { checkNarrative, type NarrativeRequest, type Rejection } from '../core';
 import { ChatMissing, type NarrativeRecord, type Storage } from '../storage';
-import { NarratorError, NarratorStopped, type Narrator, type NarratorErrorCode } from './client';
+import { failureOf, NarratorError, NarratorStopped, sentTo, type Narrator, type NarratorErrorCode } from './client';
 
 // What happens after the user agrees: one request, checked on this device, stored with the
 // chat. The work belongs to the app, not to a screen, so leaving the screen does not lose it
@@ -20,10 +20,12 @@ export type RunState =
   | { state: 'sending'; step: 'send' | 'write' | 'check' }
   | { state: 'stopped' }
   /** `at`: when it failed (epoch ms), so a wait the backend asked for can be counted down. */
-  | { state: 'failed'; code: FailureCode; at: number; retryAfterS?: number; rejected?: readonly Rejection[] }
+  | { state: 'failed'; code: FailureCode; at: number; retryAfterS?: number; scope?: 'hour' | 'day'; rejected?: readonly Rejection[] }
   | { state: 'done'; record: NarrativeRecord };
 
 export interface StartOptions {
+  /** Who "you" are in the chat now: if that changes meanwhile, in any tab, nothing is kept. */
+  me: string | null;
   /** Whether the names in the request are the real ones (kept with the agreement). */
   sendNames: boolean;
   /** Keep the agreement for this chat, so the same request can be sent again without asking. */
@@ -82,7 +84,7 @@ export function createRunner({ narrator, storage, check = checkNarrative, now = 
     };
     try {
       if (options.remember) {
-        await storage.saveConsent({ chatId, agreedAt: now(), sendNames: options.sendNames, request: body });
+        await storage.saveConsent({ chatId, agreedAt: now(), sendNames: options.sendNames, request: body, to: sentTo(narrator) }, options.me);
       }
       if (stop.signal.aborted) throw new NarratorStopped();
       set(chatId, { state: 'sending', step: 'write' });
@@ -107,7 +109,7 @@ export function createRunner({ narrator, storage, check = checkNarrative, now = 
       };
       if (stop.signal.aborted) throw new NarratorStopped();
       try {
-        await storage.saveNarrative(record);
+        await storage.saveNarrative(record, options.me);
       } catch (error) {
         // The chat was deleted meanwhile: there is nothing to say and nowhere to say it.
         set(chatId, error instanceof ChatMissing ? IDLE : { state: 'failed', code: 'not_saved', at: now() });
@@ -118,7 +120,7 @@ export function createRunner({ narrator, storage, check = checkNarrative, now = 
       if (error instanceof ChatMissing) set(chatId, IDLE);
       else if (error instanceof NarratorStopped || stop.signal.aborted) set(chatId, { state: 'stopped' });
       else if (error instanceof NarratorError) {
-        set(chatId, { state: 'failed', code: error.code, at: now(), ...(error.retryAfterS === undefined ? {} : { retryAfterS: error.retryAfterS }) });
+        set(chatId, { state: 'failed', at: now(), ...failureOf(error) });
       } else set(chatId, { state: 'failed', code: 'not_saved', at: now() });
     } finally {
       if (stops.get(chatId) === stop) stops.delete(chatId);

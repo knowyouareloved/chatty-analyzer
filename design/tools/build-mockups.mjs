@@ -1,7 +1,8 @@
 // Builds the static mockups in design/mockups/ from one description of each screen, so the
 // three languages stay in step. The output is plain HTML that links only tokens.css and base.css.
 // Usage: node design/tools/build-mockups.mjs
-// The words here are copies of docs/PRODUCT.md section 6; PRODUCT.md is the source of truth.
+// Plain words come from docs/PRODUCT.md by key (PLAIN, below); the copies here are only for sentences with
+// numbers in them.
 import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { backBar, copy, esc, fmt, icon, out, page, stacked, stats, topbar, wordmark } from './mockup-lib.mjs';
@@ -15,15 +16,13 @@ const T = {
       headline: 'See what your chat actually says.',
       lead: 'RUMU reads a WhatsApp or LINE chat you export and gives you an honest read of it, numbers first. No account.',
       promise: 'What stays on this device',
-            check: 'I am 17 or older.', note: 'RUMU is for people aged 17 and over.', start: 'Start',
+            check: 'I am 18 or older.', note: 'RUMU is for people aged 18 and over.', start: 'Start',
     },
     imp: {
       title: 'Add a chat', lead: 'Export a chat from WhatsApp or LINE, then choose the file here.',
       pick: 'Choose a file', meta: '.zip or .txt, from WhatsApp or LINE',
       priv: 'The file is read on this device. Nothing is uploaded.',
       paste: 'Paste the text instead', pasteLabel: 'Paste the exported chat', pasteHint: 'Paste the whole export, starting from the first line.', pasteGo: 'Read this chat',
-      how: 'How to export a chat',
-      steps: ['WhatsApp on iPhone: open the chat, tap the name, Export Chat, Without Media.', 'WhatsApp on Android: open the chat, ⋮, More, Export chat, Without media.', 'LINE: open the chat, ≡, Settings, Export chat history.', 'Save the file to your phone, then come back and choose it.'],
       errTitle: 'This does not look like a WhatsApp or LINE export.', errBody: 'Export the chat again without media and choose the .zip or .txt file.',
     },
     prog: {
@@ -57,12 +56,6 @@ const T = {
       emptyTitle: 'No chats yet.', emptyBody: 'Add one. It stays on this device.',
       others: [['Sam Okafor', 2310, '2026-01-04', '2026-11-30'], ['Inés Roldán', 846, '2026-08-19', '2026-12-02']],
     },
-    set: {
-      title: 'Settings', language: 'Language', data: 'Your data', stored: (n) => `${n} chats on this device`,
-      del: 'Delete everything',
-      delTitle: 'Delete everything?',
-      delYes: 'Delete everything', delNo: 'Keep my chats', about: 'About', version: 'Version 0.1.0', age: 'For ages 17 and over',
-    },
   },
   es: {
     locale: 'es', you: 'Tú', me: 'Maya Ortiz', them: 'Leo Brandt', themShort: 'Leo',
@@ -71,15 +64,13 @@ const T = {
       headline: 'Mira lo que tu chat dice de verdad.',
       lead: 'RUMU lee un chat de WhatsApp o LINE que tú exportas y te lo cuenta con honestidad, con los números por delante. Sin cuenta.',
       promise: 'Lo que se queda en este dispositivo',
-            check: 'Tengo 17 años o más.', note: 'RUMU es para personas de 17 años o más.', start: 'Empezar',
+            check: 'Tengo 18 años o más.', note: 'RUMU es para personas de 18 años o más.', start: 'Empezar',
     },
     imp: {
       title: 'Añade un chat', lead: 'Exporta un chat desde WhatsApp o LINE y elige aquí el archivo.',
       pick: 'Elegir un archivo', meta: '.zip o .txt, de WhatsApp o LINE',
       priv: 'El archivo se lee en este dispositivo. No se sube nada.',
       paste: 'Pegar el texto', pasteLabel: 'Pega el chat exportado', pasteHint: 'Pega la exportación completa, desde la primera línea.', pasteGo: 'Leer este chat',
-      how: 'Cómo exportar un chat',
-      steps: ['WhatsApp en iPhone: abre el chat, toca el nombre, Exportar chat, Sin archivos.', 'WhatsApp en Android: abre el chat, ⋮, Más, Exportar chat, Sin archivos.', 'LINE: abre el chat, ≡, Ajustes, Exportar historial del chat.', 'Guarda el archivo en tu teléfono, vuelve aquí y elígelo.'],
       errTitle: 'Esto no parece una exportación de WhatsApp o LINE.', errBody: 'Vuelve a exportar el chat sin archivos y elige el .zip o el .txt.',
     },
     prog: {
@@ -113,12 +104,6 @@ const T = {
       emptyTitle: 'Todavía no hay chats.', emptyBody: 'Añade uno. Se queda en este dispositivo.',
       others: [['Sam Okafor', 2310, '2026-01-04', '2026-11-30'], ['Inés Roldán', 846, '2026-08-19', '2026-12-02']],
     },
-    set: {
-      title: 'Ajustes', language: 'Idioma', data: 'Tus datos', stored: (n) => `${n} chats en este dispositivo`,
-      del: 'Borrar todo',
-      delTitle: '¿Borrar todo?',
-      delYes: 'Borrar todo', delNo: 'Conservar mis chats', about: 'Acerca de', version: 'Versión 0.1.0', age: 'Para mayores de 17 años',
-    },
   },
   ja: {
     locale: 'ja', you: 'あなた', me: 'みさき', them: 'はると', themShort: 'はると',
@@ -127,15 +112,13 @@ const T = {
       headline: 'そのトーク、数字で見てみよう。',
       lead: 'WhatsAppやLINEのトーク履歴を読み込んで、やりとりを数字で正直に見せます。アカウント登録はいりません。',
       promise: 'この端末から出ないもの',
-            check: '17歳以上です。', note: 'RUMUは17歳以上の方向けです。', start: 'はじめる',
+            check: '18歳以上です。', note: 'RUMUは18歳以上の方向けです。', start: 'はじめる',
     },
     imp: {
       title: 'トークを追加', lead: 'WhatsAppかLINEでトーク履歴を書き出して、そのファイルを選んでください。',
       pick: 'ファイルを選ぶ', meta: '.zip または .txt（WhatsApp・LINE）',
       priv: 'ファイルはこの端末の中で読み込みます。アップロードはしません。',
       paste: 'テキストを貼りつける', pasteLabel: '書き出したトークを貼りつけ', pasteHint: '最初の行から、全文を貼りつけてください。', pasteGo: 'このトークを読み込む',
-      how: 'トーク履歴の書き出し方',
-      steps: ['WhatsApp（iPhone）：トークを開く → 名前をタップ → チャットをエクスポート → メディアなし', 'WhatsApp（Android）：トークを開く → ⋮ → その他 → チャットをエクスポート → メディアなし', 'LINE：トークを開く → ≡ → 設定 → トーク履歴を送信', 'ファイルをスマホに保存してから、ここで選んでください。'],
       errTitle: 'WhatsAppやLINEのトーク履歴ではないようです。', errBody: 'もう一度トーク履歴を書き出して、.zip か .txt のファイルを選んでください。',
     },
     prog: {
@@ -168,12 +151,6 @@ const T = {
       title: 'トーク', local: 'この端末にだけ保存されています。', meta: (n, a, b) => `${n}件・<span class="nowrap">${a}〜${b}</span>`, add: 'トークを追加',
       emptyTitle: 'まだトークがありません。', emptyBody: '追加したトークは、この端末にだけ保存されます。',
       others: [['ゆうた', 2310, '2026-01-04', '2026-11-30'], ['Sam Okafor', 846, '2026-08-19', '2026-12-02']],
-    },
-    set: {
-      title: '設定', language: '言語', data: 'データ', stored: (n) => `この端末に${n}件のトーク`,
-      del: 'すべて削除',
-      delTitle: 'すべて削除しますか？',
-      delYes: 'すべて削除', delNo: '残しておく', about: 'このアプリについて', version: 'バージョン 0.1.0', age: '17歳以上対象',
     },
   },
 };
@@ -236,12 +213,7 @@ ${v === 'error' ? `      <div class="banner banner--bad" role="alert">${icon('no
         <input type="file" accept=".zip,.txt,text/plain,application/zip">
       </label>`}
       <p class="inline-note">${icon('lock')}<span>${t.imp.priv}</span></p>
-${v === 'paste' ? '' : `      <button class="btn btn--block" type="button">${icon('paste')}${t.imp.paste}</button>\n`}      <details class="disclosure"${v === 'how' ? ' open' : ''}>
-        <summary>${t.imp.how}${icon('chevron')}</summary>
-        <ol class="disclosure__body" role="list">
-          ${t.imp.steps.map((s) => `<li>${s}</li>`).join('\n          ')}
-        </ol>
-      </details>
+${v === 'paste' ? '' : `      <button class="btn btn--block" type="button">${icon('paste')}${t.imp.paste}</button>\n`}      <section class="stack stack--tight"><h2 class="label">${t.imp.how}</h2><ul class="list">${['WhatsApp', 'LINE', 'Telegram', 'Instagram'].map((app) => `<li><a class="row" href="guide-${app.toLowerCase()}.${lang}.html"><span class="row__body"><span class="row__title">${app}</span></span><span class="row__trail">${icon('chevron')}</span></a></li>`).join('')}</ul></section>
     </div>
   </main>`),
 
@@ -312,7 +284,7 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
       <p class="muted">${o.emptyBody}</p>
       <a class="btn btn--primary" href="import.${lang}.html">${icon('plus')}${t.chats.add}</a>
     </div>
-  </main>`, { nav: 0 });
+  </main>`, { nav: 'overview' });
     }
     const tot = s.totals, a = tot.text.A, b = tot.text.B, pa = Math.round((a / (a + b)) * 100);
     const ma = s.months.map((m) => s.monthly[m].count.A || 0), mb = s.months.map((m) => s.monthly[m].count.B || 0);
@@ -372,7 +344,7 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
       ${reportList(copy[lang], lang)}
       <p class="small muted">${o.foot}</p>
     </div>
-  </main>`, { nav: 0 });
+  </main>`, { nav: 'overview' });
   },
 
   chats: (t, lang, v = '') => {
@@ -397,60 +369,30 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
       </div>
       ${body}
     </div>
-  </main>`, { nav: 1 });
+  </main>`, { nav: 'chats' });
   },
 
-  settings: (t, lang, v = '') => {
-    const s = t.set;
-    return page(lang, s.title, `${topbar(wordmark)}
-  <main class="page">
-    <div class="stack" style="--gap: var(--space-6)">
-      <h1>${s.title}</h1>
-      <section class="stack stack--tight">
-        <h2 class="label" id="set-lang">${s.language}</h2>
-        <fieldset class="seg" aria-labelledby="set-lang">
-          ${[['en', 'English'], ['es', 'Español'], ['ja', '日本語']].map(([code, name]) => `<label class="seg__option"><input type="radio" name="lang" value="${code}"${code === lang ? ' checked' : ''}><span lang="${code}">${name}</span></label>`).join('\n          ')}
-        </fieldset>
-      </section>
-      <section class="stack stack--tight">
-        <h2 class="label">${s.data}</h2>
-        <ul class="list">
-          <li><div class="row"><span class="row__lead" aria-hidden="true">${icon('device')}</span><span class="row__body"><span class="row__title">${s.stored(3)}</span><span class="row__meta">${t.chats.local}</span></span></div></li>
-          <li><button class="row row--danger" type="button" aria-haspopup="dialog"><span class="row__lead" aria-hidden="true">${icon('trash')}</span><span class="row__body"><span class="row__title">${s.del}</span><span class="row__meta">${copy[lang]['settings.delete.meta']}</span></span></button></li>
-        </ul>
-      </section>
-      <section class="stack stack--tight">
-        <h2 class="label">${copy[lang]['settings.narr.title']}</h2>
-        <ul class="list">
-          <li><div class="row"><span class="row__body"><span class="row__title">${esc(t.them)}</span><span class="row__meta">${esc(copy[lang]['settings.consent.on'].replace('{date}', fmt(t).date('2026-03-02')))}</span></span><button class="btn btn--small" type="button" aria-haspopup="dialog">${copy[lang]['settings.consent.revoke']}</button></div></li>
-        </ul>
-      </section>
-      ${promiseCard(t, copy[lang])}
-      <section class="stack stack--tight">
-        <h2 class="label">${s.about}</h2>
-        <ul class="list">
-          <li><div class="row"><span class="row__body"><span class="row__title">RUMU</span><span class="row__meta">Rizz up, money up.</span></span><span class="row__trail mono">${s.version}</span></div></li>
-          <li><div class="row"><span class="row__body"><span class="row__meta">${s.age}</span></span></div></li>
-        </ul>
-      </section>
-    </div>
-  </main>
-${v ? `  <dialog class="dialog" aria-labelledby="del-title" aria-describedby="del-body">
-    <h2 class="dialog__title" id="del-title">${v === 'revoke' ? copy[lang]['settings.consent.revoke.title'] : s.delTitle}</h2>
-    <p class="dialog__body" id="del-body">${copy[lang][v === 'revoke' ? 'settings.consent.revoke.body' : 'settings.delete.body']}</p>
-    <div class="dialog__actions">
-      <button class="btn btn--block" type="button" autofocus>${v === 'revoke' ? copy[lang]['settings.consent.revoke.no'] : s.delNo}</button>
-      <button class="btn btn--danger btn--block" type="button">${v === 'revoke' ? copy[lang]['settings.consent.revoke.yes'] : s.delYes}</button>
-    </div>
-  </dialog>` : ''}`, { nav: 2, script: v ? '<script>document.querySelector("dialog").showModal();</script>\n' : '' });
-  },
 };
+
+const PLAIN = {
+  first: { headline: 'first.headline', lead: 'first.lead', promise: 'promise.title', check: 'age.check', note: 'age.note', start: 'first.start' },
+  imp: { title: 'import.title', lead: 'import.lead', pick: 'import.pick', meta: 'import.pick.meta', priv: 'import.private', paste: 'import.paste.open', pasteLabel: 'import.paste.label', pasteHint: 'import.paste.hint', pasteGo: 'import.paste.go', how: 'import.how.title', errTitle: 'err.notchat.title', errBody: 'err.notchat.body' },
+  prog: { title: 'progress.title', note: 'progress.note' },
+  who: { title: 'me.title', lead: 'me.lead', go: 'me.go', dates: 'dates.title', datesLead: 'dates.lead', dmy: 'dates.dmy', mdy: 'dates.mdy' },
+  ov: { foot: 'overview.footnote', emptyTitle: 'overview.empty.title', emptyBody: 'overview.empty.body' },
+  safe: { label: 'safety.label', title: 'safety.title', body: 'safety.body', emergency: 'safety.emergency' },
+  chats: { title: 'chats.title', local: 'chats.local', add: 'chats.add', emptyTitle: 'chats.empty.title', emptyBody: 'chats.empty.body' },
+};
+for (const lang of Object.keys(T)) for (const [part, keys] of Object.entries(PLAIN)) for (const [name, key] of Object.entries(keys)) {
+  if (!copy[lang][key]) throw new Error(`no copy for ${key}`);
+  T[lang][part][name] = copy[lang][key];
+}
 
 // ---------------------------------------------------------------- write
 const variants = [
-  ['first-run'], ['import'], ['import', 'error'], ['import', 'paste'], ['import', 'how'], ['progress'],
+  ['first-run'], ['import', 'error'], ['import', 'paste'], ['progress'],
   ['which-one'], ['which-one', 'dates'], ['overview'], ['overview', 'empty'],
-  ['chats'], ['chats', 'empty'], ['settings'], ['settings', 'delete'], ['settings', 'revoke'],
+  ['chats'], ['chats', 'empty'],
 ];
 const written = [];
 for (const lang of Object.keys(T)) {
@@ -462,7 +404,7 @@ for (const lang of Object.keys(T)) {
 }
 
 // the contact sheet: every screen in a phone frame
-const section2 = (lang) => readdirSync(out).filter((f) => /^(report|consent|written)/.test(f) && f.endsWith(`.${lang}.html`));
+const section2 = (lang) => readdirSync(out).filter((f) => /^(start|import\.|guide|pick|merge|settings|history|report|consent|written|reply)/.test(f) && f.endsWith(`.${lang}.html`));
 const frames = (lang) => [...variants.map(([name, v]) => `${name}${v ? '-' + v : ''}.${lang}.html`), ...section2(lang)].map((file) => {
   return `<figure class="phone"><div class="phone__body"><iframe src="${file}" title="${file}" loading="lazy"></iframe></div><figcaption><a href="${file}">${file}</a></figcaption></figure>`;
 }).join('\n    ');

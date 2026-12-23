@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>送る内容の確認 · RUMU mockup</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../base.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar"><button class="icon-btn icon-btn--back" type="button" aria-label="戻る"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button></header>
+  <main class="page">
+    <div class="stack" style="--gap: var(--space-5)">
+      <div class="page-head"><h1>送る内容の確認</h1><p class="lead muted">下書きを作るために、下の内容をAIに送ります。見せたくないものは外せます。</p></div>
+      <ul class="facts"><li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13v4.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V13"/></svg><span>RUMUのサーバー（api.rumu.example）に送り、そこからAnthropicのAIモデルに渡します。ほかには送りません。</span></li><li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.2-6 9-6 9 6 9 6-3.2 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4.5 19.5l15-15"/></svg><span>RUMUのサーバーには保存しません。Anthropicでは、同社の規約にもとづいて一定期間保存されることがあります。</span></li><li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>はるとは、このことに同意していません。嫌がるかもしれないと思ったら、送らないでください。</span></li></ul>
+      <section class="card part"><div class="part__head"><h2 class="card__title">相手のメッセージ</h2></div><div class="msg msg--them"><p class="msg__meta"><span class="msg__who them">はると</span></p><p class="msg__text">ごめん、木曜むりになった。仕事入っちゃって。金曜は？</p></div></section>
+      <section class="card part"><div class="part__head"><h2 class="card__title">あなたが書き加えたこと</h2><label class="switch"><span>送る</span><input type="checkbox" role="switch" checked></label></div><p>金曜は9時に仕事が終わる</p></section>
+      <section class="card part"><div class="part__head"><h2 class="card__title">あなたの書き方</h2><label class="switch"><span>送る</span><input type="checkbox" role="switch" checked></label></div><p class="small muted">あなたのメッセージ6,695件を数えたものです。送るのは下の内容だけで、メッセージそのものは含みません。</p><ul class="part__list"><li>ふだんは9文字くらい、多くは3〜22文字</li><li>絵文字を使うのは18%：❤️ 🥺 😭</li><li>日本語のメッセージのうち、です・ます調は4%</li><li>「。」などの記号をつけずに終わるのは74%</li><li>笑いが入るのは9%、いちばん多いのは「笑」</li><li>よく使う言いまわし：ごはん食べた？、いま電車、おつかれ</li><li>言語：日本語 96%</li></ul></section>
+      <section class="card part"><div class="part__head"><h2 class="card__title">以前の似た場面</h2><label class="switch"><span>送る</span><input type="checkbox" role="switch" checked></label></div><p class="small muted">この端末の中で見つけました。1つずつ外せます。</p><div class="moment"><div class="msg msg--them"><p class="msg__meta"><span class="msg__who them">はると</span><span>2025年1月10日</span></p><p class="msg__text">それ持ってて。また会う理由になるから</p></div><div class="msg"><p class="msg__meta"><span class="msg__who you">あなた</span><span>2025年1月10日</span></p><p class="msg__text">うまいこと言うね
+じゃあ木曜にお茶しよ</p></div><label class="switch"><span>この場面を送る（2025年1月10日）</span><input type="checkbox" role="switch" checked></label></div></section>
+      <section class="card part"><div class="part__head"><h2 class="card__title">トークからわかること</h2><label class="switch"><span>送る</span><input type="checkbox" role="switch" checked></label></div><p>はるとが1日以内に返信したのは、2,924回中2,772回です。</p>
+        <p class="small muted">2,924回の記録からみて、ふだんの割合はおそらく94%〜96%のあいだです。これは回数であって、理由ではありません。何が起きたかは示しますが、なぜか、次にどうなるかは示しません。</p></section>
+      <section class="card part" data-off="true"><div class="part__head"><h2 class="card__title">最近の言いまわし</h2><label class="switch"><span>送りません</span><input type="checkbox" role="switch"></label></div></section>
+      <p class="small muted">下書きの言語：日本語。感じ：いつもどおり。説明の言語：日本語。</p>
+      <details class="rests"><summary>送るデータをそのまま見る<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></summary></details>
+      <p class="inline-note"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.2-6 9-6 9 6 9 6-3.2 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4.5 19.5l15-15"/></svg><span>電話番号、メールアドレス、リンク、アカウント名は、[phone]、[email]、[link]、[handle] に置きかえてから送ります。見落とすこともあるので、同意する前にひととおり読んでください。</span></p>
+      <label class="check"><input type="checkbox"><span><strong>このトークでは、次からこのページを省略する</strong><br><span class="small muted">ボタンを押すたびに、貼りつけたメッセージ、ここでオンにした種類の内容、RUMUが選ぶ以前の場面（最大3つ）を送ります。送る内容はいつでも確認でき、設定から取り消せます。</span></span></label>
+      <div class="stack" style="--gap: var(--space-3)"><p class="small muted">ボタンを押したときに、1回だけ送ります。</p><div class="answer"><button class="btn" type="button">今はやめておく</button><button class="btn" type="button">同意して送る</button></div></div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

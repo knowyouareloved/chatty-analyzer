@@ -25,13 +25,20 @@ export async function registerServiceWorker(events: PwaEvents, options: PwaOptio
   if (!container) return false;
   const reload = options.reload ?? (() => window.location.reload());
 
-  // True when a worker already controlled this page at load: only then is a newly installed
-  // worker an *update* rather than the first install.
-  const hadController = Boolean(container.controller);
+  // Once a worker controls this page, a newly installed one is an *update*. It may have taken
+  // over only after the page was opened: a tab from the first visit can stay open for weeks, and
+  // has to hear of new versions, and to start again with them, like any other. Its own scripts are
+  // gone from the cache and from the server then.
+  let controlled = Boolean(container.controller);
   let reloading = false;
   container.addEventListener('controllerchange', () => {
-    // Fires when the waiting worker takes over after the user pressed Reload.
-    if (!hadController || reloading) return;
+    // Fires when the first worker takes over, and when a waiting one does after the user pressed
+    // Reload, in this tab or in another.
+    if (!controlled) {
+      controlled = true;
+      return;
+    }
+    if (reloading) return;
     reloading = true;
     reload();
   });
@@ -44,7 +51,7 @@ export async function registerServiceWorker(events: PwaEvents, options: PwaOptio
   }
 
   const announce = (worker: ServiceWorker) => {
-    if (hadController) events.onUpdateReady(() => worker.postMessage('skip-waiting'));
+    if (controlled) events.onUpdateReady(() => worker.postMessage('skip-waiting'));
     else events.onOfflineReady();
   };
 
@@ -60,7 +67,7 @@ export async function registerServiceWorker(events: PwaEvents, options: PwaOptio
   };
 
   // A version that finished installing during an earlier visit and is still waiting.
-  if (registration.waiting && hadController) announce(registration.waiting);
+  if (registration.waiting && controlled) announce(registration.waiting);
   watch(registration.installing);
   registration.addEventListener('updatefound', () => watch(registration.installing));
   return true;

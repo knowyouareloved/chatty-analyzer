@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs build script, no types
-import { parseCopy, renderModule } from '../../scripts/copy-table.mjs';
+import { bindUnits, parseCopy, renderModule } from '../../scripts/copy-table.mjs';
 import { en, es, ja } from './copy.generated';
 
 // Tests run with the app package as the working directory.
@@ -22,6 +22,15 @@ describe('copy from docs/PRODUCT.md', () => {
     expect(Object.keys(ja).sort()).toEqual(keys);
     for (const table of [en, es, ja]) {
       for (const [key, value] of Object.entries(table)) expect(value, key).not.toBe('');
+    }
+  });
+
+  it('never lets a number and its unit stand on two lines', () => {
+    expect(bindUnits('el {a} % de 64 MB en {minutes} min')).toBe('el {a}\u00a0% de 64\u00a0MB en {minutes}\u00a0min');
+    expect(bindUnits('{of}回中{n}回、5分以内')).toBe('{of}\u2060回中{n}\u2060回、5\u2060分以内');
+    expect(bindUnits('{n} minutes, {n} amigos')).toBe('{n} minutes, {n} amigos');
+    for (const table of [en, es, ja]) {
+      for (const [key, value] of Object.entries(table)) expect(value, key).not.toMatch(/(\d|\}) (%|MB|min\b|am\b|pm\b)|(\d|\})(分|時間|日|件|回|か月)/);
     }
   });
 

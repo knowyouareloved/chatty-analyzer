@@ -3,9 +3,11 @@
 // they are kept so that they go on holding.
 import { describe, expect, it, vi } from 'vitest';
 import type { LogLine } from '../src/log.ts';
+import { ENDPOINTS, JOBS } from '../src/endpoints.ts';
 import { LIMITS } from '../src/validate.ts';
 import { createWorker } from '../src/worker.ts';
 import { APP, settings } from './helpers/env.ts';
+import { EVERY_JOB, SAMPLES } from './helpers/jobs.ts';
 import { modelMessage } from './helpers/model.ts';
 import { fakeLedger } from './helpers/namespace.ts';
 import { sampleRequest } from './helpers/request.ts';
@@ -31,6 +33,27 @@ function backend(env = settings(), model: () => Promise<Response> = async () => 
   const spent = async () => ((await ledger.storage.asStorage().get('day')) as { spent: number } | undefined)?.spent ?? 0;
   return { send, fetcher, log, ledger, spent };
 }
+
+describe('attack: spending on a new route by the ways that failed on the first', () => {
+  it.each(JOBS.flatMap((job) => ([
+    ['a preflight', { method: 'OPTIONS' }],
+    ['GET', { method: 'GET' }],
+    ['no origin', { headers: { origin: '' } }],
+    ['another site', { headers: { origin: `${APP}.evil.example` } }],
+    ['text/plain, which needs no preflight', { headers: { 'content-type': 'text/plain' } }],
+    ['the picture itself instead of JSON', { headers: { 'content-type': 'image/jpeg' } }],
+    ['half of its JSON', { body: JSON.stringify(SAMPLES[job].body()).slice(0, -3) }],
+    ['one field too many', { body: JSON.stringify({ ...SAMPLES[job].body(), debug: true }) }],
+    ['a body over the limit that lies about its length', { body: 'x'.repeat(ENDPOINTS[job].bodyBytes + 1), headers: { 'content-length': '10' } }],
+    ['an address with a slash too many', { path: `${ENDPOINTS[job].path}/` }],
+  ] as [string, RequestInit & { path?: string }][]).map(([name, init]) => [job, name, init] as const)))('%s: %s', async (job, _name, init) => {
+    const b = backend();
+    const r = await b.send({ path: ENDPOINTS[job].path, ...(init.method ? {} : { body: JSON.stringify(SAMPLES[job].body()) }), ...init });
+    expect(r.status === 204 || r.status >= 400).toBe(true);
+    expect(b.fetcher).not.toHaveBeenCalled();
+    expect(await b.spent()).toBe(0);
+  });
+});
 
 describe('attack: spending without a narrative request', () => {
   it.each([
@@ -78,7 +101,7 @@ describe('attack: spending without a narrative request', () => {
 
 describe('attack: the limits', () => {
   it('requests that arrive together cannot take more than the hourly allowance', async () => {
-    const b = backend(settings({ CLIENT_PER_HOUR: '3', CLIENT_PER_DAY: '15' }));
+    const b = backend(settings({ NARRATIVE_PER_HOUR: '3', NARRATIVE_PER_DAY: '15' }));
     const answers = await Promise.all(Array.from({ length: 12 }, () => b.send()));
     expect(answers.filter((r) => r.status === 200)).toHaveLength(3);
     expect(answers.filter((r) => r.code === 'rate_limited')).toHaveLength(9);
@@ -91,12 +114,31 @@ describe('attack: the limits', () => {
     const b = backend(settings({ DAILY_BUDGET_USD: '0.30' }));
     const answers = await Promise.all(Array.from({ length: 20 }, (_, i) => b.send({ ip: `203.0.113.${i}` })));
     expect(answers.filter((r) => r.status === 200)).toHaveLength(2);
-    expect(answers.filter((r) => r.code === 'budget_exhausted')).toHaveLength(18);
+    // The others are told to come back in a moment, not tomorrow: most of this money comes back.
+    expect(answers.filter((r) => r.code === 'upstream_failed' && r.text.includes('retry_after_s":15'))).toHaveLength(18);
     expect(b.fetcher).toHaveBeenCalledTimes(2);
   });
 
+  it('each job has its own count: using up one leaves the others, and none can be used through another', async () => {
+    const b = backend(settings({ NARRATIVE_PER_HOUR: '1', REPLIES_PER_HOUR: '2', SCREENSHOT_PER_HOUR: '1' }), async () => Response.json(SAMPLES.screenshot.message()));
+    const ask = (job: 'narrative' | 'replies' | 'screenshot') => b.send({ path: SAMPLES[job].path, body: JSON.stringify(SAMPLES[job].body()) });
+    const codes = [];
+    for (const job of ['narrative', 'narrative', 'replies', 'screenshot', 'replies', 'replies', 'screenshot'] as const) codes.push((await ask(job)).code);
+    expect(codes).toEqual([undefined, 'rate_limited', undefined, undefined, undefined, 'rate_limited', 'rate_limited']);
+  });
+
+  it.each(EVERY_JOB)('%s: a crowd asking at once gets what the day can pay for, and no more', async (_job, { path, body, message }) => {
+    const b = backend(settings({ DAILY_BUDGET_USD: '0.30' }), async () => Response.json(message()));
+    const answers = await Promise.all(Array.from({ length: 40 }, (_, i) => b.send({ path, body: JSON.stringify(body()), ip: `203.0.113.${i}` })));
+    const served = answers.filter((r) => r.status === 200).length;
+    expect(served).toBeGreaterThan(0);
+    expect(answers.filter((r) => r.code === 'upstream_failed')).toHaveLength(40 - served);
+    expect(b.fetcher).toHaveBeenCalledTimes(served);
+    expect(await b.spent()).toBe(served * 26_000);
+  });
+
   it('headers a client can write do not change who it is counted as', async () => {
-    const b = backend(settings({ CLIENT_PER_HOUR: '1' }));
+    const b = backend(settings({ NARRATIVE_PER_HOUR: '1' }));
     expect((await b.send()).status).toBe(200);
     const tries: Record<string, string>[] = [{ 'x-forwarded-for': '203.0.113.9' }, { 'x-real-ip': '203.0.113.9' }, { forwarded: 'for=203.0.113.9' }, { 'true-client-ip': '203.0.113.9' }, { 'x-rumu-mode': 'ok' }, { 'user-agent': 'another browser' }];
     for (const headers of tries) {
@@ -105,7 +147,7 @@ describe('attack: the limits', () => {
   });
 
   it('other addresses in the same IPv6 household are the same client; hiding the address frees nobody', async () => {
-    const b = backend(settings({ CLIENT_PER_HOUR: '1' }));
+    const b = backend(settings({ NARRATIVE_PER_HOUR: '1' }));
     expect((await b.send({ ip: '2001:db8:1:2:aaaa::1' })).status).toBe(200);
     expect((await b.send({ ip: '2001:db8:1:2:bbbb::2' })).code).toBe('rate_limited');
     expect((await b.send({ ip: 'not an address' })).status).toBe(200);
@@ -116,7 +158,7 @@ describe('attack: the limits', () => {
     ['a provider that is down', async () => new Response('busy', { status: 529 }), 0],
     ['a provider that refuses the key', async () => new Response('no', { status: 401 }), 0],
   ] as [string, () => Promise<Response>, number][])('%s costs nothing, and still counts as an attempt', async (_name, model, cost) => {
-    const b = backend(settings({ CLIENT_PER_HOUR: '2' }), model);
+    const b = backend(settings({ NARRATIVE_PER_HOUR: '2' }), model);
     expect((await b.send()).code).toBe('upstream_failed');
     expect(await b.spent()).toBe(cost);
     expect((await b.send()).code).toBe('upstream_failed');

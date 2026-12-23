@@ -5,6 +5,7 @@ import { chatRecord, compact, narrativeFixture, requestFixture, statsFixture } f
 import { renderScreen, testNarrator, testServices } from '../test/app';
 import { click, settle } from '../test/render';
 import { Chats } from './Chats';
+import { en } from '../i18n/copy.generated';
 
 const answered = (id: string, over = {}) => chatRecord(id, { me: 'Leo Brandt', meAnswered: true, ...over });
 
@@ -40,7 +41,7 @@ describe('chats screen, with chats', () => {
       renderScreen(<Chats />, { chats: [answered('one', oneDay)], lang }).container.querySelector('.row__meta')!.textContent;
     expect(meta('en')).toBe('2 messages · 13 Jan 2024');
     expect(meta('es')).toBe('2 mensajes · 13 ene 2024');
-    expect(meta('ja')).toBe('2件・2024年1月13日');
+    expect(meta('ja')).toBe('2\u2060件・2024年1月13日');
   });
 
   it('keeps the order it is given (newest import first) and offers to add another', () => {
@@ -80,8 +81,8 @@ describe('chats screen, with chats', () => {
     const view = renderScreen(<><Grab /><Chats /></>, { services, chats: [answered('one'), answered('two')] });
     const request = (who: string) => ({ ...requestFixture(), names: { you: 'You', them: who } });
     const runs = [
-      grab.runner!.start('one', request('first'), { sendNames: false, remember: true }),
-      grab.runner!.start('two', request('second'), { sendNames: false, remember: true }),
+      grab.runner!.start('one', request('first'), { me: 'Leo Brandt', sendNames: false, remember: true }),
+      grab.runner!.start('two', request('second'), { me: 'Leo Brandt', sendNames: false, remember: true }),
     ];
     await settle();
     click(view.container.querySelector('.chat-item__delete'));
@@ -112,7 +113,7 @@ describe('chats screen, with chats', () => {
     expect(dialog.open).toBe(true);
     expect(dialog.querySelector('.dialog__title')!.textContent).toBe('Delete this chat?');
     expect(dialog.querySelector('.dialog__body')!.textContent).toBe(
-      'The chat, its numbers and any written report will be removed from this device. This cannot be undone.',
+      en['chats.delete.body'],
     );
     expect((await services.storage.listChats()).length).toBe(2);
     const buttons = Array.from(dialog.querySelectorAll('button'));

@@ -28,7 +28,7 @@ describe('I18nProvider', () => {
       </I18nProvider>,
     );
     expect(document.documentElement.lang).toBe('ja');
-    expect(view.container.textContent).toBe('11,739件 / 2025年1月10日');
+    expect(view.container.textContent).toBe('11,739\u2060件 / 2025年1月10日');
     view.rerender(
       <I18nProvider lang="en">
         <Sample />

@@ -1,0 +1,23 @@
+{
+  "name": "@rumu/native",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RUMU for iOS: the built web app inside a small native shell (Capacitor). Built on a Mac, see docs/SHIPPING.md.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "check": "node check.mjs",
+    "test": "node check.mjs && node --test tests/check.test.mjs",
+    "generate": "node generate.mjs",
+    "sync": "npm run build --prefix ../app && cap sync ios && node ready.mjs --remind",
+    "ready": "node ready.mjs",
+    "open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

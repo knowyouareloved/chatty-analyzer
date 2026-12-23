@@ -25,6 +25,20 @@ describe('withDerived', () => {
     expect(await withDerived(services, fresh)).toBe(fresh);
   });
 
+  it('writes nothing when the chat was deleted while it was being counted', async () => {
+    const services = testServices({ engine: testEngine(realCore) });
+    await services.storage.saveChat(chatRecord('one', { me: 'Leo Brandt', meAnswered: true }), compact());
+    const old = { chatId: 'one', me: 'Leo Brandt', stats: sectionOneStats(), flags: [], computedAt: 1 };
+    const analyze = services.engine.analyze;
+    services.engine.analyze = async (...job) => {
+      const counted = await analyze(...job);
+      await services.storage.deleteEverything();
+      return counted;
+    };
+    expect(await withDerived(services, old)).toBe(old);
+    expect(await services.storage.getStats('one')).toBeUndefined();
+  });
+
   it('keeps the older numbers when the messages are gone', async () => {
     const services = testServices();
     const old = { chatId: 'gone', me: null, stats: sectionOneStats(), flags: [], computedAt: 1 };

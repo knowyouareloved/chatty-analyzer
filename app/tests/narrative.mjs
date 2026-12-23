@@ -118,10 +118,7 @@ export async function runNarrative(browser, { app, dev, expected, viewport }) {
     await page.goto(app.url);
     await page.locator('input[type="checkbox"]').check();
     await page.locator('button[type="submit"]').click();
-    await page.locator('.sample button').click();
-    await page.locator('.choice').first().waitFor({ timeout: 90_000 });
-    await page.locator('.choice', { hasText: ME }).click();
-    await page.locator('button[type="submit"]').click();
+    await page.locator('[data-door="sample"]').click();
     await page.locator('.stats [data-stat="messages"]').waitFor({ timeout: 90_000 });
 
     await page.locator('[data-part="balance"]').click();

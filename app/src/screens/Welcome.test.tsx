@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { renderScreen } from '../test/app';
+import { renderScreen, testServices } from '../test/app';
 import { click, settle } from '../test/render';
 import { Welcome } from './Welcome';
+import { en, es, ja } from '../i18n/copy.generated';
 
 beforeEach(() => {
   window.history.replaceState(null, '', '#/');
@@ -15,7 +16,7 @@ describe('first run', () => {
     expect(facts).toEqual([
       'Your chat is read and counted here, on this device. RUMU sends nothing on its own.',
       'No account, no analytics, no ads.',
-      'The other person never agreed to this. So their messages stay here too, unless you see the exact text and agree to send it for a written report.',
+      en['promise.other'],
       'You can delete everything at any time, in Settings.',
     ]);
     // The promise comes before the form in reading order.
@@ -37,7 +38,7 @@ describe('first run', () => {
     await settle();
     const box = view.container.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
     const alert = view.container.querySelector('[role="alert"]')!;
-    expect(alert.textContent).toBe('Tick the box to confirm you are 17 or older.');
+    expect(alert.textContent).toBe(en['age.error']);
     expect(box.getAttribute('aria-invalid')).toBe('true');
     expect(box.getAttribute('aria-describedby')).toContain(alert.id);
     expect(document.activeElement).toBe(box);
@@ -52,25 +53,48 @@ describe('first run', () => {
     expect(view.container.querySelector('[role="alert"]')).toBeNull();
   });
 
-  it('stores the confirmation on the device and moves on to import', async () => {
+  it('stores the confirmation on the device and moves on to the start screen', async () => {
     const view = renderScreen(<Welcome />);
     click(view.container.querySelector('input[type="checkbox"]'));
     click(view.container.querySelector('button[type="submit"]'));
     await settle();
     expect(view.settingsSet).toHaveLength(1);
-    expect(view.settingsSet[0]![0]).toBe('ageConfirmedAt');
-    expect(typeof view.settingsSet[0]![1]).toBe('number');
-    expect((await view.services.storage.getSettings()).ageConfirmedAt).toBeTypeOf('number');
-    expect(window.location.hash).toBe('#/import');
+    // Which age was confirmed is kept, so a later change of it can ask again.
+    expect((await view.services.storage.getSettings()).ageConfirmed).toEqual({ age: 18, at: expect.any(Number) as number });
+    expect(window.location.hash).toBe('#/start');
   });
 
   it('speaks Japanese and Spanish with the exact words', () => {
     expect(renderScreen(<Welcome />, { lang: 'ja' }).container.querySelector('h1')!.textContent).toBe('そのトーク、数字で見てみよう。');
-    expect(renderScreen(<Welcome />, { lang: 'es' }).container.querySelector('label strong')!.textContent).toBe('Tengo 17 años o más.');
+    expect(renderScreen(<Welcome />, { lang: 'es' }).container.querySelector('label strong')!.textContent).toBe(es['age.check']);
   });
 
   it('confirms a delete-everything that just happened', () => {
-    const { container } = renderScreen(<Welcome />, { justDeleted: true });
+    const { container } = renderScreen(<Welcome />, { justDeleted: 'everything' });
     expect(container.querySelector('.banner--good')!.textContent).toBe('Everything was deleted.');
+  });
+
+  it('never says that when something is left: it says what, and how to get rid of it', () => {
+    for (const lang of ['en', 'es', 'ja'] as const) {
+      const words = { en, es, ja }[lang];
+      const { container } = renderScreen(<Welcome />, { justDeleted: 'all but shared', lang });
+      expect(container.textContent).not.toContain(words['settings.delete.done']);
+      const said = container.querySelector('.banner--bad')!.textContent!;
+      expect(said).toContain(words['settings.delete.left.title']);
+      expect(said).toContain(words['settings.delete.left.body']);
+    }
+  });
+
+  it('says so when the device cannot keep the answer, instead of doing nothing', async () => {
+    const services = testServices();
+    services.storage.setSetting = async () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+    const { container } = renderScreen(<Welcome />, { services });
+    click(container.querySelector('input[type="checkbox"]'));
+    click(container.querySelector('button[type="submit"]'));
+    await settle();
+    expect(container.querySelector('[role="alert"]')!.textContent).toContain(en['err.storage.title']);
+    expect(window.location.hash).toBe('#/');
   });
 });

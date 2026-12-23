@@ -16,6 +16,12 @@ describe('ApiError', () => {
     });
   });
 
+  it('says which allowance is used up, so that the app can word it', () => {
+    expect(new ApiError('rate_limited', 'Wait.', { retryAfterS: 60, scope: 'day' }).body()).toEqual({
+      error: { code: 'rate_limited', message: 'Wait.', retry_after_s: 60, scope: 'day' },
+    });
+  });
+
   it('can carry a closer HTTP status without changing the code', () => {
     const e = new ApiError('bad_request', 'No such route.', { status: 404 });
     expect([e.code, e.status]).toEqual(['bad_request', 404]);

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ExportError } from '../core';
 import { unpack } from './compact';
 import { handleRequest, runAnalyze, runImport, runPrepare } from './pipeline';
-import { MAX_INPUT_BYTES, type EngineEvent, type ImportRequest } from './protocol';
-import { bytesOf, CHAT_TEXT, standInCore } from './stand-in-core.test-util';
+import { MAX_INPUT_BYTES, MAX_ZIP_BYTES, type EngineEvent, type ImportInput, type ImportRequest } from './protocol';
+import { bytesOf, CHAT_TEXT, chatIn, standInCore } from './stand-in-core.test-util';
 
 const importText = (text: string, id = 1): ImportRequest => ({
   type: 'import',
@@ -19,7 +19,7 @@ function collect() {
 describe('import pipeline', () => {
   it('reads, parses and lists the people, reporting each stage in order', async () => {
     const { events, emit } = collect();
-    const result = await runImport(standInCore, importText(CHAT_TEXT), emit);
+    const result = chatIn(await runImport(standInCore, importText(CHAT_TEXT), emit));
     expect(events.map((e) => (e.type === 'progress' ? `${e.stage} ${e.step}/${e.steps}` : e.type))).toEqual([
       'reading 1/3',
       'parsing 2/3',
@@ -39,11 +39,11 @@ describe('import pipeline', () => {
 
   it('opens a file through the core and keeps the entry name', async () => {
     const zip = new Uint8Array([0x50, 0x4b, ...bytesOf(CHAT_TEXT)]);
-    const result = await runImport(
+    const result = chatIn(await runImport(
       standInCore,
       { type: 'import', id: 1, input: { kind: 'file', name: 'WhatsApp Chat.zip', bytes: zip } },
       () => undefined,
-    );
+    ));
     expect(result.entryName).toBe('_chat.txt');
     expect(result.messages.ts).toHaveLength(3);
   });
@@ -90,10 +90,11 @@ describe('import pipeline', () => {
     ['zip-no-text', 'zip-without-chat'],
     ['not-text', 'no-messages'],
     ['zip-unreadable', 'unreadable-file'],
+    ['needs-json', 'needs-json'],
   ] as const)('maps the core export error %s to %s', async (coreCode, code) => {
     const core = {
       ...standInCore,
-      readExport: () => {
+      openExport: () => {
         throw new ExportError(coreCode, 'from the core');
       },
     };
@@ -104,7 +105,7 @@ describe('import pipeline', () => {
 
   it('keeps the chat text only when the date order could not be decided', async () => {
     const undecided = { ...standInCore, parseChat: (t: string) => ({ ...standInCore.parseChat(t), dateOrderDecided: false }) };
-    const result = await runImport(undecided, importText(CHAT_TEXT), () => undefined);
+    const result = chatIn(await runImport(undecided, importText(CHAT_TEXT), () => undefined));
     expect(result.text).toBe(CHAT_TEXT);
   });
 
@@ -117,19 +118,31 @@ describe('import pipeline', () => {
 
   it('refuses input over the size limit before handing it to the core', async () => {
     const { events, emit } = collect();
-    const huge = { byteLength: MAX_INPUT_BYTES + 1 } as Uint8Array;
-    await handleRequest(
-      standInCore,
-      { type: 'import', id: 1, input: { kind: 'file', name: 'backup.zip', bytes: huge } },
-      emit,
-    );
-    expect(events.at(-1)).toMatchObject({ type: 'failed', error: { code: 'too-large' } });
+    const huge = (name: string, byteLength: number) => handleRequest(standInCore, { type: 'import', id: 1, input: { kind: 'file', name, bytes: { byteLength } as Uint8Array } }, emit);
+    const blob = (name: string, size: number) => handleRequest(standInCore, { type: 'import', id: 1, input: { kind: 'blob', name, blob: { size, arrayBuffer: () => { throw new Error('read'); } } as unknown as Blob } }, emit);
+    for (const give of [huge, blob]) {
+      for (const [name, bytes] of [['chat.txt', MAX_INPUT_BYTES + 1], ['result.json', MAX_INPUT_BYTES + 1], ['Backup.ZIP', MAX_ZIP_BYTES + 1]] as const) {
+        await give(name, bytes);
+        expect(events.at(-1), name).toMatchObject({ type: 'failed', error: { code: 'too-large' } });
+      }
+    }
+    // A zip may be larger than a text: this one gets as far as being read.
+    await blob('photos.zip', MAX_INPUT_BYTES + 1);
+    expect(events.at(-1)).toMatchObject({ type: 'failed', error: { code: 'unreadable-file' } });
+  });
+
+  it('reads a file from its handle, and gives the same as from its bytes', async () => {
+    const bytes = bytesOf(CHAT_TEXT);
+    const blob = { size: bytes.length, arrayBuffer: async () => bytes.slice().buffer } as unknown as Blob;
+    const from = (input: ImportInput) => runImport(standInCore, { type: 'import', id: 1, input }, () => undefined);
+    expect(await from({ kind: 'blob', name: 'a.txt', blob })).toEqual(await from({ kind: 'file', name: 'a.txt', bytes }));
+    await expect(from({ kind: 'blob', name: 'a.txt', blob: { size: 0 } as Blob })).rejects.toMatchObject({ code: 'empty' });
   });
 });
 
 describe('analyze pipeline', () => {
   it('computes stats with "me" second and finds flags', async () => {
-    const imported = await runImport(standInCore, importText(CHAT_TEXT + '\n2025-01-11T09:01:00|Leo Brandt|FLAG'), () => undefined);
+    const imported = chatIn(await runImport(standInCore, importText(CHAT_TEXT + '\n2025-01-11T09:01:00|Leo Brandt|FLAG'), () => undefined));
     const { events, emit } = collect();
     const result = await runAnalyze(
       standInCore,
@@ -144,7 +157,7 @@ describe('analyze pipeline', () => {
   });
 
   it('leaves the order to the core when the user skipped "which one is you"', async () => {
-    const imported = await runImport(standInCore, importText(CHAT_TEXT), () => undefined);
+    const imported = chatIn(await runImport(standInCore, importText(CHAT_TEXT), () => undefined));
     const result = await runAnalyze(standInCore, { type: 'analyze', id: 2, messages: imported.messages, me: null }, () => undefined);
     expect(result.stats.people).toEqual({ A: 'Maya Ortiz', B: 'Leo Brandt' });
     expect(result.flags).toEqual([]);
@@ -154,7 +167,7 @@ describe('analyze pipeline', () => {
 describe('prepare pipeline', () => {
   async function imported() {
     const { emit } = collect();
-    const result = await runImport(standInCore, importText(CHAT_TEXT), emit);
+    const result = chatIn(await runImport(standInCore, importText(CHAT_TEXT), emit));
     const { stats } = await runAnalyze(standInCore, { type: 'analyze', id: 2, messages: result.messages, me: 'Leo Brandt' }, emit);
     return { messages: result.messages, stats };
   }
@@ -204,7 +217,7 @@ describe('handleRequest', () => {
 
   it('reports an unexpected core error as unknown with the detail kept', async () => {
     const broken = { ...standInCore, findSafetyFlags: () => { throw new TypeError('x is undefined'); } };
-    const imported = await runImport(standInCore, importText(CHAT_TEXT), () => undefined);
+    const imported = chatIn(await runImport(standInCore, importText(CHAT_TEXT), () => undefined));
     const { events, emit } = collect();
     await handleRequest(broken, { type: 'analyze', id: 4, messages: imported.messages, me: null }, emit);
     expect(events.at(-1)).toEqual({ type: 'failed', id: 4, error: { code: 'unknown', detail: 'TypeError: x is undefined' } });

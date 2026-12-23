@@ -21,6 +21,12 @@ export const ICON_NAMES = [
   'dot',
   'ring',
   'send',
+  'reply',
+  'copy',
+  'image',
+  'pause',
+  'history',
+  'download',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

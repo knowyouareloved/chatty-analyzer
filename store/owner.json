@@ -1,0 +1,9 @@
+{
+  "//": "Only the owner can fill these in. While one is null, the pages say so in plain sight and `node store/tools/check.mjs --release` refuses.",
+  "name": null,
+  "contact": null,
+  "country": null,
+  "site": null,
+  "effective": null,
+  "reviewedBy": null
+}

@@ -12,8 +12,12 @@ const LINES = ['hey', 'hi', 'u up?', 'lol', 'ok', 'sounds good', 'making pasta',
 
 const pad = (n: number): string => (n < 10 ? '0' + n : String(n));
 
-/** A WhatsApp iOS export with `count` messages over a few years. */
-export function bigWhatsAppChat(count: number, seed = 42): string {
+const PLACES = 'station beach office kitchen park airport library gym market bridge museum hotel bakery garden cinema'.split(' ');
+
+/** A WhatsApp iOS export with `count` messages over a few years. `varied` writes a different
+ *  text nearly every time, as people do; without it the same forty lines come back, which is
+ *  kind to anything that remembers what it has read. */
+export function bigWhatsAppChat(count: number, seed = 42, varied = false): string {
   const r = rand(seed);
   const people = ['Maya Ortiz', 'Leo Brandt'];
   const out: string[] = [];
@@ -23,7 +27,7 @@ export function bigWhatsAppChat(count: number, seed = 42): string {
     t += 1000 * (1 + r.below(r.pick([20, 40, 60, 90, 300, 1800, 7200, 30000])));
     if (r.chance(0.55)) who = 1 - who;
     const d = new Date(t);
-    out.push(`[${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}, ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}] ${people[who]}: ${r.pick(LINES)}`);
+    out.push(`[${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}, ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}] ${people[who]}: ${varied && r.chance(0.8) ? `${r.pick(LINES)} ${r.pick(LINES)} ${r.pick(PLACES)} ${r.below(100_000).toString(36)}` : r.pick(LINES)}`);
   }
   return out.join('\n') + '\n';
 }

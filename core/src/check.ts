@@ -49,10 +49,10 @@ const UNSAFE = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f
 // marks, tag characters, and the thin spaces. "5" and "67", both true, would read as 567.
 const JOINED_DIGITS = /\p{Nd}[\u200c\u200d\u2000-\u200a\u205f\ufe00-\ufe0f\p{M}\u{e0000}-\u{e007f}]+\p{Nd}/u;
 /** Text that could show the reader something other than what is checked. */
-const unsafe = (s: string): boolean => UNSAFE.test(s) || JOINED_DIGITS.test(s);
+export const unsafe = (s: string): boolean => UNSAFE.test(s) || JOINED_DIGITS.test(s);
 // Letters that stand in for digits next to a digit ("5oo", "l00", "1O"), and an exponent
 // ("5e3"): the number extractor reads the digit and the reader reads a bigger number.
-const LOOKALIKE = /\p{Nd}[oOlI|\u043e\u041e]+(?!\p{L})|(?<![\p{L}\p{Nd}])[oOlI|\u043e\u041e]+\p{Nd}|\p{Nd}[eE]\p{Nd}/u;
+export const LOOKALIKE = /\p{Nd}[oOlI|\u043e\u041e]+(?!\p{L})|(?<![\p{L}\p{Nd}])[oOlI|\u043e\u041e]+\p{Nd}|\p{Nd}[eE]\p{Nd}/u;
 
 /** Case, width, quotation style and whitespace folded: how a quote is compared with its excerpt. */
 export function foldQuote(s: string): string {
@@ -189,7 +189,7 @@ const SINGLE = /(?<![\p{L}\p{N}])['‘‚‛`]((?:[^'’‘‚‛`]|['’](?=\p{
  *  NFKC and with every double mark made a straight one (`folded`). `balanced` is false when
  *  a double mark or a bracket is left without its partner: an opened quotation that never
  *  closes still reads as one. */
-function quotedSpans(text: string): { folded: string; spans: [string, string][]; balanced: boolean } {
+export function quotedSpans(text: string): { folded: string; spans: [string, string][]; balanced: boolean } {
   const folded = text.normalize('NFKC').replace(DOUBLE, '"');
   const spans: [string, string][] = [];
   let rest = folded.replace(/"([^"]*)"/g, (span, content: string) => {
@@ -208,9 +208,9 @@ function quotedSpans(text: string): { folded: string; spans: [string, string][];
 
 // ---- Safety section -----------------------------------------------------------------------
 
-const EMOJI = /\p{Extended_Pictographic}|[\u{1f1e6}-\u{1f1ff}]|[:;=]-?[)(DPp]|\^[_\-.oO]?\^|[（(]ツ[)）]|<3/u;
-const EXCLAMATION = /[!！¡‼⁉❗❕]/u;
-const LAUGHTER = /(?<![\p{L}\p{N}])(?:l+o+l+(?:o+l+)*|lmao|lmfao|rofl|lulz|lel|kek|jk|a?ha(?:ha)+h?|he(?:he)+h?|heh+|hi(?:hi)+|ja(?:ja)+|je(?:je)+|ji(?:ji)+|x[dD]+)(?![\p{L}\p{N}])|[（(]笑[)）]|笑(?=[。、！？\s]|$)|[wｗ]{3,}|(?<=[\u3040-\u30ff\u3400-\u9fff])[wｗ]+(?=[。、\s]|$)|草(?=[。、\s]|$)/iu;
+export const EMOJI = /\p{Extended_Pictographic}|[\u{1f1e6}-\u{1f1ff}]|[:;=]-?[)(DPp]|\^[_\-.oO]?\^|[（(]ツ[)）]|<3/u;
+export const EXCLAMATION = /[!！¡‼⁉❗❕]/u;
+export const LAUGHTER = /(?<![\p{L}\p{N}])(?:l+o+l+(?:o+l+)*|lmao|lmfao|rofl|lulz|lel|kek|jk|a?ha(?:ha)+h?|he(?:he)+h?|heh+|hi(?:hi)+|ja(?:ja)+|je(?:je)+|ji(?:ji)+|x[dD]+)(?![\p{L}\p{N}])|[（(]笑[)）]|笑(?=[。、！？\s]|$)|[wｗ]{3,}|(?<=[\u3040-\u30ff\u3400-\u9fff])[wｗ]+(?=[。、\s]|$)|草(?=[。、\s]|$)/iu;
 
 // ---- One paragraph ------------------------------------------------------------------------
 

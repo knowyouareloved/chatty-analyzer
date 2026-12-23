@@ -7,6 +7,7 @@
   "type": "module",
   "scripts": {
     "dev": "node dev-server.mjs",
+    "cost": "node tools/cost.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "deploy:check": "npx --yes wrangler@4.176.2 deploy --dry-run",

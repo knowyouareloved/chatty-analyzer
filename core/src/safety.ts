@@ -93,3 +93,28 @@ export function flagsOfText(text: string): number[] {
   }
   return out;
 }
+
+// ---- Care -----------------------------------------------------------------------------------
+
+/** Loss: a death, a serious illness, a job or a relationship ended. Not one of the reference's
+ *  flags and not part of the safety card: it only tells the reply helper to be sober. Matched
+ *  on lowercased text; each guard names the everyday sentence behind it (a phone that died). */
+const LOSS: readonly RegExp[] = [
+  /(?<![\p{L}\p{N}'])(?:(?:my |our |his |her |their )?(?:(?:grand|step)?(?:mother|father|mom|mum|dad|ma|pa|parents?)|gran|grandma|grandpa|nana|sister|brother|uncle|aunt|cousin|friend|best friend|wife|husband|partner|son|daughter|baby|dog|cat|teacher|he|she)(?: just| has| finally)? (?:died|passed away|passed|is dying|is dead)(?! (?:the|my|his|her|on (?:the|a) (?:test|exam)|laughing|of laughter|out laughing))|passed away|funeral|cremat\p{L}+|in (?:a |the )?(?:coma|hospice|intensive care|icu)|(?:has|have|got|with|diagnosed with) (?:cancer|a tumou?r|leukemia|dementia|alzheimer\p{L}*)|chemo(?:therapy)?|miscarriage|lost (?:the|our|my) baby|(?:i |we |just )(?:got |was |were |been )?(?:fired|laid off|dumped)|lost my job|(?:he|she|they) (?:left|dumped) me(?! (?:a|the|on|his|her|some|alone|hanging))|(?:we|i) (?:just )?broke up(?! (?:the|a|into))|(?:in|to|at|from) (?:the )?hospital(?! (?:drama|show|series))|divorc\p{L}+)(?![\p{L}\p{N}])/u,
+  /(?<![\p{L}\p{N}])(?:(?:mi |su |nuestr[oa] |el |la )?(?:abuel[oa]|madre|padre|mam[aá]|pap[aá]|herman[oa]|t[ií][oa]|prim[oa]|amig[oa]|marido|mujer|espos[oa]|pareja|hij[oa]|beb[eé]|perr[oa]|gat[oa]) (?:se )?(?:ha muerto|muri[oó]|falleci[oó]|ha fallecido|se est[aá] muriendo|est[aá] muy grave)|(?:muri[oó]|falleci[oó]|ha muerto|ha fallecido|se nos fue) (?:mi|su|nuestr[oa]|la|el)(?! (?:m[oó]vil|bater[ií]a|coche|tel[eé]fono|planta|ordenador|wifi))|funeral|entierro|velorio|tanatorio|(?:tiene|tengo|le detectaron|con) (?:un )?(?:c[aá]ncer|tumor|leucemia|alzh[eé]imer)|quimio(?:terapia)?|aborto espont[aá]neo|perd(?:[ií]|imos) (?:el|al|a mi) (?:beb[eé]|trabajo|abuel[oa]|padre|madre)|me (?:han )?(?:despidieron|despedido|echaron del trabajo|dej[oó](?= (?:mi|por otr|ayer|anoche)|$|[.,]))|(?:cort[eé]|cortamos|termin[eé]|terminamos|romp[ií]|rompimos) con mi (?:novi[oa]|pareja|ex)|lo dejamos(?=$|[.,])|en (?:el hospital|urgencias|la uci|coma)|divorci\p{L}+)(?![\p{L}\p{N}])/u,
+  /(?:亡くな(?:っ|り|る)|他界|(?:祖父|祖母|おじいちゃん|おばあちゃん|父|母|お父さん|お母さん|兄|姉|弟|妹|友達|親友|犬|猫|うちの子|ペット)(?:が|も)?(?:昨日|今朝|急に|先週)?(?:死ん|死んじゃ|息を引き取)|お葬式|葬式|葬儀|お通夜|告別式|危篤|余命|(?:癌|がん)(?:が|に|と|だ|で|の(?:手術|治療|疑い))|白血病|認知症(?:が|に|だ)|流産|入院(?:し|に|中|する|だ)|集中治療|(?:仕事|会社|バイト)(?:を|が)?(?:クビ|くび|解雇)|クビに(?:なっ|され)|リストラ|(?:彼氏|彼女|恋人|旦那|夫|妻)と(?:別れ(?!際)|離婚)|振られ(?:た|ちゃ)|フラれ|ふられ(?:た|ちゃ)|離婚)/u,
+];
+export const LOSS_TOPIC = 'loss';
+/** Everything that makes a reply sober: the safety flags, and loss. */
+export const CARE_TOPICS: readonly string[] = [...SAFETY_FLAG_NAMES, LOSS_TOPIC];
+
+/** The care topics some texts touch, in the order of CARE_TOPICS. */
+export function careOf(texts: readonly string[]): string[] {
+  const found = new Set<number>();
+  for (const text of texts) {
+    for (const f of flagsOfText(text)) found.add(f);
+    const t = text.normalize('NFKC').toLowerCase().replaceAll('’', "'");
+    if (LOSS.some((re) => re.test(t))) found.add(SAFETY_FLAG_NAMES.length);
+  }
+  return [...found].sort((a, b) => a - b).map((i) => CARE_TOPICS[i] as string);
+}

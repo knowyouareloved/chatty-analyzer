@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '../test/render';
-import { Stats, StatTile } from './StatTile';
+import { Stats, StatTile, widthInEm } from './StatTile';
 
 describe('StatTile', () => {
   it('ties the number to its label as a description list entry', () => {
@@ -45,6 +45,18 @@ describe('StatTile', () => {
     const { container } = render(<StatTile value="172" unit="/ 239" label="conversations started" legend={{ you: 'You', them: 'Maya' }} />);
     expect(container.querySelector('.stat__split')).toBeNull();
     expect(container.querySelector('.stat__legend')!.textContent).toBe('YouMaya');
+  });
+
+  // On a computer without our fonts "11,3 %" was wider than its tile and lost its "%" to the
+  // next line. The widths are those of DejaVu Sans Bold, measured in Chromium.
+  it('knows how much room a number needs with its unit, in the widest font', () => {
+    for (const [value, unit, measured] of [['11,3 %', '', 3.82], ['11,739', '', 3.86], ['208', 'días', 3.51], ['172', '/ 239', 3.78], ['5', 'min', 1.98]] as const) {
+      expect(widthInEm(value, unit), `${value} ${unit}`).toBeGreaterThanOrEqual(measured);
+      expect(widthInEm(value, unit), `${value} ${unit}`).toBeLessThan(measured * 1.25);
+    }
+    expect(widthInEm('1,234', '時間')).toBeGreaterThan(widthInEm('1,234', 'h'));
+    const { container } = render(<StatTile value="11,3 %" label="l" />);
+    expect(container.querySelector<HTMLElement>('.stat__value .fit')!.style.getPropertyValue('--em')).toBe(String(widthInEm('11,3 %')));
   });
 
   it('adds a plain sentence under the number when given one', () => {

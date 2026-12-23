@@ -33,7 +33,7 @@ describe('who writes more', () => {
   });
 
   it('writes the percent sign the Spanish way', () => {
-    expect(show(<ShareSection stats={richStats()} />, 'es').querySelector('.fact')!.textContent).toContain('56 %');
+    expect(show(<ShareSection stats={richStats()} />, 'es').querySelector('.fact')!.textContent).toContain('56\u00a0%');
   });
 });
 

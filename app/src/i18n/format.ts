@@ -18,6 +18,9 @@ export interface Formatters {
   percent(share: number): string;
   /** 'YYYY-MM-DD' or a full ISO time -> "10 Jan 2025". */
   date(iso: string): string;
+  /** An instant (epoch ms) -> the day it was on this device's own calendar: when RUMU made or
+   *  was told something. Not for chat times, which have no time zone. */
+  day(ms: number): string;
   /** A full ISO time -> "3 Apr 2025 16:11": the day and the wall-clock time as exported. */
   dateTime(iso: string): string;
   /** The same without the year, for ranges inside one sentence ("31 Jul"). */
@@ -36,10 +39,18 @@ export interface Formatters {
   hour(h: number): string;
   /** 0..23 -> the label under a bar: "00", "06", "12", "18". */
   hourTick(h: number): string;
+  /** A language named in the interface language: "Spanish", "español", "スペイン語". */
+  language(code: Language): string;
+  /** Things in a row, joined the way the language does it: "a, b and c". */
+  list(items: readonly string[]): string;
+  /** A share 0..1 as a whole number, for sentences that write the % sign themselves. */
+  whole(share: number): string;
   /** A count short enough for a chart axis: 600, "1.2k". */
   compact(n: number): string;
   /** A length of time given in minutes, as a number and its unit. */
   duration(minutes: number, units: { min: string }): { value: string; unit: string };
+  /** A number and its unit inside a sentence, as one word: "5 min", "5分". */
+  amount(value: string, unit: string): string;
 }
 
 function utcDate(iso: string): Date {
@@ -59,6 +70,8 @@ export function formatters(lang: Language): Formatters {
     unitDisplay: 'short',
     maximumFractionDigits: 1,
   });
+  const languages = new Intl.DisplayNames(dateLocale, { type: 'language' });
+  const list = new Intl.ListFormat(dateLocale, { style: 'long', type: 'conjunction' });
   const date = new Intl.DateTimeFormat(dateLocale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const dayMonth = new Intl.DateTimeFormat(dateLocale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const month = new Intl.DateTimeFormat(dateLocale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -80,6 +93,10 @@ export function formatters(lang: Language): Formatters {
     decimal: (n) => decimal.format(n),
     percent: (share) => percent.format(share),
     date: (iso) => date.format(utcDate(iso)),
+    day: (ms) => {
+      const d = new Date(ms);
+      return date.format(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())));
+    },
     dateTime: (iso) => (iso.length >= 16 ? `${date.format(utcDate(iso))} ${iso.slice(11, 16)}` : date.format(utcDate(iso))),
     dayMonth: (iso) => dayMonth.format(utcDate(iso)),
     month: (ym) => month.format(utcDate(`${ym}-01`)),
@@ -89,6 +106,9 @@ export function formatters(lang: Language): Formatters {
     weekdayShort: (day) => weekdayShort.format(dayOfWeek(day)),
     hour,
     hourTick: (h) => String(((Math.trunc(h) % 24) + 24) % 24).padStart(2, '0'),
+    language: (code) => languages.of(code) ?? code,
+    list: (items) => list.format(items),
+    whole: (share) => int.format(share * 100),
     compact: (n) => {
       if (n < 1000) return int.format(n);
       const k = Math.round(n / 100) / 10;
@@ -108,5 +128,6 @@ export function formatters(lang: Language): Formatters {
         .join('');
       return { value, unit };
     },
+    amount: (value, unit) => (lang === 'ja' ? `${value}\u2060${unit}` : `${value}\u00a0${unit}`),
   };
 }

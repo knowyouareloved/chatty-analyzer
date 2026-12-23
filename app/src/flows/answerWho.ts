@@ -1,6 +1,14 @@
 import { messageCount } from '../engine/compact';
 import type { Services } from '../services';
-import type { ChatRecord } from '../storage';
+import { ChatMissing, type ChatRecord } from '../storage';
+
+/** Thrown when a chat was read or counted but could not be written to on-device storage. */
+export class SaveFailure extends Error {
+  constructor(cause: unknown) {
+    super('The chat could not be saved on the device.', { cause });
+    this.name = 'SaveFailure';
+  }
+}
 
 /** Thrown when the chat was deleted (for example in another tab) before the answer arrived. */
 export class ChatGone extends Error {
@@ -31,7 +39,10 @@ export async function answerWho(
     if (dateOrder !== chat.dateOrder) {
       const raw = await storage.getRawText(chat.id);
       if (raw !== undefined) {
-        const again = await engine.importChat({ kind: 'text', name: chat.fileName, text: raw }, { dateOrder });
+        const opened = await engine.importChat({ kind: 'text', name: chat.fileName, text: raw }, { dateOrder });
+        // A text is one chat; only files hold several.
+        if (!('chat' in opened)) throw new ChatGone();
+        const again = opened.chat;
         messages = again.messages;
         next = {
           ...next,
@@ -48,12 +59,21 @@ export async function answerWho(
 
   const { stats, flags } = await engine.analyze(messages, me);
   next = { ...next, firstIso: stats.range[0] ?? null, lastIso: stats.range[1] ?? null };
-  // Saving without the text drops it: it was only kept to answer the date question.
-  await storage.saveChat(next, messages);
-  await storage.saveStats({ chatId: chat.id, me, stats, flags, computedAt: Date.now() });
-  // A report written while "you" was someone else (or the dates were read the other way
-  // round) describes a different chat: it goes. The agreement needs no clearing: it only
-  // ever covers the exact text it was given for, and that text has now changed.
-  if (chat.me !== me || next.dateOrder !== chat.dateOrder) await storage.deleteNarrative(chat.id);
+  try {
+    await storage.replaceChat(chat, {
+      chat: next,
+      // They are written again only to drop the text that was kept for the date question.
+      ...(chat.dateOrderDecided ? {} : { messages }),
+      numbers: { chatId: chat.id, me, stats, flags, computedAt: Date.now() },
+    });
+    // What rested on another "you" went with it, in the same step (see replaceChat). The agreement
+    // for a report needs no clearing: it only ever covers the exact text it was given for.
+  } catch (error) {
+    // Deleted, or joined with a newer export, in another tab while this was being counted.
+    if (error instanceof ChatMissing) throw new ChatGone();
+    throw new SaveFailure(error);
+  }
+  // With the dates read the other way round a report describes a different chat.
+  if (next.dateOrder !== chat.dateOrder) await storage.deleteNarrative(chat.id);
   return next;
 }

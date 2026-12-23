@@ -213,12 +213,12 @@ Class names are flat BEM. The markup for each is in the comment above its block 
 | Button | `.btn`, `--primary`, `--quiet`, `--danger`, `--block`, `--small`; `.icon-btn` | hover, active, focus-visible, disabled / `aria-disabled`, `aria-busy` | One primary per screen (none on the consent screen). Danger only in a confirm dialog or the settings danger row. Labels are verbs. An icon button needs `aria-label`. |
 | Card | `.card`, `--sunk`, `--warn`; `.card__label`, `.card__title`, `.card__actions`; `.facts`, `.facts--count` | | One idea per card. `--sunk` is the privacy promise. `--warn` is the safety card and nothing else. |
 | List row | `.list`, `.row`, `.row--danger`; `.row__lead`, `__body`, `__title`, `__meta`, `__trail`; `.empty` | hover, active, focus-visible (when the row is an `a` or `button`) | Titles are one line and truncate; meta may wrap. A row that does nothing is a `div`, not a button. |
-| Stat tile | `.stats`, `.stat`, `.stat--wide`; `.stat__value`, `__unit`, `__label`, `__split` (`--a`), `__legend` | | One number, one plain label. The split stroke is decoration: the same shares are printed under it as text. |
+| Stat tile | `.stats`, `.stat`, `.stat--wide`; `.stat__value`, `__unit`, `__label`, `__split` (`--a`), `__legend` | | One number, one plain label. The number and its unit stay on one line: both stand in `.fit`, `--em` is their width in a wide font, and they shrink together in a narrower tile. The split stroke is decoration: the same shares are printed under it as text. |
 | Progress | `.progress` (`--value`), `.progress--busy`; `.steps` with `data-state` | done, current, waiting | `role="progressbar"` with `aria-valuenow`. Busy stands still under reduced motion. |
 | Segmented choice | `.seg`, `.seg__option` | checked, hover, focus-visible, disabled | 2 to 4 short options that all fit on one line at 390 px. Real radio inputs inside a `fieldset`. |
 | Radio row | `.choice`, `.choice__body`, `__title`, `__meta` | checked, hover, focus-visible | For "which one is you". Selected is shown by edge, tint and the dot (not colour alone). |
 | Checkbox | `.check` | checked, focus-visible | The native control with `accent-color`. |
-| Bottom navigation | `.nav`, `.nav__item` | `aria-current="page"`, hover, focus-visible | 3 items. Current = pen stroke + colour + the icon. Becomes a left rail from 60 rem. |
+| Bottom navigation | `.nav`, `.nav__item` | `aria-current="page"`, hover, focus-visible | 4 items: Overview, Reply, Chats, Settings. Current = pen stroke + colour + the icon. Becomes a left rail from 60 rem. |
 | Dialog / sheet | `.dialog`, `.sheet`; `__title`, `__body`, `__actions`; `.scrim` | open | Native `<dialog>` with `showModal()`. In a destructive dialog the safe button comes first and takes focus. |
 | Form field | `.field`; `.field__label`, `__input`, `__hint`, `__error`; `.picker`, `.picker__title`, `__meta` | hover, focus-visible, `aria-invalid`, disabled; picker `data-over` | Every input has a visible label. Errors replace the hint and use `role="alert"`. |
 | Banner | `.banner`, `--good`, `--bad`; `.banner__title`, `__action` | | A sign and words. `role="status"` for good, `role="alert"` for bad. Says what happened and what to do. |
@@ -229,6 +229,14 @@ Class names are flat BEM. The markup for each is in the comment above its block 
 | Message | `.msg` (`--them`), `__meta`, `__who`, `__text`, `__why`; `.mask`; `.raw` | | Words from the chat, as written: a stroke in the writer's colour, never a bubble. `.mask` wraps `[phone]`, `[email]`, `[link]`. `.raw` is the numbers as JSON and needs `tabindex="0"` so it can be scrolled from the keyboard. |
 | Consent | `.choices`, `.choice--wrap`, `.answer` | as the radio row and button | `.answer` holds two plain `.btn`s of equal size: this is the one screen with no primary button. |
 | Written report | `.prose`, `.prose__section`, `.para`, `.rests`, `.rests__body`, `.claim` (`__name`, `__value`) | open | Sections in the checker's order, safety first. `.rests` is a native `<details>` under each paragraph. |
+| Reply: compose | `.tones` (holds four `.choice`), `.field__input--message`, `.links`, `.quiet-link` | checked, hover, focus-visible | Four tones in a 2 x 2 grid. A tile has no radio mark: selected shows as edge, tint and a pen stroke under the title. Quiet links are the ways round the main path (screenshot, no answer yet, add something). |
+| Reply: stop coach | `.card` or `.card--warn`, `.advice`, `.quoted` | | A plain card with the `pause` icon. Only crisis, danger and under 18 use `.card--warn`, with the `notice` icon: someone saying no is not an alarm. One button, "Back to the message". |
+| Reply: preview | `.part`, `.part__head`, `.part__list`, `.moment`, `.switch` | on, off (`data-off="true"`), disabled, focus-visible | One card per part of the request. Off keeps the title and the switch, dashes the edge and hides the content. The switch is a real checkbox with `role="switch"`; its words change with it. |
+| Reply: drafts | `.draft`, `__text`, `__why`, `__actions`; `.toggle` | `aria-pressed` | Copy takes the whole row, the two voice buttons share the next. No draft looks better than another: same size, same style, no order numbers. |
+| Screenshot | `.shot`, `.shot__cut--top`, `--bottom` (`--cut-top`, `--cut-bottom`, in percent); `.range` | | The cut parts are hatched, not dimmed, so it is clear that they are gone. Native range inputs. |
+| Start | `.doors`, `.door`, `__title`, `__meta` | hover, focus-visible, `aria-disabled="true"` | Three large rows, each ending in a result. One that cannot open now is a `div` that says why, not a dead link. |
+| Guide | `.guide` (an `<ol>`), `.seg` for the device | | The numbers are the list's own. The picker is on the same screen, under the last step. |
+| History | `.row` with `.row__title--wrap`, `.select`, `.pressed-by` | | Two lines of the message, then date, name and tone. |
 | Text helpers | `.display`, `.lead`, `.small`, `.muted`, `.label`, `.mono`, `.num`, `.nowrap`, `.you`, `.them`, `.visually-hidden` | | `.you` / `.them` colour a name the same as its chart mark. |
 
 ### The safety-first card
@@ -321,7 +329,7 @@ Table: day, you, them, total.
 
 - First line: the phrase, then your count, then theirs, in the two text colours and always in that
   order, at least 2.5 rem each and right-aligned so digits line up. Each count has a visually hidden
-  name in front of it; or give the row `ledger.row.alt` as its label.
+  name in front of it.
 - Under it two strokes, 6 px high, 3 px apart, yours on top. Length is the count divided by the
   largest single count in the whole ledger (not in the row), so rows compare with each other;
   minimum 6 px for a count of 1. A zero has no stroke and prints 0. When one side is 0, `ledger.only.*`
@@ -346,6 +354,8 @@ What was considered and left out: a heat map of hour by weekday (needs a colour 
 | `icon.svg` | App icon and favicon: full-bleed paper square, indigo `n` and persimmon `u` clasped. The platform rounds the corners. |
 | `icon-maskable.svg` | The same mark at 80 %, inside the maskable safe circle. |
 | `icon-mono.svg` | One colour on transparent, the over-and-under kept as a cut gap. `currentColor`. |
+| `png/icon-1024.png` | App Store and iOS app icon: opaque, square, no rounded corners |
+| `splash-light.svg`, `splash-dark.svg`, `png/splash-<theme>@<n>x.png` | The launch screen: the mark alone, transparent, 128 points, centred on `--bg` (`#f6f3ec` / `#151412`). No words, no spinner. |
 | `png/icon-180.png` | `apple-touch-icon` |
 | `png/icon-192.png`, `png/icon-512.png` | manifest, `"purpose": "any"` |
 | `png/icon-maskable-192.png`, `png/icon-maskable-512.png` | manifest, `"purpose": "maskable"` |
@@ -358,7 +368,7 @@ Do: give the mark clear space of one stroke width on every side; use the wordmar
 Do not: recolour the two arches, swap which one is in front, add a gradient or shadow, set the
 name in capitals inside the interface (running text says "RUMU"; the wordmark is lower case).
 
-`design/icons/` holds 18 interface icons drawn the same way: 24 px grid, 2 px round stroke,
+`design/icons/` holds 24 interface icons drawn the same way: 24 px grid, 2 px round stroke,
 no fills, `currentColor`. Inline them so they take the text colour. New icons follow the same
 rules; if a meaning cannot be drawn in three or four strokes it probably wants a word instead.
 
@@ -367,16 +377,21 @@ rules; if a meaning cannot be drawn in three or four strokes it probably wants a
 `index.html` shows every screen in a phone frame; each screen is also its own file,
 `<screen>[-<state>].<lang>.html`, for `en`, `es` and `ja`:
 
-`first-run`, `import`, `import-error`, `import-paste`, `import-how`, `progress`, `which-one`,
-`which-one-dates`, `overview`, `overview-empty`, `chats`, `chats-empty`, `settings`,
-`settings-delete`, `settings-revoke`; for section 2 `report-balance`, `report-rhythm`,
+`first-run`, `import-error`, `import-paste`, `progress`, `which-one`,
+`which-one-dates`, `overview`, `overview-empty`, `chats`, `chats-empty`; for section 2 `report-balance`, `report-rhythm`,
 `report-warmth`, `report-words`, `report-thin` (a chat that is too short), `consent`,
-`consent-numbers`, `written-offer`, `written-offline`, `written-sending`, `written-error`, `written`.
+`consent-numbers`, `written-offer`, `written-offline`, `written-sending`, `written-error`, `written`;
+for section 3 `reply`, `reply-note`, `reply-nochat`, `reply-chats`, `reply-stop`, `reply-stop-silence`,
+`reply-stop-crisis`, `reply-preview`, `reply-preview-doubt`, `reply-left`, `reply-wait`, `reply-options`, `reply-local`, `reply-shot`,
+`reply-shot-check`; for section 4 `start`, `start-offline`, `import`, `guide-<app>`, `pick`, `merge`,
+`history`, `history-empty`, `settings`, `settings-copy`, `settings-delete`, `settings-revoke`.
 
 They link only `tokens.css` and `base.css` (the contact sheet adds `frame.css` for the phone
 bezel). The section-2 screens come from `node design/tools/build-report-mockups.mjs` (run it first), which
 takes every interface word from `docs/PRODUCT.md` by key; the messages and the written report in them
-are fiction from `design/tools/report-samples.mjs`. The rest come from
+are fiction from `design/tools/report-samples.mjs`. `node design/tools/build-reply-mockups.mjs` does the same
+for section 3 (`reply-samples.mjs`), `build-product-mockups.mjs` for section 4, and `node design/tools/shoot.mjs OUTDIR` photographs any of them at
+320, 390 and 1280 px, light and dark, and fails when one is wider than its screen. The rest come from
 `node design/tools/build-mockups.mjs`, from one description per
 screen so the three languages cannot drift; the words are copies of `docs/PRODUCT.md`, which
 stays the source of truth. The numbers are the fictional sample chat in `reference/examples/`.

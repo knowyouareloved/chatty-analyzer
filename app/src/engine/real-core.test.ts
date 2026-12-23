@@ -6,6 +6,7 @@ import { referenceStats } from '../core';
 import { unpack } from './compact';
 import { runAnalyze, runImport } from './pipeline';
 import { realCore } from './real-core';
+import { chatIn } from './stand-in-core.test-util';
 
 // The app's own plumbing must not change a single number: what comes out of the pipeline
 // (through the compact form and back) has to be the reference's JSON for the sample chat.
@@ -14,8 +15,8 @@ const examples = resolve(process.cwd(), '../reference/examples');
 const sampleText = readFileSync(resolve(examples, 'sample_chat.txt'), 'utf8');
 const reference = JSON.parse(readFileSync(resolve(examples, 'sample_stats.json'), 'utf8')) as unknown;
 
-const importSample = () =>
-  runImport(realCore, { type: 'import', id: 1, input: { kind: 'text', name: 'sample_chat.txt', text: sampleText } }, () => undefined);
+const importSample = async () =>
+  chatIn(await runImport(realCore, { type: 'import', id: 1, input: { kind: 'text', name: 'sample_chat.txt', text: sampleText } }, () => undefined));
 
 describe('the pipeline with the real core, on the sample chat', () => {
   it('finds the two people, most active first', async () => {
@@ -66,11 +67,11 @@ describe('the pipeline with the real core, on the sample chat', () => {
 
   it('reads a real export from a .txt file given as bytes', async () => {
     const bytes = new TextEncoder().encode(sampleText);
-    const result = await runImport(
+    const result = chatIn(await runImport(
       realCore,
       { type: 'import', id: 1, input: { kind: 'file', name: 'WhatsApp Chat.txt', bytes } },
       () => undefined,
-    );
+    ));
     expect(result.messages.ts).toHaveLength(11739);
     expect(result.entryName).toBe('WhatsApp Chat.txt');
   });

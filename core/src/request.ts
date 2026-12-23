@@ -12,6 +12,7 @@ import { maskPrivate } from './mask';
 import type { Message } from './model';
 import type { Excerpt, ExcerptWhy, NarrativeLang, NarrativeRequest } from './narrative';
 import { cpLength, cpSlice } from './py';
+import { cutVisible, visibleText, withoutHidden } from './reading';
 import { flagsOfText, SAFETY_FLAG_NAMES } from './safety';
 import { buildSentStats } from './sent';
 import type { Stats } from './stats';
@@ -60,6 +61,9 @@ const clampInt = (value: unknown, fallback: number, max: number): number => {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
   return Math.max(0, Math.min(max, Math.floor(value)));
 };
+
+/** A display name as it is sent. Somebody who is not in the contacts is called by their number. */
+const sentName = (name: string): string => cutVisible(visibleText(maskPrivate(name)), NAME_MAX_CHARS);
 
 /** The id of the message at this position in the chat. The same chat gives the same ids
  *  whatever the limits are, so a remembered consent and a paragraph's source stay valid. */
@@ -135,7 +139,7 @@ export function buildNarrativeRequest(messages: readonly Message[], stats: Stats
       if (chosen.size >= maxExcerpts) break;
       if (chosen.has(i) || (quota && taken[shareOf(why)] >= quotaOf(shareOf(why), maxExcerpts))) continue;
       const m = messages[i] as Message;
-      const masked = cpSlice(maskPrivate(m.text), EXCERPT_MAX_CHARS);
+      const masked = withoutHidden(cpSlice(maskPrivate(m.text), EXCERPT_MAX_CHARS));
       const n = cpLength(masked);
       if (masked.trim() === '' || chars + n > maxChars) continue;
       chosen.set(i, { id: excerptId(i), iso: m.iso, sender: m.sender === youName ? 'you' : 'them', text: masked, why });
@@ -148,7 +152,7 @@ export function buildNarrativeRequest(messages: readonly Message[], stats: Stats
     v: 1,
     lang: opts.lang,
     names: opts.sendNames
-      ? { you: cpSlice(youName, NAME_MAX_CHARS), them: cpSlice(themName, NAME_MAX_CHARS) }
+      ? { you: sentName(youName) || 'You', them: sentName(themName) || 'Them' }
       : { you: 'You', them: 'Them' },
     stats: sent,
     excerpts: [...chosen.keys()].sort((x, y) => x - y).map((i) => chosen.get(i) as Excerpt),

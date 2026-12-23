@@ -1,7 +1,8 @@
-import { ChatMissing, type Connection } from './connection';
+import type { Connection } from './connection';
 import { requestToPromise } from './idb';
 import type { NarrativeRecord } from './records';
 import { STORES } from './schema';
+import { STILL_STORES, stillThere } from './still';
 
 /** Keep the checked report with its chat; writing again replaces the earlier one. */
 export function saveNarrative(c: Connection, record: NarrativeRecord): Promise<void> {
@@ -23,14 +24,16 @@ export function deleteNarrative(c: Connection, chatId: string): Promise<void> {
 }
 
 /**
- * Keep a report only if its chat is still stored, decided in the same transaction. A report
- * arrives long after it was asked for; if the chat (or everything) was deleted in between,
- * the answer must not put the chat's messages back on the device. Rejects with ChatMissing.
+ * Keep a report only if its chat is still stored, and "you" is still who they were when it was
+ * asked for (see stillThere). Rejects with ChatMissing.
  */
-export function saveNarrativeForChat(c: Connection, record: NarrativeRecord): Promise<void> {
-  return c.run([STORES.chats, STORES.narratives], 'readwrite', async (tx) => {
-    const chat = await requestToPromise<unknown>(tx.objectStore(STORES.chats).get(record.chatId));
-    if (chat === undefined) throw new ChatMissing();
+export function saveNarrativeForChat(c: Connection, record: NarrativeRecord, me?: string | null): Promise<void> {
+  return c.run([...STILL_STORES, STORES.narratives], 'readwrite', async (tx) => {
+    await stillThere(tx, { chatId: record.chatId, me });
     tx.objectStore(STORES.narratives).put(record);
   });
+}
+
+export function listNarratives(c: Connection): Promise<NarrativeRecord[]> {
+  return c.run(STORES.narratives, 'readonly', (tx) => requestToPromise<NarrativeRecord[]>(tx.objectStore(STORES.narratives).getAll()));
 }

@@ -481,10 +481,17 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
    .stats             2 columns on a phone, 4 from 60rem when there is room
    .stat              the tile
    .stat--wide        spans both columns (the headline number)
-   .stat__value       the number; .stat__unit a small unit after it ("min", "days")
+   .stat__value       the line of the number; in it .fit holds the number and .stat__unit, a small
+                      unit after it ("min", "days"). They stay on one line: set --em on .fit, their
+                      width in em in a wide font, and they shrink together where the tile is
+                      narrower than that. How much room a tile has is worked out (--room) from the
+                      width of the page's column. Do not make the tile or the line a size container
+                      of its own: Chromium then left them empty after a full-page capture
+                      (app/tests/widths.mjs).
    .stat__label       what it counts, in plain words
    .stat__split       a two-part pen stroke: you / them. Set --a (0..100) on it. */
 .stats {
+  --room: calc((100cqi - var(--space-3)) / 2 - 2 * var(--space-4) - 4px);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
@@ -499,7 +506,7 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
   gap: var(--space-1);
   min-width: 0;
 }
-.stat--wide { grid-column: 1 / -1; }
+.stat--wide { --room: calc(100cqi - 2 * var(--space-4) - 4px); grid-column: 1 / -1; }
 .stat__value {
   font-family: var(--font-sans);
   font-size: var(--text-2xl);
@@ -513,15 +520,21 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
   font-size: var(--text-stat);
   line-height: var(--leading-stat);
 }
+.fit { font-size: min(1em, var(--room, 100cqi) / var(--em, 4.2)); }
+@media (min-width: 60rem) {
+  .page--wide .cols .stats { --room: calc(((100cqi - var(--space-8)) * 5 / 12 - var(--space-3)) / 2 - 2 * var(--space-4) - 4px); }
+  .page--wide .cols .stat--wide { --room: calc((100cqi - var(--space-8)) * 5 / 12 - 2 * var(--space-4) - 4px); }
+}
 .stat__unit {
   margin-inline-start: 0.15em;
-  font-size: var(--text-md);
+  font-size: min(var(--text-md), 0.572em);
   font-weight: var(--weight-strong);
   letter-spacing: 0;
   color: var(--text-muted);
 }
 .stat__label {
-  font-size: var(--text-sm);
+  /* (a long word in a narrow tile: a little smaller before it is broken) */
+  font-size: min(var(--text-sm), max(var(--text-xs), 4.2cqi));
   line-height: var(--leading-sm);
   color: var(--text-muted);
 }
@@ -542,8 +555,9 @@ a.row:focus-visible, button.row:focus-visible { outline-offset: calc(var(--focus
 .stat__split::after { flex: calc(100 - var(--a, 50)) 0 0; background: var(--person-b); }
 .stat__legend {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: 0 var(--space-2);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   font-variant-numeric: tabular-nums;
@@ -1171,16 +1185,20 @@ textarea.field__input {
 .notice svg { width: 1.25rem; height: 1.25rem; color: var(--warn-text); }
 /* a few figures, each with a line that says what it counts. The term comes first in the markup
    (<dt>), but the number is shown first, as in a stat tile. */
-.figures { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; }
+.figures { --room: calc(100cqi - 2 * var(--space-5) - 4px); display: flex; flex-direction: column; gap: var(--space-4); margin: 0; }
 .figures > div { display: flex; flex-direction: column; }
 .figures dt { order: 1; }
 .figures dd + dd { order: 2; }
 .figures dt + dd {
+  white-space: nowrap;
   font-size: var(--text-2xl);
   line-height: var(--leading-2xl);
   font-weight: var(--weight-heavy);
   letter-spacing: var(--tracking-tight);
   font-variant-numeric: tabular-nums;
+}
+@media (min-width: 60rem) {
+  .report .figures { --room: calc((100cqi - var(--space-5)) / 2 - 2 * var(--space-5) - 4px); }
 }
 .pager {
   display: grid;
@@ -1455,3 +1473,282 @@ textarea.field__input {
 }
 .claim__name { font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--text-muted); }
 .claim__value { flex: none; font-weight: var(--weight-heavy); font-variant-numeric: tabular-nums; }
+
+/* ================================================================ 21. The reply helper
+   .tones          the four tones: a 2 x 2 grid of .choice rows, title over one short line
+   .switch         an on / off switch: a real checkbox with role="switch" and a visible label
+   .part           one part of what would be sent (preview): title with its switch, then the content.
+                   data-off="true" when it stays on the device: the content is struck from view, the
+                   title and the switch stay, so it can be put back
+   .draft          one suggested reply: the text large, the reason small, then its actions
+   .toggle         a button that stays pressed ("Sounds like me"), aria-pressed
+   .shot           a picture before it is sent, with the parts cut off shown as hatched
+   .advice         what one can do, in the stop coach */
+.tones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.tones > legend { margin-bottom: var(--space-3); }
+.tones .choice { display: grid; }
+.tones .choice__body {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  min-height: 4rem;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+}
+.tones .choice__body::after { content: none; }
+.tones .choice__title { font-size: var(--text-md); line-height: var(--leading-md); white-space: normal; }
+.tones .choice__meta { font-size: var(--text-xs); line-height: var(--leading-xs); }
+/* no radio mark in a tile this small: the pen stroke under the title is the second signal */
+.tones .choice__title::after {
+  content: "";
+  display: block;
+  width: 1.5rem;
+  height: var(--stroke-pen);
+  margin-top: 0.125rem;
+  border-radius: var(--radius-full);
+  background: transparent;
+}
+.tones .choice input:checked + .choice__body .choice__title::after { background: var(--accent); }
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  cursor: pointer;
+}
+.switch input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  position: relative;
+  width: 2.75rem;
+  height: 1.625rem;
+  margin: 0;
+  border: var(--stroke-pen) solid var(--line-strong);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.switch input::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 0.1875rem;
+  width: 1rem;
+  height: 1rem;
+  margin-top: -0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--line-strong);
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.switch input:checked { background: var(--accent); border-color: var(--accent); }
+.switch input:checked::before { background: var(--text-on-accent); transform: translateX(1.0625rem); }
+[dir="rtl"] .switch input:checked::before { transform: translateX(-1.0625rem); }
+.switch input:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.switch input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.part { gap: var(--space-3); }
+.part__head {
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--space-3);
+}
+.part[data-off="true"] { background: transparent; border-style: dashed; }
+.part[data-off="true"] .card__title { color: var(--text-muted); }
+.part__list { display: flex; flex-direction: column; gap: var(--space-2); }
+.part__list > li { padding-inline-start: var(--space-4); position: relative; }
+.part__list > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.7em;
+  width: 0.5rem;
+  height: var(--stroke-pen);
+  border-radius: var(--radius-full);
+  background: var(--line-strong);
+}
+.moment { display: flex; flex-direction: column; gap: var(--space-2); }
+.moment + .moment { padding-top: var(--space-3); border-top: var(--stroke) solid var(--line); }
+.moment__off { color: var(--text-muted); }
+
+.draft { gap: var(--space-3); }
+.draft__text {
+  font-size: var(--text-lg);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+:lang(ja) .draft__text { font-size: var(--text-md); line-height: 1.9; }
+.draft__why { color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-sm); }
+:lang(ja) .draft__why { line-height: 1.7; }
+.draft__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.draft__actions > :first-child { grid-column: 1 / -1; }
+.draft__actions > .btn { padding-inline: var(--space-2); }
+.toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: inset 0 0 0 var(--stroke) var(--accent);
+}
+
+.shot {
+  position: relative;
+  overflow: hidden;
+  max-width: 16rem;
+  margin-inline: auto;
+  border: var(--stroke) solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
+}
+.shot img { width: 100%; height: auto; }
+.shot__cut {
+  position: absolute;
+  inset-inline: 0;
+  background: repeating-linear-gradient(135deg, var(--surface-sunk) 0 6px, var(--line-strong) 6px 7px);
+}
+.shot__cut--top { top: 0; height: calc(var(--cut-top, 0) * 1%); border-bottom: var(--stroke-pen) solid var(--accent); }
+.shot__cut--bottom { bottom: 0; height: calc(var(--cut-bottom, 0) * 1%); border-top: var(--stroke-pen) solid var(--accent); }
+.range { display: flex; flex-direction: column; font-size: var(--text-sm); line-height: var(--leading-sm); font-weight: var(--weight-strong); }
+.range input { width: 100%; height: var(--tap); margin: 0; accent-color: var(--accent); cursor: pointer; }
+
+.advice { display: flex; flex-direction: column; gap: var(--space-3); }
+.advice > li {
+  position: relative;
+  padding-inline-start: var(--space-5);
+}
+.advice > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.7em;
+  width: 0.75rem;
+  height: var(--stroke-pen);
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+.quoted {
+  padding-inline-start: var(--space-4);
+  border-inline-start: 3px solid var(--line-strong);
+  overflow-wrap: anywhere;
+}
+/* writing a message, not reading a log: the reply fields use the interface font */
+textarea.field__input--message { min-height: 6rem; font-family: inherit; }
+.quiet-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-strong);
+  text-align: start;
+  text-decoration: none;
+}
+.quiet-link:hover { text-decoration: underline; }
+.links { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+.quiet-link svg { width: 1.25rem; height: 1.25rem; }
+
+/* ================================================================ 22. Starting, guides, history
+   .doors          the start screen: large rows, one idea each; a door that cannot open now is a div
+                   with aria-disabled="true" and says why in its second line
+   .guide          numbered steps with the number in the margin; the numbers are real list numbers
+   .pressed-by     a small mark on a stored draft: "You copied this one" */
+.doors { display: flex; flex-direction: column; gap: var(--space-3); }
+.door {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 1.25rem;
+  gap: var(--space-4);
+  align-items: center;
+  width: 100%;
+  padding: var(--space-5) var(--space-4);
+  border: var(--stroke) solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-align: start;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+a.door:hover, button.door:hover { background: var(--surface-sunk); }
+a.door:active, button.door:active { background: var(--accent-soft); }
+.door > svg:first-child { width: 2rem; height: 2rem; color: var(--accent-text); }
+.door > svg:last-child { width: 1.25rem; height: 1.25rem; color: var(--text-muted); }
+.door__title { display: block; font-size: var(--text-lg); line-height: var(--leading-lg); font-weight: var(--weight-strong); }
+:lang(ja) .door__title { font-size: var(--text-md); line-height: 1.6; }
+.door__meta { display: block; margin-top: var(--space-1); font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--text-muted); }
+:lang(ja) .door__meta { line-height: 1.7; }
+.door[aria-disabled="true"] { border-style: dashed; background: transparent; color: var(--text-muted); cursor: default; }
+.door[aria-disabled="true"] > svg:first-child { color: var(--text-muted); }
+
+.guide { counter-reset: guide; display: flex; flex-direction: column; gap: var(--space-4); }
+.guide > li {
+  counter-increment: guide;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+.guide > li::before {
+  content: counter(guide);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: var(--stroke-pen) solid var(--accent-text);
+  border-radius: var(--radius-full);
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  line-height: 1;
+  font-weight: var(--weight-heavy);
+  font-variant-numeric: tabular-nums;
+}
+.guide > li > * { padding-top: 0.25rem; }
+/* titles that are a sentence and not a name are shown whole; of a message in a list, two lines */
+.row__title--wrap {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.row__title--message {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.pressed-by {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--good);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-strong);
+}
+.pressed-by svg { width: 1.25rem; height: 1.25rem; }
+/* a native select with the pen's own arrow */
+.select { position: relative; }
+.select .field__input { padding-inline-end: var(--space-10); }
+.select svg {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: var(--space-4);
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: -0.625rem;
+  color: var(--text-muted);
+  transform: rotate(90deg);
+  pointer-events: none;
+}

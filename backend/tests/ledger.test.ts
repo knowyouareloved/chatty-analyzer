@@ -12,13 +12,13 @@ beforeEach(() => {
   storage = new FakeStorage();
   book = new LedgerBook(storage.asStorage(), () => now);
 });
-const limits = { perHour: 2, perDay: 3, worst: 0, budget: 0 };
-const admit = (network = '203.0.113.7', change = {}) => book.admit({ network, ...limits, ...change });
+const limits = { perHour: 2, perDay: 3, worst: 0, budget: 0, clientBudget: 0 };
+const admit = (network = '203.0.113.7', change = {}) => book.admit({ job: 'narrative', network, ...limits, ...change });
 
 describe('ledger: how often a client may ask', () => {
   it('stops a client at its hourly limit and says when to come back', async () => {
     expect([await admit(), await admit()]).toEqual([{ ok: true, id: expect.any(String) }, { ok: true, id: expect.any(String) }]);
-    expect(await admit()).toEqual({ ok: false, reason: 'rate_limited', retryAfterS: 45 * 60 });
+    expect(await admit()).toEqual({ ok: false, reason: 'rate_limited', scope: 'hour', retryAfterS: 45 * 60 });
     expect(await admit('198.51.100.1')).toMatchObject({ ok: true });
   });
 
@@ -28,7 +28,7 @@ describe('ledger: how often a client may ask', () => {
     now = at('11:00:00');
     expect(await admit()).toMatchObject({ ok: true });
     now = at('12:00:00');
-    expect(await admit()).toEqual({ ok: false, reason: 'rate_limited', retryAfterS: 12 * 3600 });
+    expect(await admit()).toEqual({ ok: false, reason: 'rate_limited', scope: 'day', retryAfterS: 12 * 3600 });
   });
 
   it('starts from nothing the next day, with a new salt', async () => {
@@ -53,10 +53,10 @@ describe('ledger: how often a client may ask', () => {
 });
 
 describe('ledger: the daily spend cap', () => {
-  const money = { perHour: 100, perDay: 100, worst: 40, budget: 100 };
+  const money = { perHour: 100, perDay: 100, worst: 40, budget: 100, clientBudget: 1000 };
   const spent = () => (storage.data.get('day') as { spent: number }).spent;
   const ask = async (change = {}) => {
-    const a = await book.admit({ network: 'n', ...money, ...change });
+    const a = await book.admit({ job: 'narrative', network: 'n', ...money, ...change });
     return a.ok ? a.id : a;
   };
 
@@ -69,12 +69,20 @@ describe('ledger: the daily spend cap', () => {
   });
 
   it('refuses a call that could go over the cap, until midnight UTC', async () => {
-    await ask();
-    await ask();
+    for (const id of [await ask(), await ask()]) await book.settle(id as string, 40);
     expect(await ask()).toEqual({ ok: false, reason: 'budget_exhausted', retryAfterS: 13.75 * 3600 });
     expect(await ask({ worst: 20 })).toEqual(expect.any(String));
     now += 24 * 3_600_000;
     expect(await ask()).toEqual(expect.any(String));
+  });
+
+  it('says "busy" while the money is only set aside, because most of it comes back', async () => {
+    const first = (await ask()) as string;
+    await ask();
+    expect(await ask()).toEqual({ ok: false, reason: 'busy', retryAfterS: 15 });
+    await book.settle(first, 3);
+    expect(await ask()).toEqual(expect.any(String));
+    expect(storage.data.get('day')).toMatchObject({ spent: 83, held: 80 });
   });
 
   it('does not let requests that arrive together share the same money', async () => {
@@ -115,6 +123,38 @@ describe('ledger: the daily spend cap', () => {
   });
 });
 
+describe("ledger: one client's part of the day", () => {
+  const ask = (network: string, worst = 40, change = {}) => book.admit({ job: 'replies', network, perHour: 100, perDay: 100, worst, budget: 1000, clientBudget: 100, ...change });
+  const spentBy = () => [...storage.data].filter(([k]) => k.startsWith('c:')).map(([, v]) => (v as { spent: number }).spent).sort((a, b) => a - b);
+
+  it('stops the one who took it, until midnight UTC, and nobody else', async () => {
+    for (const a of [await ask('a'), await ask('a')]) if (a.ok) await book.settle(a.id, 40);
+    expect(await ask('a')).toEqual({ ok: false, reason: 'rate_limited', scope: 'day', retryAfterS: 13.75 * 3600 });
+    expect(await ask('b')).toMatchObject({ ok: true });
+    now += 24 * 3_600_000;
+    expect(await ask('a')).toMatchObject({ ok: true });
+  });
+
+  it('counts what was really spent, whichever job it was for', async () => {
+    const first = await ask('a', 80, { job: 'narrative' });
+    expect(await ask('a')).toMatchObject({ ok: false });
+    if (first.ok) await book.settle(first.id, 5);
+    expect(spentBy()).toEqual([5]);
+    expect(await ask('a', 90)).toMatchObject({ ok: true });
+  });
+
+  it('gives the money back to the client who had it set aside, not to who asked last', async () => {
+    const [a] = [await ask('a', 60), await ask('b', 30)];
+    if (a?.ok) await book.settle(a.id, 1);
+    expect(spentBy()).toEqual([1, 30]);
+  });
+
+  it('refuses when the number is broken', async () => {
+    expect(await ask('a', 1, { clientBudget: undefined })).toMatchObject({ ok: false });
+    expect(await ask('a', 1, { clientBudget: NaN })).toMatchObject({ ok: false });
+  });
+});
+
 describe('ledger: forgetting', () => {
   it('sets an alarm for midnight UTC and then deletes everything', async () => {
     await admit();
@@ -132,14 +172,14 @@ describe('ledger: forgetting', () => {
 });
 
 describe('ledger: as a Durable Object', () => {
-  const ask = { network: 'n', perHour: 5, perDay: 5, worst: 10, budget: 15 };
+  const ask = { job: 'narrative' as const, network: 'n', perHour: 5, perDay: 5, worst: 10, budget: 15, clientBudget: 100 };
 
   it('is one object for every request, reached through fetch', async () => {
     const { namespace, objects, storage: s } = fakeLedger();
     const client = new LedgerClient(namespace);
     const first = await client.admit(ask);
     expect(first).toEqual({ ok: true, id: expect.any(String) });
-    expect(await client.admit(ask)).toMatchObject({ ok: false, reason: 'budget_exhausted' });
+    expect(await client.admit(ask)).toMatchObject({ ok: false, reason: 'busy' });
     if (first.ok) await client.settle(first.id, 3);
     expect(s.data.get('day')).toMatchObject({ spent: 3 });
     expect([...objects.keys()]).toEqual(['ledger']);
