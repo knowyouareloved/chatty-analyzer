@@ -9,19 +9,37 @@ import type { ScreenshotReading } from './reply-types';
 export const READING_LIMITS = { messages: 40, text: 2000 } as const;
 
 // C0 and C1 controls except the line break, soft hyphen, zero-width space, direction marks,
-// overrides and isolates, the invisible operators, the byte-order mark; and unpaired
-// surrogates. Joiners stay: emoji and several scripts need them.
-const INVISIBLE = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u00ad\u061c\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufff9-\ufffb]/g;
+// overrides and isolates, the invisible operators, fillers without a shape, the byte-order mark;
+// and unpaired surrogates.
+const INVISIBLE = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u180b-\u180f\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\u3164\ufeff\uffa0\ufff0-\ufffb]/g;
 const LONE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
+// The tag characters are a second alphabet that no screen draws: whole sentences can be written in
+// it. Only the flags of England, Scotland and Wales are made of them.
+const TAGS = /(\u{1f3f4}\u{e0067}\u{e0062}(?:\u{e0065}\u{e006e}\u{e0067}|\u{e0073}\u{e0063}\u{e0074}|\u{e0077}\u{e006c}\u{e0073})\u{e007f})|[\u{e0000}-\u{e007f}]/gu;
+// Joiners and variation selectors shape the character before them: emoji, Persian and some kanji
+// need one. A second one in a row shapes nothing, and neither does a joiner between two letters
+// that never join, or a kanji's selector after anything else.
+const IDLE = /(?<=[\u200c\u200d])[\u200c\u200d]+|(?<=[\ufe00-\ufe0f\u{e0100}-\u{e01ef}])[\ufe00-\ufe0f\u{e0100}-\u{e01ef}]+|(?<!\p{Script=Han})[\u{e0100}-\u{e01ef}]|(?<=[\p{Script=Latin}\p{Nd}@._+-])[\u200c\u200d]+(?=[\p{Script=Latin}\p{Nd}@._+-])/gu;
+
+/** A text without the characters that take no room on the screen. Nothing else changes. */
+export function withoutHidden(text: string): string {
+  // Taking one out can bring two others together, so until nothing is left to take.
+  let out = text;
+  for (let before = ''; before !== out; ) {
+    before = out;
+    out = out.replace(INVISIBLE, '').replace(TAGS, '$1').replace(IDLE, '');
+  }
+  return out;
+}
 
 /** A pasted or read text without characters that take no room on the screen. */
 export function visibleText(text: string): string {
-  return text.replace(/\r\n?|\u2028|\u2029/g, '\n').replaceAll('\t', ' ').replace(INVISIBLE, '').replace(LONE, '\ufffd').trim();
+  return withoutHidden(text.replace(/\r\n?|\u2028|\u2029/g, '\n').replaceAll('\t', ' ')).replace(LONE, '\ufffd').trim();
 }
 
 /** Does a text hold only what a reader can see? */
 export function visible(text: string): boolean {
-  return text.search(INVISIBLE) < 0 && text.search(LONE) < 0;
+  return withoutHidden(text) === text && text.search(LONE) < 0;
 }
 
 const SENDERS: readonly unknown[] = ['you', 'them', 'unknown'];

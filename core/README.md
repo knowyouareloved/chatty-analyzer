@@ -293,10 +293,11 @@ Those are for the prompt, and for the reader, who sees every draft before it is 
 
 ### What masking misses
 
-Everything that would be sent is masked first and cut afterwards. Names inside messages stay, and the
-preview shows them. An account name without a sign that it is one stays too ("snap is mayaxo",
+Everything that would be sent is masked first and cut afterwards. Before the rules are applied, characters that no
+screen draws are taken out, so that none can hide a number from them and nothing goes that a preview did not show.
+Names inside messages stay, and the preview shows them. An account name without a sign that it is one stays too ("snap is mayaxo",
 "find me as leobrandt"); so do street addresses, workplaces and birthdays. It also masks some things
-that are harmless ("im @home"). The preview, not the mask, is what protects the reader.
+that are harmless ("im @home", "ps5 on steam"). The preview, not the mask, is what protects the reader.
 
 ### Large chats
 

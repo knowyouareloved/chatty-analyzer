@@ -139,7 +139,7 @@ const textOf = (messages: readonly Message[], t: Turn): string => {
 
 /** Masked first and cut afterwards: a number across the cut would lose the end by which it is
  *  recognised, and its beginning would stay. */
-const excerpt = (text: string): string => cpSlice(maskPrivate(visibleText(text)), REPLY_LIMITS.momentText).trim();
+const excerpt = (text: string): string => cpSlice(visibleText(maskPrivate(text)), REPLY_LIMITS.momentText).trim();
 
 /** A moment about a serious topic is never brought back, whoever wrote it. */
 const serious = (text: string): boolean => flagsOfText(text).length > 0 || stopsOf(text).length > 0;

@@ -55,7 +55,7 @@ export interface PreparedReply {
 }
 
 const HOUR = 3_600_000;
-const clean = (text: string, max: number): string => cpSlice(maskPrivate(visibleText(text)), max).trim();
+const clean = (text: string, max: number): string => cpSlice(visibleText(maskPrivate(text)), max).trim();
 
 // Copies, because the preview lets a reader take parts out of what it is given.
 const profileOf = (messages: readonly Message[], name: string): StyleProfile => structuredClone(remember(messages, `style of ${name}`, () => buildStyleProfile(messages, name)));
