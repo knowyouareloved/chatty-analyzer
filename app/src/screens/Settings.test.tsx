@@ -5,7 +5,7 @@ import type { Runner } from '../narrator/runner';
 import { chatRecord, compact, narrativeFixture, narrativeRecord, requestFixture, statsFixture } from '../storage/fixtures.test-util';
 import { renderScreen, testNarrator, testServices } from '../test/app';
 import { asked, scene, THEM } from '../reply/scene.test-util';
-import { click, settle } from '../test/render';
+import { click, settle, until } from '../test/render';
 import { Settings } from './Settings';
 import { en } from '../i18n/copy.generated';
 
@@ -161,7 +161,7 @@ describe('settings: written reports', () => {
 
   it('says that nothing was agreed to when that is so', async () => {
     const { container } = renderScreen(<Settings />);
-    await settle();
+    await until(() => section(container).querySelector('p') !== null, 'the list of agreements');
     expect(section(container).querySelector('h2')!.textContent).toBe('Written reports');
     expect(section(container).querySelector('p')!.textContent).toBe(en['settings.consent.none']);
     expect(section(container).querySelector('button')).toBeNull();

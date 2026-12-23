@@ -1,14 +1,13 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { checkReading, REPLY_LIMITS, type BeforeLine, type Side } from '../core';
 import { useI18n, type Key } from '../i18n';
-import { NarratorError, NarratorStopped } from '../narrator/client';
+import { failureOf, NarratorError, NarratorStopped, type NarratorFailure } from '../narrator/client';
 import { useAvailability } from '../narrator/useAvailability';
-import { useWait } from '../narrator/useWait';
+import { useWait, waitWords } from '../narrator/useWait';
 import { chatTitle } from '../overview/chatNames';
 import { useDesk } from '../reply/DeskContext';
-import type { ReplyFailure } from '../reply/desk';
 import { decodePicture, encodePicture, pictureRequest, pictureUrl, readable, type Decoded, type Picture, type Trim } from '../reply/picture';
-import { FAILURE_WORDS } from '../reply/words';
+import { failureWords } from '../reply/words';
 import { navigate, type Route } from '../router';
 import { useServices } from '../services';
 import { useSession } from '../session';
@@ -56,7 +55,7 @@ export function draftFrom(rows: readonly Row[]): { text: string; before: BeforeL
 type Stage =
   | { at: 'pick'; problem?: 'bad' | 'none' }
   /** The picture is on the page. Nothing has been sent. */
-  | { at: 'show'; stopped?: boolean; failed?: { code: ReplyFailure; when: number; retryAfterS?: number } }
+  | { at: 'show'; stopped?: boolean; failed?: NarratorFailure & { when: number } }
   | { at: 'reading' }
   | { at: 'check' };
 
@@ -67,7 +66,8 @@ type Stage =
  * corrected text goes on, and it meets the stop coach like anything that was typed.
  */
 export function ReplyPicture() {
-  const { t, f } = useI18n();
+  const i18n = useI18n();
+  const { t, f } = i18n;
   const { narrator } = useServices();
   const desk = useDesk();
   const session = useSession();
@@ -145,7 +145,7 @@ export function ReplyPicture() {
     } catch (problem) {
       if (problem instanceof NarratorStopped || stop.signal.aborted) setStage({ at: 'show', stopped: true });
       else if (problem instanceof NarratorError) {
-        setStage({ at: 'show', failed: { code: problem.code, when: Date.now(), ...(problem.retryAfterS === undefined ? {} : { retryAfterS: problem.retryAfterS }) } });
+        setStage({ at: 'show', failed: { when: Date.now(), ...failureOf(problem) } });
       } else setStage({ at: 'show', failed: { code: 'unreadable', when: Date.now() } });
     } finally {
       if (request.current === stop) request.current = null;
@@ -217,8 +217,8 @@ export function ReplyPicture() {
             {stage.stopped && <Banner>{t('narr.sending.stopped')}</Banner>}
             {failed && (
               <div data-error={failed.code}>
-                <Banner tone="bad" title={t(FAILURE_WORDS[failed.code].title)}>
-                  {t(FAILURE_WORDS[failed.code].body)}
+                <Banner tone="bad" title={t(failureWords(failed).title)}>
+                  {t(failureWords(failed).body)}
                 </Banner>
               </div>
             )}
@@ -273,7 +273,7 @@ export function ReplyPicture() {
             </ul>
             {wait > 0 && (
               <p className="muted num" id="retry-wait">
-                {wait === 1 ? t('narr.err.retry_in.one') : t('narr.err.retry_in', { n: f.int(wait) })}
+                {waitWords(wait, i18n)}
               </p>
             )}
             <p className="small muted">{t('reply.shot.paste')}</p>

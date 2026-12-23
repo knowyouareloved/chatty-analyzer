@@ -1,5 +1,6 @@
 import type { Evidence, ReplyRejectReason, StopReason, Vibe } from '../core';
 import type { Formatters, Key, Params } from '../i18n';
+import { DAY_WORDS } from '../narrator/useWait';
 import { isolate } from '../overview/chatNames';
 import type { ReplyFailure } from './desk';
 
@@ -59,6 +60,10 @@ export const FAILURE_WORDS: Record<ReplyFailure, { title: Key; body: Key }> = {
   unreadable: { title: 'narr.err.unreadable.title', body: 'narr.err.unreadable.body' },
   nothing_left: { title: 'reply.options.none.title', body: 'reply.options.none.body' },
 };
+
+export function failureWords(failure: { code: ReplyFailure; scope?: 'hour' | 'day' }): { title: Key; body: Key } {
+  return failure.scope === 'day' ? DAY_WORDS : FAILURE_WORDS[failure.code];
+}
 
 /** The words for each safety topic, shared with the safety card. */
 export const TOPIC_WORDS: Record<string, Key> = {

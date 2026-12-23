@@ -102,6 +102,16 @@ describe('write', () => {
     expect((error as NarratorError).retryAfterS).toBe(60);
   });
 
+  it('carries whether the hour or the day is used up, and nothing it does not know', async () => {
+    const ask = (scope: unknown) =>
+      createNarrator('https://a.example', recorder(() => json(429, { error: { code: 'rate_limited', scope } })).fetchFn)
+        .write(body)
+        .catch((e: unknown) => (e as NarratorError).scope);
+    expect(await ask('day')).toBe('day');
+    expect(await ask('hour')).toBe('hour');
+    expect(await ask('century')).toBeUndefined();
+  });
+
   it('calls an error it cannot read unreadable, whatever the status', async () => {
     for (const response of [
       () => json(500, { error: { code: 'made_up' } }),

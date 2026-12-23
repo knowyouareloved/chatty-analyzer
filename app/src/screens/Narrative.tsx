@@ -5,7 +5,7 @@ import { Written } from '../narrative/Written';
 import { useRunner, useRunState } from '../narrator/RunnerContext';
 import { requestText, type FailureCode, type RunState } from '../narrator/runner';
 import { useAvailability, type Availability } from '../narrator/useAvailability';
-import { useWait } from '../narrator/useWait';
+import { DAY_WORDS, useWait, waitWords } from '../narrator/useWait';
 import { chatTitle, isolate } from '../overview/chatNames';
 import { navigate, routeHref, type Route } from '../router';
 import { useServices } from '../services';
@@ -66,8 +66,9 @@ function Sending({ run, title, onStop }: { run: Extract<RunState, { state: 'send
 }
 
 function Failed({ run, onRetry, busy }: { run: Extract<RunState, { state: 'failed' }>; onRetry: () => void; busy: boolean }) {
-  const { t, f } = useI18n();
-  const words = ERROR_WORDS[run.code];
+  const i18n = useI18n();
+  const { t } = i18n;
+  const words = run.scope === 'day' ? DAY_WORDS : ERROR_WORDS[run.code];
   const wait = useWait(run.at, run.retryAfterS);
   return (
     <>
@@ -80,7 +81,7 @@ function Failed({ run, onRetry, busy }: { run: Extract<RunState, { state: 'faile
         <>
           {wait > 0 && (
             <p className="muted num" id="retry-wait">
-              {wait === 1 ? t('narr.err.retry_in.one') : t('narr.err.retry_in', { n: f.int(wait) })}
+              {waitWords(wait, i18n)}
             </p>
           )}
           <Button block onClick={onRetry} disabled={wait > 0} busy={busy} describedBy={wait > 0 ? 'retry-wait' : undefined}>

@@ -153,6 +153,12 @@ describe('when it does not work', () => {
     expect(s.container.querySelector('#retry-wait')!.textContent).toBe(t('narr.err.retry_in', { n: '2' }));
   });
 
+  it('says when it is the day that is used up, and counts the wait in hours', async () => {
+    const s = await open({ answer: async () => Promise.reject(new NarratorError('rate_limited', 5 * 3600 + 60, 'day')) });
+    expect(s.container.querySelector('h1')!.textContent).toBe(t('narr.err.rate_limited.day.title'));
+    expect(s.container.querySelector('#retry-wait')!.textContent).toBe(t('narr.err.retry_in.hours', { n: '6' }));
+  });
+
   it('a retry sends the very same text', async () => {
     let n = 0;
     const s = await open({ answer: async () => (n++ === 0 ? Promise.reject(new NarratorError('network')) : goodAnswer()) });

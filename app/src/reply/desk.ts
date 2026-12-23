@@ -13,7 +13,7 @@ import {
 } from '../core';
 import { ChatGone } from '../flows/answerWho';
 import { prepareChatReply } from '../flows/replyRequest';
-import { NarratorError, NarratorStopped, type Narrator, type NarratorErrorCode } from '../narrator/client';
+import { failureOf, NarratorError, NarratorStopped, type Narrator, type NarratorErrorCode } from '../narrator/client';
 import { ChatMissing, newId, type ChatRecord, type ReplyRecord, type Storage } from '../storage';
 import type { Engine } from '../engine/client';
 import { agreedParts, beyond, needsAnotherLook, NOTHING_OUT, replyText, sameContent, takeOut, type Out } from './parts';
@@ -55,7 +55,7 @@ export type Answer =
   | { state: 'local'; prepared: PreparedReply; silence: boolean }
   | { state: 'sending'; step: 'send' | 'write' | 'check'; request: ReplyRequest }
   | { state: 'stopped'; request: ReplyRequest }
-  | { state: 'failed'; code: ReplyFailure; at: number; request: ReplyRequest; retryAfterS?: number; rejected?: readonly ReplyRejection[] }
+  | { state: 'failed'; code: ReplyFailure; at: number; request: ReplyRequest; retryAfterS?: number; scope?: 'hour' | 'day'; rejected?: readonly ReplyRejection[] }
   /** `kept` is false when the device had no room: the replies are shown all the same. */
   | { state: 'done'; record: ReplyRecord; kept: boolean };
 
@@ -222,7 +222,7 @@ export function createDesk({ narrator, storage, engine, check = checkReplies, ra
       if (error instanceof ChatMissing) show({ state: 'none' });
       else if (error instanceof NarratorStopped || stop.signal.aborted) show({ state: 'stopped', request });
       else if (error instanceof NarratorError) {
-        show({ state: 'failed', code: error.code, at: now(), request, ...(error.retryAfterS === undefined ? {} : { retryAfterS: error.retryAfterS }) });
+        show({ state: 'failed', at: now(), request, ...failureOf(error) });
       } else show({ state: 'failed', code: 'unreadable', at: now(), request });
     } finally {
       if (mine()) running = null;

@@ -32,10 +32,26 @@ export class NarratorError extends Error {
     readonly code: NarratorErrorCode,
     /** For `rate_limited` and `budget_exhausted`: when the backend says to try again. */
     readonly retryAfterS?: number,
+    /** For `rate_limited`: too many in this hour, or this connection's share of the day is used. */
+    readonly scope?: 'hour' | 'day',
   ) {
     super(`narrator: ${code}`);
     this.name = 'NarratorError';
   }
+}
+
+/** What a failure is remembered as: the code, and what the backend said about when and why. */
+export interface NarratorFailure {
+  code: NarratorErrorCode;
+  retryAfterS?: number;
+  scope?: 'hour' | 'day';
+}
+export function failureOf(error: NarratorError): NarratorFailure {
+  return {
+    code: error.code,
+    ...(error.retryAfterS === undefined ? {} : { retryAfterS: error.retryAfterS }),
+    ...(error.scope === undefined ? {} : { scope: error.scope }),
+  };
 }
 
 /** Thrown when the caller's own signal stopped the request (the user pressed stop). */
@@ -170,10 +186,11 @@ export function createNarrator(base: string, fetchFn: FetchLike = (input, init) 
       signal,
     );
     if (!response.ok) {
-      const error = (body as { error?: { code?: unknown; retry_after_s?: unknown } } | undefined)?.error;
+      const error = (body as { error?: { code?: unknown; retry_after_s?: unknown; scope?: unknown } } | undefined)?.error;
       if (!isServerCode(error?.code)) throw new NarratorError('unreadable');
       const retry = error.retry_after_s;
-      throw new NarratorError(error.code, typeof retry === 'number' && retry > 0 ? Math.ceil(retry) : undefined);
+      const scope = error.scope === 'hour' || error.scope === 'day' ? error.scope : undefined;
+      throw new NarratorError(error.code, typeof retry === 'number' && retry > 0 ? Math.ceil(retry) : undefined, scope);
     }
     const reply = body as Record<string, unknown> | undefined;
     const part = reply?.[key];

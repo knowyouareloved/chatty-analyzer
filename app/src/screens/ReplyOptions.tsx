@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { REPLY_LIMITS, VIBES, type ReplyRequest } from '../core';
 import { useI18n, type Key } from '../i18n';
 import { Message } from '../narrative/Message';
-import { useWait } from '../narrator/useWait';
+import { useWait, waitWords } from '../narrator/useWait';
 import { useAvailability } from '../narrator/useAvailability';
 import { chatTitle } from '../overview/chatNames';
 import { useDesk, useDeskState } from '../reply/DeskContext';
@@ -12,7 +12,7 @@ import { Local } from '../reply/Local';
 import { RawRequest, RequestParts } from '../reply/Parts';
 import { sameContent } from '../reply/parts';
 import { StopCoach } from '../reply/StopCoach';
-import { FAILURE_WORDS, REJECT_WORDS, vibeWords } from '../reply/words';
+import { failureWords, REJECT_WORDS, vibeWords } from '../reply/words';
 import { navigate, type Route } from '../router';
 import { useSession } from '../session';
 import { Page } from '../shell/Page';
@@ -59,7 +59,8 @@ function Waiting({ step, title, onStop }: { step: 'send' | 'write' | 'check'; ti
  * the chat itself shows. Only what passed the check on this device is ever on this screen.
  */
 export function ReplyOptions() {
-  const { t, f, lang } = useI18n();
+  const i18n = useI18n();
+  const { t, f, lang } = i18n;
   const session = useSession();
   const desk = useDesk();
   const { draft, answer } = useDeskState();
@@ -118,7 +119,7 @@ export function ReplyOptions() {
       </fieldset>
       {wait > 0 && (
         <p className="muted num" id="retry-wait">
-          {wait === 1 ? t('narr.err.retry_in.one') : t('narr.err.retry_in', { n: f.int(wait) })}
+          {waitWords(wait, i18n)}
         </p>
       )}
       <Button variant="primary" block onClick={() => void again()} busy={asking} disabled={wait > 0} describedBy={wait > 0 ? 'retry-wait' : undefined}>
@@ -140,7 +141,7 @@ export function ReplyOptions() {
   const titles: Record<Exclude<Answer['state'], 'none' | 'stop'>, string> = {
     sending: t('reply.wait.title'),
     stopped: t('reply.title'),
-    failed: answer.state === 'failed' ? t(FAILURE_WORDS[answer.code].title) : '',
+    failed: answer.state === 'failed' ? t(failureWords(answer).title) : '',
     local: answer.state === 'local' && answer.silence ? t('reply.quiet.title') : t('reply.local.title'),
     done: count === 1 ? t('reply.options.title.one') : count === 2 ? t('reply.options.title.two') : t('reply.options.title'),
   };
@@ -191,7 +192,7 @@ export function ReplyOptions() {
         {answer.state === 'failed' && (
           <>
             <div data-error={answer.code}>
-              <Banner tone="bad">{t(FAILURE_WORDS[answer.code].body)}</Banner>
+              <Banner tone="bad">{t(failureWords(answer).body)}</Banner>
             </div>
             {why}
             {!NO_RETRY.has(answer.code) && askAgain(t('narr.err.retry'))}

@@ -1,6 +1,6 @@
 import { checkNarrative, type NarrativeRequest, type Rejection } from '../core';
 import { ChatMissing, type NarrativeRecord, type Storage } from '../storage';
-import { NarratorError, NarratorStopped, type Narrator, type NarratorErrorCode } from './client';
+import { failureOf, NarratorError, NarratorStopped, type Narrator, type NarratorErrorCode } from './client';
 
 // What happens after the user agrees: one request, checked on this device, stored with the
 // chat. The work belongs to the app, not to a screen, so leaving the screen does not lose it
@@ -20,7 +20,7 @@ export type RunState =
   | { state: 'sending'; step: 'send' | 'write' | 'check' }
   | { state: 'stopped' }
   /** `at`: when it failed (epoch ms), so a wait the backend asked for can be counted down. */
-  | { state: 'failed'; code: FailureCode; at: number; retryAfterS?: number; rejected?: readonly Rejection[] }
+  | { state: 'failed'; code: FailureCode; at: number; retryAfterS?: number; scope?: 'hour' | 'day'; rejected?: readonly Rejection[] }
   | { state: 'done'; record: NarrativeRecord };
 
 export interface StartOptions {
@@ -120,7 +120,7 @@ export function createRunner({ narrator, storage, check = checkNarrative, now = 
       if (error instanceof ChatMissing) set(chatId, IDLE);
       else if (error instanceof NarratorStopped || stop.signal.aborted) set(chatId, { state: 'stopped' });
       else if (error instanceof NarratorError) {
-        set(chatId, { state: 'failed', code: error.code, at: now(), ...(error.retryAfterS === undefined ? {} : { retryAfterS: error.retryAfterS }) });
+        set(chatId, { state: 'failed', at: now(), ...failureOf(error) });
       } else set(chatId, { state: 'failed', code: 'not_saved', at: now() });
     } finally {
       if (stops.get(chatId) === stop) stops.delete(chatId);
