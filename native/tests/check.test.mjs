@@ -50,6 +50,7 @@ const FAULTS = {
   'a placeholder where Apple reads a sentence': [edit('App/Info.plist', 'Only if you choose', '@CAMERA@'), /no sentence for the camera/],
   'code that reaches the network': [edit('Share/ShareViewController.swift', 'private var started = false', 'private var started = false; let s = URLSession.shared'), /can reach the network/],
   'a plugin method that is not declared': [edit('App/ShellPlugin.swift', 'CAPPluginMethod(name: "clear"', 'CAPPluginMethod(name: "clean"'), /ShellPlugin: declares/],
+  'a clear that hides a failure': [edit('App/ShellPlugin.swift', 'try Inbox.shared?.clear()', 'try? Inbox.shared?.clear()'), /clear must delete/],
   'words changed by hand': [edit('Share/es.lproj/Localizable.strings', 'Listo', 'Hecho'), /out of date/],
   'a privacy manifest that says less': [edit('App/PrivacyInfo.xcprivacy', 'NSPrivacyCollectedDataTypePhotosorVideos', 'NSPrivacyCollectedDataTypeAudioData'), /does not list exactly/],
   'an icon of another size': [(copy) => cpSync(at('../../design/brand/png/icon-512.png'), join(copy, 'App/Assets.xcassets/AppIcon.appiconset/icon-1024.png')), /1024 x 1024/],

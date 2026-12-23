@@ -141,6 +141,9 @@ const plugin = read(`${IOS}/App/ShellPlugin.swift`);
 const declared = [...plugin.matchAll(/CAPPluginMethod\(name: "(\w+)"/g)].map((m) => m[1]);
 const written = [...plugin.matchAll(/@objc func (\w+)\(_ call: CAPPluginCall\)/g)].map((m) => m[1]);
 check(declared.length > 0 && same([...declared].sort(), [...written].sort()), `ShellPlugin: declares ${declared} and has ${written}`);
+// "Delete everything" waits for this one: it must be able to say no, and a copy that was being saved is part of everything.
+const clear = /@objc func clear\(_ call: CAPPluginCall\) \{([\s\S]*?)\n    \}\n/.exec(plugin)?.[1] ?? '';
+check(/try Inbox\.shared\?\.clear\(\)/.test(clear) && /try discardOutgoing\(\)/.test(clear) && /call\.reject\(/.test(clear) && !/try\?/.test(clear), 'ShellPlugin: clear must delete the inbox and an unsaved copy, and say so when it cannot');
 // The page's side of the same bridge.
 const page = read('../app/src/native/shell.ts');
 const called = [...new Set([...page.matchAll(/\bcall\('(\w+)'/g)].map((m) => m[1]))].sort();

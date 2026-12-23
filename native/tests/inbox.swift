@@ -48,8 +48,19 @@ struct InboxTest {
         inbox.removeOld(now: noon.addingTimeInterval(61 + Inbox.keptFor))
         check(inbox.items().isEmpty, "a second later it is not")
         check(!files.fileExists(atPath: half.path), "nor is the unfinished one")
-        inbox.clear()
+        try inbox.clear()
         check(!files.fileExists(atPath: inbox.folder.path), "clear leaves no folder")
+        try inbox.clear()
+        // Nobody may be told that everything is gone when it is not.
+        let locked = base.appendingPathComponent("Locked", isDirectory: true)
+        let kept = Inbox(folder: locked.appendingPathComponent("Inbox", isDirectory: true))
+        try kept.add(.file, name: "chat.txt", copying: export, now: noon)
+        try files.setAttributes([.posixPermissions: 0o500], ofItemAtPath: locked.path)
+        try files.setAttributes([.posixPermissions: 0o500], ofItemAtPath: kept.folder.path)
+        if !files.isWritableFile(atPath: kept.folder.path) {
+            check(throws: { try kept.clear() }, "a clear that did not work is an error")
+        }
+        for path in [locked.path, kept.folder.path] { try files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: path) }
         print("inbox: all checks hold")
     }
 

@@ -20,6 +20,8 @@ final class ShellPlugin: CAPPlugin, CAPBridgedPlugin {
 
     override func load() {
         Inbox.shared?.removeOld()
+        // A copy of the data whose sheet was still open when the app was ended.
+        try? discardOutgoing()
         observer = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             guard let inbox = Inbox.shared else { return }
             inbox.removeOld()
@@ -53,14 +55,25 @@ final class ShellPlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve()
     }
 
-    /// For "delete everything".
+    /// For "delete everything": what waits, and a copy that was made and is still here. The page
+    /// says so when this fails, and deletes nothing else before it has worked.
     @objc func clear(_ call: CAPPluginCall) {
-        Inbox.shared?.clear()
-        call.resolve()
+        do {
+            try Inbox.shared?.clear()
+            try discardOutgoing()
+            call.resolve()
+        } catch {
+            call.reject("something could not be deleted")
+        }
     }
 
     /// Where a file is put together before it is offered. One at a time.
     private let outgoing = FileManager.default.temporaryDirectory.appendingPathComponent("Outgoing", isDirectory: true)
+
+    private func discardOutgoing() throws {
+        guard FileManager.default.fileExists(atPath: outgoing.path) else { return }
+        try FileManager.default.removeItem(at: outgoing)
+    }
 
     private func outgoingFile(_ call: CAPPluginCall) -> URL? {
         let name = ((call.getString("name") ?? "") as NSString).lastPathComponent

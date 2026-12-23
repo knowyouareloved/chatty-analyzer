@@ -85,8 +85,11 @@ struct Inbox {
         try? FileManager.default.removeItem(at: directory(of: id))
     }
 
-    func clear() {
-        try? FileManager.default.removeItem(at: folder)
+    /// Everything that waits. An error means that something is still there, and whoever asked for
+    /// it to be deleted has to hear that.
+    func clear() throws {
+        guard FileManager.default.fileExists(atPath: folder.path) else { return }
+        try FileManager.default.removeItem(at: folder)
     }
 
     /// Deletes what nobody came for.
