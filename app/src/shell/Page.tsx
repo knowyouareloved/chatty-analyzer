@@ -31,14 +31,20 @@ interface PageProps {
  * at the top of the new content instead of where the old screen left them.
  */
 export function Page({ title, about, nav, back, wide, children }: PageProps) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const main = useRef<HTMLElement>(null);
 
   useEffect(() => {
     document.title = `${title} · RUMU`;
   }, [title]);
 
+  const spoken = useRef(lang);
   useEffect(() => {
+    // The same screen in another language: whoever is choosing one keeps their place.
+    if (spoken.current !== lang) {
+      spoken.current = lang;
+      return;
+    }
     const heading = main.current?.querySelector<HTMLElement>('h1');
     if (!heading) return;
     heading.tabIndex = -1;
@@ -46,7 +52,7 @@ export function Page({ title, about, nav, back, wide, children }: PageProps) {
     window.scrollTo(0, 0);
     // Keyed on what the screen shows: one that first shows a loading state gets its heading a
     // moment later, and focus has to land there too.
-  }, [title, about]);
+  }, [title, about, lang]);
 
   const items: NavItem[] = [
     { key: 'overview', href: routeHref({ name: 'home' }), label: t('nav.overview'), icon: 'overview' },
