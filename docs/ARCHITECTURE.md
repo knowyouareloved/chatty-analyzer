@@ -72,11 +72,10 @@ the one piece of code that talks to a server lives in the app (`app/src/narrator
 behind an explicit user action (decisions 14 to 19 below).
 
 **4. Analysis runs off the main thread, with a fallback that is the same code.**
-A 100,000-message chat takes under a second to parse and count, but that is still long enough
-to freeze a phone. The engine runs in a module Web Worker. If the worker cannot start, never
+Reading and counting a long chat takes seconds, long enough to freeze a phone. The engine runs in a module Web Worker. If the worker cannot start, never
 reports ready, or dies mid-job, the same pipeline runs on the page, through the same typed
-messages (`app/src/engine/protocol.ts`), so there is one path to test. The browser test runs
-every scenario twice: with the worker, and with the worker script blocked.
+messages (`app/src/engine/protocol.ts`), so there is one path to test. The browser test walks
+from the first screen to the overview twice: with the worker, and with the worker script blocked.
 
 **5. Progress reports steps, not a percentage.**
 The core's functions are single synchronous calls. The import screen shows three named steps
@@ -136,7 +135,7 @@ the device until the user has seen the exact text that will be sent and agreed, 
 So the consent screen is not a description of the request. It renders the `NarrativeRequest`
 object the core built, and "Agree and send" sends `JSON.stringify` of that same object. One
 function (`requestText`) produces the text that is shown, remembered and sent, so the three
-cannot differ by a space. The agreement stored for a chat holds that text; "try again" may
+cannot differ by a space. The agreement stored for a chat holds that text and to whom it goes; "try again" may
 reuse it only while the request would be byte for byte the same, otherwise the screen is
 shown again. The health check that decides whether to offer the feature carries nothing and
 is made only when the written report's screen is open.
@@ -273,6 +272,7 @@ If the two files were written in different time zones, the shift is found from t
 | App | An Instagram archive, Telegram, a newer WhatsApp export: what is listed, stored and counted | `app/tests/import.mjs` (run by `smoke.mjs`) |
 | App | Accessibility on every screen and state: axe, large text, a narrow window, the keyboard alone | `app/tests/access.mjs`, `app/tests/tour.mjs`, [ACCESSIBILITY.md](ACCESSIBILITY.md) |
 | App | The written report's and the reply helper's whole way, against the dev server, same engines | `app/tests/narrative.mjs`, `app/tests/replies.mjs` (run by `smoke.mjs`) |
+| App | The page inside the iPhone shell, with the phone played by the test: what was shared, saving, the notch | `app/tests/shell.mjs` |
 | Backend | Routes, validation, CORS, ledger under load, privacy, parity with the dev server, the fakes against the real checkers | `backend/tests/` |
 | Eval | The chats, the scores, each faulty mode, the committed results | `eval/tests/`, `npm run eval` |
 | Native | Project files, ids, words, icons, privacy manifest, no network code in our Swift | `native/check.mjs`, part of `npm test` |
@@ -325,8 +325,9 @@ added: without the app's own edit mark RUMU keeps both rather than lose one. Som
 
 **Accessibility was checked by machines and by keyboard only.** No screen reader has been run ([ACCESSIBILITY.md](ACCESSIBILITY.md) has the list for a person with a phone), and there has been no outside audit.
 
-**Very long chats.** Measured on a shared two-core machine under load, so read them as orders of size: 500,000 messages (34 MB) take 18 s to import in Chromium and 39 s in WebKit, the first reply for such a chat 19 and 27 s,
-later ones 1 to 2 s, and all processes together grow by 0.9 GB and 1.2 to 1.6 GB. 100,000 messages: 4 to 7 s, first reply 5 to 11 s, 0.2 to 0.5 GB (`app/tests/large.mjs`). On a phone nobody has tried; iOS may end a page at the larger size.
+**Very long chats.** Measured with 500,000 messages (34 MB) on a two-core machine, in Chromium, Firefox and WebKit (`app/tests/large.mjs`): import about 7 s, "which one is you" 3 to 4 s, opening the app again under half a second, the first
+reply for that chat 8 to 12 s and later ones about 1 s, saving a copy 2 s and bringing it back 5 to 7 s. The page went up to 0.1 s without a new frame, 0.2 s in WebKit. All processes of the browser together grew by 0.7 to 1.5 GB: an iPhone may end a web view of
+that size, and nobody has tried. With 100,000 messages it is 0.2 to 0.5 GB.
 
 **Very large files.** Up to 256 MB for a zip is a limit that was set, not one that was measured on a phone: the whole file is in the worker's memory while it is opened, and iOS may end a page before that.
 
