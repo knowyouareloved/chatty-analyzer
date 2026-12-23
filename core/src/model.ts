@@ -17,7 +17,7 @@ export interface Message {
   kind: Kind;
 }
 
-export type ChatSource = 'whatsapp-ios' | 'whatsapp-android' | 'line';
+export type ChatSource = 'whatsapp-ios' | 'whatsapp-android' | 'line' | 'instagram' | 'telegram';
 export type DateOrder = 'dmy' | 'mdy' | 'ymd';
 
 export interface ParseResult {

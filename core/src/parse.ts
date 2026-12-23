@@ -1,9 +1,11 @@
-// parseChat: text of an export in, messages out. WhatsApp (iOS, Android) and LINE.
+// parseChat: text of an export in, messages out. WhatsApp (iOS, Android) and LINE. The JSON
+// exports of Instagram and Telegram, and zips with several chats, go through openExport.
 import type { ParseResult } from './model';
 import { voteDateOrder } from './dateorder';
 import { looksLikeLine, parseLineLines } from './line';
 import { splitLines } from './py';
 import { matchHeader, parseWhatsAppLines } from './whatsapp';
+import { countYearFirst, parseYearFirstLines } from './whatsapp-ymd';
 
 export interface ParseOptions {
   /** Say how dates read instead of inferring it. Python: `dayfirst=True` is 'dmy'. */
@@ -16,7 +18,7 @@ export function parseChat(text: string, opts: ParseOptions = {}): ParseResult {
   const headers = lines.map(matchHeader);
   let whatsAppLines = 0;
   for (const h of headers) if (h !== null) whatsAppLines++;
-  if (looksLikeLine(lines, whatsAppLines)) {
+  if (looksLikeLine(lines, Math.max(whatsAppLines, whatsAppLines === 0 ? countYearFirst(lines) : 0))) {
     const line = parseLineLines(lines, opts.dateOrder);
     return {
       messages: line.messages,
@@ -26,6 +28,10 @@ export function parseChat(text: string, opts: ParseOptions = {}): ParseResult {
       linesRead: lines.length,
       linesUnparsed: line.linesUnparsed,
     };
+  }
+  if (countYearFirst(lines) > whatsAppLines) {
+    const parsed = parseYearFirstLines(lines);
+    return { messages: parsed.messages, source: parsed.source, dateOrder: 'ymd', dateOrderDecided: true, linesRead: lines.length, linesUnparsed: parsed.linesUnparsed };
   }
   const vote = voteDateOrder(headers);
   const dateOrder = opts.dateOrder ?? vote.order;
