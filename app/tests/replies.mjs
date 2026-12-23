@@ -246,11 +246,17 @@ export async function runReplies(browser, { app, dev, expected, viewport, engine
     await one('malformed', 'failed');
     check((await page.locator('[data-error="unreadable"]').count()) === 1, 'half an answer did not give "could not be read"');
     dev.setMode('model-stop');
-    await toPreview();
+    const LEAVE_IT = 'i think we both know where this goes';
+    await toPreview(LEAVE_IT);
     await page.locator('[data-agree]').click();
     await page.locator('[data-stop-by="model"]').waitFor({ timeout: 60_000 });
     same(await page.locator('.draft').count(), 0, 'drafts shown after the model said to leave it');
     dev.setMode('ok');
+    // The same words once more, to a model that would answer this time: it is not asked.
+    const asked = posts().length;
+    await write(LEAVE_IT.toUpperCase());
+    await page.locator('[data-stop-by="model"]').waitFor({ timeout: 60_000 });
+    same(posts().length, asked, 'POSTs after asking again what the model said to leave');
 
     // ---- the stop coach: on the device, no request, no way around
     let before = backend.length;

@@ -253,6 +253,15 @@ describe('when the device is not sure', () => {
     expect(h.bodies).toEqual([]);
   });
 
+  it('asks again when they come back after "it could be": that was not a yes', async () => {
+    const h = await unsure();
+    await h.storage.saveReplyConsent(all, ME);
+    await h.desk.look(chat, look);
+    h.desk.settle(true);
+    expect(await h.desk.look(chat, look)).toBe('preview');
+    expect(h.desk.get().doubt).toBe(true);
+  });
+
   it('asks once per message, whether it was answered or passed over, and again for another one', async () => {
     const h = await unsure();
     await h.storage.saveReplyConsent(all, ME);
@@ -263,6 +272,55 @@ describe('when the device is not sure', () => {
     expect(await h.desk.look(chat, look)).toBe('preview');
     await h.desk.send(chat, seen);
     expect(await h.desk.look(chat, look)).toBe('send');
+  });
+});
+
+describe('no way round the coach', () => {
+  const no: PreparedReply = { ...ready(), request: null, situation: { stop: true, reason: 'said-no', where: 'chat', words: 'please stop', care: [] } };
+
+  it('the same message without the chat the no was in', async () => {
+    let withChat = true;
+    const h = await harness({ prepare: () => (withChat ? no : ready()) });
+    expect(await h.desk.look(chat, look)).toBe('stop');
+    withChat = false;
+    h.desk.edit({ chatId: null, picked: true });
+    expect(await h.desk.look(null, look)).toBe('stop');
+    expect(h.desk.get()).toMatchObject({ request: null, answer: { state: 'stop', by: 'device', situation: { words: 'please stop' } } });
+    // The app may have offered the wrong chat: another person is judged by their own words.
+    h.desk.edit({ chatId: 'two', picked: true });
+    expect(await h.desk.look(other, look)).toBe('preview');
+  });
+
+  it('the same message to a model that said stop once', async () => {
+    let stop = true;
+    const h = await harness({ check: () => (stop ? { ok: false, options: [], rejected: [], stop: 'said-no' } : passes()) });
+    await h.desk.look(chat, look);
+    await h.desk.send(chat, seen);
+    stop = false;
+    h.desk.edit({ vibe: 'warm' });
+    expect(await h.desk.look(chat, look)).toBe('stop');
+    await h.desk.send(chat, seen);
+    expect(h.bodies).toHaveLength(1);
+    expect(h.desk.get().answer).toMatchObject({ state: 'stop', by: 'model', reason: 'said-no' });
+    h.desk.edit({ text: 'another message' });
+    expect(await h.desk.look(chat, look)).toBe('preview');
+  });
+
+  it('nothing of it is left once the chat is deleted', async () => {
+    let withChat = true;
+    const h = await harness({ prepare: () => (withChat ? no : ready()) });
+    await h.desk.look(chat, look);
+    h.desk.wipe('one');
+    withChat = false;
+    h.desk.edit({ text: 'are you free on friday?' });
+    expect(await h.desk.look(null, look)).toBe('preview');
+  });
+
+  it('the lines of a screenshot stay with their message when the right chat is chosen', async () => {
+    const h = await harness();
+    h.desk.edit({ before: [{ sender: 'you', text: 'which one?' }], out: { parts: ['style'], moments: [] } });
+    h.desk.edit({ chatId: 'two', picked: true });
+    expect(h.desk.get().draft).toMatchObject({ before: [{ sender: 'you', text: 'which one?' }], out: { parts: [], moments: [] } });
   });
 });
 

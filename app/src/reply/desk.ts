@@ -15,6 +15,7 @@ import { prepareChatReply } from '../flows/replyRequest';
 import { failureOf, NarratorError, NarratorStopped, type Narrator, type NarratorErrorCode } from '../narrator/client';
 import { ChatMissing, newId, type ChatRecord, type ReplyRecord, type Storage } from '../storage';
 import type { Engine } from '../engine/client';
+import { createHeld } from './held';
 import { agreedParts, beyond, needsAnotherLook, NOTHING_OUT, replyText, sameContent, takeOut, type Out } from './parts';
 
 // The reply helper's state and its one path to the network. It belongs to the app, not to a
@@ -152,6 +153,8 @@ export function createDesk({ narrator, storage, engine, now = Date.now }: DeskDe
   const listeners = new Set<() => void>();
   /** Counts changes of the draft, so work started for an older one can tell. */
   let version = 0;
+  /** Stops that stand although the device, asked again, would find nothing. */
+  const held = createHeld();
   /** The message the doubt was already put to the user for. */
   let asked: string | null = null;
   /** The request on its way, if any. A run that is no longer this one changes nothing. */
@@ -176,6 +179,7 @@ export function createDesk({ narrator, storage, engine, now = Date.now }: DeskDe
 
   async function run(chat: ChatRecord | null, request: ReplyRequest, agreement: Agreement, stop: AbortController): Promise<void> {
     if (!narrator) return;
+    const { text } = state.draft;
     const mine = () => running?.stop === stop;
     const show = (answer: Answer) => {
       if (mine()) set({ answer });
@@ -201,6 +205,7 @@ export function createDesk({ narrator, storage, engine, now = Date.now }: DeskDe
       // order of what sounded like the reader before.
       const checked = await engine.check({ raw: answer.replies, request, thumbs: await feedbackFor(chat?.id ?? null) });
       if (checked.stop) {
+        if (mine()) held.remember(text, chat?.id ?? null, { by: 'model', reason: checked.stop });
         show({ state: 'stop', by: 'model', reason: checked.stop });
         return;
       }
@@ -256,14 +261,17 @@ export function createDesk({ narrator, storage, engine, now = Date.now }: DeskDe
       version++;
       abandon();
       const draft = { ...state.draft, ...patch };
-      // Lines from a screenshot of one conversation do not belong to another.
+      // What was left out was left out of another chat's parts. The lines of a screenshot stay:
+      // they came with the message, and picking the right chat for both must not lose them.
       if ('chatId' in patch && patch.chatId !== state.draft.chatId) draft.out = NOTHING_OUT;
+      if (patch.text?.trim() === '' || (patch.text !== undefined && patch.before !== undefined)) held.emptied();
       set({ draft, request: null, doubt: false, ...(state.answer.state === 'sending' ? { answer: { state: 'none' } } : {}) });
     },
     leaveOut: (out) => set({ out, draft: { ...state.draft, out } }),
     chosen,
     settle(leave) {
-      asked = state.draft.text;
+      // "It could be" is not a question passed over: whoever asks again is asked again.
+      asked = leave ? null : state.draft.text;
       if (leave) set({ request: null, doubt: false, answer: { state: 'left' } });
       else set({ doubt: false });
     },
@@ -288,10 +296,18 @@ export function createDesk({ narrator, storage, engine, now = Date.now }: DeskDe
       }
       if (at !== version) return 'late';
       if (prepared.situation.stop) {
-        set({ request: null, answer: { state: 'stop', by: 'device', situation: prepared.situation } });
+        const stop = { by: 'device', situation: prepared.situation } as const;
+        // (A silence is looked at without a message: there is nothing to hold it against.)
+        if (!options.silence) held.remember(draft.text, chat?.id ?? null, stop);
+        set({ request: null, doubt: false, answer: { state: 'stop', ...stop } });
         return 'stop';
       }
-      const doubt = (prepared.situation as Situation & { doubt?: boolean }).doubt === true && asked !== draft.text;
+      const standing = options.silence ? null : held.find({ text: draft.text, chatId: chat?.id ?? null, hasBefore: draft.before.length > 0 });
+      if (standing) {
+        set({ request: null, doubt: false, answer: { state: 'stop', ...standing } });
+        return 'stop';
+      }
+      const doubt = prepared.situation.doubt === true && asked !== draft.text;
       set({ doubt });
       const { request } = prepared;
       // Without a message there is nothing to answer, whatever the core returned with it.
@@ -299,13 +315,13 @@ export function createDesk({ narrator, storage, engine, now = Date.now }: DeskDe
         set({ request: null, answer: { state: 'local', prepared, silence: options.silence === true } });
         return 'local';
       }
-      const standing = chat && !options.show ? await storage.getReplyConsent(chat.id).catch(() => undefined) : undefined;
+      const agreed = chat && !options.show ? await storage.getReplyConsent(chat.id).catch(() => undefined) : undefined;
       if (at !== version) return 'late';
       const chosenOut = state.draft.out;
       /** Kinds of part that were not in what was agreed to stay out. */
       const without = (parts: readonly ReplyPart[]): Out => ({ ...chosenOut, parts: [...new Set([...chosenOut.parts, ...parts])] });
-      if (standing) {
-        const out = without(beyond(request, standing.parts));
+      if (agreed) {
+        const out = without(beyond(request, agreed.parts));
         set({ request, out });
         return doubt || needsAnotherLook(takeOut(request, out)) ? 'preview' : 'send';
       }
@@ -346,6 +362,7 @@ export function createDesk({ narrator, storage, engine, now = Date.now }: DeskDe
       set({ request: null, doubt: false, answer: { state: 'none' } });
     },
     wipe(chatId) {
+      held.forget(chatId);
       if (running && (chatId === undefined || running.chatId === chatId)) abandon();
       if (chatId !== undefined && state.draft.chatId !== chatId) return;
       version++;
