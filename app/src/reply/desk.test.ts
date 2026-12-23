@@ -58,7 +58,7 @@ async function harness(options: {
     engine: {
       reply: async (job) => {
         inputs.push(job as never);
-        return options.prepare ? options.prepare(job.input) : ready({ vibe: job.input.vibe, ...(job.input.avoid ? { avoid: job.input.avoid } : {}) });
+        return options.prepare ? options.prepare(job.input) : ready({ vibe: job.input.vibe, ...(job.input.avoid ? { avoid: [...job.input.avoid] } : {}) });
       },
     },
     check: options.check ?? passes,

@@ -50,7 +50,7 @@ function languages(langs: SentStyle['langs'], { f }: I18n): string {
       .map((code, i) => ({ code, n: whole[i]! }))
       .filter(({ n }) => n > 0)
       .sort((a, b) => b.n - a.n)
-      .map(({ code, n }) => `${LANGUAGE_NAMES[code]} ${f.int(n)}%`),
+      .map(({ code, n }) => `${LANGUAGE_NAMES[code]} ${f.percent(n / 100)}`),
   );
 }
 

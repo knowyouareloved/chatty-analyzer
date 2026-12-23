@@ -179,17 +179,13 @@ export function Reply() {
         </div>
 
         {(availability === 'unset' || availability === 'offline' || availability === 'down') && (
-          <Banner
-            title={t('reply.off.title')}
-            action={
-              availability !== 'unset' && (
-                <Button small onClick={check}>
-                  {t('narr.off.check')}
-                </Button>
-              )
-            }
-          >
+          <Banner title={t('reply.off.title')}>
             {t(OFF_WORDS[availability])}
+            {availability !== 'unset' && (
+              <button className="quiet-link" type="button" onClick={check}>
+                {t('narr.off.check')}
+              </button>
+            )}
           </Banner>
         )}
         {problem && <Banner tone="bad" title={t(problem)} />}

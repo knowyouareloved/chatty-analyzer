@@ -29,7 +29,7 @@ function same(actual, expected, what) {
 const ME = 'Leo Brandt';
 const THEM = 'Maya Ortiz';
 /** The message that is pasted; smoke.mjs gives the same one to the core for the expected body. */
-export const MESSAGE = 'are you free on friday? i found that ramen place';
+export const MESSAGE = 'are you coming over tonight?';
 /** One that must stop on the device (a refusal in plain words). */
 const REFUSAL = 'please stop texting me';
 /** Hidden in the picture file: must never be in what is sent. */

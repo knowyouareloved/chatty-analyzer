@@ -124,3 +124,6 @@ h1[tabindex="-1"]:focus { outline: none; }
 .stop__title { font-size: var(--text-xl); line-height: var(--leading-xl); }
 .sent > summary { flex-wrap: wrap; }
 .sent__what { color: var(--text-muted); font-weight: var(--weight-regular); }
+.banner .quiet-link { display: flex; }
+/* The ring of a slider stays off the words above it. */
+.range input:focus-visible { outline-offset: calc(var(--focus-width) * -1); }

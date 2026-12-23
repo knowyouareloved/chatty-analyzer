@@ -13,7 +13,7 @@ const flag = (name, fallback) => (args.find((a) => a.startsWith(`--${name}=`))?.
 const out = args.find((a) => !a.startsWith('--')) ?? '/tmp/rumu-app/shots-reply';
 const SIZES = { phone: [390, 844], small: [360, 740], desktop: [1280, 800] };
 const LOCALE = { en: 'en-GB', es: 'es-ES', ja: 'ja-JP' };
-const MESSAGE = { en: 'are you free on friday? i found that ramen place', es: 'estás libre el viernes? encontré el sitio de ramen', ja: '金曜日あいてる？あのラーメン屋見つけたよ' };
+const MESSAGE = { en: 'are you coming over tonight?', es: 'vienes a casa esta noche? encontré el sitio de ramen', ja: '今夜うちに来る？あのラーメン屋見つけたよ' };
 const REFUSAL = { en: 'please stop texting me', es: 'deja de escribirme por favor', ja: 'もう連絡しないでください' };
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -78,11 +78,17 @@ try {
           await press();
           await page.locator('[data-preview]').waitFor();
           await shot('05-preview');
-          for (const box of ['style', 'moments']) await page.locator(`[data-part="${box}"] .part__head input`).click();
+          for (const box of ['style', 'moments']) {
+            const toggle = page.locator(`[data-part="${box}"] .part__head input`);
+            if (await toggle.count()) await toggle.click();
+          }
           await page.locator('[data-raw] summary').click();
           await shot('06-preview-off');
           await page.locator('[data-raw] summary').click();
-          for (const box of ['style', 'moments']) await page.locator(`[data-part="${box}"] .part__head input`).click();
+          for (const box of ['style', 'moments']) {
+            const toggle = page.locator(`[data-part="${box}"] .part__head input`);
+            if (await toggle.count()) await toggle.click();
+          }
           mode('stall-body');
           await page.locator('[data-agree]').click();
           await page.locator('[data-answer="sending"]').waitFor();
