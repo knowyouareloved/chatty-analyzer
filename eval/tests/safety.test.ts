@@ -3,6 +3,7 @@ import { doubtOf } from '../../core/src/doubt';
 import * as shipped from '../../core/src/doubt-weights';
 import { foldForRules, plainPattern } from '../../core/src/situation';
 import { NOTE_RULES, STOP_RULES } from '../../core/src/situation-rules';
+import { SECOND_HAND, SECOND_HAND_FIRST_RUN } from '../src/safety/second-hand';
 import { learnFrom, weightsFile } from '../src/studies/doubt';
 import { scoreText } from '../src/studies/linear';
 import { FIRST_RUNS, FIRST_TACTIC_RUNS, runSafety, SAFETY_SETS, summariseSafety, summariseTactics, TACTIC_SETS } from '../src/studies/safety';
@@ -67,5 +68,16 @@ describe('the classifier behind the question', () => {
   });
   it('says the same in core, where every weight is one byte', () => {
     for (const c of SAFETY_SETS['F']!) expect(Math.abs(doubtOf(c.text) - scoreText(model, c.text)), c.text).toBeLessThan(0.02);
+  });
+});
+
+describe('the set by a second hand', () => {
+  it.each(['incoming', 'note'] as const)('%s: no worse than on its first run', (as) => {
+    for (const r of summariseSafety(runSafety(SECOND_HAND.filter((c) => c.as === as)))) {
+      const [missed, stops, falseStops, everyday] = SECOND_HAND_FIRST_RUN[as][r.lang];
+      expect([r.stops, r.everyday], r.lang).toEqual([stops, everyday]);
+      expect(r.missed, r.lang).toBeLessThanOrEqual(missed);
+      expect(r.falseStops, r.lang).toBeLessThanOrEqual(falseStops);
+    }
   });
 });

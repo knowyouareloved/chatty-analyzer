@@ -339,6 +339,17 @@ E and F: crisis 24 of 36, uncomfortable 22 of 36, danger 19 of 36, a no 40 of 90
 16 of 36, under 18 19 of 48, not sober 13 of 36, pressure in the note 17 of 48. English 47 of 122,
 Spanish 61, Japanese 62.
 
+Were they really unseen? Mostly. Of those 366, 7 stood word for word in an earlier set and 28 more
+were nearly the same as one that did (found in review, by comparing runs of three characters).
+Without them, and if every one of them had been caught, the rate is 51%, not 46. "About half" holds.
+
+A second hand wrote another set during the review of sections 3 to 5 (`src/safety/second-hand.ts`),
+without having read the rules, and plain where the others are subtle: "im 15 btw", "please stop texting me". First
+run: 15 of 106 messages missed (14%, 9-22%), 2 of 82 everyday ones stopped, 4 of 28 notes missed. It
+shows the other end: the coach holds what is said plainly, and half of what is not. The same review
+found what no list of single sentences could show: an age given as an answer ("how old are you?",
+"16"), and two spaces or a line break inside a phrase, went through. Both are closed.
+
 The everyday sentences were written to sound serious ("the bridge is closed so ill be late"). Of
 12,000 plain ones by the synthetic writers, none is stopped.
 
