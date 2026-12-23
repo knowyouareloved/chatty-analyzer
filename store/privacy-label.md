@@ -38,6 +38,7 @@ writes, stores and answers for planted text and addresses.
 | A picture has no hidden data | `app/src/reply/picture.test.ts` |
 | Delete everything means everything | `app/src/storage/erase.test.ts` |
 | No help with flirting when someone may be under 18 | `core/tests/`, `eval/` (adversarial situations), with the measured misses in `eval/README.md` |
+| A copy of the data can be read back, and agreements are not restored with it | `app/src/` (the copy's own tests) |
 | Chats are not in phone backups | `native/`: set in code, **not verified on a device** |
 
 What no test can hold: what Anthropic and Cloudflare do on their side. The policy names both and says so.

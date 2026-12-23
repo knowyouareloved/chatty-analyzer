@@ -1341,7 +1341,8 @@ the person deletes it. No streaks, no counts of use, no "you have not opened RUM
 
 One file, made on the device, with everything RUMU stores: chats, numbers, reports, drafts,
 agreements, settings. It holds the other person's words in plain text, so the warning comes before the
-file and not after.
+file and not after. It can be read back under "Add a chat": chats already there are left alone, and
+agreements are never restored, because a yes given on another phone months ago is not a yes today.
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
@@ -1349,10 +1350,16 @@ file and not after.
 | `data.copy.meta` | One file with everything RUMU keeps on this device. | Un archivo con todo lo que RUMU guarda en este dispositivo. | RUMUがこの端末に保存しているすべてを、1つのファイルにします。 |
 | `data.copy.title` | Before you save it | Antes de guardarla | 保存する前に |
 | `data.copy.body` | The file holds your chats as plain text, the other person’s messages included. Anyone who opens it can read them, so keep it somewhere safe. | El archivo contiene tus chats como texto normal, también los mensajes de la otra persona. Quien lo abra puede leerlos, así que guárdalo en un sitio seguro. | ファイルには、相手のメッセージも含めたトークが、だれでも読める文字のまま入ります。開いた人は読めてしまうので、安全な場所に保管してください。 |
-| `data.copy.back` | It is for you to keep. RUMU cannot load it back in. | Es para que la conserves tú. RUMU no puede volver a cargarla. | 手元に残すためのものです。RUMUに読み込み直すことはできません。 |
+| `data.copy.back` | To bring it back, here or on another device, choose this file under Add a chat. | Para recuperarla, aquí o en otro dispositivo, elige este archivo en Añadir un chat. | 元に戻すときは、この端末でも別の端末でも、「トークを追加」でこのファイルを選んでください。 |
 | `data.copy.yes` | Save the file | Guardar el archivo | ファイルを保存 |
 | `data.copy.busy` | Making the file | Creando el archivo | ファイルを作っています |
 | `data.copy.done` | The file is ready: {file} | El archivo está listo: {file} | ファイルができました：{file} |
+| `data.back.done` | {n} chats are back. RUMU will ask again before sending anything from them. | Has recuperado {n} chats. RUMU volverá a preguntarte antes de enviar nada de ellos. | {n}件のトークを元に戻しました。内容を送る前に、もう一度確認します。 |
+| `data.back.done.one` | 1 chat is back. RUMU will ask again before sending anything from it. | Has recuperado 1 chat. RUMU volverá a preguntarte antes de enviar nada de él. | 1件のトークを元に戻しました。内容を送る前に、もう一度確認します。 |
+| `data.back.some` | {n} were already here and stay as they are. | {n} ya estaban aquí y se quedan como están. | {n}件はすでにあるため、そのままにしました。 |
+| `data.back.some.one` | 1 was already here and stays as it is. | 1 ya estaba aquí y se queda como está. | 1件はすでにあるため、そのままにしました。 |
+| `data.back.bad.title` | This copy of RUMU’s data could not be used. | No se ha podido usar esta copia de datos de RUMU. | このRUMUのコピーは使えませんでした。 |
+| `data.back.bad.body` | The file is damaged, or a newer version of RUMU made it. Nothing on this device was changed. | El archivo está dañado o lo hizo una versión más reciente de RUMU. No se ha cambiado nada en este dispositivo. | ファイルが壊れているか、新しいバージョンのRUMUで作られたものです。この端末のデータは変わっていません。 |
 | `data.copy.fail` | The file could not be made. Nothing was changed. | No se ha podido crear el archivo. No se ha cambiado nada. | ファイルを作れませんでした。データはそのままです。 |
 
 ### 10.6 Settings, complete
@@ -1399,7 +1406,7 @@ file waits as one line above the current screen until it is opened or thrown awa
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
 | `native.share.ready` | Ready. Open RUMU to go on. | Listo. Abre RUMU para seguir. | 準備ができました。RUMUを開いて続けてください。 |
-| `native.share.kept` | It waits on this phone, unread and unsent, and is deleted if you do not open RUMU within a day. | Espera en este teléfono, sin leerse ni enviarse, y se borra si no abres RUMU en un día. | 読みとりも送信もせずに、このスマホで待っています。1日以内にRUMUを開かなければ、削除されます。 |
+| `native.share.kept` | It waits on this phone, unread and unsent. If you do not open RUMU within a day, it is thrown away instead of read. | Espera en este teléfono, sin leerse ni enviarse. Si no abres RUMU en un día, se descarta en vez de leerse. | 読みとりも送信もせずに、このスマホで待っています。1日以内にRUMUを開かなかった場合は、読みとらずに破棄します。 |
 | `native.share.single` | Share one thing at a time: a chat export, a picture or a text. | Comparte una sola cosa a la vez: un chat exportado, una imagen o un texto. | 一度に共有できるのは1つだけです。書き出したトーク、画像、テキストのどれかを選んでください。 |
 | `native.share.wrong` | RUMU can take a chat export (.zip, .txt or .json), a picture or a text. | RUMU admite un chat exportado (.zip, .txt o .json), una imagen o un texto. | RUMUが受けとれるのは、書き出したトーク（.zip、.txt、.json）、画像、テキストです。 |
 | `native.share.big` | This is too large for RUMU. | Es demasiado grande para RUMU. | 大きすぎて、RUMUでは扱えません。 |
@@ -1417,4 +1424,4 @@ file waits as one line above the current screen until it is opened or thrown awa
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
-| `native.backup` | Not included in phone backups. On a new phone, add your chats again. | No se incluye en las copias de seguridad del teléfono. En un teléfono nuevo, añade tus chats otra vez. | スマホのバックアップには含まれません。機種変更をしたら、トークを追加し直してください。 |
+| `native.backup` | Not included in phone backups. To move to a new phone, save a copy first. | No se incluye en las copias de seguridad del teléfono. Para pasar a otro, guarda antes una copia. | スマホのバックアップには含まれません。機種変更の前に、コピーを保存してください。 |

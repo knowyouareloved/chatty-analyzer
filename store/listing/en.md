@@ -14,7 +14,7 @@ Your chat, read on your phone
 
 ## promotional
 ```
-Add a chat and see what it actually says, counted on your own phone. Stuck on a message? Three drafts that sound like you, and an honest word when it is better not to reply.
+Add a chat and see what it says, counted on your own phone. Stuck on a message? Three drafts that sound like you, or an honest word when it is better not to reply.
 ```
 
 ## keywords
