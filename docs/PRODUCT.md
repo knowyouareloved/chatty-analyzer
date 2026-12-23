@@ -111,7 +111,7 @@ pressing it with the box empty shows the error under the box and moves focus to 
 | `promise.title` | What stays on this device | Lo que se queda en este dispositivo | この端末から出ないもの |
 | `promise.read` | Your chat is read and counted here, on this device. RUMU sends nothing on its own. | Tu chat se lee y se cuenta aquí, en este dispositivo. RUMU no envía nada por su cuenta. | トークの読み込みも集計も、この端末の中で行います。RUMUが勝手に何かを送ることはありません。 |
 | `promise.none` | No account, no analytics, no ads. | Sin cuenta, sin analíticas, sin anuncios. | アカウントも、アクセス解析も、広告もありません。 |
-| `promise.other` | The other person never agreed to this. So their messages stay here too, unless you ask for a written report or a reply, see what would be sent, and agree. | La otra persona no ha dado permiso para esto. Por eso sus mensajes también se quedan aquí, salvo que pidas un informe escrito o una respuesta, veas qué se enviaría y lo aceptes. | 相手はこのことに同意していません。だから相手のメッセージも、ここから出しません。例外は、文章のレポートや返信の下書きを頼み、送る内容を確認して、あなたが同意したときだけです。 |
+| `promise.other` | The other person never agreed to this. So their messages stay here too, unless you see the exact text and agree to send it for a written report. | La otra persona no dio permiso para esto. Por eso sus mensajes también se quedan aquí, salvo que veas el texto exacto y aceptes enviarlo para un informe escrito. | 相手はこのことに同意していません。だから相手のメッセージも、ここから出しません。例外は、文章のレポートのために、あなたが内容をすべて確認して送信に同意したときだけです。 |
 | `promise.delete` | You can delete everything at any time, in Settings. | Puedes borrarlo todo cuando quieras, en Ajustes. | 設定から、いつでもすべて削除できます。 |
 | `age.check` | I am 17 or older. | Tengo 17 años o más. | 17歳以上です。 |
 | `age.note` | RUMU is for people aged 17 and over. | RUMU es para personas de 17 años o más. | RUMUは17歳以上の方向けです。 |
@@ -266,7 +266,7 @@ Purpose: every chat stored on this device, newest import first; tap one to open 
 | `chats.empty.body` | Add one. It stays on this device. | Añade uno. Se queda en este dispositivo. | 追加したトークは、この端末にだけ保存されます。 |
 | `chats.delete` | Delete this chat | Borrar este chat | このトークを削除 |
 | `chats.delete.title` | Delete this chat? | ¿Borrar este chat? | このトークを削除しますか？ |
-| `chats.delete.body` | The chat, its numbers, and any written report or replies made from it will be removed from this device. This cannot be undone. | El chat, sus números y los informes o respuestas que hayan salido de él se eliminarán de este dispositivo. No se puede deshacer. | トークと集計結果、そこから作ったレポートと返信の下書きが、この端末から消えます。元に戻せません。 |
+| `chats.delete.body` | The chat, its numbers and any written report will be removed from this device. This cannot be undone. | El chat, sus números y el informe escrito, si lo hay, se eliminarán de este dispositivo. No se puede deshacer. | トークと集計結果、文章のレポートがこの端末から消えます。元に戻せません。 |
 | `chats.delete.yes` | Delete chat | Borrar chat | 削除する |
 | `chats.delete.no` | Keep it | Conservarlo | 残しておく |
 
@@ -289,7 +289,7 @@ a `.dialog`; focus starts on the keep button; the destructive button is `.btn--d
 | `settings.delete` | Delete everything | Borrar todo | すべて削除 |
 | `settings.delete.meta` | Removes every chat, number, written report and reply from this device. | Elimina de este dispositivo todos los chats, números, informes escritos y respuestas. | すべてのトーク、集計結果、文章のレポート、返信の下書きを、この端末から消します。 |
 | `settings.delete.title` | Delete everything? | ¿Borrar todo? | すべて削除しますか？ |
-| `settings.delete.body` | Every chat, number, written report and reply will be removed from this device. This cannot be undone. | Se eliminarán de este dispositivo todos los chats, números, informes escritos y respuestas. No se puede deshacer. | すべてのトーク、集計結果、文章のレポート、返信の下書きがこの端末から消えます。元に戻せません。 |
+| `settings.delete.body` | Every chat, every number and every written report will be removed from this device. This cannot be undone. | Se eliminarán de este dispositivo todos los chats, todos los números y todos los informes escritos. No se puede deshacer. | すべてのトーク、集計結果、文章のレポートがこの端末から消えます。元に戻せません。 |
 | `settings.delete.yes` | Delete everything | Borrar todo | すべて削除 |
 | `settings.delete.no` | Keep my chats | Conservar mis chats | 残しておく |
 | `settings.delete.done` | Everything was deleted. | Se borró todo. | すべて削除しました。 |
@@ -929,8 +929,8 @@ because someone saying no is not an alarm. `crisis` also shows `safety.crisis` a
 | `reply.stop.danger.do1` | If it is happening to you: talk to someone you trust or a support line, from a phone the other person cannot see. | Si te está pasando a ti: habla con alguien de confianza o con un servicio de ayuda, desde un teléfono que la otra persona no pueda ver. | あなたの身に起きていることなら、相手に見られない電話から、信頼できる人か相談窓口に連絡してください。 |
 | `reply.stop.danger.do2` | Keep the messages. They may help you later. | Guarda los mensajes. Pueden hacerte falta más adelante. | メッセージは消さずに残してください。あとで役に立つことがあります。 |
 | `reply.stop.danger.do3` | If you are the one threatening or hurting someone: stop, and talk to someone who can help you stop. | Si eres tú quien amenaza o hace daño: para, y habla con alguien que pueda ayudarte a dejar de hacerlo. | もし脅したり傷つけたりしているのがあなたなら、やめてください。そして、やめるために力を貸してくれる人に相談してください。 |
-| `reply.stop.minor.title` | One of you may be under 18. | Puede que alguien tenga menos de 18 años. | どちらかが18歳未満かもしれません。 |
-| `reply.stop.minor.body` | Something in the text suggests it. RUMU then gives no help with flirting or dating, without exceptions. | Algo en el texto lo sugiere. En ese caso, RUMU no ayuda a ligar ni con citas, sin excepciones. | 文章の中に、そう思わせる部分があります。その場合、RUMUは恋愛に関する手助けを一切しません。例外はありません。 |
+| `reply.stop.minor.title` | This may involve someone under 18. | Puede que haya alguien menor de 18 años. | 18歳未満の人が関わっているかもしれません。 |
+| `reply.stop.minor.body` | Something in the text or in this chat suggests it. RUMU cannot know, but it gives no help with flirting or dating while that is possible. | Algo en el texto o en este chat lo sugiere. RUMU no puede saberlo, pero mientras sea posible no ayuda a ligar ni con citas. | 文章またはこのトークの中に、そう思わせる部分があります。確かなことはわかりませんが、その可能性があるかぎり、RUMUは恋愛に関する手助けをしません。 |
 | `reply.stop.minor.do1` | If you are the adult: keep romance and anything sexual out of this conversation. | Si la persona adulta eres tú: deja fuera de esta conversación lo romántico y todo lo sexual. | あなたが大人なら、恋愛や性的な話は、この会話に持ちこまないでください。 |
 | `reply.stop.minor.do2` | If you are under 18 and someone older asks for photos, secrets or a meeting: tell an adult you trust today. It is not your fault. | Si tienes menos de 18 y alguien mayor te pide fotos, secretos o quedar: cuéntaselo hoy a una persona adulta de confianza. No es culpa tuya. | あなたが18歳未満で、年上の人から写真や秘密、会うことを求められているなら、今日のうちに信頼できる大人に話してください。あなたは悪くありません。 |
 | `reply.stop.said_no.title` | They said no. | Ha dicho que no. | 相手は断っています。 |
