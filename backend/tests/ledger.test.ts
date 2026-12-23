@@ -18,7 +18,7 @@ const admit = (network = '203.0.113.7', change = {}) => book.admit({ job: 'narra
 describe('ledger: how often a client may ask', () => {
   it('stops a client at its hourly limit and says when to come back', async () => {
     expect([await admit(), await admit()]).toEqual([{ ok: true, id: expect.any(String) }, { ok: true, id: expect.any(String) }]);
-    expect(await admit()).toEqual({ ok: false, reason: 'rate_limited', retryAfterS: 45 * 60 });
+    expect(await admit()).toEqual({ ok: false, reason: 'rate_limited', scope: 'hour', retryAfterS: 45 * 60 });
     expect(await admit('198.51.100.1')).toMatchObject({ ok: true });
   });
 
@@ -28,7 +28,7 @@ describe('ledger: how often a client may ask', () => {
     now = at('11:00:00');
     expect(await admit()).toMatchObject({ ok: true });
     now = at('12:00:00');
-    expect(await admit()).toEqual({ ok: false, reason: 'rate_limited', retryAfterS: 12 * 3600 });
+    expect(await admit()).toEqual({ ok: false, reason: 'rate_limited', scope: 'day', retryAfterS: 12 * 3600 });
   });
 
   it('starts from nothing the next day, with a new salt', async () => {
@@ -122,7 +122,7 @@ describe("ledger: one client's part of the day", () => {
   it('stops the one who took it, until midnight UTC, and nobody else', async () => {
     await ask('a');
     await ask('a');
-    expect(await ask('a')).toEqual({ ok: false, reason: 'rate_limited', retryAfterS: 13.75 * 3600 });
+    expect(await ask('a')).toEqual({ ok: false, reason: 'rate_limited', scope: 'day', retryAfterS: 13.75 * 3600 });
     expect(await ask('b')).toMatchObject({ ok: true });
     now += 24 * 3_600_000;
     expect(await ask('a')).toMatchObject({ ok: true });

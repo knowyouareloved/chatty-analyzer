@@ -27,6 +27,7 @@ export const MODES = /** @type {readonly string[]} */ ([
   'slow', // a true answer after slowMs
   'drop', // the connection closes without an answer
   'down', // the health check fails too
+  'rate_limited_day', // rate_limited, for the rest of the day instead of the hour
   ...ERROR_MODES, // the error answer with that code
 ]);
 
@@ -38,10 +39,11 @@ function knownMode(mode) {
 
 /** @param {string} mode @returns {ApiError | null} */
 function errorFor(mode) {
-  const code = ERROR_MODES.find((c) => c === mode);
+  const code = ERROR_MODES.find((c) => c === (mode === 'rate_limited_day' ? 'rate_limited' : mode));
   if (!code) return null;
-  const retry = { rate_limited: 60, budget_exhausted: 3600 };
-  return new ApiError(code, `The dev server was asked to answer ${code}.`, { retryAfterS: /** @type {Record<string, number>} */ (retry)[code] });
+  /** @type {Record<string, { retryAfterS: number, scope?: 'hour' | 'day' }>} */
+  const more = { rate_limited: { retryAfterS: 60, scope: 'hour' }, rate_limited_day: { retryAfterS: 30_000, scope: 'day' }, budget_exhausted: { retryAfterS: 3600 } };
+  return new ApiError(code, `The dev server was asked to answer ${code}.`, more[mode]);
 }
 
 /** @param {import('node:http').IncomingMessage} req @param {number} maxBytes @returns {Promise<unknown>} */

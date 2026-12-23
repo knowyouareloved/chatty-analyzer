@@ -36,7 +36,7 @@ The request and answer types are the core's (`core/src/narrative.ts`, `core/src/
 `usage` is `{ input_tokens, output_tokens }`. All three jobs run through the same code
 (`src/ask.ts`), so what is said below about limits, money and privacy holds for each of them.
 
-Every refusal is `{ error: { code, message, retry_after_s? } }`:
+Every refusal is `{ error: { code, message, retry_after_s?, scope? } }`:
 
 | Code | HTTP | When |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Every refusal is `{ error: { code, message, retry_after_s? } }`:
 | `origin_not_allowed` | 403 | The page is not in `ALLOWED_ORIGINS`. Such a page gets no CORS header, so its script sees a network error, not this code |
 | `too_large` | 413 | Over the size of the route, or a limit inside it (`src/validate.ts`, `REPLY_LIMITS` in the core, `src/image.ts`) |
 | `refused` | 422 | The model declined |
-| `rate_limited` | 429 | This client asked too often (`retry_after_s` says when to come back) |
+| `rate_limited` | 429 | This client asked too often; `scope` says whether its hour or its day is used up, `retry_after_s` when to come back |
 | `upstream_failed` | 502, also 500, 503 | The provider failed, was busy, took too long or did not finish; or the backend, or this job, is off or not set up |
 | `budget_exhausted` | 503 | The daily spend cap is reached, no prices are set, or the ledger cannot be reached |
 
@@ -135,8 +135,7 @@ Copy them from the provider's price list, and **change them whenever you change 
 An example with made-up round prices, $2 in and $10 out: a narrative that reads 6,000 tokens and
 writes 4,000 costs 6,000 × 2 + 4,000 × 10 = 52,000 millionths, about 5 cents. Before it, about
 14 cents are set aside (12,000 × 10 for the output, the rest for some 18 KB of prompt and request). With a cap of
-$1 that is up to 17 narratives a day, as long as 14 cents are still free when each starts. A cap
-smaller than one worst case refuses everything.
+$1 that is up to 17 narratives a day, as long as 14 cents are still free when each starts. 
 
 **Per client**, each job on its own:
 
@@ -147,8 +146,25 @@ smaller than one worst case refuses everything.
 | `SCREENSHOT_PER_HOUR`, `SCREENSHOT_PER_DAY` | 15 | 30 |
 
 Requests refused for their shape, for the budget or by this limit are not counted; calls that fail
-at the provider are. A client is a network address (see above), so everybody on one campus
-or office network shares these numbers.
+at the provider are.
+
+`CLIENT_DAILY_USD` (0.40) is the part of the daily cap one client may take, over all jobs, counted
+the same way: worst case first, real cost after. It is what keeps one person from emptying the day
+for everybody else. A job whose longest answer costs more than this, or than the daily cap, is not
+offered at all: the health check says false for it and the log names the setting.
+
+A client is a network address (see above). Everybody on one campus, office or home network shares
+these numbers; somebody who changes networks starts again. Only the daily cap holds against that.
+
+**What was tried against it.** `load.test.ts` sends two thousand requests at once over the three
+routes, with a provider that is busy, loses its answers or stops half-way, a ledger that is stopped in
+the middle of its work, storage that fails and midnight in between. After every write the day, each
+client's part and the provider's own bill are compared with their limits. This was done with
+fakes in Node, not on Cloudflare.
+
+**What it does not hold.** The day ends at midnight UTC, so two days' budgets can be spent in
+the minutes around it. The Worker's requests themselves cost Cloudflare money or quota even when
+they are refused; see your plan's limits and its rate-limiting rules (verify in the dashboard).
 
 The cap is this Worker's own arithmetic. **Also set a monthly spend limit in the provider's
 console**: it is the only limit that holds if the key leaks or a price here is wrong.
@@ -337,6 +353,7 @@ Every route:
 | `stall-body` | Status 200, half of the JSON, and then silence |
 | `slow`, `drop`, `down` | An answer after `--slow-ms`; a closed connection; a failing health check too |
 | `bad_request` and the other six error codes | That error |
+| `rate_limited_day` | `rate_limited` with `scope: "day"` instead of `"hour"` |
 
 **What the checker cannot see.** It verifies what each claim says, including whom it is about. It does
 not read the prose. If a claim says "them" and its sentence says "you wrote", the paragraph is shown.

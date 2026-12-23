@@ -31,6 +31,9 @@ export interface JobConfig {
   /** How often one client may ask. */
   perHour: number;
   perDay: number;
+  /** The money setting that is too small for even one such call, or null. Without this the
+   *  job would look available and refuse everybody. */
+  tooSmall: 'DAILY_BUDGET_USD' | 'CLIENT_DAILY_USD' | null;
 }
 
 export interface Config {
@@ -91,16 +94,24 @@ export function readConfig(env: Settings): Config {
   const apiKey = value('ANTHROPIC_API_KEY');
   if (origins.length === 0) missing.push('ALLOWED_ORIGINS');
   if (!apiKey) missing.push('ANTHROPIC_API_KEY');
+  // A price of zero would switch the daily cap off without saying so.
+  const priceIn = number('PRICE_INPUT_USD_PER_MTOK', 0.000001, unpriced);
+  const priceOut = number('PRICE_OUTPUT_USD_PER_MTOK', 0.000001, unpriced);
+  const budgetMicroUsd = microUsd('DAILY_BUDGET_USD');
+  const clientBudgetMicroUsd = microUsd('CLIENT_DAILY_USD');
   const job = (name: JobName): JobConfig => {
     const NAME = name.toUpperCase() as Uppercase<JobName>;
     const limit = (what: JobLimit, min: number) => Math.floor(number(`${NAME}_${what}`, min, missing));
+    const maxOutputTokens = limit('MAX_OUTPUT_TOKENS', 1);
+    const longest = maxOutputTokens * priceOut;
     return {
       // Only "on" is on: a mistyped "of" must not leave a job running that was meant to stop.
       enabled: value(NAME).toLowerCase() === 'on',
-      maxOutputTokens: limit('MAX_OUTPUT_TOKENS', 1),
+      maxOutputTokens,
       timeoutMs: limit('TIMEOUT_MS', 1),
       perHour: limit('PER_HOUR', 0),
       perDay: limit('PER_DAY', 0),
+      tooSmall: longest > budgetMicroUsd ? 'DAILY_BUDGET_USD' : longest > clientBudgetMicroUsd ? 'CLIENT_DAILY_USD' : null,
     };
   };
   return {
@@ -109,11 +120,10 @@ export function readConfig(env: Settings): Config {
     apiKey,
     model: value('MODEL'),
     apiVersion: value('MODEL_API_VERSION'),
-    // A price of zero would switch the daily cap off without saying so.
-    priceIn: number('PRICE_INPUT_USD_PER_MTOK', 0.000001, unpriced),
-    priceOut: number('PRICE_OUTPUT_USD_PER_MTOK', 0.000001, unpriced),
-    budgetMicroUsd: microUsd('DAILY_BUDGET_USD'),
-    clientBudgetMicroUsd: microUsd('CLIENT_DAILY_USD'),
+    priceIn,
+    priceOut,
+    budgetMicroUsd,
+    clientBudgetMicroUsd,
     missing,
     unpriced,
   };

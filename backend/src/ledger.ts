@@ -7,6 +7,7 @@
 // Everything is deleted when the UTC day ends, by an alarm if nobody asks.
 import { clientHash } from './client.ts';
 import type { JobName } from './endpoints.ts';
+import type { Scope } from './errors.ts';
 
 export interface AdmitRequest {
   /** What is asked for. Each job has its own count per client; the budget is one for all. */
@@ -23,7 +24,8 @@ export interface AdmitRequest {
 }
 export type AdmitAnswer =
   | { ok: true; id: string }
-  | { ok: false; reason: 'rate_limited' | 'budget_exhausted'; retryAfterS: number };
+  | { ok: false; reason: 'rate_limited'; scope: Scope; retryAfterS: number }
+  | { ok: false; reason: 'budget_exhausted'; retryAfterS: number };
 
 interface Day { date: string; salt: string; spent: number }
 type Counts = Partial<Record<JobName, number>>;
@@ -58,10 +60,10 @@ export class LedgerBook {
       const hourly = seen.hour === hour ? seen.inHour : {};
       const inHour = hourly[ask.job] ?? 0;
       const inDay = seen.inDay[ask.job] ?? 0;
-      if (inDay >= ask.perDay) return { ok: false, reason: 'rate_limited', retryAfterS: secondsLeft(now, DAY_MS) };
-      if (inHour >= ask.perHour) return { ok: false, reason: 'rate_limited', retryAfterS: secondsLeft(now, HOUR_MS) };
+      if (inDay >= ask.perDay) return { ok: false, reason: 'rate_limited', scope: 'day', retryAfterS: secondsLeft(now, DAY_MS) };
+      if (inHour >= ask.perHour) return { ok: false, reason: 'rate_limited', scope: 'hour', retryAfterS: secondsLeft(now, HOUR_MS) };
       // Written as "not within", so that a broken number refuses instead of allowing.
-      if (!(seen.spent + ask.worst <= ask.clientBudget)) return { ok: false, reason: 'rate_limited', retryAfterS: secondsLeft(now, DAY_MS) };
+      if (!(seen.spent + ask.worst <= ask.clientBudget)) return { ok: false, reason: 'rate_limited', scope: 'day', retryAfterS: secondsLeft(now, DAY_MS) };
       if (!(day.spent + ask.worst <= ask.budget)) return { ok: false, reason: 'budget_exhausted', retryAfterS: secondsLeft(now, DAY_MS) };
       const id = crypto.randomUUID();
       await this.storage.put<Day>('day', { ...day, spent: day.spent + ask.worst });

@@ -146,6 +146,17 @@ describe('a backend that cannot write', () => {
     }
   });
 
+  it('does not offer what the money settings cannot pay for, and tells the owner which one', async () => {
+    const env = settings({ PRICE_OUTPUT_USD_PER_MTOK: '75' });
+    const health = await call({ path: '/v1/health', method: 'GET', env });
+    expect(health.json.features).toEqual({ narrative: false, replies: true, screenshot: true });
+    expect(health.log[0]?.settings).toEqual(['CLIENT_DAILY_USD']);
+    const refused = await call({ env });
+    expect([refused.status, refused.code, refused.log[0]?.settings]).toEqual([503, 'budget_exhausted', ['CLIENT_DAILY_USD']]);
+    expect((await call({ job: 'replies', env })).status).toBe(200);
+    expect((await call({ path: '/v1/health', method: 'GET', env: settings({ DAILY_BUDGET_USD: '0' }) })).code).toBe('budget_exhausted');
+  });
+
   it('does not tell strangers which setting is missing', async () => {
     const r = await call({ path: '/v1/health', method: 'GET', origin: null, env: settings({ ANTHROPIC_API_KEY: '' }) });
     expect(JSON.stringify(r.json)).not.toMatch(/KEY|ANTHROPIC/);

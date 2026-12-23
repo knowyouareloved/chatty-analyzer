@@ -18,27 +18,30 @@ export interface Deps {
   now: () => number;
 }
 
+/** Whether a job is switched on and the money settings leave room for one call of it. */
+const offered = (config: Config, job: JobName): boolean => config.jobs[job].enabled && !config.jobs[job].tooSmall;
+
 /** Why nothing can be asked right now, whoever asks; null when something can. */
 function unavailable(env: Env, config: Config): ApiError | null {
   if (!JOBS.some((job) => config.jobs[job].enabled)) return new ApiError('upstream_failed', 'The backend is switched off.', { status: 503 });
   if (config.missing.length > 0 || !env.LEDGER) return new ApiError('upstream_failed', 'The backend is not set up yet.', { status: 503 });
-  if (config.unpriced.length > 0) return new ApiError('budget_exhausted', 'No spending is allowed yet.');
+  if (config.unpriced.length > 0 || !JOBS.some((job) => offered(config, job))) return new ApiError('budget_exhausted', 'No spending is allowed yet.');
   return null;
 }
 
-/** Which jobs are switched on, for the app to decide what to offer. */
+/** Which jobs can be asked for, so that the app offers those and no others. */
 const features = (config: Config): Record<JobName, boolean> =>
-  Object.fromEntries(JOBS.map((job) => [job, config.jobs[job].enabled])) as Record<JobName, boolean>;
+  Object.fromEntries(JOBS.map((job) => [job, offered(config, job)])) as Record<JobName, boolean>;
 
 async function route(request: Request, env: Env, config: Config, deps: Deps, facts: Partial<LogLine>): Promise<unknown> {
   const { pathname } = new URL(request.url);
   const job = jobAt(pathname);
   facts.route = job ?? (pathname === '/v1/health' ? 'health' : 'other');
   const down = unavailable(env, config);
-  if (down) {
-    const names = [...config.missing, ...config.unpriced, ...(env.LEDGER ? [] : ['LEDGER'])];
-    if (names.length > 0) facts.settings = names;
-  }
+  // For the owner, in the log: what is missing, or is too small for one call.
+  const tooSmall = JOBS.filter((each) => config.jobs[each].enabled && (!job || each === job)).flatMap((each) => config.jobs[each].tooSmall ?? []);
+  const names = [...config.missing, ...config.unpriced, ...(env.LEDGER ? [] : ['LEDGER']), ...(config.unpriced.length > 0 ? [] : new Set(tooSmall))];
+  if (names.length > 0) facts.settings = names;
   if (pathname === '/v1/health') {
     if (request.method !== 'GET') throw new ApiError('bad_request', 'Use GET here.', { status: 405 });
     if (down) throw down;
@@ -49,6 +52,7 @@ async function route(request: Request, env: Env, config: Config, deps: Deps, fac
   if (!request.headers.get('origin')) throw new ApiError('origin_not_allowed', 'Only the app may ask for this.');
   if (down) throw down;
   if (!config.jobs[job].enabled) throw new ApiError('upstream_failed', 'This is switched off.', { status: 503 });
+  if (!offered(config, job)) throw new ApiError('budget_exhausted', 'No spending is allowed for this.');
   const { value, bytes } = await readJsonBody(request, ENDPOINTS[job].bodyBytes);
   facts.bytes_in = bytes;
   const { question, sizes, finish } = PREPARE[job](value);

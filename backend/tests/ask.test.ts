@@ -32,7 +32,7 @@ describe('ask', () => {
   it('stops a client at its limit without calling the model', async () => {
     const t = setUp({ NARRATIVE_PER_HOUR: '1' });
     await t.run();
-    expect(await t.run()).toMatchObject({ code: 'rate_limited', retryAfterS: expect.any(Number) });
+    expect(await t.run()).toMatchObject({ code: 'rate_limited', scope: 'hour', retryAfterS: expect.any(Number) });
     expect(t.fetcher).toHaveBeenCalledTimes(1);
   });
 

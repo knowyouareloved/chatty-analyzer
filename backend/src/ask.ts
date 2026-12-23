@@ -43,7 +43,7 @@ export async function ask(job: JobName, question: Question, { config, ledger, fe
     });
   if (!admitted.ok) {
     if (admitted.reason === 'budget_exhausted') throw noBudget(admitted.retryAfterS);
-    throw new ApiError('rate_limited', 'You have asked for this several times already.', { retryAfterS: admitted.retryAfterS });
+    throw new ApiError('rate_limited', 'You have asked for this several times already.', { retryAfterS: admitted.retryAfterS, scope: admitted.scope });
   }
 
   const { answer, usage, status } = await callModel(call, timeoutMs, fetcher);
