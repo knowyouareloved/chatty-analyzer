@@ -8,6 +8,7 @@
 // messages, tested on later days. An interval is over writers, because messages of one writer
 // are not independent.
 import { buildStyleProfile, detectLang, styleFit, type Message, type StyleProfile } from '@rumu/core';
+import { outOfStyle } from '../../../core/src/reply-check';
 import type { Lang } from '../lines';
 import { mean } from './table';
 import { ASSISTANT, makeWriter } from './writers';
@@ -86,6 +87,23 @@ export function languageCheck(lang: Lang, writers = 40, seed = 9000): { right: n
       const got = detectLang(w.write(k));
       c.n++;
       c[got === lang ? 'right' : got === null ? 'none' : 'wrong']++;
+    }
+  }
+  return c;
+}
+
+/** The checker's rule against drafts far outside somebody's style, tried on what people write:
+ *  how many of a writer's own later messages it would refuse, and of another writer's. */
+export function refusals(lang: Lang, train: number, writers = 40, seed = 7000): { own: number; other: number; n: number } {
+  const c = { own: 0, other: 0, n: 0 };
+  for (let i = 0; i < writers; i++) {
+    const me = makeWriter(lang, seed + i);
+    const them = makeWriter(lang, seed + ((i + 1) % writers));
+    const { v: _v, enough: _enough, ...style } = buildStyleProfile(Array.from({ length: train }, (_, k) => asMessage(me.write(Math.floor(k / DAYS_PER)), k)), 'W');
+    for (let k = 0; k < 50; k++) {
+      c.n++;
+      if (outOfStyle(me.write(200 + k), style)) c.own++;
+      if (outOfStyle(them.write(200 + k), style)) c.other++;
     }
   }
   return c;
