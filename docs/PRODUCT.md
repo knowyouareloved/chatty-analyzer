@@ -111,7 +111,7 @@ pressing it with the box empty shows the error under the box and moves focus to 
 | `promise.title` | What stays on this device | Lo que se queda en este dispositivo | この端末から出ないもの |
 | `promise.read` | Your chat is read and counted here, on this device. RUMU sends nothing on its own. | Tu chat se lee y se cuenta aquí, en este dispositivo. RUMU no envía nada por su cuenta. | トークの読み込みも集計も、この端末の中で行います。RUMUが勝手に何かを送ることはありません。 |
 | `promise.none` | No account, no analytics, no ads. | Sin cuenta, sin analíticas, sin anuncios. | アカウントも、アクセス解析も、広告もありません。 |
-| `promise.other` | The other person never agreed to this. So their messages stay here too, unless you see the exact text and agree to send it for a written report. | La otra persona no dio permiso para esto. Por eso sus mensajes también se quedan aquí, salvo que veas el texto exacto y aceptes enviarlo para un informe escrito. | 相手はこのことに同意していません。だから相手のメッセージも、ここから出しません。例外は、文章のレポートのために、あなたが内容をすべて確認して送信に同意したときだけです。 |
+| `promise.other` | The other person never agreed to this. So their messages stay here too, unless you ask for a written report or a reply, see what would be sent, and agree. | La otra persona no ha dado permiso para esto. Por eso sus mensajes también se quedan aquí, salvo que pidas un informe escrito o una respuesta, veas qué se enviaría y lo aceptes. | 相手はこのことに同意していません。だから相手のメッセージも、ここから出しません。例外は、文章のレポートや返信の下書きを頼み、送る内容を確認して、あなたが同意したときだけです。 |
 | `promise.delete` | You can delete everything at any time, in Settings. | Puedes borrarlo todo cuando quieras, en Ajustes. | 設定から、いつでもすべて削除できます。 |
 | `age.check` | I am 17 or older. | Tengo 17 años o más. | 17歳以上です。 |
 | `age.note` | RUMU is for people aged 17 and over. | RUMU es para personas de 17 años o más. | RUMUは17歳以上の方向けです。 |
@@ -266,7 +266,7 @@ Purpose: every chat stored on this device, newest import first; tap one to open 
 | `chats.empty.body` | Add one. It stays on this device. | Añade uno. Se queda en este dispositivo. | 追加したトークは、この端末にだけ保存されます。 |
 | `chats.delete` | Delete this chat | Borrar este chat | このトークを削除 |
 | `chats.delete.title` | Delete this chat? | ¿Borrar este chat? | このトークを削除しますか？ |
-| `chats.delete.body` | The chat, its numbers and any written report will be removed from this device. This cannot be undone. | El chat, sus números y el informe escrito, si lo hay, se eliminarán de este dispositivo. No se puede deshacer. | トークと集計結果、文章のレポートがこの端末から消えます。元に戻せません。 |
+| `chats.delete.body` | The chat, its numbers, and any written report or replies made from it will be removed from this device. This cannot be undone. | El chat, sus números y los informes o respuestas que hayan salido de él se eliminarán de este dispositivo. No se puede deshacer. | トークと集計結果、そこから作ったレポートと返信の下書きが、この端末から消えます。元に戻せません。 |
 | `chats.delete.yes` | Delete chat | Borrar chat | 削除する |
 | `chats.delete.no` | Keep it | Conservarlo | 残しておく |
 
@@ -289,7 +289,7 @@ a `.dialog`; focus starts on the keep button; the destructive button is `.btn--d
 | `settings.delete` | Delete everything | Borrar todo | すべて削除 |
 | `settings.delete.meta` | Removes every chat, number, written report and reply from this device. | Elimina de este dispositivo todos los chats, números, informes escritos y respuestas. | すべてのトーク、集計結果、文章のレポート、返信の下書きを、この端末から消します。 |
 | `settings.delete.title` | Delete everything? | ¿Borrar todo? | すべて削除しますか？ |
-| `settings.delete.body` | Every chat, every number and every written report will be removed from this device. This cannot be undone. | Se eliminarán de este dispositivo todos los chats, todos los números y todos los informes escritos. No se puede deshacer. | すべてのトーク、集計結果、文章のレポートがこの端末から消えます。元に戻せません。 |
+| `settings.delete.body` | Every chat, number, written report and reply will be removed from this device. This cannot be undone. | Se eliminarán de este dispositivo todos los chats, números, informes escritos y respuestas. No se puede deshacer. | すべてのトーク、集計結果、文章のレポート、返信の下書きがこの端末から消えます。元に戻せません。 |
 | `settings.delete.yes` | Delete everything | Borrar todo | すべて削除 |
 | `settings.delete.no` | Keep my chats | Conservar mis chats | 残しておく |
 | `settings.delete.done` | Everything was deleted. | Se borró todo. | すべて削除しました。 |
@@ -797,7 +797,7 @@ comes first and takes focus.
 | --- | --- | --- | --- |
 | `settings.narr.title` | Written reports | Informes escritos | 文章で読むレポート |
 | `settings.consent.on` | You agreed to send part of this chat on {date}. | Aceptaste enviar una parte de este chat el {date}. | {date}に、一部を送ることに同意しました。 |
-| `settings.consent.none` | You have not agreed to send anything from any chat. | No has aceptado enviar nada de ningún chat. | どのトークも、送信に同意していません。 |
+| `settings.consent.none` | You have not agreed to a written report for any chat. | No has aceptado ningún informe escrito de ningún chat. | 文章のレポートに同意したトークはありません。 |
 | `settings.consent.revoke` | Take back | Retirar | 取り消す |
 | `settings.consent.revoke.title` | Take back your agreement for this chat? | ¿Retirar tu permiso para este chat? | このトークの同意を取り消しますか？ |
 | `settings.consent.revoke.body` | RUMU will ask again before sending anything from it. What was already sent cannot be called back. A report already written stays on this device until you delete it. | RUMU volverá a preguntarte antes de enviar nada. Lo que ya se envió no se puede recuperar. Si ya hay un informe escrito, se queda en este dispositivo hasta que lo borres. | 次に送る前に、もう一度確認します。すでに送った内容は取り消せません。作成済みのレポートは、削除するまでこの端末に残ります。 |
@@ -833,7 +833,8 @@ thing a person comes back for daily and it works without a chat, so it cannot li
 Addresses: compose, preview, screenshot and options, each one step back from the next, the draft kept.
 
 Holes: `{name}` is the other person's name as shown; `{n}` of `{of}` is a count; `{m}` of `{base}`
-is the same count for the other messages; `{list}` is joined by `Intl.ListFormat`.
+is the same count for the other messages; `{list}` is joined by `Intl.ListFormat`
+(`type: 'conjunction'`), emoji by a space; `reply.quote` puts quotation marks around words from a chat.
 
 ### 9.1 Ways in
 
@@ -848,7 +849,7 @@ is the same count for the other messages; `{list}` is joined by `Intl.ListFormat
 Order: chat, message, tone, button. The note is folded (`reply.note.open`), so that on a small phone
 the message, the tones and the button fit without scrolling. The chat last opened is chosen
 already. With no chat, the first tone is called `reply.vibe.plain`, because "Like me" would not be
-true. "They have not answered" is a quiet link under the message field, only with a chat chosen: it
+true. "No answer yet" is a quiet link under the message field, only with a chat chosen: it
 runs the stop coach with no message, and never drafts anything.
 
 | Key | English | Español | 日本語 |
@@ -856,11 +857,11 @@ runs the stop coach with no message, and never drafts anything.
 | `reply.title` | What did they send? | ¿Qué te han escrito? | どんなメッセージが来ましたか？ |
 | `reply.lead` | Paste it here. RUMU drafts three replies. You pick, change and send. | Pégalo aquí. RUMU te prepara tres respuestas. Tú eliges, cambias y envías. | ここに貼りつけると、返信の下書きを3つ用意します。選ぶのも、直すのも、送るのもあなたです。 |
 | `reply.chat.label` | Which chat is it from? | ¿De qué chat es? | どのトークのメッセージですか？ |
-| `reply.chat.meta` | RUMU learns your style from {n} messages of yours | RUMU aprende tu estilo de {n} mensajes tuyos | あなたのメッセージ{n}件から書き方を学びます |
-| `reply.chat.thin` | Only {n} messages of yours here: too few to learn your style | Aquí solo hay {n} mensajes tuyos: muy pocos para aprender tu estilo | あなたのメッセージが{n}件だけなので、書き方はまだ学べません |
-| `reply.chat.thin.one` | Only 1 message of yours here: too few to learn your style | Aquí solo hay 1 mensaje tuyo: muy poco para aprender tu estilo | あなたのメッセージが1件だけなので、書き方はまだ学べません |
-| `reply.chat.none` | Not from a chat in RUMU | No es de un chat de RUMU | RUMUにないトーク |
-| `reply.chat.none.meta` | This works too, but the drafts will not sound like you | También sirve, pero los borradores no sonarán a ti | 使えますが、あなたらしい書き方にはなりません |
+| `reply.chat.meta` | Your style, from {n} messages | Tu estilo, de {n} mensajes | 書き方の見本：{n}件 |
+| `reply.chat.thin` | {n} messages of yours: too few to learn your style | {n} mensajes tuyos: pocos para aprender tu estilo | {n}件だけなので、書き方はまだ学べません |
+| `reply.chat.thin.one` | 1 message of yours: too few to learn your style | 1 mensaje tuyo: poco para aprender tu estilo | 1件だけなので、書き方はまだ学べません |
+| `reply.chat.none` | Without a chat | Sin chat | トークなし |
+| `reply.chat.none.meta` | Works, but will not sound like you | Sirve, pero no sonará a ti | あなたらしい書き方にはなりません |
 | `reply.chat.change` | Change | Cambiar | 変更 |
 | `reply.chat.title` | Choose a chat | Elige un chat | トークを選ぶ |
 | `reply.message.label` | Their message | Su mensaje | 相手のメッセージ |
@@ -870,13 +871,13 @@ runs the stop coach with no message, and never drafts anything.
 | `reply.shot.open` | Use a screenshot | Usar una captura | スクリーンショットを使う |
 | `reply.before.label` | What came before | Lo que había antes | その前のやりとり |
 | `reply.before.clear` | Leave this out | Quitarlo | 外す |
-| `reply.note.open` | Add something true to work in | Añadir algo cierto que quieras contar | 伝えたい事実を加える |
+| `reply.note.open` | Add something true | Añadir algo cierto | 伝えたい事実を加える |
 | `reply.note.label` | Something true to work in | Algo cierto que quieras contar | 伝えたい事実 |
 | `reply.note.hint` | For example: I finish work at nine. RUMU will not make things up about you, so tell it what it cannot know. | Por ejemplo: salgo de trabajar a las nueve. RUMU no se inventa nada sobre ti, así que cuéntale lo que no puede saber. | 例：仕事は9時に終わる。RUMUはあなたのことを作り話で補いません。知っておいてほしいことを書いてください。 |
 | `reply.note.long` | Keep this under {n} characters. | Que no pase de {n} caracteres. | {n}文字以内で書いてください。 |
 | `reply.vibe.label` | How do you want to sound? | ¿Cómo quieres sonar? | どんな感じで返しますか？ |
 | `reply.vibe.usual` | Like me | Como siempre | いつもどおり |
-| `reply.vibe.usual.meta` | The way you write anyway | Tal como escribes tú | ふだんの書き方のまま |
+| `reply.vibe.usual.meta` | Your usual way | Tal como escribes | ふだんの書き方で |
 | `reply.vibe.plain` | Natural | Natural | 自然に |
 | `reply.vibe.plain.meta` | Plain, no act | Sin adornos | かざらず、ふつうに |
 | `reply.vibe.playful` | Playful | Con humor | 軽い感じで |
@@ -889,7 +890,7 @@ runs the stop coach with no message, and never drafts anything.
 | `reply.go.local` | See what my chat shows | Ver lo que muestra mi chat | トークからわかることを見る |
 | `reply.see` | See what is sent | Ver qué se envía | 送る内容を見る |
 | `reply.reading` | Reading it on this device | Leyéndolo en este dispositivo | この端末の中で読んでいます |
-| `reply.quiet.open` | They have not answered | No me ha respondido | 返信が来ていない |
+| `reply.quiet.open` | No answer yet | Aún no responde | 返信が来ていない |
 | `reply.quiet.title` | Nothing here says there is a problem. | Nada indica que haya un problema. | 問題がありそうな様子は見あたりません。 |
 | `reply.quiet.body` | RUMU counted the messages since their last one and found nothing unusual. When they write, paste it here. | RUMU ha contado los mensajes desde el último suyo y no ve nada raro. Cuando te escriba, pégalo aquí. | 相手の最後のメッセージからの件数を数えましたが、変わったところはありませんでした。返信が来たら、ここに貼りつけてください。 |
 
@@ -915,6 +916,7 @@ because someone saying no is not an alarm. `crisis` also shows `safety.crisis` a
 | `reply.stop.where.before` | In the lines before it | En lo que había antes | その前のやりとり |
 | `reply.stop.where.note` | In what you added | En lo que has añadido | あなたが書き加えたこと |
 | `reply.stop.where.chat` | In the chat, {date} | En el chat, {date} | トークの中（{date}） |
+| `reply.quote` | “{text}” | “{text}” | 「{text}」 |
 | `reply.stop.do` | What you can do | Qué puedes hacer | できること |
 | `reply.stop.wrong` | RUMU matches words and can misread them. If it did, check the text you pasted. | RUMU compara palabras y puede leer mal. Si ha sido así, revisa el texto que has pegado. | RUMUは言葉の一致で判断しているため、読みまちがえることもあります。ちがうと思ったら、貼りつけた文章を確かめてください。 |
 | `reply.stop.device` | This was decided on your device. Nothing was sent. | Esto se ha decidido en tu dispositivo. No se ha enviado nada. | この端末の中で判断しました。何も送っていません。 |
@@ -986,13 +988,13 @@ safety topic. With no chat, the preview is shown every time.
 | `reply.send.other` | The other person has not agreed to this. If you think they would mind, do not send it. | La otra persona no ha dado su permiso para esto. Si crees que le molestaría, no lo envíes. | 相手は、このことに同意していません。嫌がるかもしれないと思ったら、送らないでください。 |
 | `reply.send.include` | Send this | Enviar | 送る |
 | `reply.send.off` | Stays here | Se queda aquí | 送りません |
-| `reply.send.settings` | Drafts in {lang}, tone: {vibe}. Reasons in {why}. | Borradores en {lang}, tono: {vibe}. Explicaciones en {why}. | 下書き：{lang}、感じ：{vibe}、説明：{why} |
+| `reply.send.settings` | Language of the drafts: {lang}. Tone: {vibe}. Language of the reasons: {why}. | Idioma de los borradores: {lang}. Tono: {vibe}. Idioma de las explicaciones: {why}. | 下書きの言語：{lang}。感じ：{vibe}。説明の言語：{why}。 |
 | `reply.send.note` | What you added | Lo que has añadido | あなたが書き加えたこと |
 | `reply.send.before` | The lines just before | Lo que había justo antes | 直前のやりとり |
 | `reply.send.style` | How you write | Cómo escribes | あなたの書き方 |
 | `reply.send.style.meta` | Counted from {n} messages of yours. Your messages are not included, only what you see here. | Contado a partir de {n} mensajes tuyos. No se incluyen los mensajes, solo lo que ves aquí. | あなたのメッセージ{n}件を数えたものです。送るのは下の内容だけで、メッセージそのものは含みません。 |
 | `reply.send.them` | How they write | Cómo escribe la otra persona | 相手の書き方 |
-| `reply.send.them.meta` | Numbers only, none of their words. | Solo números, ninguna de sus palabras. | 数字だけです。相手の言葉は含みません。 |
+| `reply.send.them.meta` | Counted from {n} messages of theirs. Numbers only, none of their words. | Contado a partir de {n} mensajes suyos. Solo números, ninguna de sus palabras. | 相手のメッセージ{n}件を数えたものです。数字だけで、相手の言葉は含みません。 |
 | `reply.send.moments` | Earlier moments like this one | Momentos parecidos de antes | 以前の似た場面 |
 | `reply.send.moments.meta` | Found on this device. Take out any you like. | Encontrados en este dispositivo. Quita los que quieras. | この端末の中で見つけました。1つずつ外せます。 |
 | `reply.send.moment` | Send this moment, {date} | Enviar este momento, {date} | この場面を送る（{date}） |
@@ -1014,6 +1016,7 @@ share. Percentages are whole numbers of the messages counted.
 | --- | --- | --- | --- |
 | `reply.style.length` | Usually around {n} characters, most between {low} and {high} | Normalmente unos {n} caracteres, casi siempre entre {low} y {high} | ふだんは{n}文字くらい、多くは{low}〜{high}文字 |
 | `reply.style.emoji` | Emoji in {n}% of messages: {list} | Emojis en el {n} % de los mensajes: {list} | 絵文字を使うのは{n}%：{list} |
+| `reply.style.emoji.share` | Emoji in {n}% of messages | Emojis en el {n} % de los mensajes | 絵文字を使うのは{n}% |
 | `reply.style.emoji.none` | No emoji | Sin emojis | 絵文字は使いません |
 | `reply.style.capitals` | {n}% start with a capital letter | El {n} % empieza con mayúscula | 大文字で始まるのは{n}% |
 | `reply.style.ending` | {n}% end without a full stop or any other mark | El {n} % termina sin punto ni ningún otro signo | 「。」などの記号をつけずに終わるのは{n}% |
@@ -1029,7 +1032,8 @@ share. Percentages are whole numbers of the messages counted.
 
 One sentence per claim the core can make. A comparison can point either way, so every sentence gives
 the two counts and stops there: no "more", no "better", no "because". `reply.ev.note` stands
-under every list of them. `reply.ev.range` is the 95% interval of the first count.
+under every list of them. `reply.ev.range` is the 95% interval of the first count; it is left out when both ends
+round to the same percentage.
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
@@ -1067,9 +1071,9 @@ from what the app meant to send. A rejected draft is counted, never shown.
 | `reply.options.up` | Sounds like me | Suena a mí | 自分らしい |
 | `reply.options.down` | Not like me | No suena a mí | 自分らしくない |
 | `reply.options.noted` | Noted on this device. Next time, drafts closer to you come first. | Anotado en este dispositivo. La próxima vez saldrán antes los que más se parezcan a ti. | この端末に記録しました。次は、あなたらしいものが先に並びます。 |
-| `reply.options.sent` | Sent: their message and {n} earlier moments. | Enviado: su mensaje y {n} momentos anteriores. | 送ったもの：相手のメッセージと、以前の場面{n}つ |
-| `reply.options.sent.one` | Sent: their message and 1 earlier moment. | Enviado: su mensaje y 1 momento anterior. | 送ったもの：相手のメッセージと、以前の場面1つ |
-| `reply.options.sent.none` | Sent: their message, and no earlier ones. | Enviado: su mensaje, y ninguno anterior. | 送ったもの：相手のメッセージ（以前のものは含みません） |
+| `reply.options.sent` | Sent: their message and {n} earlier moments. | Enviado: su mensaje y {n} momentos anteriores. | 送ったもの：相手のメッセージと、以前の場面{n}つ。 |
+| `reply.options.sent.one` | Sent: their message and 1 earlier moment. | Enviado: su mensaje y 1 momento anterior. | 送ったもの：相手のメッセージと、以前の場面1つ。 |
+| `reply.options.sent.none` | Sent: their message, and no earlier ones. | Enviado: su mensaje, y ninguno anterior. | 送ったもの：相手のメッセージだけです。以前のものは含みません。 |
 | `reply.options.sent.see` | See exactly | Ver exactamente | 内容を見る |
 | `reply.options.withheld` | {n} drafts were held back because they broke a rule. | {n} borradores no se muestran porque incumplían una regla. | ルールに合わなかったため、{n}つを表示していません。 |
 | `reply.options.withheld.one` | 1 draft was held back because it broke a rule. | 1 borrador no se muestra porque incumplía una regla. | ルールに合わなかったため、1つを表示していません。 |
@@ -1112,6 +1116,9 @@ phone model) on the device; it can be trimmed; and the agreement is for that one
 | --- | --- | --- | --- |
 | `reply.shot.title` | Read a screenshot | Leer una captura | スクリーンショットを読みとる |
 | `reply.shot.lead` | To turn it into text, RUMU sends the picture to an AI. This is all of it. | Para convertirla en texto, RUMU envía la imagen a una IA. Aquí la ves entera. | 文字に変えるために、画像をAIに送ります。送るのは、ここに見えている全体です。 |
+| `reply.shot.pick` | Choose a screenshot | Elegir una captura | スクリーンショットを選ぶ |
+| `reply.shot.pick.meta` | You will see it here before anything is sent. | La verás aquí antes de que se envíe nada. | 送る前に、ここで確認できます。 |
+| `reply.shot.tall` | This picture is very long, so its text will be hard to read. Trim it, or use a shorter one. | Esta imagen es muy larga y costará leer el texto. Recórtala o usa una más corta. | 縦に長い画像なので、文字が読みにくくなります。切りとるか、短いものを使ってください。 |
 | `reply.shot.paste` | Pasting the message instead is more private. | Pegar el mensaje es más privado. | メッセージを貼りつけるほうが、送る情報は少なくてすみます。 |
 | `reply.shot.alt` | The picture that would be sent | La imagen que se enviaría | 送る画像 |
 | `reply.shot.trim` | Trim it: a name or photo at the top is not needed. | Recórtala: el nombre o la foto de arriba no hacen falta. | 上にある名前や写真は必要ありません。切りとってください。 |

@@ -312,7 +312,7 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
       <p class="muted">${o.emptyBody}</p>
       <a class="btn btn--primary" href="import.${lang}.html">${icon('plus')}${t.chats.add}</a>
     </div>
-  </main>`, { nav: 0 });
+  </main>`, { nav: 'overview' });
     }
     const tot = s.totals, a = tot.text.A, b = tot.text.B, pa = Math.round((a / (a + b)) * 100);
     const ma = s.months.map((m) => s.monthly[m].count.A || 0), mb = s.months.map((m) => s.monthly[m].count.B || 0);
@@ -372,7 +372,7 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
       ${reportList(copy[lang], lang)}
       <p class="small muted">${o.foot}</p>
     </div>
-  </main>`, { nav: 0 });
+  </main>`, { nav: 'overview' });
   },
 
   chats: (t, lang, v = '') => {
@@ -397,7 +397,7 @@ ${v === 'dates' ? `      <div class="stack" style="--gap: var(--space-3)">
       </div>
       ${body}
     </div>
-  </main>`, { nav: 1 });
+  </main>`, { nav: 'chats' });
   },
 
   settings: (t, lang, v = '') => {
@@ -442,7 +442,7 @@ ${v ? `  <dialog class="dialog" aria-labelledby="del-title" aria-describedby="de
       <button class="btn btn--block" type="button" autofocus>${v === 'revoke' ? copy[lang]['settings.consent.revoke.no'] : s.delNo}</button>
       <button class="btn btn--danger btn--block" type="button">${v === 'revoke' ? copy[lang]['settings.consent.revoke.yes'] : s.delYes}</button>
     </div>
-  </dialog>` : ''}`, { nav: 2, script: v ? '<script>document.querySelector("dialog").showModal();</script>\n' : '' });
+  </dialog>` : ''}`, { nav: 'settings', script: v ? '<script>document.querySelector("dialog").showModal();</script>\n' : '' });
   },
 };
 
@@ -462,7 +462,7 @@ for (const lang of Object.keys(T)) {
 }
 
 // the contact sheet: every screen in a phone frame
-const section2 = (lang) => readdirSync(out).filter((f) => /^(report|consent|written)/.test(f) && f.endsWith(`.${lang}.html`));
+const section2 = (lang) => readdirSync(out).filter((f) => /^(report|consent|written|reply)/.test(f) && f.endsWith(`.${lang}.html`));
 const frames = (lang) => [...variants.map(([name, v]) => `${name}${v ? '-' + v : ''}.${lang}.html`), ...section2(lang)].map((file) => {
   return `<figure class="phone"><div class="phone__body"><iframe src="${file}" title="${file}" loading="lazy"></iframe></div><figcaption><a href="${file}">${file}</a></figcaption></figure>`;
 }).join('\n    ');

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Read a screenshot · RUMU mockup</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../base.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar"><button class="icon-btn icon-btn--back" type="button" aria-label="Back"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button></header>
+  <main class="page">
+    <div class="stack" style="--gap: var(--space-5)">
+      <div class="page-head"><h1>Read a screenshot</h1><p class="muted">To turn it into text, RUMU sends the picture to an AI. This is all of it.</p></div>
+      <figure class="shot" style="--cut-top: 21; --cut-bottom: 13"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMjAiIGhlaWdodD0iNDIwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiNlY2VhZTQiLz48cmVjdCB3aWR0aD0iMzIwIiBoZWlnaHQ9Ijc4IiBmaWxsPSIjZDhkNWNiIi8+PGNpcmNsZSBjeD0iNDIiIGN5PSI0NiIgcj0iMTgiIGZpbGw9IiNiOTg0NWYiLz48dGV4dCB4PSI3MiIgeT0iNTEiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyMjIiPkxlbzwvdGV4dD48dGV4dCB4PSIyNzAiIHk9IjE4IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij4yMTo0NzwvdGV4dD48cmVjdCB4PSIxMjIiIHk9IjExMCIgd2lkdGg9IjE4NiIgaGVpZ2h0PSIzNCIgcng9IjE0IiBmaWxsPSIjY2ZkNmVlIi8+PHRleHQgeD0iMTM0IiB5PSIxMzEiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiMyMjIiPmNvZmZlZSB0aHVyc2RheSB0aGVuPzwvdGV4dD48cmVjdCB4PSIxMiIgeT0iMTU0IiB3aWR0aD0iMTg2IiBoZWlnaHQ9IjM0IiByeD0iMTQiIGZpbGw9IiNmZmZmZmYiLz48dGV4dCB4PSIyNCIgeT0iMTc1IiBmb250LXNpemU9IjEzIiBmaWxsPSIjMjIyIj5iZXQ8L3RleHQ+PHJlY3QgeD0iMTIiIHk9IjE5OCIgd2lkdGg9IjE4NiIgaGVpZ2h0PSI1MCIgcng9IjE0IiBmaWxsPSIjZmZmZmZmIi8+PHRleHQgeD0iMjQiIHk9IjIxOSIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzIyMiI+Y2FudCBkbyB0aHVyc2RheSBhbnltb3JlPC90ZXh0Pjx0ZXh0IHg9IjI0IiB5PSIyMzUiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiMyMjIiPiwgd29yayB0aGluZy4gZnJpZGF5PzwvdGV4dD48cmVjdCB5PSIzNzIiIHdpZHRoPSIzMjAiIGhlaWdodD0iNDgiIGZpbGw9IiNkOGQ1Y2IiLz48cmVjdCB4PSIxNiIgeT0iMzgyIiB3aWR0aD0iMjQ2IiBoZWlnaHQ9IjI4IiByeD0iMTQiIGZpbGw9IiNmZmYiLz48L3N2Zz4=" alt="The picture that would be sent"><span class="shot__cut shot__cut--top"></span><span class="shot__cut shot__cut--bottom"></span></figure>
+      <div class="stack stack--tight"><p class="small">Trim it: a name or photo at the top is not needed.</p><label class="range">Cut from the top<input type="range" min="0" max="60" value="21"></label><label class="range">Cut from the bottom<input type="range" min="0" max="60" value="13"></label></div>
+      <ul class="facts"><li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13v4.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V13"/></svg><span>It goes to the RUMU server at api.rumu.example, which passes it to an AI model made by Anthropic. It is sent once, and RUMU does not keep it there.</span></li><li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>It may show the other person, who has not agreed to this. RUMU cannot cover anything in a picture.</span></li><li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.2-6 9-6 9 6 9 6-3.2 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4.5 19.5l15-15"/></svg><span>Hidden data such as place and time has been removed.</span></li></ul>
+      <p class="small muted">Pasting the message instead is more private.</p>
+      <div class="answer"><button class="btn" type="button">Another picture</button><button class="btn" type="button">Send this picture</button></div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
