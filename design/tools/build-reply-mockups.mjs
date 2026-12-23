@@ -105,9 +105,16 @@ const screens = {
     if (v === 'silence') return stop(x, 'silence', { dos: [1, 2], holes: { n: 3, days: 6 }, saw: `<p class="small muted">${t('reply.stop.silence.asof', { date: f.date('2026-03-01') })}</p>` });
     return stop(x, 'said_no', { dos: [1, 2, 3], saw: `<div class="stack stack--tight"><p class="label">${t('reply.stop.saw')}</p><p class="quoted">${t('reply.quote', { text: s.no.words })}<br><span class="small muted">${t('reply.stop.where.incoming')}</span></p></div>` });
   },
-  'reply-preview': (x) => {
+  // "It could be": the short page after the doubt. No reason is named, because RUMU does not know one.
+  'reply-left': (x) => {
+    const { t } = x;
+    return plain(x, x.w['reply.doubt.left.title'], `<section class="card" aria-labelledby="left"><p class="label card__label">${icon('pause')}<span>${t('reply.stop.label')}</span></p><h1 class="card__title" id="left" style="font-size: var(--text-xl); line-height: var(--leading-xl)">${t('reply.doubt.left.title')}</h1><ul class="advice"><li>${t('reply.doubt.left.no')}</li><li>${t('reply.doubt.left.care')}</li></ul><p class="small">${t('safety.crisis')}</p></section>
+      <button class="btn btn--block" type="button">${t('reply.stop.back')}</button>`);
+  },
+  'reply-preview': (x, v) => {
     const { t, s, f } = x;
-    return plain(x, x.w['reply.send.title'], `<div class="page-head"><h1>${t('reply.send.title')}</h1><p class="lead muted">${t('reply.send.lead')}</p></div>
+    const doubt = v === 'doubt' ? `<section class="card" aria-labelledby="doubt"><h2 class="card__title" id="doubt">${t('reply.doubt.title')}</h2><p>${t('reply.doubt.body')}</p><div class="answer"><button class="btn" type="button">${t('reply.doubt.yes')}</button><button class="btn" type="button">${t('reply.doubt.no')}</button></div></section>` : '';
+    return plain(x, x.w['reply.send.title'], `<div class="page-head"><h1>${t('reply.send.title')}</h1><p class="lead muted">${t('reply.send.lead')}</p></div>${doubt}
       <ul class="facts"><li>${icon('send')}<span>${t('consent.where', { host: 'api.rumu.example' })}</span></li><li>${icon('no-eye')}<span>${t('consent.keeps')}</span></li><li>${icon('person')}<span>${t('consent.other', { name: s.them })}</span></li></ul>
       ${part(x, t('reply.message.label'), x.msg('them', s.incoming), { fixed: true })}
       ${part(x, t('reply.send.note'), `<p>${esc(s.note)}</p>`)}
@@ -170,7 +177,7 @@ const screens = {
 };
 
 const variants = [['reply'], ['reply', 'note'], ['reply', 'nochat'], ['reply-chats'], ['reply-stop'], ['reply-stop', 'silence'], ['reply-stop', 'crisis'],
-  ['reply-preview'], ['reply-wait'], ['reply-options'], ['reply-local'], ['reply-shot'], ['reply-shot', 'check']];
+  ['reply-preview'], ['reply-preview', 'doubt'], ['reply-left'], ['reply-wait'], ['reply-options'], ['reply-local'], ['reply-shot'], ['reply-shot', 'check']];
 let written = 0;
 for (const lang of ['en', 'es', 'ja']) {
   const x = tools(lang);

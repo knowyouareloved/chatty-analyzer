@@ -382,7 +382,7 @@ rules; if a meaning cannot be drawn in three or four strokes it probably wants a
 `report-warmth`, `report-words`, `report-thin` (a chat that is too short), `consent`,
 `consent-numbers`, `written-offer`, `written-offline`, `written-sending`, `written-error`, `written`;
 for section 3 `reply`, `reply-note`, `reply-nochat`, `reply-chats`, `reply-stop`, `reply-stop-silence`,
-`reply-stop-crisis`, `reply-preview`, `reply-wait`, `reply-options`, `reply-local`, `reply-shot`,
+`reply-stop-crisis`, `reply-preview`, `reply-preview-doubt`, `reply-left`, `reply-wait`, `reply-options`, `reply-local`, `reply-shot`,
 `reply-shot-check`; for section 4 `start`, `start-offline`, `import`, `guide-<app>`, `pick`, `merge`,
 `history`, `history-empty`, `settings`, `settings-copy`, `settings-delete`, `settings-revoke`.
 
