@@ -5,7 +5,12 @@ import { APP, settings } from './helpers/env.ts';
 describe('readConfig', () => {
   it('needs only origins, a key and prices; the rest has careful defaults', () => {
     expect(readConfig(settings())).toEqual({
-      jobs: { narrative: { enabled: true, maxOutputTokens: 12000, timeoutMs: 120000, perHour: 5, perDay: 15 } }, origins: [APP], apiKey: 'test-key', model: 'claude-sonnet-5-6', apiVersion: '2026-10-21',
+      jobs: {
+        narrative: { enabled: true, maxOutputTokens: 12000, timeoutMs: 120000, perHour: 5, perDay: 15 },
+        replies: { enabled: true, maxOutputTokens: 4000, timeoutMs: 60000, perHour: 40, perDay: 80 },
+        screenshot: { enabled: true, maxOutputTokens: 4000, timeoutMs: 60000, perHour: 15, perDay: 30 },
+      },
+      origins: [APP], apiKey: 'test-key', model: 'claude-sonnet-5-6', apiVersion: '2026-10-21',
       priceIn: 2, priceOut: 10, budgetMicroUsd: 1_000_000, missing: [], unpriced: [],
     });
   });

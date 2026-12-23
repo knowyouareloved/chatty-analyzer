@@ -3,9 +3,11 @@
 // they are kept so that they go on holding.
 import { describe, expect, it, vi } from 'vitest';
 import type { LogLine } from '../src/log.ts';
+import { ENDPOINTS, JOBS } from '../src/endpoints.ts';
 import { LIMITS } from '../src/validate.ts';
 import { createWorker } from '../src/worker.ts';
 import { APP, settings } from './helpers/env.ts';
+import { EVERY_JOB, SAMPLES } from './helpers/jobs.ts';
 import { modelMessage } from './helpers/model.ts';
 import { fakeLedger } from './helpers/namespace.ts';
 import { sampleRequest } from './helpers/request.ts';
@@ -31,6 +33,27 @@ function backend(env = settings(), model: () => Promise<Response> = async () => 
   const spent = async () => ((await ledger.storage.asStorage().get('day')) as { spent: number } | undefined)?.spent ?? 0;
   return { send, fetcher, log, ledger, spent };
 }
+
+describe('attack: spending on a new route by the ways that failed on the first', () => {
+  it.each(JOBS.flatMap((job) => ([
+    ['a preflight', { method: 'OPTIONS' }],
+    ['GET', { method: 'GET' }],
+    ['no origin', { headers: { origin: '' } }],
+    ['another site', { headers: { origin: `${APP}.evil.example` } }],
+    ['text/plain, which needs no preflight', { headers: { 'content-type': 'text/plain' } }],
+    ['the picture itself instead of JSON', { headers: { 'content-type': 'image/jpeg' } }],
+    ['half of its JSON', { body: JSON.stringify(SAMPLES[job].body()).slice(0, -3) }],
+    ['one field too many', { body: JSON.stringify({ ...SAMPLES[job].body(), debug: true }) }],
+    ['a body over the limit that lies about its length', { body: 'x'.repeat(ENDPOINTS[job].bodyBytes + 1), headers: { 'content-length': '10' } }],
+    ['an address with a slash too many', { path: `${ENDPOINTS[job].path}/` }],
+  ] as [string, RequestInit & { path?: string }][]).map(([name, init]) => [job, name, init] as const)))('%s: %s', async (job, _name, init) => {
+    const b = backend();
+    const r = await b.send({ path: ENDPOINTS[job].path, ...(init.method ? {} : { body: JSON.stringify(SAMPLES[job].body()) }), ...init });
+    expect(r.status === 204 || r.status >= 400).toBe(true);
+    expect(b.fetcher).not.toHaveBeenCalled();
+    expect(await b.spent()).toBe(0);
+  });
+});
 
 describe('attack: spending without a narrative request', () => {
   it.each([
@@ -93,6 +116,24 @@ describe('attack: the limits', () => {
     expect(answers.filter((r) => r.status === 200)).toHaveLength(2);
     expect(answers.filter((r) => r.code === 'budget_exhausted')).toHaveLength(18);
     expect(b.fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('each job has its own count: using up one leaves the others, and none can be used through another', async () => {
+    const b = backend(settings({ NARRATIVE_PER_HOUR: '1', REPLIES_PER_HOUR: '2', SCREENSHOT_PER_HOUR: '1' }), async () => Response.json(SAMPLES.screenshot.message()));
+    const ask = (job: 'narrative' | 'replies' | 'screenshot') => b.send({ path: SAMPLES[job].path, body: JSON.stringify(SAMPLES[job].body()) });
+    const codes = [];
+    for (const job of ['narrative', 'narrative', 'replies', 'screenshot', 'replies', 'replies', 'screenshot'] as const) codes.push((await ask(job)).code);
+    expect(codes).toEqual([undefined, 'rate_limited', undefined, undefined, undefined, 'rate_limited', 'rate_limited']);
+  });
+
+  it.each(EVERY_JOB)('%s: a crowd asking at once gets what the day can pay for, and no more', async (_job, { path, body, message }) => {
+    const b = backend(settings({ DAILY_BUDGET_USD: '0.30' }), async () => Response.json(message()));
+    const answers = await Promise.all(Array.from({ length: 40 }, (_, i) => b.send({ path, body: JSON.stringify(body()), ip: `203.0.113.${i}` })));
+    const served = answers.filter((r) => r.status === 200).length;
+    expect(served).toBeGreaterThan(0);
+    expect(answers.filter((r) => r.code === 'budget_exhausted')).toHaveLength(40 - served);
+    expect(b.fetcher).toHaveBeenCalledTimes(served);
+    expect(await b.spent()).toBe(served * 26_000);
   });
 
   it('headers a client can write do not change who it is counted as', async () => {

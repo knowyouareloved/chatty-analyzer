@@ -51,12 +51,12 @@ async function route(request: Request, env: Env, config: Config, deps: Deps, fac
   if (!config.jobs[job].enabled) throw new ApiError('upstream_failed', 'This is switched off.', { status: 503 });
   const { value, bytes } = await readJsonBody(request, ENDPOINTS[job].bodyBytes);
   facts.bytes_in = bytes;
-  const { question, facts: sizes } = PREPARE[job](value);
+  const { question, sizes, finish } = PREPARE[job](value);
   Object.assign(facts, sizes);
   // unavailable() has made sure that the binding is there.
   const ledger = new LedgerClient(env.LEDGER as DurableObjectNamespace);
   const { json, model, usage } = await ask(job, question, { config, ledger, fetcher: deps.fetcher, address: request.headers.get('cf-connecting-ip'), facts });
-  return { v: 1, [ENDPOINTS[job].key]: json, model, usage };
+  return { v: 1, [ENDPOINTS[job].key]: finish ? finish(json, facts) : json, model, usage };
 }
 
 export function createWorker(deps: Deps) {

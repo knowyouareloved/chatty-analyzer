@@ -2,7 +2,7 @@
 // call the model once, settle the bill. The only place where money is spent.
 import { networkOf } from './client.ts';
 import type { Config } from './config.ts';
-import { costOf, worstCost } from './cost.ts';
+import { costOf } from './cost.ts';
 import type { JobName } from './endpoints.ts';
 import { ApiError } from './errors.ts';
 import type { LedgerClient } from './ledger.ts';
@@ -32,7 +32,7 @@ const noBudget = (retryAfterS?: number) =>
 export async function ask(job: JobName, question: Question, { config, ledger, fetcher, address, facts }: AskContext): Promise<Answer> {
   const { maxOutputTokens, timeoutMs, perHour, perDay } = config.jobs[job];
   const call = buildModelCall(question, maxOutputTokens, config);
-  const worst = worstCost(call, config);
+  const worst = costOf(call.atMost, config);
 
   const admitted = await ledger
     .admit({ job, network: networkOf(address), perHour, perDay, worst, budget: config.budgetMicroUsd })

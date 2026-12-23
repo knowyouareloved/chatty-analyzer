@@ -4,6 +4,7 @@
 // package (@anthropic-ai/sdk 1.24.0, December 2026), not tried against the live service: see
 // "Verify on the first deploy" in docs/BACKEND.md.
 import type { Config } from './config.ts';
+import { inputAtMost } from './cost.ts';
 import { ApiError } from './errors.ts';
 import { toProviderSchema } from './schema.ts';
 
@@ -14,6 +15,8 @@ export const MODEL_URL = 'https://api.anthropic.com/v1/messages';
 export interface Question {
   system: string;
   content: string;
+  /** A picture to look at, shown before the text. */
+  image?: { type: string; data: string; tokensAtMost: number };
   /** JSON Schema of the answer. */
   schema: unknown;
 }
@@ -22,11 +25,20 @@ export interface ModelCall {
   url: string;
   headers: Record<string, string>;
   body: string;
-  maxOutputTokens: number;
+  /** What this call can use at most, for the ledger. */
+  atMost: Usage;
 }
 
 /** The HTTP request that puts one question to the model. */
-export function buildModelCall({ system, content, schema }: Question, maxOutputTokens: number, config: Pick<Config, 'model' | 'apiKey' | 'apiVersion'>): ModelCall {
+export function buildModelCall({ system, content, image, schema }: Question, maxOutputTokens: number, config: Pick<Config, 'model' | 'apiKey' | 'apiVersion'>): ModelCall {
+  const picture = image && { type: 'image', source: { type: 'base64', media_type: image.type, data: image.data } };
+  const body = JSON.stringify({
+    model: config.model,
+    max_tokens: maxOutputTokens,
+    system,
+    messages: [{ role: 'user', content: picture ? [picture, { type: 'text', text: content }] : content }],
+    output_config: { format: { type: 'json_schema', schema: toProviderSchema(schema) } },
+  });
   return {
     url: MODEL_URL,
     headers: {
@@ -34,14 +46,8 @@ export function buildModelCall({ system, content, schema }: Question, maxOutputT
       'x-api-key': config.apiKey,
       'anthropic-version': config.apiVersion,
     },
-    body: JSON.stringify({
-      model: config.model,
-      max_tokens: maxOutputTokens,
-      system,
-      messages: [{ role: 'user', content }],
-      output_config: { format: { type: 'json_schema', schema: toProviderSchema(schema) } },
-    }),
-    maxOutputTokens,
+    body,
+    atMost: { input_tokens: inputAtMost(body, image), output_tokens: maxOutputTokens },
   };
 }
 

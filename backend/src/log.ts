@@ -10,6 +10,10 @@ export interface LogLine {
   duration_ms: number;
   bytes_in?: number;
   excerpts?: number;
+  image_bytes?: number;
+  image_pixels?: number;
+  /** The model said that no reply should be suggested. Not why: that is about a person. */
+  stopped?: true;
   input_tokens?: number;
   output_tokens?: number;
   /** The provider's HTTP status, 0 when there was no answer. */
