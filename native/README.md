@@ -14,6 +14,7 @@ and ship it, step by step: [docs/SHIPPING.md](../docs/SHIPPING.md).
 | `ios/App/Shared/Inbox.swift` | The folder between the two |
 | `generate.mjs` | Writes the words from `docs/PRODUCT.md` and the pictures from `design/brand/png` into the project |
 | `check.mjs`, `pbxproj.mjs`, `plist.mjs` | What can be checked without a Mac |
+| `ready.mjs` | Whether what was copied in last may go to Apple |
 | `tests/` | The checker against planted faults; the inbox, for any machine with Swift |
 
 ```bash
@@ -21,6 +22,7 @@ npm test              # no install needed: the checks, and the checks of the che
 npm run generate      # after a change of words or icons
 npm ci                # needs Node 24, like the next two
 npm run sync          # builds ../app and copies it in
+npm run ready         # what still stands between this and an upload
 npm run open          # opens Xcode; needs a Mac
 ```
 

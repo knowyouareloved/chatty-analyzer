@@ -2,13 +2,14 @@
 // thing that is easy to break by hand or in Xcode, and names the complaint it expects.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parsePbxproj } from '../pbxproj.mjs';
 import { parsePlist } from '../plist.mjs';
+import { missing } from '../ready.mjs';
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 const base = mkdtempSync(join(tmpdir(), 'rumu-native-'));
@@ -45,6 +46,7 @@ const FAULTS = {
   'a version set in Xcode instead of the file': [edit(PROJECT, 'SKIP_INSTALL = YES;', 'SKIP_INSTALL = YES; MARKETING_VERSION = 2.0;'), /hides Rumu\.xcconfig/],
   'another group for the extension': [edit('Share/Share.entitlements', 'group.$(RUMU_APP_ID)', 'group.rumu'), /not exactly the one group/],
   'one more permission': [edit('App/Info.plist', '<key>NSCameraUsageDescription</key>', '<key>NSContactsUsageDescription</key><string>x</string><key>NSCameraUsageDescription</key>'), /asks for NSContactsUsageDescription/],
+  'a placeholder where Apple reads a sentence': [edit('App/Info.plist', 'Only if you choose', '@CAMERA@'), /no sentence for the camera/],
   'code that reaches the network': [edit('Share/ShareViewController.swift', 'private var started = false', 'private var started = false; let s = URLSession.shared'), /can reach the network/],
   'a plugin method that is not declared': [edit('App/ShellPlugin.swift', 'CAPPluginMethod(name: "clear"', 'CAPPluginMethod(name: "clean"'), /ShellPlugin: declares/],
   'words changed by hand': [edit('Share/es.lproj/Localizable.strings', 'Listo', 'Hecho'), /out of date/],
@@ -58,6 +60,26 @@ for (const [name, [change, complaint]] of Object.entries(FAULTS)) {
     assert.match(said, complaint);
   });
 }
+
+test('ready: looks at what was copied into the app, not at its source', () => {
+  const copied = join(base, 'public');
+  const xcconfig = join(base, 'Rumu.xcconfig');
+  const page = (csp) => writeFileSync(join(copied, 'index.html'), `<meta content="default-src &#39;self&#39;; connect-src &#39;self&#39;${csp}; x">`);
+  const said = () => missing({ copied, xcconfig }).join('\n');
+  assert.match(said(), /not in the project yet/);
+  mkdirSync(copied);
+  cpSync(at('../../store/pages'), join(copied, 'legal'), { recursive: true });
+  writeFileSync(xcconfig, 'DEVELOPMENT_TEAM =\n');
+  page('');
+  assert.match(said(), /built without a server/);
+  assert.match(said(), /no DEVELOPMENT_TEAM/);
+  assert.doesNotMatch(said(), /legal pages/);
+  page(' https://api.example');
+  writeFileSync(xcconfig, 'DEVELOPMENT_TEAM = A1B2C3D4E5\n');
+  writeFileSync(join(copied, 'legal/privacy.en.html'), 'an older draft');
+  assert.match(said(), /legal pages in the app are not the ones in store\/pages \(privacy\.en\.html\)/);
+  assert.doesNotMatch(said(), /server|DEVELOPMENT_TEAM/);
+});
 
 test('the readers refuse what they do not understand', () => {
   for (const text of ['{}', '// !$*UTF8*$!\n{ a = 1 }', '// !$*UTF8*$!\n{ a = "1; }', '// !$*UTF8*$!\n{ a = 1; a = 2; }', '// !$*UTF8*$!\n{ a = 1; } b']) assert.throws(() => parsePbxproj(text), /project\.pbxproj line/);

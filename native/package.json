@@ -9,7 +9,8 @@
     "check": "node check.mjs",
     "test": "node check.mjs && node --test tests/check.test.mjs",
     "generate": "node generate.mjs",
-    "sync": "npm run build --prefix ../app && cap sync ios",
+    "sync": "npm run build --prefix ../app && cap sync ios && node ready.mjs --remind",
+    "ready": "node ready.mjs",
     "open": "cap open ios"
   },
   "dependencies": {

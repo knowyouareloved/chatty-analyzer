@@ -31,7 +31,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>@CAMERA@</string>
+	<string>Only if you choose to take a photo: RUMU shows it to you first, and sends it only if you agree.</string>
 	<key>RumuAppGroup</key>
 	<string>group.$(RUMU_APP_ID)</string>
 	<key>UIApplicationSceneManifest</key>

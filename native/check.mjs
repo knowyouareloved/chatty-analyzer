@@ -120,7 +120,7 @@ for (const [target, folder, id] of [[app, 'App', '$(RUMU_APP_ID)'], [share, 'Sha
   check(same(info.CFBundleLocalizations, ['en', 'es', 'ja']), `${folder}: the languages are not en, es, ja`);
 }
 const appInfo = parsePlist(read(`${IOS}/App/Info.plist`));
-check(appInfo.NSCameraUsageDescription, 'App: no sentence for the camera; iOS would end the app when somebody chooses "Take Photo"');
+check(/^[A-Z][^@$]{20,}\.$/.test(appInfo.NSCameraUsageDescription ?? ''), 'App: no sentence for the camera; iOS would end the app when somebody chooses "Take Photo"');
 // Asking for less is a promise too: no other permission, no address of a server, no exception
 // to encrypted connections.
 const permissions = Object.keys(appInfo).filter((key) => /^NS.*UsageDescription$/.test(key));
