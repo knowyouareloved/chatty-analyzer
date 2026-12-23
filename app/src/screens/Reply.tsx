@@ -11,6 +11,7 @@ import { navigate, routeHref } from '../router';
 import { useServices } from '../services';
 import { useSession } from '../session';
 import { Page } from '../shell/Page';
+import { SampleNote } from '../shell/SampleNote';
 import type { ChatRecord } from '../storage';
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
@@ -106,6 +107,15 @@ export function Reply() {
     };
   }, [storage, known]);
 
+  const [earlier, setEarlier] = useState(false);
+  useEffect(() => {
+    let current = true;
+    void storage.listReplies().then((all) => current && setEarlier(all.length > 0), () => undefined);
+    return () => {
+      current = false;
+    };
+  }, [storage]);
+
   const own = useOwnMessages(known);
   const canSend = availability === 'ready' || availability === 'checking';
   const hasStyle = known !== null && (own === null || own >= STYLE_MIN_MESSAGES);
@@ -177,6 +187,7 @@ export function Reply() {
           <h1>{t('reply.title')}</h1>
           <p className="muted">{t('reply.lead')}</p>
         </div>
+        {known && <SampleNote chat={known} />}
 
         {(availability === 'unset' || availability === 'offline' || availability === 'down') && (
           <Banner title={t('reply.off.title')}>
@@ -307,6 +318,12 @@ export function Reply() {
             <p className="small muted" role="status">
               {t('reply.reading')}
             </p>
+          )}
+          {earlier && (
+            <a className="quiet-link" href={routeHref({ name: 'history' })}>
+              <Icon name="history" />
+              {t('history.open')}
+            </a>
           )}
           {answer.state === 'sending' && (
             <Button block href={routeHref({ name: 'reply', step: 'options' })}>

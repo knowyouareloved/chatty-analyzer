@@ -127,3 +127,5 @@ h1[tabindex="-1"]:focus { outline: none; }
 .banner .quiet-link { display: flex; }
 /* The ring of a slider stays off the words above it. */
 .range input:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
+.settings__small { align-self: flex-start; }
+.list > li > .banner { border-radius: 0; }

@@ -5,6 +5,9 @@ import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { navigate, routeHref, useRoute, type Route } from './router';
 import { Chats } from './screens/Chats';
 import { Consent } from './screens/Consent';
+import { Guide } from './screens/Guide';
+import { History } from './screens/History';
+import { HistoryItem } from './screens/HistoryItem';
 import { Import } from './screens/Import';
 import { Narrative } from './screens/Narrative';
 import { NoStorage, NotFound } from './screens/NotFound';
@@ -16,6 +19,7 @@ import { ReplyPicture } from './screens/ReplyPicture';
 import { ReplySend } from './screens/ReplySend';
 import { Report } from './screens/Report';
 import { Settings } from './screens/Settings';
+import { Start } from './screens/Start';
 import { Welcome } from './screens/Welcome';
 import { Who } from './screens/Who';
 import { ServicesProvider, useServices, type Services } from './services';
@@ -64,8 +68,16 @@ function Screens() {
       if (!chat.meAnswered) return <Who key={chat.id} chat={chat} />;
       return <Overview key={keyOf(chat)} chat={chat} />;
     }
+    case 'start':
+      return <Start />;
     case 'import':
       return <Import />;
+    case 'guide':
+      return <Guide key={route.app} app={route.app} />;
+    case 'history':
+      return <History />;
+    case 'history-item':
+      return <HistoryItem key={route.id} id={route.id} />;
     case 'who': {
       const chat = byId(route.chatId);
       return chat ? <Who key={chat.id} chat={chat} /> : <NotFound />;

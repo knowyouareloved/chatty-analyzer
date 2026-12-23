@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRunner } from '../narrator/RunnerContext';
 import type { Runner } from '../narrator/runner';
-import { chatRecord, compact, narrativeFixture, narrativeRecord, requestFixture, statsFixture } from '../storage/fixtures.test-util';
+import { chatRecord, compact, narrativeFixture, narrativeRecord, replyRecord, requestFixture, statsFixture } from '../storage/fixtures.test-util';
 import { renderScreen, testNarrator, testServices } from '../test/app';
 import { asked, scene, THEM } from '../reply/scene.test-util';
 import { click, settle, until } from '../test/render';
 import { Settings } from './Settings';
 import { en } from '../i18n/copy.generated';
+
+const doomDialog = (c: HTMLElement) => Array.from(c.querySelectorAll('dialog')).find((d) => d.textContent!.includes('Delete everything?'))!;
 
 /** Renders nothing; hands the test the app's runner, to start a request as "agree" would. */
 function Grab({ into }: { into: { runner: Runner | null } }) {
@@ -91,7 +93,7 @@ describe('settings: delete everything', () => {
     const view = renderScreen(<Settings />, { services, chats: [chat] });
     expect(dangerRow(view.container).getAttribute('aria-haspopup')).toBe('dialog');
     click(dangerRow(view.container));
-    const dialog = view.container.querySelector('dialog')!;
+    const dialog = doomDialog(view.container);
     expect(dialog.open).toBe(true);
     expect(dialog.className).toBe('dialog');
     expect(dialog.querySelector('.dialog__title')!.textContent).toBe('Delete everything?');
@@ -109,9 +111,9 @@ describe('settings: delete everything', () => {
     const { services, chat } = await seeded();
     const view = renderScreen(<Settings />, { services, chats: [chat] });
     click(dangerRow(view.container));
-    click(view.container.querySelector('dialog button'));
+    click(doomDialog(view.container).querySelector('button'));
     await settle();
-    expect(view.container.querySelector('dialog')!.open).toBe(false);
+    expect(doomDialog(view.container).open).toBe(false);
     expect(await services.storage.listChats()).toHaveLength(1);
     expect((await services.storage.getSettings()).ageConfirmedAt).toBe(5);
   });
@@ -121,7 +123,7 @@ describe('settings: delete everything', () => {
     const view = renderScreen(<Settings />, { services, chats: [chat] });
     const reset = vi.spyOn(view.session, 'reset');
     click(dangerRow(view.container));
-    click(view.container.querySelectorAll('dialog button')[1]!);
+    click(doomDialog(view.container).querySelectorAll('button')[1]!);
     await settle(8);
     expect(await services.storage.listChats()).toEqual([]);
     expect(await services.storage.getMessages('one')).toBeUndefined();
@@ -136,13 +138,13 @@ describe('settings: delete everything', () => {
     services.storage.deleteEverything = () => Promise.reject(new Error('blocked'));
     const view = renderScreen(<Settings />, { services, chats: [chat] });
     click(dangerRow(view.container));
-    click(view.container.querySelectorAll('dialog button')[1]!);
+    click(doomDialog(view.container).querySelectorAll('button')[1]!);
     await settle(8);
     expect(view.container.querySelector('.banner--bad')!.textContent).toBe(
       'Could not delete everything. Close other RUMU tabs and try again.',
     );
     expect(window.location.hash).toBe('#/settings');
-    expect(view.container.querySelector('dialog')!.open).toBe(false);
+    expect(doomDialog(view.container).open).toBe(false);
   });
 });
 
@@ -283,5 +285,59 @@ describe('chats whose reply preview is skipped', () => {
   it('says that everything is shown when there are none', async () => {
     const s = await scene(<Settings />);
     expect(s.container.textContent).toContain(en['settings.reply.none']);
+  });
+});
+
+describe('your data, and what RUMU keeps from "sounds like me"', () => {
+  it('leads to the history and to the legal pages in the language of the interface', () => {
+    const { container } = renderScreen(<Settings />, { lang: 'es' });
+    expect(container.querySelector('a[href="#/history"]')).not.toBeNull();
+    expect(Array.from(container.querySelectorAll('[data-legal]')).map((a) => a.getAttribute('href'))).toEqual(['./legal/privacy.es.html', './legal/terms.es.html', './legal/support.es.html']);
+  });
+
+  it('says what the copy holds before making it, and "ready" only when it was handed over', async () => {
+    const files: { name: string; blob: Blob }[] = [];
+    let keep = false;
+    const services = testServices({ saveFile: async (file) => (files.push(file), keep) });
+    await services.storage.saveChat(chatRecord('one'), compact());
+    const { container } = renderScreen(<Settings />, { services });
+    const row = container.querySelector('[data-copy]')!;
+    const dialog = () => Array.from(container.querySelectorAll('dialog')).find((d) => d.textContent!.includes(en['data.copy.body']))!;
+    click(row);
+    expect(dialog().open).toBe(true);
+    expect(files).toEqual([]);
+    click(dialog().querySelectorAll('button')[1]!);
+    await until(() => files.length === 1, 'the file');
+    await settle();
+    // The person closed the phone's share sheet: nothing was kept, and nothing is claimed.
+    expect(container.querySelector('.banner--good')).toBeNull();
+    keep = true;
+    click(row);
+    click(dialog().querySelectorAll('button')[1]!);
+    await until(() => container.querySelector('.banner--good') !== null, 'the confirmation');
+    expect(container.querySelector('.banner--good')!.textContent).toContain(files[1]!.name);
+    expect(await files[1]!.blob.text()).toContain('"pasta?"');
+  });
+
+  it('says so when the file could not be handed over', async () => {
+    const services = testServices({ saveFile: async () => Promise.reject(new Error('too large for the bridge')) });
+    const { container } = renderScreen(<Settings />, { services });
+    click(container.querySelector('[data-copy]'));
+    click(Array.from(container.querySelectorAll('dialog')).find((d) => d.open)!.querySelectorAll('button')[1]!);
+    await until(() => container.querySelector('.banner--bad') !== null, 'the failure');
+    expect(container.querySelector('.banner--bad')!.textContent).toContain(en['data.copy.fail']);
+  });
+
+  it('counts the thumbs and forgets them, and leaves the drafts', async () => {
+    const services = testServices();
+    await services.storage.setSetting('ageConfirmedAt', 1);
+    const thumb = (text: string) => ({ text, vibe: 'usual' as const, up: true, at: '2026-01-01T00:00:00Z' });
+    await services.storage.saveReply(replyRecord('a', { feedback: [thumb('x'), thumb('y')] }));
+    const { container } = renderScreen(<Settings />, { services });
+    await until(() => container.querySelector('[data-thumbs="2"]') !== null, 'the count');
+    click(container.querySelector('[data-thumbs] button'));
+    await until(() => container.querySelector('[data-thumbs="0"]') !== null, 'the thumbs to go');
+    expect((await services.storage.listReplies()).map((r) => r.feedback)).toEqual([[]]);
+    expect(container.textContent).toContain(en['settings.voice.done']);
   });
 });

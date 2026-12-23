@@ -4,7 +4,8 @@ import { LANGUAGE_NAMES, LANGUAGES, useI18n } from '../i18n';
 import { useRunner } from '../narrator/RunnerContext';
 import { chatTitle } from '../overview/chatNames';
 import { useDesk } from '../reply/DeskContext';
-import { navigate } from '../router';
+import { SaveCopy } from '../copy/SaveCopy';
+import { navigate, routeHref } from '../router';
 import { useServices } from '../services';
 import { useSession } from '../session';
 import { Page } from '../shell/Page';
@@ -125,6 +126,23 @@ export function Settings() {
               </div>
             </li>
             <li>
+              <a className="row" href={routeHref({ name: 'history' })}>
+                <span className="row__lead" aria-hidden="true">
+                  <Icon name="history" />
+                </span>
+                <span className="row__body">
+                  <span className="row__title">{t('history.title')}</span>
+                  <span className="row__meta">{t('history.lead')}</span>
+                </span>
+                <span className="row__trail">
+                  <Icon name="chevron" />
+                </span>
+              </a>
+            </li>
+            <li>
+              <SaveCopy />
+            </li>
+            <li>
               <button className="row row--danger" type="button" aria-haspopup="dialog" onClick={() => setAsking(true)}>
                 <span className="row__lead" aria-hidden="true">
                   <Icon name="trash" />
@@ -172,6 +190,8 @@ export function Settings() {
 
         <ReplyAgreements />
 
+        <Voice />
+
         <PromiseCard />
 
         <section className="stack stack--tight" aria-labelledby="settings-about">
@@ -179,6 +199,18 @@ export function Settings() {
             {t('settings.about')}
           </h2>
           <ul className="list">
+            {(['privacy', 'terms', 'support'] as const).map((page) => (
+              <li key={page}>
+                <a className="row" href={`./legal/${page}.${lang}.html`} data-legal={page}>
+                  <span className="row__body">
+                    <span className="row__title">{t(`settings.${page}`)}</span>
+                  </span>
+                  <span className="row__trail">
+                    <Icon name="chevron" />
+                  </span>
+                </a>
+              </li>
+            ))}
             <li>
               <div className="row">
                 <span className="row__body">
@@ -186,15 +218,9 @@ export function Settings() {
                   <span className="row__meta" lang="en">
                     {t('app.tagline')}
                   </span>
-                </span>
-                <span className="row__trail mono">{t('settings.version', { v: pkg.version })}</span>
-              </div>
-            </li>
-            <li>
-              <div className="row">
-                <span className="row__body">
                   <span className="row__meta">{t('settings.age')}</span>
                 </span>
+                <span className="row__trail mono">{t('settings.version', { v: pkg.version })}</span>
               </div>
             </li>
           </ul>
@@ -307,6 +333,58 @@ function ReplyAgreements() {
             })}
           </ul>
         ))}
+    </section>
+  );
+}
+
+/** "Sounds like me" and "not like me": how many, what for, and forgetting them. */
+function Voice() {
+  const { t, f } = useI18n();
+  const { storage } = useServices();
+  const [n, setN] = useState<number | null>(null);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    storage
+      .listReplies()
+      .then((all) => alive && setN(all.reduce((sum, record) => sum + record.feedback.length, 0)))
+      .catch(() => alive && setN(0));
+    return () => {
+      alive = false;
+    };
+  }, [storage]);
+
+  async function forget() {
+    await storage.clearFeedback();
+    setN(0);
+    setDone(true);
+  }
+
+  return (
+    <section className="stack stack--tight" aria-labelledby="settings-voice" data-thumbs={n ?? undefined}>
+      <h2 className="label" id="settings-voice">
+        {t('settings.voice.title')}
+      </h2>
+      {done && <Banner tone="good" title={t('settings.voice.done')} />}
+      {n === 0 && !done && <p className="small muted">{t('settings.voice.none')}</p>}
+      {n !== null && n > 0 && (
+        <>
+          <ul className="list">
+            <li>
+              <div className="row">
+                <span className="row__body">
+                  <span className="row__title row__title--wrap">{n === 1 ? t('settings.voice.count.one') : t('settings.voice.count', { n: f.int(n) })}</span>
+                  <span className="row__meta">{t('settings.voice.meta')}</span>
+                </span>
+              </div>
+            </li>
+          </ul>
+          <button className="btn btn--small settings__small" type="button" onClick={() => void forget()}>
+            {t('settings.voice.clear')}
+          </button>
+        </>
+      )}
     </section>
   );
 }

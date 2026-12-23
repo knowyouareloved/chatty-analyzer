@@ -36,6 +36,8 @@ export interface Formatters {
   hour(h: number): string;
   /** 0..23 -> the label under a bar: "00", "06", "12", "18". */
   hourTick(h: number): string;
+  /** A language named in the interface language: "Spanish", "español", "スペイン語". */
+  language(code: Language): string;
   /** Things in a row, joined the way the language does it: "a, b and c". */
   list(items: readonly string[]): string;
   /** A share 0..1 as a whole number, for sentences that write the % sign themselves. */
@@ -63,6 +65,7 @@ export function formatters(lang: Language): Formatters {
     unitDisplay: 'short',
     maximumFractionDigits: 1,
   });
+  const languages = new Intl.DisplayNames(dateLocale, { type: 'language' });
   const list = new Intl.ListFormat(dateLocale, { style: 'long', type: 'conjunction' });
   const date = new Intl.DateTimeFormat(dateLocale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const dayMonth = new Intl.DateTimeFormat(dateLocale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -94,6 +97,7 @@ export function formatters(lang: Language): Formatters {
     weekdayShort: (day) => weekdayShort.format(dayOfWeek(day)),
     hour,
     hourTick: (h) => String(((Math.trunc(h) % 24) + 24) % 24).padStart(2, '0'),
+    language: (code) => languages.of(code) ?? code,
     list: (items) => list.format(items),
     whole: (share) => int.format(share * 100),
     compact: (n) => {

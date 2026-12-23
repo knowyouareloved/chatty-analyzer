@@ -45,13 +45,13 @@ describe('app routing', () => {
     }
   });
 
-  it('goes from the age gate straight to import', async () => {
+  it('goes from the age gate to where to start', async () => {
     const { container } = await boot('#/');
     click(container.querySelector('input[type="checkbox"]'));
     click(container.querySelector('button[type="submit"]'));
     await settle(4);
-    expect(window.location.hash).toBe('#/import');
-    expect(h1(container)).toBe('Add a chat');
+    expect(window.location.hash).toBe('#/start');
+    expect(h1(container)).toBe('Where do you want to start?');
   });
 
   it('shows the empty overview at home when no chat is stored', async () => {
@@ -110,7 +110,7 @@ describe('app routing', () => {
   it('starts over at first run after delete everything, and confirms it', async () => {
     const { container, services } = await boot('#/settings', withChat());
     click(container.querySelector('button.row--danger'));
-    click(container.querySelectorAll('dialog button')[1]!);
+    click(container.querySelector('dialog .btn--danger'));
     await settle(8);
     expect(h1(container)).toBe('See what your chat actually says.');
     expect(container.querySelector('.banner--good')!.textContent).toBe('Everything was deleted.');

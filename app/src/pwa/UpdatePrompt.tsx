@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
+import { useRoute } from '../router';
 import { registerServiceWorker, type PwaEvents } from './register';
 
 type Notice = { kind: 'offline' } | { kind: 'update'; apply: () => void } | null;
@@ -28,13 +29,17 @@ export function UpdatePrompt({ register = registerServiceWorker }: UpdatePromptP
   }, [register]);
 
   // "Works offline" is good to know once; it steps aside after a few seconds.
+  // Held back while someone reads what would be sent, or why there is no draft: nothing may
+  // lie over those pages, however short.
+  const route = useRoute();
+  const quiet = route.name === 'consent' || (route.name === 'reply' && route.step !== 'write');
   useEffect(() => {
-    if (notice?.kind !== 'offline') return;
+    if (notice?.kind !== 'offline' || quiet) return;
     const timer = setTimeout(() => setNotice((current) => (current?.kind === 'offline' ? null : current)), 6000);
     return () => clearTimeout(timer);
-  }, [notice]);
+  }, [notice, quiet]);
 
-  if (!notice) return null;
+  if (!notice || quiet) return null;
   return (
     <div className="update">
       {notice.kind === 'offline' ? (

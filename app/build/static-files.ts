@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { narratorBase } from '../src/narrator/client.ts';
@@ -21,6 +21,11 @@ const ICONS: Record<string, string> = {
   'icons/icon-maskable-192.png': 'design/brand/png/icon-maskable-192.png',
   'icons/icon-maskable-512.png': 'design/brand/png/icon-maskable-512.png',
 };
+
+/** The privacy policy, the terms and the support page (PRODUCT's, in store/pages): pages of
+ *  their own next to the app, so they open offline and inside the native shell too. */
+const LEGAL = repo('store/pages');
+const legalFiles = () => readdirSync(LEGAL).filter((name) => /\.(html|css)$/.test(name)).sort();
 
 /** Paper and ink from design/tokens.css (--bg, light and dark). */
 const PAPER = '#f6f3ec';
@@ -120,6 +125,9 @@ export function staticFiles(): Plugin {
         } else if (name === 'manifest.webmanifest') {
           response.setHeader('Content-Type', 'application/manifest+json');
           response.end(JSON.stringify(MANIFEST));
+        } else if (name.startsWith('legal/') && legalFiles().includes(name.slice(6))) {
+          response.setHeader('Content-Type', name.endsWith('.css') ? 'text/css' : 'text/html; charset=utf-8');
+          response.end(readFileSync(`${LEGAL}/${name.slice(6)}`));
         } else if (ICONS[name]) {
           response.setHeader('Content-Type', name.endsWith('.svg') ? 'image/svg+xml' : 'image/png');
           response.end(readFileSync(repo(ICONS[name])));
@@ -149,6 +157,7 @@ export function staticFiles(): Plugin {
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'sample_chat.txt', source: readFileSync(SAMPLE) });
       this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: JSON.stringify(MANIFEST, null, 2) });
+      for (const name of legalFiles()) this.emitFile({ type: 'asset', fileName: `legal/${name}`, source: readFileSync(`${LEGAL}/${name}`) });
       for (const [fileName, source] of Object.entries(ICONS)) {
         this.emitFile({ type: 'asset', fileName, source: readFileSync(repo(source)) });
       }
@@ -159,7 +168,7 @@ export function staticFiles(): Plugin {
       sequential: true,
       order: 'post',
       async handler(options) {
-        const { readdirSync, writeFileSync } = await import('node:fs');
+        const { writeFileSync } = await import('node:fs');
         const { join, relative } = await import('node:path');
         const dir = options.dir ?? 'dist';
         const walk = (d: string): string[] =>
