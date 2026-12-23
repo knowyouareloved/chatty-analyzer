@@ -79,6 +79,20 @@ describe('service worker registration', () => {
     expect(s.reload).not.toHaveBeenCalled();
   });
 
+  it('treats a tab that is open since the very first visit like any other when a new version comes', async () => {
+    const s = setup(false);
+    await s.start();
+    s.container.fire('controllerchange'); // the first worker takes this page over
+    const next = new FakeWorker('installing');
+    s.registration.installing = next;
+    s.registration.fire('updatefound');
+    next.become('installed');
+    expect(s.events.onUpdateReady).toHaveBeenCalledTimes(1);
+    expect(s.events.onOfflineReady).not.toHaveBeenCalled();
+    s.container.fire('controllerchange'); // Reload was pressed in another tab
+    expect(s.reload).toHaveBeenCalledTimes(1);
+  });
+
   it('switches and reloads once, only after the user accepts', async () => {
     const s = setup(true);
     const waiting = new FakeWorker('installed');
