@@ -28,7 +28,7 @@ const igMaya = ig('Maya', [
 describe('Instagram', () => {
   it('reads one chat, oldest first, with the kinds', () => {
     const o = openExport(bytes(igMaya), 'message_1.json', utc);
-    expect(o.chats).toEqual([{ id: 'ig:0', name: 'Maya', people: ['Maya', 'Leo'], messages: 7, more: false, lastIso: '2024-01-13T10:10:00', source: 'instagram' }]);
+    expect(o.chats).toEqual([{ id: 'ig:0', name: 'Maya', people: ['Maya', 'Leo'], wrote: 2, messages: 7, more: false, lastIso: '2024-01-13T10:10:00', source: 'instagram' }]);
     expect(o.parsed!.messages.map((m) => [m.sender, m.kind, m.text])).toEqual([
       ['Maya', 'text', 'hi'], ['Leo', 'text', 'hey'], ['Maya', 'deleted', ''], ['Maya', 'media', 'Maya sent an attachment.'], ['Maya', 'media', ''], ['Leo', 'call', 'Call, 2 min'], ['Leo', 'text', 'mañana ❤️'],
     ]);
@@ -63,6 +63,8 @@ describe('Instagram', () => {
     expect(o.parsed).toBeNull();
     expect(o.chats.map((c) => [c.name, c.messages, c.more])).toEqual([['蓮', 1, false], ['Maya', 8, false]]);
     expect(o.owner).toBe('Leo');
+    // Leo is named in the chat with 蓮 and never wrote there.
+    expect(o.chats.map((c) => [c.people.length, c.wrote])).toEqual([[2, 1], [2, 2]]);
   });
   it('reads the one that was picked, all its files together', () => {
     const id = openExport(zip(), 'x.zip', utc).chats[1]!.id;
@@ -107,7 +109,7 @@ const tgMaya = tg([
 describe('Telegram', () => {
   it('reads one chat, with a person kept through a change of name', () => {
     const o = openExport(bytes(tgMaya), 'result.json');
-    expect(o.chats).toEqual([{ id: 'tg:42', name: 'Maya', people: ['Maya O.', 'Leo'], messages: 7, more: false, lastIso: '2024-01-13T11:00:00', source: 'telegram' }]);
+    expect(o.chats).toEqual([{ id: 'tg:42', name: 'Maya', people: ['Maya O.', 'Leo'], wrote: 2, messages: 7, more: false, lastIso: '2024-01-13T11:00:00', source: 'telegram' }]);
     expect(o.parsed!.messages.map((m) => [m.sender, m.kind, m.text])).toEqual([
       ['Maya O.', 'text', 'hi'], ['Leo', 'text', 'see https://x.example ok'], ['Maya O.', 'media', '😂'], ['Maya O.', 'text', 'look'], ['Leo', 'call', 'Call, 10 min'], ['Leo', 'call', 'Missed call'], ['Maya O.', 'text', 'new name'],
     ]);
@@ -134,7 +136,7 @@ describe('any other file', () => {
       const o = openExport(b, name);
       expect(o.parsed).toEqual(parseChat(text));
       expect(o.text).toBe(text);
-      expect(o.chats).toEqual([{ id: 'text', name: 'Maya, Leo', people: ['Maya', 'Leo'], messages: 2, more: false, lastIso: '2024-01-13T10:01:00', source: 'whatsapp-ios' }]);
+      expect(o.chats).toEqual([{ id: 'text', name: 'Maya, Leo', people: ['Maya', 'Leo'], wrote: 2, messages: 2, more: false, lastIso: '2024-01-13T10:01:00', source: 'whatsapp-ios' }]);
     }
     expect(openExport(bytes('[01/02/2024, 10:00:00] A: x\n[01/02/2024, 10:00:00] B: y'), 'c.txt', { dateOrder: 'mdy' }).parsed!.messages[0]!.iso).toBe('2024-01-02T10:00:00');
   });

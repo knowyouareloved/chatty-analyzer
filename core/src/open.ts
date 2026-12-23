@@ -12,7 +12,10 @@ export interface ChatEntry {
   /** Give this back as `pick`. Stable for the same file. */
   id: string;
   name: string;
+  /** Everybody the file names in this chat, whether they wrote or not. */
   people: string[];
+  /** How many different people wrote in what was counted. Under two there is no talk to read. */
+  wrote: number;
   messages: number;
   /** True when the chat is so long that only its newest part was counted for this list. */
   more: boolean;
@@ -48,7 +51,7 @@ function parsedOf(c: JsonChat): ParseResult {
   return { messages: c.messages, source: c.source, dateOrder: 'ymd', dateOrderDecided: true, linesRead: c.read, linesUnparsed: c.unread };
 }
 function entryOf(id: string, c: JsonChat, more = false): ChatEntry {
-  return { id, name: c.name, people: c.people, messages: c.messages.length, more, lastIso: last(c.messages)?.iso ?? '', source: c.source };
+  return { id, name: c.name, people: c.people, wrote: new Set(c.messages.map((m) => m.sender)).size, messages: c.messages.length, more, lastIso: last(c.messages)?.iso ?? '', source: c.source };
 }
 
 function ownerOf(chats: readonly ChatEntry[]): { owner?: string } {
@@ -194,5 +197,5 @@ export function openExport(bytes: Uint8Array, fileName: string, opts: OpenOption
   const parsed = parseChat(text, opts.dateOrder === undefined ? {} : { dateOrder: opts.dateOrder });
   if (parsed.messages.length === 0) return { chats: [], parsed, entryName, text };
   const people = [...new Set(parsed.messages.map((m) => m.sender))];
-  return { chats: [{ id: 'text', name: people.join(', '), people, messages: parsed.messages.length, more: false, lastIso: last(parsed.messages)?.iso ?? '', source: parsed.source }], parsed, entryName, text };
+  return { chats: [{ id: 'text', name: people.join(', '), people, wrote: people.length, messages: parsed.messages.length, more: false, lastIso: last(parsed.messages)?.iso ?? '', source: parsed.source }], parsed, entryName, text };
 }

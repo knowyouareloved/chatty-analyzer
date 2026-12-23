@@ -20,7 +20,7 @@ const excerpts = buildExcerpts(chat.messages, stats);  // the reference's excerp
 
 | Function | What it gives |
 | --- | --- |
-| `openExport(bytes, fileName, { maxTextBytes?, pick?, dateOrder? })` | `{ chats, parsed, entryName, text?, owner? }`. One chat inside: `parsed` is there. Several: `parsed` is null, `chats` lists them (latest first), and a second call with `pick` reads one. No chat inside: `chats` is empty. Throws `ExportError` as below, and `needs-json` for an Instagram or Telegram export made as HTML. |
+| `openExport(bytes, fileName, { maxTextBytes?, pick?, dateOrder? })` | `{ chats, parsed, entryName, text?, owner? }`. One chat inside: `parsed` is there. Several: `parsed` is null, `chats` lists them (latest first; `wrote` is how many people really wrote), and a second call with `pick` reads one. No chat inside: `chats` is empty. Throws `ExportError` as below, and `needs-json` for an Instagram or Telegram export made as HTML. |
 | `mergeChats(stored, newer)` | `{ messages, added, already, changed, clockShift }`: a newer export of the same chat put together with the stored one. |
 | `readExport(bytes, fileName, { maxTextBytes? })` | `{ text, entryName }`, for text exports only. Throws `ExportError` with `code`: `empty`, `not-text`, `zip-no-text`, `zip-unreadable`, `too-large` (the text, after unzipping, is over `maxTextBytes`; checked before anything is unpacked). |
 | `parseChat(text, { dateOrder? })` | `{ messages, source, dateOrder, dateOrderDecided, linesRead, linesUnparsed }`. Never throws. |
