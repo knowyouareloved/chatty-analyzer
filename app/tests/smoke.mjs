@@ -16,7 +16,8 @@
 // Then it builds the app once more WITH a backend configured (backend/dev-server.mjs, started
 // here on a free port) and runs the consent and narrative flow against it: see narrative.mjs
 // for what that proves, and the reply helper: see replies.mjs. RUMU_SMOKE_NARRATIVE=0 skips that
-// second half; RUMU_SMOKE_ONLY=replies (or narrative, gate, access) runs only that part.
+// second half; RUMU_SMOKE_ONLY=replies (or narrative, gate, import, access) runs only that part.
+// Files with several chats, and a newer export of a stored chat: see import.mjs.
 //
 // Playwright is not a dependency of the app. It is looked up at $PLAYWRIGHT_PATH, then
 // /opt/npm-tools/node_modules/playwright, then as an installed package. If it cannot be found
@@ -29,6 +30,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Failure as AccessFailure, runAccess, runKeyboard } from './access.mjs';
 import { Failure as GateFailure, runGate } from './gate.mjs';
+import { Failure as ImportFailure, runImport } from './import.mjs';
 import { Failure as NarrativeFailure, runNarrative } from './narrative.mjs';
 import { Failure as RepliesFailure, MESSAGE, runReplies } from './replies.mjs';
 import { loadPlaywright } from './playwright.mjs';
@@ -411,6 +413,17 @@ try {
         console.error(`FAILED   ${name.padEnd(8)} 390x844  age gate after 17+\n         ${error instanceof GateFailure ? error.message : (error?.stack ?? error)}`);
       }
     }
+    if (!ONLY || ONLY === 'import') {
+      ran++;
+      const started = Date.now();
+      try {
+        await runImport(browser, { server, expected, viewport: { width: 390, height: 844 }, readOverview });
+        console.log(`ok       ${name.padEnd(8)} 390x844  bringing chats in  ${Date.now() - started} ms`);
+      } catch (error) {
+        failed++;
+        console.error(`FAILED   ${name.padEnd(8)} 390x844  bringing chats in\n         ${error instanceof ImportFailure ? error.message : (error?.stack ?? error)}`);
+      }
+    }
     for (const viewport of ONLY ? [] : VIEWPORTS) {
       for (const blockWorker of [false, true]) {
         const label = `${name.padEnd(8)} ${viewport.name.padEnd(8)} ${blockWorker ? 'worker blocked' : 'worker'}`;
@@ -432,7 +445,7 @@ try {
 }
 
 // ---------------------------------------------------------------- with a narrator backend
-if (NARRATIVE && ONLY !== 'gate' && failed === 0 && (ran > 0 || ONLY)) {
+if (NARRATIVE && ONLY !== 'gate' && ONLY !== 'import' && failed === 0 && (ran > 0 || ONLY)) {
   const { rmSync } = await import('node:fs');
   // The static server first (its origin is what the backend allows), then the backend (its
   // origin is what the app is built to talk to), then the build.

@@ -4,6 +4,7 @@
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { instagramHtmlZip, instagramZip, longInstagramZip, whatsapp } from './exports.mjs';
 
 const SAMPLE = fileURLToPath(new URL('../../reference/examples/sample_chat.txt', import.meta.url));
 const WORDS = {
@@ -68,8 +69,23 @@ export async function tour({ page, app, dev, lang = 'en', visit }) {
   await go('#/nowhere');
   await see('not found', 'h1');
 
-  await go('#/import');
-  await page.locator('input[type="file"]').setInputFiles(SAMPLE);
+  const give = async (file) => {
+    await go('#/import');
+    await at('.picker');
+    await page.locator('input[type="file"]').setInputFiles(file);
+  };
+  await give(instagramHtmlZip());
+  await see('import, web pages instead of JSON', '.banner--bad');
+  await give(longInstagramZip());
+  await at('[data-choose]');
+  await page.locator('main input').fill('nobody');
+  await see('which chat, none with that name', '[data-choose]');
+  await give(instagramZip());
+  await see('which chat', '[data-choose]');
+  await press('[data-pick]');
+  await see('which one is you, chosen beforehand', '.choice input:checked');
+
+  await give(SAMPLE);
   await see('which one is you', '.choice');
   await press('button[type="submit"]');
   await see('which one is you, none chosen', '[role="alert"]');
@@ -78,6 +94,8 @@ export async function tour({ page, app, dev, lang = 'en', visit }) {
   await see('overview', '.stats');
   await press('details.chart-table summary');
   await see('overview, chart as a table', 'details.chart-table[open]');
+  await give(whatsapp());
+  await see('overview, nothing new in the file', '.banner--good');
   for (const part of ['balance', 'rhythm', 'warmth', 'words']) {
     await go('#/');
     await press(`[data-part="${part}"]`);
