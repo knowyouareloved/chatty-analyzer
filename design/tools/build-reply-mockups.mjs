@@ -1,7 +1,8 @@
 // Builds the section-3 mockups (reply helper, stop coach, screenshot) in design/mockups/.
 //   node design/tools/build-reply-mockups.mjs
 // Every word of interface comes from docs/PRODUCT.md by key; the messages from reply-samples.mjs.
-// The one count shown is taken from the sample chat itself, so the sentence is true of it.
+// The one count shown is what the core finds in the sample chat, so the sentence is true of it.
+import '../../store/tools/load-ts.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { backBar, copy, esc, fmt, icon, out, page, root, topbar, wordmark } from './mockup-lib.mjs';
@@ -10,21 +11,10 @@ import { replies } from './reply-samples.mjs';
 const LOCALE = { en: 'en-GB', es: 'es', ja: 'ja' };
 const LANG = { en: 'English', es: 'Español', ja: '日本語' };
 
-// ---------------------------------------------------------------- one count, from the sample chat
-// "answered-within-day": of the times Maya wrote last, how often Leo answered within a day.
-const ME = 'Maya Ortiz', DAY = 86400000;
-const log = [...readFileSync(join(root, 'reference', 'examples', 'sample_chat.txt'), 'utf8').matchAll(/^\u200e?\[(\d\d)\/(\d\d)\/(\d{4}), (\d\d):(\d\d):(\d\d)\] ([^:]+): (.*)$/gm)]
-  .map((m) => ({ ts: Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +m[6]), me: m[7] === ME })).sort((p, q) => p.ts - q.ts);
-const count = { n: 0, of: 0 };
-log.forEach((m, i) => {
-  if (!m.me || !log[i + 1] || log[i + 1].me) return;
-  count.of++;
-  if (log[i + 1].ts - m.ts <= DAY) count.n++;
-});
-function wilson({ n, of }, z = 1.96) {
-  const p = n / of, d = 1 + z * z / of, c = p + z * z / (2 * of), h = z * Math.sqrt(p * (1 - p) / of + z * z / (4 * of * of));
-  return [(c - h) / d, (c + h) / d].map((v) => Math.round(v * 100));
-}
+// ---------------------------------------------------------------- the count, from the real core
+// What buildEvidence says about the sample chat with Maya as "you": how often Leo answered within a day.
+const { parseChat, buildEvidence } = await import('../../core/src/index.ts');
+const count = buildEvidence(parseChat(readFileSync(join(root, 'reference', 'examples', 'sample_chat.txt'), 'utf8')).messages, 'Maya Ortiz').find((e) => e.claim === 'answered-within-day');
 
 // ---------------------------------------------------------------- per language
 function tools(lang) {
@@ -36,7 +26,7 @@ function tools(lang) {
   const sp = lang === 'ja' ? '' : ' ';
   const list = (items) => new Intl.ListFormat(LOCALE[lang], { type: 'conjunction' }).format(items);
   const msg = (who, text, meta = '') => `<div class="msg${who === 'them' ? ' msg--them' : ''}"><p class="msg__meta"><span class="msg__who ${who}">${who === 'them' ? esc(s.them) : t('common.you')}</span>${meta ? `<span>${meta}</span>` : ''}</p><p class="msg__text">${esc(text)}</p></div>`;
-  const [low, high] = wilson(count);
+  const [low, high] = [count.low, count.high].map((v) => Math.round(v * 100));
   const evidence = `<p>${t('reply.ev.answered_within_day', { name: s.them, n: f.n(count.n), of: f.n(count.of) })}</p>
         <p class="small muted">${low === high ? '' : t('reply.ev.range', { of: f.n(count.of), low, high }) + sp}${t('reply.ev.note')}</p>`;
   const moment = msg('them', s.moment.them, f.date(s.moment.iso)) + msg('you', s.moment.you, f.date(s.moment.iso));
