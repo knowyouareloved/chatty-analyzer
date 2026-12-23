@@ -101,8 +101,10 @@ export interface Desk {
   get(): DeskState;
   subscribe(listener: () => void): () => void;
   /** Change the draft. Anything worked out from the old one is dropped, and a request still on
-   *  its way for it is abandoned: the question changed. An answer that arrived stays, unless the
-   *  chat is another one now: it would stand under the wrong name, and outlive its chat. */
+   *  its way for it is abandoned: the question changed. An answer that arrived stays while only
+   *  the tone changes. With other words, or another chat, it goes (what was kept is in the
+   *  history): its page would offer "the same message" once more and send this one, and under
+   *  another chat it would stand under the wrong name, and outlive its chat. */
   edit(patch: Partial<Draft>): void;
   leaveOut(out: Out): void;
   /** The answer to the doubt. True: leave it, there will be no drafts. It is asked once per
@@ -189,7 +191,13 @@ export function createDesk({ narrator, storage, engine, now = Date.now }: DeskDe
     };
     try {
       if (chat && agreement.kind === 'seen' && agreement.remember) {
-        await storage.saveReplyConsent({ chatId: chat.id, agreedAt: now(), parts: agreedParts(request), to: sentTo(narrator) }, chat.me);
+        try {
+          await storage.saveReplyConsent({ chatId: chat.id, agreedAt: now(), parts: agreedParts(request), to: sentTo(narrator) }, chat.me);
+        } catch (error) {
+          if (error instanceof ChatMissing) throw error;
+          // No room to remember it. This request was agreed to all the same; the next one is
+          // shown again.
+        }
       }
       if (agreement.kind === 'standing') {
         // It may have been taken back a moment ago, in another tab.
@@ -269,7 +277,8 @@ export function createDesk({ narrator, storage, engine, now = Date.now }: DeskDe
       const elsewhere = 'chatId' in patch && patch.chatId !== state.draft.chatId;
       if (elsewhere) draft.out = NOTHING_OUT;
       if (patch.text?.trim() === '' || (patch.text !== undefined && patch.before !== undefined)) held.emptied();
-      set({ draft, request: null, doubt: false, ...(elsewhere || state.answer.state === 'sending' ? { answer: { state: 'none' } } : {}) });
+      const same = (['text', 'note', 'chatId', 'before'] as const).every((part) => draft[part] === state.draft[part]);
+      set({ draft, request: null, doubt: false, ...(same && state.answer.state !== 'sending' ? {} : { answer: { state: 'none' } }) });
     },
     leaveOut: (out) => set({ out, draft: { ...state.draft, out } }),
     chosen,

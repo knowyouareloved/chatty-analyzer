@@ -226,6 +226,35 @@ describe('send: one press, one request, and only what is on the screen', () => {
   });
 });
 
+describe('an answer belongs to one message', () => {
+  it('goes when the message, the note or the chat changes: "try again" would send another message than the page shows', async () => {
+    for (const patch of [{ text: 'do you like cats?' }, { note: 'home at nine' }, { chatId: 'two', picked: true }]) {
+      const h = await harness();
+      await h.desk.look(chat, look);
+      await h.desk.send(chat, seen);
+      expect(h.desk.get().answer.state).toBe('done');
+      h.desk.edit({ vibe: 'warm' });
+      h.desk.edit({ text: 'are you free on friday?' });
+      expect(h.desk.get().answer.state, 'another tone, the same words').toBe('done');
+      h.desk.edit(patch);
+      expect(h.desk.get().answer.state, JSON.stringify(patch)).toBe('none');
+      expect(await h.storage.listReplies(), 'kept all the same').toHaveLength(1);
+    }
+  });
+
+  it('is asked for although the device has no room to remember the agreement', async () => {
+    const h = await harness();
+    h.storage.saveReplyConsent = async () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+    await h.desk.look(chat, look);
+    await h.desk.send(chat, { kind: 'seen', remember: true });
+    expect(h.bodies).toHaveLength(1);
+    expect(h.desk.get().answer.state).toBe('done');
+    expect(await h.desk.look(chat, look), 'nothing was remembered, so it is shown again').toBe('preview');
+  });
+});
+
 describe('a part that comes with the new tone', () => {
   it('stays out, without a new preview, and without being remembered as a choice', async () => {
     const slang = { date: '2026-12', entries: [{ term: 'bet', meaning: 'yes' }] };
