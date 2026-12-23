@@ -1,86 +1,88 @@
 # RUMU
 
-**A private texting coach that knows your actual chat.** Export a WhatsApp or LINE conversation, open it in RUMU, and get an honest read of it, numbers first. The chat is read and counted on your own device. Nothing leaves it unless you ask for the written report, see the exact text that would be sent, and agree.
+**A private texting coach that knows your actual chat.** Open a conversation you exported and get an honest read of it, numbers first. Paste a message you do not know how to answer and get three drafts that sound like you, or a plain word when it is better not to write.
+
+The chat is read and counted on your own device. Two features use a language model, and nothing goes to it before you have seen what would be sent and agreed.
 
 <p>
-  <img src="docs/screens/first-run.png" alt="RUMU's first screen: what stays on this device, and the age confirmation" width="250">
-  <img src="docs/screens/overview.png" alt="The overview of the sample chat: a safety card first, then 11,739 messages split 41% and 59%" width="250">
-  <img src="docs/screens/overview-dark.png" alt="The same overview in dark mode" width="250">
+  <img src="docs/screens/overview.png" alt="The overview of the sample chat: a safety card first, then the number of messages and how they split between the two people" width="250">
+  <img src="docs/screens/reply.png" alt="The reply helper: which chat it is from, their message, and four tones to choose from" width="250">
+  <img src="docs/screens/reply-drafts.png" alt="Three drafts, each with the reason for it, a copy button, and the buttons 'Sounds like me' and 'Not like me'" width="250">
 </p>
 <p>
-  <img src="docs/screens/report-balance.png" alt="The Balance screen of the full report: of 411 conversations you started 172 and Maya Ortiz 239, with a chart of who started more each month" width="250">
-  <img src="docs/screens/consent.png" alt="The consent screen: where the text would go, who keeps it, and the choice between sending 'You' and 'Them' or the real names" width="250">
-  <img src="docs/screens/written-report.png" alt="The written report: a notice that an AI wrote it and RUMU checked it, then paragraphs, two of them opened to show the message and the number they rest on" width="250">
+  <img src="docs/screens/reply-preview.png" alt="The page before sending: where the text would go, who keeps it, and every part with its own switch" width="250">
+  <img src="docs/screens/reply-stop.png" alt="The stop coach: 'They said no.' It says why there are no drafts and what one can do instead" width="250">
+  <img src="docs/screens/report-balance.png" alt="The Balance screen of the full report, with who starts conversations month by month" width="250">
 </p>
 
-<sub>The written report in the last screenshot comes from the test narrator used in development, which builds plain sentences from the numbers. No real model has written one yet.</sub>
+<sub>All chats are made up. The three drafts were written by hand and passed the app's real checker: no real model has drafted a reply yet.</sub>
 
-RUMU stands for "rizz up, money up". It started as a [Python command-line tool](reference/README.md) and is being rebuilt as an app in five sections. **Sections 1 and 2 are done: the foundation, and the report in the app with an optional written report.** The reply helper comes next (see [Roadmap](#roadmap)).
+RUMU stands for "rizz up, money up". It began as a [Python command-line tool](reference/README.md) and is now a web app that installs and works offline, with an iOS project around it. For people aged 18 and over, in English, Spanish and Japanese.
 
-## What works today
+## What it does
 
-- **Import** a WhatsApp export (iOS or Android, `.txt` or `.zip`) or a LINE export, by file, drag and drop, or paste. A sample chat is built in.
-- **Overview**: share of voice, days active, longest streak and silence, typical reply time for each person, who starts conversations, busiest day, late-night share, and two charts (per month, per hour), each with a table alternative.
-- **The full report**, four screens counted entirely on the device:
-  - *Balance*: who writes more and who starts, overall and month by month.
-  - *Rhythm*: hour of the day, day of the week, messages per month, streaks and the longest silences.
-  - *Warmth*: affectionate phrases per month, and a ledger of who says which phrase how often.
-  - *Words*: most used words and emoji, the longest messages, calls.
+**Reads a chat.** Exports from WhatsApp, LINE, Instagram (JSON) and Telegram (JSON), between two people. An overview, then four screens: who writes and who starts, when you talk and the silences, affectionate words over time, the words you use. Every chart has a sentence and a table. A chart with too little behind it is replaced by a sentence saying so.
 
-  Every chart is hand-drawn SVG with a one-sentence description and the same numbers as a table. A chart with too little behind it (fewer than 50 text messages, or fewer than three months) is replaced by a sentence saying so.
-- **The written report** (optional): a language model writes a few paragraphs about the chat. Before anything is sent you see the request itself, word for word. When the text comes back, the device checks every number and every quote in it against the chat; a paragraph that does not hold is withheld, and the screen says how many were. Under each paragraph, "What this rests on" shows the numbers and messages it claims.
-- **Safety first**: if the chat mentions consent, control, self-harm, gambling or drugs, a plain card appears above every number, and a line on every report screen points back to it. It never jokes and never quotes messages.
-- **English, Spanish and Japanese**, in the interface, in what the analysis recognises, and in the written report.
-- **Installable and offline**: add it to a phone's home screen. Everything except the written report works with no connection, and the app says plainly when that one part is unavailable and why.
-- **Take it back**: agreement is per chat and can be withdrawn in Settings; a written report can be deleted on its own; "Delete everything" empties the device's storage.
+**Helps with a reply.** Paste their message or pick a screenshot, choose a tone, and get three drafts. RUMU counts how you write (length, punctuation, emoji, phrases) and finds moments when they wrote something similar. Each draft says why it is there and what it rests on. It works without a chat too, only not in your voice. No draft is called the best one, there is no score, and nothing is said about what the other person feels.
 
-## What is not here yet
+**Says when to stop.** Before any request exists, the device checks the message. If they said no, asked for space, are not sober, have not answered, or if anything suggests somebody under 18, there are no drafts: the coach says why, and what to do instead. There is no "continue anyway". In a crisis it says to talk to a person. It works by matching words, and it misses: see [Limits](#limits).
 
-- No reply suggestions. That is section 3.
-- **The written report has never run against a real model.** The backend is built and tested with a fake provider, and the app and the evaluation run against a deterministic fake narrator. The first real deployment has a checklist in [docs/BACKEND.md](docs/BACKEND.md#verify-on-the-first-deploy). A build with no backend configured, which is the default, shows the written report as unavailable and says why.
-- **The check covers claims, not prose.** It verifies numbers, quotes and who each claim is about. It cannot tell whether a sentence follows from its evidence, or whether the sentence names the same person as its claim. The full list is in [core/README.md](core/README.md#what-the-checker-cannot-guarantee).
-- No App Store build. The iOS wrap is section 5.
-- **The LINE parser has not been checked against a real export.** It is written from published descriptions of the format and tested on synthetic files.
-- A WhatsApp export from a phone set to Japanese (year-first dates) is not read yet; LINE in Japanese is.
-- Needs Safari 16.4 or later (or any current Chrome, Edge or Firefox).
+**Writes a report, if you want one.** A language model writes a few paragraphs. The device checks every number and every quotation in them against the chat and withholds what does not hold.
+
+**Leaves you in charge.** A history of what was written, a copy of all your data in one readable file that can be brought back, agreements you can withdraw, and one button that deletes everything. No account, no analytics, no ads.
 
 ## Privacy, concretely
 
-One rule: **nothing leaves the device until you have seen the exact text that will be sent and agreed, for that chat.**
+1. Importing, counting, the full report, the stop coach and the earlier moments run on the device and send nothing.
+2. The page before sending is not a description of the request. It **is** the request, part by part, and you can take parts out. Phone numbers, e-mail addresses, links and account names are replaced by marks; that can miss one, which is why you read it first.
+3. One press sends it once, to the one server this build was made for. The server passes it to the model provider (Anthropic), returns the answer and keeps neither. The provider handles it under its own terms.
+4. You can let RUMU skip that page for one chat. It comes back by itself when a serious topic is near or the stop coach is in doubt. A screenshot is always asked about.
 
-Importing, counting and the whole full report make no request that carries anything from a chat. The chat lives in the browser's IndexedDB on your device.
+This is tested, not promised. In Chromium, Firefox and WebKit the browser tests fail if anything is sent before you agree, if one press sends twice, if a body differs by a byte from what the page showed, or if any other address is contacted. The page's content security policy tells the browser to refuse the same things. Without a server configured, the code that sends is never created.
 
-The written report is the single exception, and it works like this:
+## Limits
 
-1. Opening its screen asks the backend one question, "are you there?", with no body and nothing about the chat.
-2. "Write my report" opens the consent screen. It renders the request object itself: the language; two names, which are `You` and `Them` unless you choose to send the real ones; the numbers (counts, dates, shares, reply times, message lengths, call minutes, how often each phrase on RUMU's list appears, five emoji each, and which safety topics came up and when; no word list and no message text); and the selected messages in full, at most 60, with phone numbers, e-mail addresses and links replaced by `[phone]`, `[email]` and `[link]`. Names written inside a message are not changed, which is why you read them first.
-3. "Agree and send" sends exactly that text, once, to the one backend this build was made for. The backend passes it to the model provider (Anthropic) and stores nothing itself; the provider handles it under its own terms. The consent screen says both.
-4. The agreement is remembered for that chat and that text only. If the text would differ (new language, other names), the app asks again.
+The short list; [all of them are here](docs/ARCHITECTURE.md#known-limits).
 
-This is tested rather than promised. The browser test, in Chromium, Firefox and WebKit, fails if the app sends anything to the backend before the written report is opened, anything but one bodiless health check before you agree, more than one `POST` per agreement, a body that is not byte for byte what the core builds for that chat, or any request to any other origin. The page's content security policy names its own origin and, when a backend is configured, exactly that one more; the test asks the browser to break it and checks that it refuses. With no backend configured, the code that sends is never created.
+- **No real model has been connected yet.** Reports, drafts and screenshots have only been produced by deterministic fakes. The first deployment has a [step-by-step guide](docs/BACKEND.md#deploy-it-today) and a list of what to check. Until then the default build says that these parts are unavailable, and why.
+- **The iOS app has never been compiled.** There was no Mac. [docs/SHIPPING.md](docs/SHIPPING.md) goes from here to the App Store one action at a time, and says what only a Mac or a phone can show.
+- **The stop coach missed about half of the sentences it had never seen** (170 of 366: refusals, ages, crises in three languages) and stopped 4% of hard everyday ones by mistake (14 of 336). When it is in doubt it asks, which halves the misses again. The model may say stop as well; how well it does is unknown. The app tells people that a no can be missed.
+- **The check of the drafts catches plain manipulation, not subtle wording.** The prompt has to hold the rest.
+- LINE, Instagram, Telegram and WhatsApp exports with year-first dates are read from published descriptions of the formats. None has met a real file.
+- No native speaker has checked the Spanish and the Japanese ([what to look at first](docs/NATIVE-READER.md)), and no lawyer the [legal pages](store/pages).
 
 ## How it is built
 
 ```
-core/        @rumu/core     TypeScript, no DOM. Parsing, statistics, safety flags; the narrative
-                            request, the narrator's prompt and the checker of what comes back.
-app/         @rumu/app      React 18 + Vite. Screens, charts, storage, worker, service worker.
-backend/     @rumu/backend  A Cloudflare Worker that holds the model key, and a dev server with
-                            a deterministic fake narrator.
-eval/        @rumu/eval     14 seeded fictional chats and a runner that scores a narrator.
-design/      Tokens, base styles, brand marks, icons, mockups.
-docs/        PRODUCT.md (every word the app says, in three languages), DESIGN-SYSTEM.md,
-             ARCHITECTURE.md, BACKEND.md.
+core/        TypeScript, no DOM, no network. Parsing, statistics, style and evidence, the stop
+             coach, the requests, the prompts, and the checkers of what comes back.
+app/         React 18 + Vite. Screens, charts, storage, worker, service worker.
+backend/     A Cloudflare Worker that holds the model key, and a dev server with fakes.
+eval/        Seeded fictional chats, the scores, and the studies behind each method.
+native/      The iOS shell and its share extension.
+store/       App Store texts, screenshots, privacy policy, terms, and their proofs.
+design/      Tokens, components, brand, icons, mockups.
+docs/        See below.
 reference/   The original Python tool, frozen. The core must give the same numbers.
 ```
 
-Two things are worth reading first.
+Three things are worth reading first:
 
-**How the port is verified.** The Python tool generates golden files for 18 chats; the TypeScript core must reproduce its statistics and excerpts **byte for byte**, and CI regenerates the files with Python to make sure nobody edited them by hand. Getting there meant reproducing Python's rounding, string length, sort order and regular-expression behaviour where JavaScript differs. Every known difference is a named test.
+- **The port is held to the original.** The Python tool generates golden files for 18 chats, and the TypeScript core must reproduce its statistics byte for byte. Every known difference is a named test.
+- **A model's answer is evidence, not truth.** It has to say what each paragraph and each draft rests on. The device checks that against what was sent and shows only what holds; the server never vouches for anything.
+- **A method stays only if it beats something simple.** How a person writes, which earlier moments are similar, how certain a count is, when to stop: each was compared with a baseline, and the results are committed with their sample sizes, the bad ones included ([eval/README.md](eval/README.md)).
 
-**How the written report is kept honest.** The model must attach claims to every paragraph: a path into the numbers that were sent with the value it read there and whose number it is, or the id of a message with the words it quotes and who wrote them. `checkNarrative` runs on the device, against the device's own numbers, and drops any paragraph with a claim that is wrong or a number or quotation in its text that no claim covers. The backend never vouches for the text, so it does not have to be trusted. The evaluation plants ten kinds of fault in a fake narrator's answer and requires the checker to catch each on every chat, and it keeps the two faults the checker cannot see in plain view.
+No UI kit, chart library, state library or router. The core has one runtime dependency, the app two.
 
-The app uses no UI kit, chart library, state library or router: the charts are hand-drawn SVG, the router is one small file, and the service worker is hand-written so that what it caches is easy to audit. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [core/README.md](core/README.md), [docs/BACKEND.md](docs/BACKEND.md), [eval/README.md](eval/README.md).
+| Read | For |
+| --- | --- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it fits together, 32 decisions with their reasons, every known limit |
+| [docs/PRODUCT.md](docs/PRODUCT.md) | Every word the app says in three languages, its voice, and the lines it will not cross |
+| [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) | Colours with measured contrast, type, components, charts |
+| [docs/BACKEND.md](docs/BACKEND.md) | The server: privacy, costs, deployment |
+| [docs/SHIPPING.md](docs/SHIPPING.md) | The owner's checklist to the App Store |
+| [docs/FREE-AND-PAID.md](docs/FREE-AND-PAID.md) | What a paid version could and must not be. Nothing of it is built |
+| [store/README.md](store/README.md) | What the App Store asks for |
 
 ## Run it
 
@@ -88,41 +90,28 @@ Needs Node 22.18 or later.
 
 ```bash
 npm install
-npm run dev -w app        # the app at http://localhost:5173, written report shown as unavailable
-npm test                  # core, app, backend and eval tests
+npm run dev -w app        # http://localhost:5173, without a writing service
+npm test                  # core, app, backend, eval and the checks of the iOS project
 npm run typecheck
 npm run build
-npm run eval              # the narrator evaluation: prints a table, writes eval/results/
+npm run eval              # the evaluation: prints tables, writes eval/results/
+npm run studies -w eval -- safety   # one study: style, evidence, moments, safety or doubt
 node app/tests/smoke.mjs  # the built app in Chromium, Firefox and WebKit (needs Playwright)
 ```
 
-To try the written report without a model or a key, run the dev server (a fake narrator that builds a true report from the request) and tell the app where it is:
+To see drafts and reports without a model or a key, start the fakes in a second terminal:
 
 ```bash
 npm run dev -w backend                                      # http://127.0.0.1:8787
-VITE_RUMU_API=http://127.0.0.1:8787 npm run dev -w app      # in a second terminal
+VITE_RUMU_API=http://127.0.0.1:8787 npm run dev -w app
 ```
 
-`node backend/dev-server.mjs --mode wrong-number` (or `invented-quote`, `slow`, `rate_limited`, …) makes it misbehave on purpose, to see what the app withholds or says; the modes are listed in [docs/BACKEND.md](docs/BACKEND.md#developing). Deploying the real backend is described there too.
-
-To check the core against Python (CI uses Python 3.13):
-
-```bash
-python3 reference/tools/make_golden.py && git diff --exit-code core/tests/golden
-```
-
-## Roadmap
-
-1. **Foundation** (done): the core, the app shell, import, overview, safety, offline.
-2. **The report in the app** (done): the full report on the device, and a model-written report checked against the numbers and the quotes, behind explicit consent.
-3. **The reply helper** (next): paste what they sent, get three replies in your own voice.
-4. **Product**: more chat sources, onboarding, history.
-5. **Shipping**: the iOS app.
+`node backend/dev-server.mjs --mode forbidden-tactic` (or `wrong-number`, `model-stop`, `rate_limited`, …) makes the fakes misbehave on purpose, to see what the app withholds and what it says. The modes are listed in [docs/BACKEND.md](docs/BACKEND.md#developing).
 
 ## Notes
 
-- All chats in this repository are synthetic. Maya Ortiz and Leo Brandt do not exist.
-- RUMU is for adults (18+). It matches words; it does not judge people, and it is not a substitute for professional help.
+- All chats in this repository are synthetic. None of the people in them exist.
+- RUMU matches words and counts them. It does not judge people, and it is not a substitute for professional help. If someone is in danger, call your local emergency number.
 - Built by Hiroyuki Sen with Claude as a pair programmer; commits carry the co-author trailer.
 
 MIT licence.

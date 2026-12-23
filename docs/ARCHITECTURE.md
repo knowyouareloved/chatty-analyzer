@@ -1,50 +1,54 @@
 # Architecture
 
-How RUMU is put together after sections 1 and 2, and why. For what the app says, see
-[PRODUCT.md](PRODUCT.md); for how it looks, [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
+How RUMU is put together, and why. For what the app says, see [PRODUCT.md](PRODUCT.md); for how it
+looks, [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md); for the server, [BACKEND.md](BACKEND.md); for the way into the App
+Store, [SHIPPING.md](SHIPPING.md).
 
 ## The shape
 
 ```
- file / paste
-      │
-      ▼
-┌──────────── app (browser) ────────────┐
-│  screens ── session ── engine client  │
-│                            │          │
-│              Web Worker ◄──┘ (or the same pipeline on the page)
-│                  │                    │
-│              @rumu/core               │   readExport → parseChat → participants
-│                  │                    │   → computeStats → findSafetyFlags
-│                  ▼                    │   buildNarrativeRequest · checkNarrative
-│              IndexedDB                │   chats · messages · stats · settings
-│                                       │   · consents · narratives
-└──────────────────┬────────────────────┘
-                   │  only after "Agree and send", only if a backend is configured:
-                   │  one POST whose body is the text the consent screen showed
-                   ▼
-        backend (Cloudflare Worker) ───► model provider
-        origin, size, shape, rate limit,     one call, no tools,
-        daily spend cap; stores nothing      structured output
-                   │
-                   ▼  the answer, unchecked
-        checkNarrative on the device: only what holds is shown and stored
+ file, paste, or shared into the iPhone app          a message somebody sent (paste, or a screenshot)
+      │                                                    │
+      ▼                                                    ▼
+┌───────────────────────────── app (browser, or the iOS shell) ─────────────────────────────┐
+│  screens ── session ── engine client ── Web Worker (or the same pipeline on the page)      │
+│                                              │                                             │
+│                                         @rumu/core                                         │
+│   read:   an export → messages → computeStats → findSafetyFlags                            │
+│   report: buildNarrativeRequest ............................. checkNarrative               │
+│   reply:  assessSituation ─ stop? the coach, and no request exists                         │
+│              └─ style · evidence · similar moments → ReplyRequest ... checkReplies         │
+│                                              │                                             │
+│   IndexedDB: chats · messages · stats · settings · consents · narratives ·                 │
+│              replies · replyConsents                                                       │
+└──────────────────────────────────────────────┬─────────────────────────────────────────────┘
+                                               │  only what a preview showed, only after the
+                                               │  person agreed, only if a backend is configured
+                                               ▼
+             backend (Cloudflare Worker): /v1/narrative · /v1/replies · /v1/read-screenshot
+             origin, size, shape, limits per client, one daily budget; stores no content
+                                               │  one call, no tools, structured output
+                                               ▼
+                                        model provider
+                                               │  the answer, unchecked
+                                               ▼
+             checked on the device: only what holds is shown and stored
 ```
-
-Four packages of code, one of design and one of evidence:
 
 | Folder | What it is | Depends on |
 | --- | --- | --- |
-| `core/` | Parsing, statistics, the narrative request, the narrator's prompt, the checker. TypeScript, no DOM, runs in Node, a tab or a worker. | `fflate` |
-| `app/` | The installable web app. | `core`, React 18 |
-| `backend/` | The Worker that holds the model key; `dev-server.mjs`, the same routes with a deterministic fake narrator. | `core` (types, prompt, schema) |
-| `eval/` | 14 seeded fictional chats, a runner, scores, and its own fake narrator. | `core` |
-| `design/` | Tokens, base CSS, brand marks, icons, mockups. | nothing |
-| `reference/` | The original Python tool, frozen. The oracle the core is tested against. | Python |
+| `core/` | Parsing, statistics, the requests, the prompts, the stop coach, the checkers. TypeScript, no DOM, no network; runs in Node, a tab or a worker | `fflate` |
+| `app/` | The installable web app | `core`, React 18 |
+| `backend/` | The Worker that holds the model key; `dev-server.mjs`, the same routes with deterministic fakes | `core` (types, prompts, schemas, validators) |
+| `eval/` | Seeded fictional chats, the scores, the studies behind each method, and fakes of its own | `core` |
+| `native/` | The iOS shell: a Capacitor project, a share extension, one small Swift class. Not one of the npm workspaces | the built `app` |
+| `store/` | Listing texts, legal pages, screenshots, and the answers to Apple's questions with their proofs | nothing |
+| `design/` | Tokens, base CSS, brand marks, icons, mockups | nothing |
+| `reference/` | The original Python tool, frozen. The oracle the core is tested against | Python |
 
-The same thing has two names on purpose. People read "the written report"; the code and these
-documents call it the **narrative**, its request the **narrative request**, and whoever writes
-it (the model, or a fake) the **narrator**.
+The same thing has two names on purpose. People read "the written report"; the code calls it the **narrative**, its request the
+**narrative request**, and whoever writes it (the model, or a fake) the **narrator**. People read "drafts"; the code calls a set of three a
+**reply set** and each one an **option**.
 
 ## Decisions
 
@@ -84,13 +88,13 @@ kinds) before it crosses the worker boundary or goes into IndexedDB. A long chat
 few buffers instead of a hundred thousand objects.
 
 **7. IndexedDB, hand-written, with append-only migrations.**
-Six stores: `chats`, `messages`, `stats`, `settings`, and since section 2 `consents` and
-`narratives` (migrations 2 and 3). `MIGRATIONS[n]` upgrades version n to n + 1 and a shipped
-migration is never edited. "Delete everything" empties all six, including the age confirmation,
+Eight stores: `chats`, `messages`, `stats`, `settings`, since section 2 `consents` and
+`narratives`, since section 3 `replies` and `replyConsents`. `MIGRATIONS[n]` upgrades version n to n + 1 and a shipped
+migration is never edited. "Delete everything" empties all of them, including the age confirmation,
 so that "everything" is literally true.
 
 **8. No UI kit, chart library, state library or router.**
-Six charts, two dozen components and nine routes do not need them, and each would be code
+Six charts, some seventy small components and under twenty routes do not need them, and each would be code
 that handles private data without anyone on the project having read it. The charts are SVG
 drawn at measured width, each with a sentence description and a table alternative. One rule
 (`app/src/charts/thin.ts`) decides when a chart has too little behind it to be drawn, on the
@@ -164,7 +168,7 @@ out exactly when it matters. In "What this rests on" the app names the writer fr
 that was sent, never from the claim.
 
 **18. The backend exists only to hold a key, and it fails closed.**
-A Cloudflare Worker with two routes. It validates origin, size and shape itself, makes one call
+A Cloudflare Worker with three routes for the model and one that says whether it is there. It validates origin, size and shape itself, makes one call
 with no retries and no tools, and returns the model's JSON unchecked. Money is guarded by a
 ledger in one Durable Object (strongly consistent, unlike KV): before a call the worst case is
 set aside, afterwards the real cost replaces it, and if the answer never came the worst case
@@ -193,6 +197,61 @@ claim coverage, the safety section's handling, language, attribution and length.
 it also requires that every planted fault is caught and nothing else is refused; the results
 are committed and CI fails when they go stale.
 
+### Decisions of sections 3 to 5
+
+**22. The stop coach runs before a request can exist.**
+`assessSituation` reads the message, the note and, in windows that depend on the reason, the chat. When it says stop,
+`prepareReply` returns no request, so there is nothing a later mistake could send. Ten reasons, the most serious
+first. Under 18 always stops. There is no way to continue anyway: it would turn the coach into decoration, and the honest answer to
+a wrong stop is a measured false-stop rate. The coach is a list of word rules and two counts. A classifier learned from the
+same sentences was worse at the same false-stop rate, so it was not made a judge; it only raises a **doubt**, and then
+the app asks the person one question.
+
+**23. The model may say stop too.**
+Word rules miss freely worded refusals. So the answer's schema has an honest way out: no options and a reason. The app
+shows the same screen and says that an AI judged it, because there it cannot show which words did it.
+
+**24. The request for replies is built from parts, and the preview is the request.**
+The message, a note, the lines before, how the reader writes (counts and up to eight short phrases), how the other person
+writes (numbers only), up to three earlier moments, counts from the chat, a dated list of current expressions, drafts already seen.
+Each part has a switch, each moment its own. What is on the page after switching is the object that is stringified and sent, and the browser test compares the bytes.
+`care`, the list of serious topics nearby, cannot be switched off: it only makes the answer more careful.
+
+**25. A remembered agreement covers kinds of parts, not a blank cheque.**
+"Skip this page next time" is stored per chat with the kinds of parts that were on. A kind that was not agreed to is
+left out. The preview comes back by itself when a serious topic is near, when an earlier message touches one, or when the coach is in doubt. The drafts screen always says what went, from the stored request.
+A picture is never covered: agreement is for that one picture. Bringing back a saved copy of the data does not bring back an agreement.
+
+**26. A screenshot is drawn again before it is shown.**
+The app trims, scales and re-encodes it on the device, so that what is shown is what goes, and the file's hidden data (place, time, phone) does not.
+What comes back is text, which the person corrects; only the corrected text reaches the coach and a request.
+
+**27. Methods are kept when they beat something simple.**
+How a person writes: counts of length, punctuation, emoji and the like, compared with message length alone and with letter sequences.
+Similar moments: compared with "the latest message" and with plain word overlap; no embedding service, because that would send the chat away.
+Evidence: intervals that treat messages of one day as related, compared with textbook ones. The studies are in `eval/`, with sample sizes, and their
+results are committed.
+
+**28. A count is not a cause, and the app does not let it look like one.**
+A comparison is shown only when it survives a correction for how many were tried, always with both counts, and in a sentence that would read the same if
+the difference pointed the other way. The checker refuses a draft's reason that promises an effect or claims a feeling.
+
+**29. One pipeline spends money.**
+`backend/src/ask.ts` is the only place that calls the model: reserve the worst case, call once, settle. The three jobs are rows in a table (size limit, validator, prompt,
+output limit, time limit). They share one daily budget; one client may take only a part of it.
+
+**30. What a person can delete, they can also take away and bring back.**
+"Save a copy of my data" writes one readable JSON file with everything on the device. Reading it back trusts nothing in it: fields are checked, numbers are counted again,
+what is already there stays. The test is export, empty device, read back, compare every record.
+
+**31. The iOS app is the web app in a shell without plugins.**
+Capacitor's web view loads the built files from the app itself. One Swift class of our own does five small things: hand over what was shared, forget it, forget everything, save a file, a light tap.
+No plugin, because each would be code with access to the chats that nobody here has read. The share extension copies one item into a folder
+that only it and the app can open; it does not read it and has no code that could send it. Chats are kept out of phone backups.
+
+**32. RUMU is for people aged 18 and over, and the same line holds everywhere.**
+The age box, the coach, the prompts, the store rating. Whoever confirmed the lower age of earlier versions is asked once more; the confirmation is stored with the age that was confirmed.
+
 ## How it is tested
 
 | Layer | What | Where |
@@ -201,64 +260,55 @@ are committed and CI fails when they go stale.
 | Core | Parity regenerated from Python in CI | `.github/workflows/ci.yml` |
 | App | Components, flows, storage (on `fake-indexeddb`), worker protocol | `app/src/**/*.test.ts(x)` |
 | App | Built app in Chromium, Firefox and WebKit, phone and desktop, worker on and blocked | `app/tests/smoke.mjs` |
-| App | The consent and narrative flow against the dev server, same three engines and two sizes | `app/tests/narrative.mjs` (run by `smoke.mjs`) |
-| Backend | Routes, validation, CORS, ledger, privacy, parity with the dev server, the fakes against the real checker | `backend/tests/` |
-| Eval | The chats, the scores, each faulty mode on every chat, the committed baseline | `eval/tests/`, `npm run eval` |
+| App | The written report's and the reply helper's whole way, against the dev server, same engines | `app/tests/narrative.mjs`, `app/tests/replies.mjs` (run by `smoke.mjs`) |
+| Backend | Routes, validation, CORS, ledger under load, privacy, parity with the dev server, the fakes against the real checkers | `backend/tests/` |
+| Eval | The chats, the scores, each faulty mode, the committed results | `eval/tests/`, `npm run eval` |
+| Native | Project files, ids, words, icons, privacy manifest, no network code in our Swift | `native/check.mjs`, part of `npm test` |
+| Words | Three languages with the same holes, no lost key, the app's tables equal to PRODUCT.md | `design/tools/check-copy.mjs`, `app/src/i18n/copy.test.ts` |
+| Store | Field lengths, banned words, legal pages in step in three languages | `store/tools/check.mjs` |
 
-The browser test asserts the privacy rule. Without a backend: zero requests to another origin
-and zero non-GET requests across import, reload and delete. With one: nothing to the backend
-before the written report is opened, then one bodiless `GET /v1/health`, no `POST` from the
-consent screen, exactly one `POST` per agreement or retry whose body is byte for byte what
-`buildNarrativeRequest` gives for that chat, and no other origin, ever.
+The browser tests assert the privacy rule. Without a backend: zero requests to another origin and zero non-GET requests across import, reload and delete.
+With one: nothing before the feature is opened, then one bodiless `GET /v1/health`; no `POST` from a preview; one `POST` per agreement, whose body is byte for byte
+what the page showed; and no other origin, ever. For replies also: a message that stops never becomes a request, and a request on its way is abandoned when the chat, the agreement or "which one is you" changes, even in a second tab.
 
 ## Known limits
 
-- The LINE parser is written from published descriptions and synthetic fixtures. It has not
-  met a real export.
-- Offline reload is verified in Chromium and Firefox. Playwright's WebKit cannot reload while
-  offline, so Safari's engine is not covered for that one step.
-- The core's regular expressions use look-behind: Safari 16.4 or later.
-- A WhatsApp export from a phone set to Japanese writes dates year-first
-  (`[2024/01/13 10:00:00]`) and is refused for now. LINE exports in Japanese work.
-- Spanish WhatsApp system lines (media omitted, deleted, calls) are counted as text, exactly
-  as the Python reference counts them. Fixing it means changing a reference number, so it
-  waits for a deliberate decision.
-- Statistics assume two people. A group chat is refused with a clear message.
-- The weekday, hour and month charts count text messages; the headline counts every message.
+All of them, in one place. Where a number is given, the study behind it is in [eval/README.md](../eval/README.md).
 
-Limits of the narrative, which the app's copy and these documents do not hide:
+**Not met yet.** Built and tested, but never against the real thing:
 
-- **It has not met a real model.** The Worker was tested in Node with fakes and once by hand in
-  Cloudflare's local runtime with a pretend provider. Whether the provider accepts the request
-  as written, the model name, the output length and time limit, and the bill are on the list in
-  [BACKEND.md](BACKEND.md#verify-on-the-first-deploy).
-- **The checker verifies evidence, not reasoning.** "They are losing interest" with a true
-  message count attached passes. So does a number used for something it does not measure.
-- **The checker does not read who the prose is about.** Claims are checked for the right
-  person; a sentence that says "you wrote" over a claim that says `by: 'them'` passes. The dev
-  server's `swapped-person-prose` mode keeps this in view, and the evaluation has a heuristic
-  score for quotes (with known false alarms). Nothing reads per-person numbers in prose.
-- **Tone is not checked** beyond emoji, exclamation marks and written laughter in the safety
-  section. Unkindness, a diagnosis of the other person, or advice that should not be given are
-  the prompt's job, and nothing measures them yet.
-- **Not every way of writing a number is read** (ordinals in words, "half", "a couple", Roman
-  numerals; the list is in [core/README.md](../core/README.md#what-the-checker-cannot-guarantee)).
-- **Masking can miss.** Phone numbers, e-mail addresses and links are matched by pattern, and
-  names inside messages are never removed. The consent screen says so and shows every message.
-- **The text goes on to the model provider**, which handles it under its own terms. The Worker
-  cannot promise anything on its behalf; Cloudflare carries and decrypts the traffic.
-- **The origin check stops other web sites, not a program that lies about its origin.** Such
-  a program is held by the rate limit and the daily cap. People behind one shared network
-  address share one rate allowance.
-- **The evaluation's numbers describe the fakes.** They show the mechanism works, not how a
-  model's free prose will score.
+- **No real model has written a report or a draft, or read a screenshot.** Everything runs against deterministic fakes. How good, how safe and how expensive a
+  real model is, is unknown until the first deployment. The pictures in `store/` and the README show drafts written by hand.
+- **The iOS app has never been compiled.** There was no Mac. Its Swift was type-checked on Linux against stand-ins. [SHIPPING.md](SHIPPING.md) separates what was checked from what only a Mac or a phone can show.
+- **Four of the formats have never met a real file.** LINE, Instagram, Telegram and WhatsApp's year-first dates are written from published descriptions and synthetic files. The other WhatsApp formats come from the original Python tool.
+- **The Worker has never run on Cloudflare**, only in its local runtime.
+- **No native reader has checked the Spanish and the Japanese** ([NATIVE-READER.md](NATIVE-READER.md)), and no lawyer the legal pages.
 
-## What section 3 adds
+**The stop coach misses.** It matches words.
 
-The reply helper: paste what they just sent, get three replies in your own voice. The plan is to reuse
-this section's parts rather than add a second path to the network: the same consent-as-preview
-rule for whatever it sends, the same backend (a second route under the same ledger and limits),
-the same idea of checking a model's answer on the device before showing it, and the evaluation
-harness extended with reply cases. What it needs that does not exist yet is a description of how
-the user writes (length, rhythm, words) computed by the core, and safety rules for replies:
-no reply that pushes past a "no", and none at all when the chat's flags call for a pause.
+- On its last two held-back sets, each seen for the first time (366 refusals, ages, crises and the like in three languages; 336 everyday sentences chosen to be hard), it missed 170 (46%) and stopped 14 by mistake
+  (4%). Crisis said indirectly was missed 24 of 36 times. The rules were widened after each run, so later runs on the same sentences prove nothing.
+- The question it asks when in doubt brings what slips past both from 86 to 42 of 159, and it also comes up on about one in ten ordinary messages (33 of 367).
+- The sentences were written by the same hand as the rules. Real chats will differ.
+- The model's own stop is the second net, and it has not been measured. The app says on every drafts screen that a no can be missed.
+
+**The checks verify evidence, not judgement.**
+
+- `checkReplies` refuses plain pressure, guilt, invented facts and numbers. Of 54 manipulative drafts worded subtly and held back, it let 48 through on the first run: the prompt has to hold those.
+- `checkNarrative` verifies numbers, quotes and whose they are. "They are losing interest" next to a true count passes. It does not read whether the sentence names the same person as its claim, nor tone beyond the safety section.
+- Not every way of writing a number is read ([core/README.md](../core/README.md#what-the-checker-cannot-guarantee)).
+
+**Counts describe an export.** It ends on some day and may lack messages. Statistics assume two people; groups are refused. The weekday, hour and month charts count text messages, the headline counts everything.
+Spanish WhatsApp system lines are counted as text, as in the Python reference. A message edited in Telegram stays twice after a newer export is
+added: without the app's own edit mark RUMU keeps both rather than lose one.
+
+**Privacy has edges.**
+
+- Masking can miss ("snap is mayaxo" stays), and names inside messages, moments and pictures are never removed. The previews say so.
+- What is sent goes on to Anthropic under its own terms, and Cloudflare carries and decrypts the traffic.
+- The age box is a person's own word.
+- Storage on the device is not encrypted by RUMU: whoever can open the phone can open the chats. The saved copy is plain text.
+
+**The service can be used up.** A client is a network address, so a campus shares one allowance. The origin check stops other web sites, not a program. Around midnight UTC two days' budgets can be spent.
+
+**Browsers.** Safari 16.4 or later (the core's regular expressions use look-behind). Offline reload is verified in Chromium and Firefox; Playwright's WebKit cannot reload offline, so Safari's engine is not covered for that one step.
