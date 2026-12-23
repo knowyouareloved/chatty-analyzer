@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ExportError } from '../core';
 import { unpack } from './compact';
 import { handleRequest, runAnalyze, runImport, runPrepare } from './pipeline';
-import { MAX_INPUT_BYTES, type EngineEvent, type ImportRequest } from './protocol';
+import { MAX_INPUT_BYTES, MAX_ZIP_BYTES, type EngineEvent, type ImportInput, type ImportRequest } from './protocol';
 import { bytesOf, CHAT_TEXT, chatIn, standInCore } from './stand-in-core.test-util';
 
 const importText = (text: string, id = 1): ImportRequest => ({
@@ -118,13 +118,25 @@ describe('import pipeline', () => {
 
   it('refuses input over the size limit before handing it to the core', async () => {
     const { events, emit } = collect();
-    const huge = { byteLength: MAX_INPUT_BYTES + 1 } as Uint8Array;
-    await handleRequest(
-      standInCore,
-      { type: 'import', id: 1, input: { kind: 'file', name: 'backup.zip', bytes: huge } },
-      emit,
-    );
-    expect(events.at(-1)).toMatchObject({ type: 'failed', error: { code: 'too-large' } });
+    const huge = (name: string, byteLength: number) => handleRequest(standInCore, { type: 'import', id: 1, input: { kind: 'file', name, bytes: { byteLength } as Uint8Array } }, emit);
+    const blob = (name: string, size: number) => handleRequest(standInCore, { type: 'import', id: 1, input: { kind: 'blob', name, blob: { size, arrayBuffer: () => { throw new Error('read'); } } as unknown as Blob } }, emit);
+    for (const give of [huge, blob]) {
+      for (const [name, bytes] of [['chat.txt', MAX_INPUT_BYTES + 1], ['result.json', MAX_INPUT_BYTES + 1], ['Backup.ZIP', MAX_ZIP_BYTES + 1]] as const) {
+        await give(name, bytes);
+        expect(events.at(-1), name).toMatchObject({ type: 'failed', error: { code: 'too-large' } });
+      }
+    }
+    // A zip may be larger than a text: this one gets as far as being read.
+    await blob('photos.zip', MAX_INPUT_BYTES + 1);
+    expect(events.at(-1)).toMatchObject({ type: 'failed', error: { code: 'unreadable-file' } });
+  });
+
+  it('reads a file from its handle, and gives the same as from its bytes', async () => {
+    const bytes = bytesOf(CHAT_TEXT);
+    const blob = { size: bytes.length, arrayBuffer: async () => bytes.slice().buffer } as unknown as Blob;
+    const from = (input: ImportInput) => runImport(standInCore, { type: 'import', id: 1, input }, () => undefined);
+    expect(await from({ kind: 'blob', name: 'a.txt', blob })).toEqual(await from({ kind: 'file', name: 'a.txt', bytes }));
+    await expect(from({ kind: 'blob', name: 'a.txt', blob: { size: 0 } as Blob })).rejects.toMatchObject({ code: 'empty' });
   });
 });
 

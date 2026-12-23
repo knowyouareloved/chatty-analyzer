@@ -20,8 +20,11 @@ import type { CompactMessages } from './compact';
 // event objects are used when the engine runs in-process (the fallback), so there is one
 // code path to test.
 
-/** What the user gave us: a file's bytes, or text they pasted. */
+/** What the user gave us: a file, or text they pasted. A file is best given as the Blob it is:
+ *  handing that to the worker copies nothing, and it is read there, so that a large export is
+ *  never in the page's memory. */
 export type ImportInput =
+  | { kind: 'blob'; name: string; blob: Blob }
   | { kind: 'file'; name: string; bytes: Uint8Array }
   | { kind: 'text'; name: string; text: string };
 
@@ -255,6 +258,13 @@ export class EngineFailure extends Error {
 /** Largest input accepted, in bytes. WhatsApp exports without media are a few MB even for
  *  years of chat; this bound only stops a wrong file (a video, a backup) from freezing a phone. */
 export const MAX_INPUT_BYTES = 64 * 1024 * 1024;
+/** The same for a .zip, which may carry photos along. Only the chats in it are unpacked, and
+ *  those have to stay under MAX_INPUT_BYTES. The whole file is in memory while it is opened, in
+ *  the worker; where a phone ends such a page has not been measured. */
+export const MAX_ZIP_BYTES = 256 * 1024 * 1024;
+
+/** The most bytes a file may have, by its name. */
+export const maxBytes = (name: string): number => (/\.zip$/i.test(name) ? MAX_ZIP_BYTES : MAX_INPUT_BYTES);
 
 const EVENTS: readonly EngineEvent['type'][] = ['ready', 'progress', 'need', 'imported', 'analyzed', 'prepared', 'replied', 'merged', 'checked', 'copy-written', 'copy-read', 'failed'];
 const REQUESTS: readonly EngineRequest['type'][] = ['import', 'analyze', 'prepare', 'reply', 'check', 'merge', 'forget', 'write-copy', 'read-copy'];

@@ -5,6 +5,7 @@ import {
   ANALYZE_STAGES,
   IMPORT_STAGES,
   MAX_INPUT_BYTES,
+  maxBytes,
   type AnalyzeRequest,
   type AnalyzeResult,
   type ChatColumns,
@@ -13,6 +14,7 @@ import {
   type EngineErrorCode,
   type EngineEvent,
   type EngineRequest,
+  type ImportInput,
   type ImportRequest,
   type MergeRequest,
   type MergeResult,
@@ -103,8 +105,23 @@ function stageReporter(id: number, stages: readonly Stage[], emit: Emit, pause: 
   };
 }
 
+/** What was given, small enough to go on with, in memory. */
+async function load(input: ImportInput): Promise<Exclude<ImportInput, { kind: 'blob' }>> {
+  const size = input.kind === 'text' ? input.text.length : input.kind === 'file' ? input.bytes.byteLength : input.blob.size;
+  const most = input.kind === 'text' ? MAX_INPUT_BYTES : maxBytes(input.name);
+  if (size > most) throw new Failure('too-large', `${size} is over the ${most} limit`);
+  if (size === 0) throw new Failure('empty', 'nothing in it');
+  if (input.kind !== 'blob') return input;
+  try {
+    return { kind: 'file', name: input.name, bytes: new Uint8Array(await input.blob.arrayBuffer()) };
+  } catch (error) {
+    // Moved, deleted, or on a drive that is not there any more.
+    throw new Failure('unreadable-file', describe(error));
+  }
+}
+
 /** Open a file, or read a pasted text. Counts nothing yet. */
-function open(core: CoreApi, { input, dateOrder, pick }: ImportRequest): OpenedExport {
+function open(core: CoreApi, input: Exclude<ImportInput, { kind: 'blob' }>, { dateOrder, pick }: ImportRequest): OpenedExport {
   if (input.kind === 'text') {
     const parsed = core.parseChat(input.text, dateOrder ? { dateOrder } : undefined);
     return { chats: [], parsed, entryName: input.name, text: input.text };
@@ -125,17 +142,14 @@ export async function runImport(
   keeper: Keeper = {},
 ): Promise<Opened> {
   const at = stageReporter(request.id, IMPORT_STAGES, emit, pause);
-  const { input } = request;
 
   await at('reading');
-  const size = input.kind === 'file' ? input.bytes.byteLength : input.text.length;
-  if (size > MAX_INPUT_BYTES) throw new Failure('too-large', `${size} is over the ${MAX_INPUT_BYTES} limit`);
-  if (size === 0) throw new Failure('empty', 'nothing in it');
+  const input = await load(request.input);
 
   await at('parsing');
   let opened: OpenedExport;
   try {
-    opened = open(core, request);
+    opened = open(core, input, request);
   } catch (error) {
     throw new Failure(classifyReadError(error), describe(error));
   }

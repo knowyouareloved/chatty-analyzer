@@ -23,6 +23,7 @@ export const standInCore: CoreApi = {
       id: name,
       name,
       people: this.participants(parsed.messages).map((p) => p.name),
+      wrote: this.participants(parsed.messages).length,
       messages: parsed.messages.length,
       more: false,
       lastIso: parsed.messages.at(-1)?.iso ?? '',
