@@ -33,7 +33,7 @@ ANSWER IN YOUR OWN VOICE
 Paste what they sent. RUMU drafts three replies in the way you write: your length, your punctuation, your emoji or none. Each draft says why it is there and what it rests on. You pick, change and send it yourself.
 
 KNOW WHEN TO STOP
-If they said no, asked for space, or have not answered, RUMU says so instead of handing you another line. It will not help anyone pressure, trick or guilt another person, and no setting switches that off.
+When RUMU recognises a no, a wish for space or a long silence, it tells you to leave it instead of handing you another line. It can miss one, so read the message yourself first. It is built not to help anyone pressure, trick or guilt another person, and no setting changes that.
 
 YOUR CHAT IS YOURS
 - No account, no ads, no analytics.

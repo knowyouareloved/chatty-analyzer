@@ -33,7 +33,7 @@ RESPONDE CON TU PROPIA VOZ
 Pega lo que te han escrito. RUMU prepara tres respuestas con tu forma de escribir: tu longitud, tu puntuación, tus emojis o ninguno. Cada borrador dice por qué está ahí y en qué se basa. Tú eliges, lo cambias y lo envías.
 
 SABER PARAR
-Si te ha dicho que no, te ha pedido espacio o no ha respondido, RUMU lo dice en vez de darte otra frase. No ayuda a presionar, engañar ni hacer sentir culpable a nadie, y ningún ajuste cambia eso.
+Cuando RUMU reconoce un no, que te piden espacio o un silencio largo, te dice que lo dejes en vez de darte otra frase. Se le puede escapar alguno, así que lee tú primero el mensaje. Está hecho para no ayudar a presionar, engañar ni hacer sentir culpable a nadie, y ningún ajuste cambia eso.
 
 TU CHAT ES TUYO
 - Sin cuenta, sin anuncios, sin analíticas.

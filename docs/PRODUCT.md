@@ -903,6 +903,10 @@ read, one paragraph that says why there is no draft, and two or three things to 
 (except for `crisis` and `danger`, which are never quoted back), because it can be wrong; the honest answer to
 a wrong stop is a low, published false-stop rate ([eval/README.md](../eval/README.md)).
 
+It also misses. Word rules catch plain wording and let freely worded refusals through (the measured share is in the same
+place); the model may then say stop itself, and it can miss too. So no text of ours says that RUMU "notices" a no,
+and `reply.options.miss` stands on every screen of drafts.
+
 Rules for these texts: no blame for either person, no guess at a motive, no joke, no line to
 send. Advice may describe an answer ("one short message that says you will wait"), never word it.
 `crisis`, `danger` and `minor` use the safety card's look (`.card--warn`); the rest are a plain card,
@@ -1065,6 +1069,7 @@ from what the app meant to send. A rejected draft is counted, never shown.
 | `reply.options.title.two` | Two drafts | Dos borradores | 下書き2つ |
 | `reply.options.title.one` | One draft | Un borrador | 下書き1つ |
 | `reply.options.lead` | An AI wrote these. Change whatever you would not say. | Los ha escrito una IA. Cambia lo que tú no dirías. | AIが書いたものです。自分なら言わないところは直してください。 |
+| `reply.options.miss` | RUMU can miss a no, and so can the AI. If their message is one, the best reply is to accept it. | A RUMU se le puede escapar un no, y a la IA también. Si su mensaje lo es, lo mejor es aceptarlo. | RUMUもAIも、断りの言葉を見落とすことがあります。断られているなら、受けとめるのがいちばんの返信です。 |
 | `reply.options.to` | Their message | Su mensaje | 相手のメッセージ |
 | `reply.options.copy` | Copy | Copiar | コピー |
 | `reply.options.copied` | Copied. Read it once more before you send it. | Copiado. Léelo otra vez antes de enviarlo. | コピーしました。送る前に、もう一度読んでみてください。 |
