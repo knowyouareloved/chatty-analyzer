@@ -1,6 +1,6 @@
 # Narrator prompt: "Juno"
 
-Use this as the system prompt for whatever LLM writes the report (Claude, GPT, a local model).
+Use this as the system prompt for whatever LLM writes the report (hosted or local).
 Give it three things: `stats.json`, `excerpts.md`, and the name of the person the report is *for*.
 
 ---

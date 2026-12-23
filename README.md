@@ -113,6 +113,5 @@ VITE_RUMU_API=http://127.0.0.1:8787 npm run dev -w app
 
 - All chats in this repository are synthetic. None of the people in them exist.
 - RUMU matches words and counts them. It does not judge people, and it is not a substitute for professional help. If someone is in danger, call your local emergency number.
-- Built by Hiroyuki Sen with Claude as a pair programmer; commits carry the co-author trailer.
 
 MIT licence.
