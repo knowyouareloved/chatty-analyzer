@@ -22,3 +22,5 @@ export {
 } from './reply-types';
 export { replyJsonSchema, readingJsonSchema } from './reply-schema';
 export { validateReplyRequest, type ReplyRequestCheck } from './reply-validate';
+export { buildStyleProfile, styleFit, STYLE_MIN_MESSAGES } from './style';
+export { detectLang } from './language';
