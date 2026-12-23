@@ -245,6 +245,7 @@ The crisis line is added only when the `crisis` flag is present.
 | `safety.flag.substances` | Alcohol and drugs | Alcohol y drogas | お酒・薬物 |
 | `safety.flag.control` | Control and checking up | Control y vigilancia | 束縛・監視 |
 | `safety.flag.crisis` | Crisis and self-harm | Crisis y autolesiones | つらい気持ち・自傷 |
+| `safety.flag.loss` | Loss and hard news | Pérdidas y malas noticias | 別れ・つらい知らせ |
 | `safety.count` | {n} messages · {from} – {to} | {n} mensajes · {from} – {to} | {n}件・{from}〜{to} |
 | `safety.count.one` | 1 message · {from} | 1 mensaje · {from} | 1件・{from} |
 | `safety.count.day` | {n} messages · {from} | {n} mensajes · {from} | {n}件・{from} |
@@ -972,6 +973,21 @@ because someone saying no is not an alarm. `crisis` also shows `safety.crisis` a
 | `reply.stop.fading.body` | They have put it off {n} times in {days} days and have not offered another time. RUMU cannot know why, but asking again would be the same question. | Lo ha aplazado {n} veces en {days} días sin proponer otro momento. RUMU no puede saber por qué, pero insistir sería hacer la misma pregunta. | {days}日のあいだに{n}回見送りになり、別の日の提案はありませんでした。理由はわかりませんが、もう一度誘っても、同じ質問のくり返しになります。 |
 | `reply.stop.fading.do1` | Leave the next suggestion to them. | Deja que la próxima propuesta sea suya. | 次の提案は、相手にまかせましょう。 |
 | `reply.stop.fading.do2` | Make your own plans for that day. | Haz tus propios planes para ese día. | その日は、自分の予定を入れてしまいましょう。 |
+
+**When RUMU is not sure, it asks.** A pasted message can raise a doubt that is too weak to stop anybody. Then one
+question stands between the message and the preview. It is asked on the device, nothing is stored, and both answers are
+buttons of the same size, neither chosen in advance. "Yes" ends in a short page with no drafts. "No" goes on, and the person is not asked
+again about this message.
+
+| Key | English | Español | 日本語 |
+| --- | --- | --- | --- |
+| `reply.doubt.title` | Read it once more. | Léelo una vez más. | もう一度、読んでみてください。 |
+| `reply.doubt.body` | Could this be a no, a wish for space, or a sign that they are not well? RUMU cannot tell. You know them. | ¿Podría ser un no, una forma de pedir espacio o una señal de que no está bien? RUMU no lo sabe. Tú conoces a esa persona. | 断りの返事、距離を置きたい気持ち、またはつらいというサインではありませんか？RUMUには判断できません。相手を知っているのはあなたです。 |
+| `reply.doubt.yes` | It could be | Podría ser | そうかもしれない |
+| `reply.doubt.no` | No, go on | No, seguir | ちがうので続ける |
+| `reply.doubt.left.title` | Then leave the drafts for now. | Entonces, mejor sin borradores. | それなら、下書きはやめておきましょう。 |
+| `reply.doubt.left.no` | If it was a no or a wish for space, accepting it is the best answer there is. | Si era un no o pedía espacio, aceptarlo es la mejor respuesta que hay. | 断りや、距離を置きたいという気持ちなら、受けとめるのがいちばんの返事です。 |
+| `reply.doubt.left.care` | If they may not be well, ask how they are in your own words, or call. | Si puede que no esté bien, pregúntale cómo está con tus palabras, o llama. | つらそうなら、自分の言葉で様子をたずねるか、電話をかけてみてください。 |
 
 ### 9.4 The preview: exactly what would be sent
 
