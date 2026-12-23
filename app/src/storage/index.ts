@@ -1,5 +1,5 @@
 import type { CompactMessages } from '../engine/compact';
-import { getChat, listChats, saveChat, updateChat } from './chats';
+import { getChat, listChats, replaceChat, saveChat, updateChat, type ChatUpdate } from './chats';
 import { Connection } from './connection';
 import { deleteConsent, getConsent, listConsents, saveConsentForChat } from './consents';
 import { deleteChat, deleteEverything, type EraseResult } from './erase';
@@ -27,6 +27,7 @@ import { getSettings, setSetting } from './settings';
 import { getStats, saveStats } from './stats';
 
 export { ChatMissing, StorageUnavailable } from './connection';
+export type { ChatUpdate } from './chats';
 export type { EraseResult } from './erase';
 export type { RestoredChat } from './restore';
 export { newId } from './records';
@@ -40,6 +41,9 @@ export interface Storage {
   getChat(id: string): Promise<ChatRecord | undefined>;
   saveChat(chat: ChatRecord, messages: CompactMessages, raw?: string): Promise<void>;
   updateChat(id: string, patch: Partial<Omit<ChatRecord, 'id'>>): Promise<ChatRecord | undefined>;
+  /** Put a chat merged with a newer export in the place of the stored one, in one transaction.
+   *  Rejects with ChatMissing when the stored chat is no longer the one it was merged from. */
+  replaceChat(from: ChatRecord, update: ChatUpdate): Promise<void>;
   getMessages(chatId: string): Promise<CompactMessages | undefined>;
   getRawText(chatId: string): Promise<string | undefined>;
   saveStats(record: StatsRecord): Promise<void>;
@@ -135,6 +139,7 @@ export function createStorage(factory: IDBFactory = globalThis.indexedDB, option
     getChat: (id) => getChat(c, id),
     saveChat: (chat, messages, raw) => then(chat.id, 'changed', saveChat(c, chat, messages, raw)),
     updateChat: (id, patch) => updateChat(c, id, patch),
+    replaceChat: (from, update) => then(from.id, 'changed', replaceChat(c, from, update)),
     getMessages: (chatId) => getMessages(c, chatId),
     getRawText: (chatId) => getRawText(c, chatId),
     saveStats: (record) => saveStats(c, record),

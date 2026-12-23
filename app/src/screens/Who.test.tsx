@@ -31,6 +31,17 @@ describe('which one is you', () => {
     expect(container.querySelector('#dates-title')).toBeNull();
   });
 
+  it('chooses the owner of the file beforehand, says why, and lets it be changed', async () => {
+    const { services, chat } = await imported();
+    const { container } = renderScreen(<Who chat={{ ...chat, owner: 'Leo Brandt' }} />, { services });
+    expect(container.querySelector<HTMLInputElement>('input[type="radio"]:checked')!.value).toBe('Leo Brandt');
+    expect(container.textContent).toContain('Already chosen, because this name is in every chat of that file.');
+    click(container.querySelector('input[value="Maya Ortiz"]'));
+    submit(container);
+    await settle(8);
+    expect((await services.storage.getChat(chat.id))!.me).toBe('Maya Ortiz');
+  });
+
   it('will not continue without a choice: says so and moves focus to the first option', async () => {
     const { services, chat } = await imported();
     const { container } = renderScreen(<Who chat={chat} />, { services });

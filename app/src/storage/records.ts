@@ -32,6 +32,8 @@ export interface ChatRecord {
   me: string | null;
   /** True once the "which one is you" step is done (answered or skipped). */
   meAnswered: boolean;
+  /** Whose export it is, when the file told: chosen beforehand on "which one is you". */
+  owner?: string;
   messageCount: number;
   /** First and last message time, 'YYYY-MM-DDTHH:MM:SS', or null for an empty chat. */
   firstIso: string | null;

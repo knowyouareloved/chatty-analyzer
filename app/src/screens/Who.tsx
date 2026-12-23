@@ -14,9 +14,9 @@ import { ChoiceGroup } from '../ui/Choice';
 import { SegmentedChoice } from '../ui/SegmentedChoice';
 
 /**
- * "Which one is you" (PRODUCT.md 6.4): two rows, most active first, nothing preselected. If
- * the parser could not decide the day/month order, the same screen asks that too, preselected
- * to the parser's guess.
+ * "Which one is you" (PRODUCT.md 6.4): two rows, most active first, nothing preselected unless
+ * the file told whose export it is. If the parser could not decide the day/month order, the
+ * same screen asks that too, preselected to the parser's guess.
  */
 export function Who({ chat }: { chat: ChatRecord }) {
   const { t, f } = useI18n();
@@ -24,7 +24,7 @@ export function Who({ chat }: { chat: ChatRecord }) {
   const session = useSession();
   const runner = useRunner();
   const desk = useDesk();
-  const [me, setMe] = useState<string | null>(chat.me);
+  const [me, setMe] = useState<string | null>(chat.me ?? chat.owner ?? null);
   const [dateOrder, setDateOrder] = useState<'dmy' | 'mdy'>(chat.dateOrder === 'mdy' ? 'mdy' : 'dmy');
   const [missing, setMissing] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -103,6 +103,7 @@ export function Who({ chat }: { chat: ChatRecord }) {
               setMissing(false);
             }}
           />
+          {chat.me === null && chat.owner !== undefined && <p className="small muted">{t('me.owner')}</p>}
           {missing && me === null && (
             <p className="field__error" role="alert">
               {t('me.error')}

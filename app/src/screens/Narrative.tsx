@@ -182,6 +182,8 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
     );
   }
 
+  // The report rests on the messages there were when it was asked for: its own request says how many.
+  const since = record ? chat.messageCount - record.request.stats.totals.messages : 0;
   const showing = record && run.state !== 'sending' && run.state !== 'failed';
   // The model's headline heads the screen only while its text is what the screen shows.
   const heading =
@@ -207,6 +209,7 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
 
         {showing && (
           <>
+            {since > 0 && <p className="small muted num">{since === 1 ? t('merge.report.one') : t('merge.report', { n: f.int(since) })}</p>}
             <Written record={record} themName={name} />
             <div className="answer">
               {narrator && (

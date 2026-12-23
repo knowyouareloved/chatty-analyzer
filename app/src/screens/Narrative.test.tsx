@@ -18,10 +18,10 @@ function Grab() {
 
 type TestNarrator = ReturnType<typeof testNarrator>;
 
-async function show(options: { narrator?: TestNarrator | null; record?: boolean; lang?: Language; consent?: boolean } = {}) {
+async function show(options: { narrator?: TestNarrator | null; record?: boolean; lang?: Language; consent?: boolean; messageCount?: number } = {}) {
   const narrator = options.narrator === undefined ? testNarrator() : options.narrator;
   const services = testServices({ narrator });
-  const chat = chatRecord('one', { me: 'Leo Brandt', meAnswered: true });
+  const chat = chatRecord('one', { me: 'Leo Brandt', meAnswered: true, messageCount: options.messageCount ?? 3 });
   await services.storage.saveChat(chat, compact());
   await services.storage.saveStats({ chatId: 'one', me: 'Leo Brandt', stats: statsFixture(), flags: [], computedAt: 1 });
   if (options.record) await services.storage.saveNarrative(narrativeRecord('one', { createdAt: Date.UTC(2026, 2, 2, 12) }));
@@ -257,6 +257,13 @@ describe('written report: reading and deleting it', () => {
     expect(container.querySelector('.prose')).not.toBeNull();
     // Reading a stored report asks nothing of the service.
     expect(narrator!.healthChecks).toBe(0);
+  });
+
+  it('says how many messages were added after it was written', async () => {
+    const said = async (messageCount: number) => (await show({ record: true, messageCount })).container.textContent;
+    expect(await said(3)).not.toContain('Written before');
+    expect(await said(4)).toContain('Written before 1 more message was added.');
+    expect(await said(1203)).toContain('Written before 1,200 more messages were added.');
   });
 
   it('uses its own title when the headline did not pass the check', async () => {

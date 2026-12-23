@@ -2,12 +2,16 @@ import { act } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CHAT_TEXT } from '../engine/stand-in-core.test-util';
 import { makeCopy } from '../copy/save';
+import { answerWho } from '../flows/answerWho';
+import { noteFor, leaveNote } from '../flows/bringIn';
 import { importAndStore } from '../flows/importChat';
 import { en } from '../i18n/copy.generated';
 import { chatRecord } from '../storage/fixtures.test-util';
 import { renderScreen, testEngine, testServices } from '../test/app';
 import { click, settle, until } from '../test/render';
+import { EngineFailure } from '../engine/protocol';
 import { Import } from './Import';
+import { ImportProgress } from './ImportProgress';
 
 beforeEach(() => {
   window.history.replaceState(null, '', '#/import');
@@ -142,7 +146,150 @@ describe('import screen', () => {
   });
 });
 
+const TWO = '2025-03-01T10:00:00|Ana|hey\n2025-03-01T10:01:00|Leo Brandt|hey you';
+const chatWith = (name: string, more = '') => `== ${name} ==\n${TWO.replaceAll('Ana', name)}${more}\n`;
+
+describe('a file with several chats', () => {
+  const FILE = chatWith('Ana') + chatWith('Tomás') + chatWith('Trip', '\n2025-03-01T10:02:00|Bea|me too');
+
+  it('asks which one, says what is left out, and stores only the one chosen', async () => {
+    const view = renderScreen(<Import />);
+    pick(view.container, new File([FILE], 'instagram.json'));
+    await until(() => view.container.querySelector('[data-choose]') !== null, 'the list of chats');
+    expect(view.container.querySelector('h1')!.textContent).toBe('Which chat?');
+    expect(view.container.querySelector('.page-head p')!.textContent).toContain('2 chats');
+    expect(Array.from(view.container.querySelectorAll('[data-pick] .row__title')).map((e) => e.textContent)).toEqual(['Ana', 'Tomás']);
+    expect(view.container.querySelector('[data-pick] .row__meta')!.textContent).toBe('2 messages, the last on 1 Mar 2025');
+    expect(view.container.textContent).toContain(en['pick.groups.one']);
+    expect(view.container.querySelector('input')).toBeNull();
+    expect(await view.services.storage.listChats()).toEqual([]);
+    click(view.container.querySelectorAll('[data-pick]')[1]!);
+    await until(() => window.location.hash.endsWith('/you'), 'the next screen');
+    const chats = await view.services.storage.listChats();
+    expect(chats).toHaveLength(1);
+    expect(chats[0]!.participants.map((p) => p.name)).toContain('Tomás');
+    expect(chats[0]!.owner).toBe('Leo Brandt');
+  });
+
+  it('finds a name typed without accents or capitals in a long list, and says when there is none', async () => {
+    const view = renderScreen(<Import />);
+    const names = ['Ana', 'Tomás', 'Bea', 'Cho', 'Dan', 'Eva', 'Fay', 'Gus', 'さくら'];
+    pick(view.container, new File([names.map((n) => chatWith(n)).join('')], 'instagram.json'));
+    await until(() => view.container.querySelector('[data-choose]') !== null, 'the list of chats');
+    const search = view.container.querySelector('input')!;
+    const type = (value: string) =>
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(search, value);
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    const shown = () => Array.from(view.container.querySelectorAll('[data-pick] .row__title')).map((e) => e.textContent);
+    type(' TOMAS ');
+    expect(shown()).toEqual(['Tomás']);
+    type('さく');
+    expect(shown()).toEqual(['さくら']);
+    type('nobody');
+    expect(shown()).toEqual([]);
+    expect(view.container.querySelector('[role="status"]')!.textContent).toBe('No chat with that name.');
+  });
+
+  it('comes back to the list when the chosen chat cannot be read, and leaves on cancel', async () => {
+    const services = testServices();
+    const view = renderScreen(<Import />, { services });
+    pick(view.container, new File([FILE], 'instagram.json'));
+    await until(() => view.container.querySelector('[data-choose]') !== null, 'the list of chats');
+    const real = services.engine.importChat;
+    services.engine.importChat = () => Promise.reject(new EngineFailure({ code: 'one-person', detail: 'test' }));
+    click(view.container.querySelector('[data-pick]'));
+    await until(() => view.container.querySelector('[role="alert"]') !== null, 'the problem');
+    expect(view.container.querySelector('[role="alert"]')!.textContent).toContain(en['err.solo.body']);
+    expect(view.container.querySelectorAll('[data-pick]')).toHaveLength(2);
+    services.engine.importChat = real;
+    click(button(view.container, 'Cancel'));
+    expect(view.container.querySelector('.picker')).not.toBeNull();
+    expect(await services.storage.listChats()).toEqual([]);
+  });
+});
+
+describe('a chat that is already here', () => {
+  const MORE = `${CHAT_TEXT}\n2025-01-12T08:00:00|Leo Brandt|morning`;
+
+  async function withStored(newer: string, before = CHAT_TEXT) {
+    const services = testServices();
+    const chat = await answerWho(services, (await importAndStore(services, { kind: 'text', name: 'a.txt', text: before }))!, 'Leo Brandt');
+    const view = renderScreen(<Import />, { services, chats: [chat] });
+    pick(view.container, new File([newer], 'newer.txt'));
+    return { ...view, chat };
+  }
+
+  it('asks, with what an update would do in numbers, and updates it', async () => {
+    const { container, services, chat, settingsSet } = await withStored(MORE);
+    await until(() => container.querySelector('[data-known="same"]') !== null, 'the question');
+    expect(container.querySelector('h1')!.textContent).toBe('You already have this chat.');
+    expect(container.textContent).toContain('New messages: 1. Already here: 3.');
+    expect(container.querySelector('.btn--primary')!.textContent).toBe('Update it');
+    expect((await services.storage.getChat(chat.id))!.messageCount).toBe(3);
+    click(button(container, 'Update it'));
+    await until(() => window.location.hash === `#/chat/${chat.id}`, 'the next screen');
+    expect((await services.storage.listChats()).map((c) => c.messageCount)).toEqual([4]);
+    expect(noteFor(chat.id)).toEqual({ chatId: chat.id, added: 1, already: 3, changed: 0 });
+    expect(settingsSet).toEqual([['lastChatId', chat.id]]);
+    leaveNote(null);
+  });
+
+  it('keeps both when told to, and asks who "you" are in the new one', async () => {
+    const { container, services, chat } = await withStored(MORE);
+    await until(() => container.querySelector('[data-known]') !== null, 'the question');
+    click(button(container, 'Keep both'));
+    await until(() => window.location.hash.endsWith('/you'), 'the next screen');
+    expect((await services.storage.listChats()).map((c) => c.messageCount)).toEqual([4, 3]);
+    expect(window.location.hash).not.toContain(chat.id);
+  });
+
+  it('puts "Keep both" first when no message is in both', async () => {
+    const { container } = await withStored(MORE, '2024-05-01T10:00:00|Maya Ortiz|another maya\n2024-05-01T10:01:00|Leo Brandt|hello');
+    await until(() => container.querySelector('[data-known="apart"]') !== null, 'the question');
+    expect(container.querySelector('h1')!.textContent).toBe('You have a chat with the same two names.');
+    expect(container.querySelector('.btn--primary')!.textContent).toBe('Keep both');
+    expect(button(container, 'Put them together')).toBeTruthy();
+  });
+
+  it('asks nothing when there is nothing new', async () => {
+    const { chat, services } = await withStored(CHAT_TEXT);
+    await until(() => window.location.hash === `#/chat/${chat.id}`, 'the next screen');
+    expect(noteFor(chat.id)).toEqual({ chatId: chat.id, added: 0, already: 3, changed: 0 });
+    expect(await services.storage.listChats()).toEqual([chat]);
+    leaveNote(null);
+  });
+
+  it('looks again when the stored chat was deleted while it asked: the file is then a new chat', async () => {
+    const { container, services, chat } = await withStored(MORE);
+    await until(() => container.querySelector('[data-known]') !== null, 'the question');
+    await services.storage.deleteChat(chat.id);
+    click(button(container, 'Update it'));
+    await until(() => window.location.hash.endsWith('/you'), 'the next screen');
+    const chats = await services.storage.listChats();
+    expect(chats).toHaveLength(1);
+    expect(chats[0]!.id).not.toBe(chat.id);
+  });
+
+  it('stores nothing on cancel', async () => {
+    const { container, services, chat } = await withStored(MORE);
+    await until(() => container.querySelector('[data-known]') !== null, 'the question');
+    click(button(container, 'Cancel'));
+    expect(container.querySelector('.picker')).not.toBeNull();
+    expect(await services.storage.listChats()).toEqual([chat]);
+  });
+});
+
 describe('import progress', () => {
+  it('says that a very long chat takes a minute', () => {
+    const at = (messages?: number, long = false) =>
+      renderScreen(<ImportProgress fileName="a.txt" long={long} onCancel={() => undefined} progress={{ stage: 'counting', step: 3, steps: 3, ...(messages === undefined ? {} : { messages }) }} />).container.textContent;
+    expect(at(99_999)).not.toContain(en['progress.long']);
+    expect(at(100_000)).toContain(en['progress.long']);
+    expect(at(undefined, true)).toContain(en['progress.long']);
+  });
+
   it('shows the file name, the three steps and a polite live region while working', async () => {
     // loadSample never resolves, so the screen stays on the progress view.
     const services = testServices({ loadSample: () => new Promise<string>(() => undefined) });

@@ -1,10 +1,12 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
-import { unpack } from '../engine/compact';
-import { getChat, listChats, saveChat, updateChat } from './chats';
-import { Connection } from './connection';
-import { chatRecord, compact, sampleMessages } from './fixtures.test-util';
+import { pack, unpack } from '../engine/compact';
+import { getChat, listChats, replaceChat, saveChat, updateChat, type ChatUpdate } from './chats';
+import { ChatMissing, Connection } from './connection';
+import { chatRecord, compact, narrativeRecord, sampleMessages, statsFixture } from './fixtures.test-util';
 import { getMessages, getRawText } from './messages';
+import { getNarrative, saveNarrativeForChat } from './narratives';
+import { getStats, saveStats } from './stats';
 
 const fresh = () => new Connection(new IDBFactory());
 
@@ -69,6 +71,54 @@ describe('stored chats', () => {
     const c = fresh();
     expect(await updateChat(c, 'ghost', { me: 'x' })).toBeUndefined();
     expect(await listChats(c)).toEqual([]);
+    await c.close();
+  });
+});
+
+describe('a chat put together with a newer export', () => {
+  const more = pack([...sampleMessages, { ...sampleMessages[2]!, text: 'or pizza' }]);
+  const before = chatRecord('one', { me: 'Leo Brandt', meAnswered: true });
+  const update: ChatUpdate = {
+    chat: { ...before, messageCount: 4, importedAt: before.importedAt + 1 },
+    messages: more,
+    numbers: { chatId: 'one', me: 'Leo Brandt', stats: statsFixture(), flags: [], computedAt: 2 },
+  };
+
+  async function withOne() {
+    const c = fresh();
+    await saveChat(c, before, compact());
+    await saveStats(c, { chatId: 'one', me: 'Leo Brandt', stats: statsFixture(), flags: [], computedAt: 1 });
+    return c;
+  }
+
+  it('changes the record, the messages and the numbers together, and leaves the report', async () => {
+    const c = await withOne();
+    await saveNarrativeForChat(c, narrativeRecord('one'));
+    await replaceChat(c, before, update);
+    expect(await getChat(c, 'one')).toEqual(update.chat);
+    expect(unpack((await getMessages(c, 'one'))!)).toHaveLength(4);
+    expect((await getStats(c, 'one'))!.computedAt).toBe(2);
+    expect(await getNarrative(c, 'one')).toBeDefined();
+    await c.close();
+  });
+
+  it('writes nothing when the stored chat is not the one it was merged from', async () => {
+    for (const change of [{ me: 'Maya Ortiz' }, { messageCount: 5 }, { importedAt: 9 }]) {
+      const c = await withOne();
+      await updateChat(c, 'one', change);
+      await expect(replaceChat(c, before, update)).rejects.toBeInstanceOf(ChatMissing);
+      expect(await getChat(c, 'one')).toEqual({ ...before, ...change });
+      expect(unpack((await getMessages(c, 'one'))!)).toHaveLength(3);
+      expect((await getStats(c, 'one'))!.computedAt).toBe(1);
+      await c.close();
+    }
+  });
+
+  it('does not bring a deleted chat back', async () => {
+    const c = fresh();
+    await expect(replaceChat(c, before, update)).rejects.toBeInstanceOf(ChatMissing);
+    expect(await listChats(c)).toEqual([]);
+    expect(await getMessages(c, 'one')).toBeUndefined();
     await c.close();
   });
 });

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Progress as EngineProgress } from '../engine/client';
 import { EngineFailure, type ImportInput } from '../engine/protocol';
 import { isCopyFile, restoreCopy, type Restored } from '../copy/restore';
-import { describeProblem, importAndStore, inputFromFile, SAMPLE_NAME, storeSample, type ImportProblem } from '../flows/importChat';
+import { findKnown, keepRead, leaveNote, nothingNew, openBrought, updateKnown, type Choice, type Known, type Read } from '../flows/bringIn';
+import { describeProblem, inputFromFile, SAMPLE_NAME, storeSample, type ImportProblem } from '../flows/importChat';
 import { useI18n } from '../i18n';
 import { navigate, routeHref } from '../router';
 import { useServices } from '../services';
@@ -10,11 +11,21 @@ import { useSession } from '../session';
 import { Page } from '../shell/Page';
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
+import { ChooseChat } from './ChooseChat';
 import { ImportProgress } from './ImportProgress';
+import { KnownChat } from './KnownChat';
+
+/** Where the user is when nothing is being read. */
+type Resting =
+  | { at: 'idle'; problem?: ImportProblem }
+  /** The file holds several chats. */
+  | { at: 'choose'; choice: Choice; problem?: ImportProblem };
 
 type Stage =
-  | { at: 'idle'; problem?: ImportProblem }
-  | { at: 'working'; fileName: string; progress: EngineProgress | null }
+  | Resting
+  | { at: 'working'; fileName: string; progress: EngineProgress | null; long: boolean; from: Resting }
+  /** The chat has the same two names as one that is stored. */
+  | { at: 'known'; known: Known; saving: boolean }
   | { at: 'restored'; result: Restored };
 
 export interface Importer {
@@ -26,15 +37,23 @@ export interface Importer {
   clearProblem(): void;
   /** A file that was picked, dropped, or shared into the app. */
   file(file: File): void;
+  /** The same for bytes or text that are already in memory. */
+  startImport(input: ImportInput): void;
   paste(text: string): void;
   sample(): void;
 }
 
+/** Text this long is a chat that takes a while: some 100,000 messages. */
+const LONG_BYTES = 8 * 1024 * 1024;
+const isLong = (input: ImportInput) =>
+  input.kind === 'text' ? input.text.length > LONG_BYTES : !/\.zip$/i.test(input.name) && input.bytes.byteLength > LONG_BYTES;
+
 /**
  * Bringing something into RUMU, the same way wherever it starts: the import screen, the end of
- * a guide, the start screen, or a file another app handed over. A chat goes on to "which one
- * is you"; the sample, whose "you" RUMU knows, opens at once; a copy of RUMU's own data goes
- * back where it was.
+ * a guide, the start screen, or a file another app handed over. When the file holds several
+ * chats, the user says which; when the chat has the names of one that is stored, whether to
+ * update that one. A new chat goes on to "which one is you"; the sample, whose "you" RUMU
+ * knows, opens at once; a copy of RUMU's own data goes back where it was.
  */
 export function useImporter(): Importer {
   const { t, f, join } = useI18n();
@@ -56,30 +75,96 @@ export function useImporter(): Importer {
   }, []);
   useEffect(() => () => void run.current++, []);
 
-  async function work(fileName: string, job: (cancelled: () => boolean, onProgress: (progress: EngineProgress) => void) => Promise<void>) {
+  async function work(
+    fileName: string,
+    job: (cancelled: () => boolean, onProgress: (progress: EngineProgress) => void, takesLong: () => void) => Promise<void>,
+    from: Resting = { at: 'idle' },
+  ) {
     const mine = ++run.current;
     const cancelled = () => run.current !== mine;
-    setStage({ at: 'working', fileName, progress: null });
+    let long = false;
+    let latest: EngineProgress | null = null;
+    const show = () => {
+      if (!cancelled()) setStage({ at: 'working', fileName, progress: latest, long, from });
+    };
+    show();
     try {
-      await job(cancelled, (progress) => {
-        if (!cancelled()) setStage({ at: 'working', fileName, progress });
-      });
+      await job(
+        cancelled,
+        (progress) => {
+          latest = progress;
+          show();
+        },
+        () => {
+          long = true;
+          show();
+        },
+      );
     } catch (error) {
-      if (!cancelled()) setStage({ at: 'idle', problem: describeProblem(error) });
+      if (!cancelled()) setStage({ ...from, problem: describeProblem(error) });
     }
   }
 
+  /** On to a chat's screen, with the list of chats up to date. */
+  async function open(chatId: string, name: 'who' | 'overview') {
+    // Where the work actually ran ('worker' or 'in-process'), for the browser smoke test.
+    document.documentElement.dataset.engine = services.engine.mode;
+    if (name === 'overview') await session.setSetting('lastChatId', chatId);
+    await session.refreshChats();
+    navigate({ name, chatId });
+  }
+
+  /** A chat was read: is it here already? */
+  async function settleOn(read: Read, cancelled: () => boolean, onProgress: (progress: EngineProgress) => void) {
+    const known = await findKnown(services, read, { cancelled, onProgress });
+    if (cancelled()) return;
+    if (!known) return open((await keepRead(services, read)).id, 'who');
+    if (!nothingNew(known)) return setStage({ at: 'known', known, saving: false });
+    leaveNote({ chatId: known.stored.id, added: 0, already: known.merged.already, changed: 0 });
+    return open(known.stored.id, 'overview');
+  }
+
   function read(fileName: string, load: () => Promise<ImportInput>) {
-    void work(fileName, async (cancelled, onProgress) => {
+    void work(fileName, async (cancelled, onProgress, takesLong) => {
       const input = await load();
       if (cancelled()) return;
-      const chat = await importAndStore(services, input, { cancelled, onProgress });
-      if (!chat || cancelled()) return;
-      // Where the work actually ran ('worker' or 'in-process'), for the browser smoke test.
-      document.documentElement.dataset.engine = services.engine.mode;
-      await session.refreshChats();
-      navigate({ name: 'who', chatId: chat.id });
+      if (isLong(input)) takesLong();
+      const opened = await openBrought(services, input, { cancelled, onProgress });
+      if (!opened) return;
+      if ('choose' in opened) setStage({ at: 'choose', choice: opened.choose });
+      else await settleOn(opened.read, cancelled, onProgress);
     });
+  }
+
+  function pick(choice: Choice, chat: { id: string; name: string }) {
+    const back: Resting = { at: 'choose', choice };
+    void work(
+      chat.name,
+      async (cancelled, onProgress) => {
+        const opened = await openBrought(services, choice.input, { cancelled, onProgress, pick: chat.id });
+        if (opened && 'read' in opened) await settleOn(opened.read, cancelled, onProgress);
+      },
+      back,
+    );
+  }
+
+  /** The answer to "you already have this chat". */
+  async function answer(known: Known, update: boolean) {
+    const mine = ++run.current;
+    setStage({ at: 'known', known, saving: true });
+    try {
+      if (!update) return await open((await keepRead(services, known.read)).id, 'who');
+      const chat = await updateKnown(services, known);
+      if (chat) {
+        const { added, already, changed } = known.merged;
+        leaveNote({ chatId: chat.id, added, already, changed });
+        return await open(chat.id, 'overview');
+      }
+      // Changed or deleted in another tab since the question was asked: look again.
+      if (run.current === mine) void work(known.read.input.name, (cancelled, onProgress) => settleOn(known.read, cancelled, onProgress));
+    } catch (error) {
+      if (run.current === mine) setStage({ at: 'idle', problem: describeProblem(error) });
+    }
   }
 
   function restore(file: File) {
@@ -91,8 +176,19 @@ export function useImporter(): Importer {
     });
   }
 
-  const params =
-    stage.at === 'idle' && stage.problem?.params ? Object.fromEntries(Object.entries(stage.problem.params).map(([k, v]) => [k, typeof v === 'number' ? f.int(v) : v])) : undefined;
+  const banner = (problem: ImportProblem | undefined): ReactNode | null => {
+    if (!problem) return null;
+    const params = problem.params ? Object.fromEntries(Object.entries(problem.params).map(([k, v]) => [k, typeof v === 'number' ? f.int(v) : v])) : undefined;
+    return (
+      <Banner tone="bad" title={t(problem.title, params)}>
+        {problem.body && t(problem.body, params)}
+      </Banner>
+    );
+  };
+  const stop = (to: Resting) => {
+    run.current++;
+    setStage(to);
+  };
 
   let instead: ReactNode | null = null;
   if (stage.at === 'working') {
@@ -100,10 +196,22 @@ export function useImporter(): Importer {
       <ImportProgress
         fileName={stage.fileName}
         progress={stage.progress}
-        onCancel={() => {
-          run.current++;
-          setStage({ at: 'idle' });
-        }}
+        long={stage.long}
+        onCancel={() => stop(stage.from)}
+      />
+    );
+  } else if (stage.at === 'choose') {
+    const { choice, problem } = stage;
+    instead = <ChooseChat choice={choice} problem={banner(problem)} onPick={(chat) => pick(choice, chat)} onCancel={() => stop({ at: 'idle' })} />;
+  } else if (stage.at === 'known') {
+    const { known, saving } = stage;
+    instead = (
+      <KnownChat
+        known={known}
+        busy={saving}
+        onUpdate={() => void answer(known, true)}
+        onKeep={() => void answer(known, false)}
+        onCancel={() => stop({ at: 'idle' })}
       />
     );
   } else if (stage.at === 'restored') {
@@ -127,16 +235,12 @@ export function useImporter(): Importer {
 
   return {
     instead,
-    problem:
-      stage.at === 'idle' && stage.problem ? (
-        <Banner tone="bad" title={t(stage.problem.title, params)}>
-          {stage.problem.body && t(stage.problem.body, params)}
-        </Banner>
-      ) : null,
+    problem: stage.at === 'idle' ? banner(stage.problem) : null,
     clearProblem: () => setStage((now) => (now.at === 'idle' ? { at: 'idle' } : now)),
     file(file) {
       void isCopyFile(file).then((copy) => (copy ? restore(file) : read(file.name, () => inputFromFile(file))));
     },
+    startImport: (input) => read(input.name, () => Promise.resolve(input)),
     paste(text) {
       read(t('import.paste.label'), async () => {
         if (text.trim() === '') throw new EngineFailure({ code: 'empty', detail: 'nothing pasted' });
@@ -147,10 +251,7 @@ export function useImporter(): Importer {
       void work(SAMPLE_NAME, async (cancelled, onProgress) => {
         const chat = await storeSample(services, session.chats, { cancelled, onProgress });
         if (!chat || cancelled()) return;
-        document.documentElement.dataset.engine = services.engine.mode;
-        await session.setSetting('lastChatId', chat.id);
-        await session.refreshChats();
-        navigate({ name: 'overview', chatId: chat.id });
+        await open(chat.id, 'overview');
       });
     },
   };

@@ -3,6 +3,7 @@ import type { SafetyFlag, Stats } from '../core';
 import { chatRecord, compact, narrativeRecord, statsFixture } from '../storage/fixtures.test-util';
 import { renderScreen, testServices } from '../test/app';
 import { settle } from '../test/render';
+import { leaveNote, noteFor } from '../flows/bringIn';
 import { Overview, OverviewEmpty } from './Overview';
 
 function chartable(): Stats {
@@ -99,6 +100,45 @@ describe('overview', () => {
     const view = renderScreen(<Overview chat={chat} />, { services });
     await settle();
     expect(view.container.querySelector('[role="alert"]')!.textContent).toContain('This file could not be read.');
+  });
+});
+
+describe('overview: a newer export', () => {
+  const said = (c: HTMLElement) => c.querySelector('.banner--good')?.textContent;
+
+  it('says once what an update did', async () => {
+    leaveNote({ chatId: 'one', added: 1200, already: 3, changed: 2 });
+    const { container, unmount } = await show();
+    expect(said(container)).toBe('1,200 new messages added. 3 were already here. 2 had been edited or deleted in the meantime. They are changed here too.');
+    unmount();
+    expect(noteFor('one')).toBeNull();
+    expect(said((await show()).container)).toBeUndefined();
+  });
+
+  it('has words for one message, for none, and for two chats put together', async () => {
+    for (const [note, words] of [
+      [{ added: 1, already: 3, changed: 0 }, '1 new message added. 3 were already here.'],
+      [{ added: 0, already: 3, changed: 0 }, 'Nothing new. All 3 messages were already here.'],
+      [{ added: 0, already: 3, changed: 1 }, 'Nothing new. All 3 messages were already here. 1 had been edited or deleted in the meantime. It is changed here too.'],
+      [{ added: 5, already: 0, changed: 0 }, '5 new messages added. 0 were already here.'],
+    ] as const) {
+      leaveNote({ chatId: 'one', ...note });
+      const { container, unmount } = await show();
+      expect(said(container)).toBe(words);
+      unmount();
+    }
+  });
+
+  it('says nothing on another chat', async () => {
+    leaveNote({ chatId: 'two', added: 1, already: 3, changed: 0 });
+    expect(said((await show()).container)).toBeUndefined();
+    leaveNote(null);
+  });
+
+  it('offers to add a newer export, which starts at the import screen', async () => {
+    const { container } = await show();
+    const link = Array.from(container.querySelectorAll('a')).find((a) => a.textContent === 'Add a newer export')!;
+    expect(link.getAttribute('href')).toBe('#/import');
   });
 });
 

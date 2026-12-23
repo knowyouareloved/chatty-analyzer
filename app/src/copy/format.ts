@@ -130,6 +130,7 @@ function readChat(value: unknown): ChatRecord {
     participants: listOf(isParticipant),
     me: orNull(isString),
     meAnswered: isBoolean,
+    owner: optional(isString),
     messageCount: isCount,
     firstIso: orNull(isString),
     lastIso: orNull(isString),

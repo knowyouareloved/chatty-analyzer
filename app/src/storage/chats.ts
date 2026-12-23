@@ -1,7 +1,7 @@
 import type { CompactMessages } from '../engine/compact';
-import type { Connection } from './connection';
+import { ChatMissing, type Connection } from './connection';
 import { requestToPromise } from './idb';
-import type { ChatRecord, MessagesRecord } from './records';
+import type { ChatRecord, MessagesRecord, StatsRecord } from './records';
 import { STORES } from './schema';
 
 /**
@@ -44,5 +44,32 @@ export function updateChat(
     const next: ChatRecord = { ...current, ...patch, id };
     store.put(next);
     return next;
+  });
+}
+
+/** What a newer export makes of a stored chat. */
+export interface ChatUpdate {
+  chat: ChatRecord;
+  messages: CompactMessages;
+  numbers: StatsRecord;
+}
+
+/**
+ * Put a chat that was merged with a newer export in the place of the stored one: record,
+ * messages and numbers together, or nothing. `from` is the chat as it was read before merging.
+ * Merging takes time, and meanwhile the stored chat can have been deleted, turned around or
+ * updated in another tab. Then this rejects with ChatMissing and what is stored stays: putting
+ * the older half of the work on top would drop messages. What was made from the chat (the
+ * report, drafts, agreements) is not touched.
+ */
+export function replaceChat(c: Connection, from: ChatRecord, { chat, messages, numbers }: ChatUpdate): Promise<void> {
+  return c.run([STORES.chats, STORES.messages, STORES.stats], 'readwrite', async (tx) => {
+    const store = tx.objectStore(STORES.chats);
+    const now = await requestToPromise<ChatRecord | undefined>(store.get(from.id));
+    if (!now || now.me !== from.me || now.messageCount !== from.messageCount || now.importedAt !== from.importedAt) throw new ChatMissing();
+    store.put({ ...chat, id: from.id });
+    const record: MessagesRecord = { chatId: from.id, messages };
+    tx.objectStore(STORES.messages).put(record);
+    tx.objectStore(STORES.stats).put({ ...numbers, chatId: from.id });
   });
 }

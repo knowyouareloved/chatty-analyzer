@@ -1,6 +1,6 @@
 import type { Progress } from '../engine/client';
 import { messageCount } from '../engine/compact';
-import { EngineFailure, MAX_INPUT_BYTES, type ChatChoice, type ImportInput, type ImportResult } from '../engine/protocol';
+import { EngineFailure, MAX_INPUT_BYTES, type ImportInput, type ImportResult } from '../engine/protocol';
 import type { Key, Params } from '../i18n';
 import type { Services } from '../services';
 import { answerWho } from './answerWho';
@@ -24,21 +24,14 @@ export class SaveFailure extends Error {
   }
 }
 
-/** The file holds several chats (Instagram, Telegram): the user has to say which. */
-export class ChooseChat extends Error {
-  constructor(readonly choice: ChatChoice) {
-    super(`${choice.chats.length} chats to choose from`);
-    this.name = 'ChooseChat';
-  }
-}
-
 export function describeProblem(error: unknown): ImportProblem {
   if (error instanceof SaveFailure) return { title: 'err.save.title', body: 'err.save.body' };
   if (error instanceof EngineFailure) {
     switch (error.code) {
       case 'no-messages':
-      case 'no-chats':
         return { title: 'err.notchat.title', body: 'err.notchat.body' };
+      case 'no-chats':
+        return { title: 'err.nochats.title', body: 'err.nochats.body' };
       case 'zip-without-chat':
         return { title: 'err.zip.title', body: 'err.zip.body' };
       case 'needs-json':
@@ -91,6 +84,7 @@ export function chatRecordFrom(
     participants: result.participants,
     me: null,
     meAnswered: false,
+    ...(result.owner !== undefined && result.participants.some((p) => p.name === result.owner) ? { owner: result.owner } : {}),
     messageCount: messageCount(result.messages),
     firstIso: result.stats.range[0] ?? null,
     lastIso: result.stats.range[1] ?? null,
@@ -98,44 +92,12 @@ export function chatRecordFrom(
   };
 }
 
-export interface ImportOptions {
-  sample?: boolean;
-  onProgress?: (progress: Progress) => void;
-  /** The chat to read, when the file holds several. */
-  pick?: string;
-  /** Lets the caller abandon the import: checked before anything is stored. */
-  cancelled?: () => boolean;
-}
-
-/**
- * Read a chat and store it with its first stats. Resolves with the stored chat, or with null
- * if the caller cancelled (in which case nothing was stored). Throws ChooseChat when the file
- * holds several chats and none was picked.
- */
-export async function importAndStore(
-  services: Services,
-  input: ImportInput,
-  options: ImportOptions = {},
-): Promise<ChatRecord | null> {
-  const opened = await services.engine.importChat(input, { onProgress: options.onProgress, pick: options.pick });
-  if (options.cancelled?.()) return null;
-  if ('choose' in opened) throw new ChooseChat(opened.choose);
-  const result = opened.chat;
-  const chat = chatRecordFrom(result, {
-    id: newId(),
-    fileName: input.name,
-    sample: options.sample ?? false,
-    importedAt: Date.now(),
-  });
+/** Store a chat that was just read, with its first numbers. */
+export async function storeRead(services: Services, result: ImportResult, options: { fileName: string; sample?: boolean }): Promise<ChatRecord> {
+  const chat = chatRecordFrom(result, { id: newId(), fileName: options.fileName, sample: options.sample ?? false, importedAt: Date.now() });
   try {
     await services.storage.saveChat(chat, result.messages, result.text);
-    await services.storage.saveStats({
-      chatId: chat.id,
-      me: null,
-      stats: result.stats,
-      flags: result.flags,
-      computedAt: Date.now(),
-    });
+    await services.storage.saveStats({ chatId: chat.id, me: null, stats: result.stats, flags: result.flags, computedAt: Date.now() });
   } catch (error) {
     // Do not leave half a chat behind.
     await services.storage.deleteChat(chat.id).catch(() => undefined);
@@ -144,6 +106,25 @@ export async function importAndStore(
   // Best effort: ask the browser not to evict what the user just imported.
   void services.storage.requestPersistence();
   return chat;
+}
+
+export interface ImportOptions {
+  sample?: boolean;
+  onProgress?: (progress: Progress) => void;
+  /** Lets the caller abandon the import: checked before anything is stored. */
+  cancelled?: () => boolean;
+}
+
+/**
+ * Read a text that is one chat and store it. Resolves with the stored chat, or with null if the
+ * caller cancelled (in which case nothing was stored). What a user brings goes through
+ * bringIn.ts, which also knows files with several chats and chats that are already here.
+ */
+export async function importAndStore(services: Services, input: ImportInput, options: ImportOptions = {}): Promise<ChatRecord | null> {
+  const opened = await services.engine.importChat(input, { onProgress: options.onProgress });
+  if (options.cancelled?.()) return null;
+  if ('choose' in opened) throw new EngineFailure({ code: 'unknown', detail: `${opened.choose.chats.length} chats, one expected` });
+  return storeRead(services, opened.chat, { fileName: input.name, sample: options.sample });
 }
 
 /** The bundled sample is fictional (reference/examples/sample_chat.txt), and so is its "you". */
