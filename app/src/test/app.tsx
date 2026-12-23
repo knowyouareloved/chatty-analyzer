@@ -6,6 +6,8 @@ import { CHAT_TEXT, standInCore } from '../engine/stand-in-core.test-util';
 import type { CoreApi } from '../core';
 import { I18nProvider, makeI18n } from '../i18n';
 import { RunnerProvider } from '../narrator/RunnerContext';
+import type { Desk } from '../reply/desk';
+import { DeskProvider, useDesk } from '../reply/DeskContext';
 import { ServicesProvider, type Services } from '../services';
 import { SessionProvider, type Session } from '../session';
 import { createStorage, type ChatRecord, type Language, type Settings, type Storage } from '../storage';
@@ -41,6 +43,8 @@ export interface ScreenOptions {
 export interface RenderedScreen extends Rendered {
   services: Services;
   session: Session;
+  /** The reply helper's state, for tests that start in the middle of the flow. */
+  desk: Desk;
   /** Every setSetting call the screen made, in order. */
   settingsSet: [keyof Settings, unknown][];
 }
@@ -62,16 +66,26 @@ export function renderScreen(ui: ReactElement, options: ScreenOptions = {}): Ren
     reset: () => undefined,
     justDeleted: options.justDeleted ?? false,
   };
+  let desk: Desk | null = null;
+  function GrabDesk() {
+    desk = useDesk();
+    return null;
+  }
   const view = render(
     <ServicesProvider services={services}>
       <SessionProvider session={session}>
         <I18nProvider lang={lang}>
-          <RunnerProvider>{ui}</RunnerProvider>
+          <RunnerProvider>
+            <DeskProvider>
+              <GrabDesk />
+              {ui}
+            </DeskProvider>
+          </RunnerProvider>
         </I18nProvider>
       </SessionProvider>
     </ServicesProvider>,
   );
-  return { ...view, services, session, settingsSet };
+  return { ...view, services, session, settingsSet, desk: desk! };
 }
 
 export const words = (lang: Language = 'en') => makeI18n(lang).t;

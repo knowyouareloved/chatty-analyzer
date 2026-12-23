@@ -98,3 +98,29 @@ h1[tabindex="-1"]:focus { outline: none; }
   border-radius: var(--radius-sm);
   padding: 0 0.125rem;
 }
+
+/* The picture sits where it belongs within the whole one, which keeps its height while the
+   sliders move: nothing slides away under the finger. The hatched ends stay on this device. */
+.shot { width: min(16rem, 100%); }
+.shot > img {
+  position: absolute;
+  inset-inline: 0;
+  width: 100%;
+  object-fit: fill;
+}
+.shot__cut { z-index: 1; }
+.check__meta { display: block; font-weight: var(--weight-regular); }
+.draft__status:empty { display: none; }
+/* A label that opens the file picker and looks like the button beside it. The input keeps the
+   focus, so the ring is drawn on the label around it. */
+.file-button { position: relative; overflow: hidden; }
+.file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-button:focus-within { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.stop__title { font-size: var(--text-xl); line-height: var(--leading-xl); }
+.sent > summary { flex-wrap: wrap; }
+.sent__what { color: var(--text-muted); font-weight: var(--weight-regular); }
