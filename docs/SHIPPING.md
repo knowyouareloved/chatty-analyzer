@@ -95,58 +95,64 @@ GitHub can build the app on one of its Macs and send you a picture of its first 
 ## E. What only you can fill in
 
 23. Fill in `store/owner.json`: your name as it should stand in the legal texts, a contact address, your country, the
-    address of the site. Then run `node store/tools/build-pages.mjs`.
-    **You see:** `node store/tools/check.mjs --release` no longer names an empty field.
+    address of the site, and the date from which they hold (`effective`). `reviewedBy` waits for the next step. Then run `node store/tools/build-pages.mjs`.
+    **You see:** `node store/tools/check.mjs --release` names only `reviewedBy`.
 24. Read the privacy policy, the terms and the support page in `store/pages/` in all three languages, and have
-    somebody who knows the law of your country read them. Write who it was in `store/owner.json`. They were written by a program, not by a lawyer.
+    somebody who knows the law of your country read them. Write who it was in `reviewedBy`
+    and run `node store/tools/build-pages.mjs` again. They were written by a program, not by a lawyer.
     **You see:** nothing in them that is not true of the app you have on your phone.
-25. Read `store/age-rating.md` and answer Apple's questions so that the result is **18+**, which is what the app asks for at its
+25. Ask one person who grew up with Spanish and one who grew up with Japanese to go through `docs/NATIVE-READER.md`, the first table before
+    anything else: it holds the words for crisis, danger and minors. **You see:** their corrections, which go into the code before anybody else gets the app.
+26. Read `store/age-rating.md` and answer Apple's questions so that the result is **18+**, which is what the app asks for at its
     first start. Apple's steps may have changed *(verify)*. **You see:** the same age in the app, in the store text and in the rating.
-26. Have the store pictures taken again now that a real model writes the drafts: the ones in the repository show drafts
-    written by hand. The command is in `store/README.md`. **You see:** pictures with drafts that came from the model.
+27. Have the store pictures taken again now that a real model writes the drafts: the ones in the repository show drafts
+    written by hand. `node store/tools/screens.mjs --api=https://…` with your server's address; see `store/README.md`. **You see:** pictures with drafts that came from the model.
 
 ## F. TestFlight
 
-27. On appstoreconnect.apple.com: **Apps → + → New App**. Platform iOS, name and languages from `store/listing/en.md`, the Bundle ID
+28. On appstoreconnect.apple.com: **Apps → + → New App**. Platform iOS, name and languages from `store/listing/en.md`, the Bundle ID
     from step 19, any SKU (for example `rumu`). If the Bundle ID is not in the list, step 21 has not registered it yet.
     **You see:** an empty page for RUMU.
-28. In the EU, App Store Connect asks whether you are a **trader**, and may show a trader's address to everybody *(verify: Digital
+29. In the EU, App Store Connect asks whether you are a **trader**, and may show a trader's address to everybody *(verify: Digital
     Services Act)*. Decide with somebody who knows, before you answer. **You see:** the question gone from the top of the page.
-29. In Xcode, choose **Any iOS Device (arm64)** where the phone was, then **Product → Archive**. **You see:** the Organizer
+30. Put the finished web app into the project once more, because the legal pages and the server's address are inside it: step 12
+    again, then `npm run ready`. **You see:** "Ready to archive." Anything else it says would reach Apple as it is.
+31. In Xcode, choose **Any iOS Device (arm64)** where the phone was, then **Product → Archive**. **You see:** the Organizer
     window with one archive of today.
-30. Press **Distribute App → App Store Connect → Upload** and accept what it suggests. **You see:** "Upload Successful".
-31. In App Store Connect open **TestFlight** and wait until the build is processed. **You see:** the build with the
+32. Press **Distribute App → App Store Connect → Upload** and accept what it suggests. **You see:** "Upload Successful".
+33. In App Store Connect open **TestFlight** and wait until the build is processed. **You see:** the build with the
     version and number from `Rumu.xcconfig`. If it says "Missing Compliance", answer that RUMU uses only the
     encryption that is part of iOS (it speaks HTTPS and nothing else).
-32. Under **Internal Testing** add yourself and people of your team. **You see:** a mail with an invitation;
+34. Under **Internal Testing** add yourself and people of your team. **You see:** a mail with an invitation;
     the TestFlight app on the phone installs RUMU.
-33. For friends, make a group under **External Testing**. Apple looks at the first build before they can have it.
+35. For friends, make a group under **External Testing**. Apple looks at the first build before they can have it.
     Use `store/review-notes.md` for "What to test". **You see:** "Waiting for Review", later "Testing".
-34. Give it to at least five people who were not told how it works, and watch two of them. **You see:** where they stop. Fix that first.
+36. Give it to at least five people who were not told how it works, and watch two of them. Tell them that the other person
+    in their chat has not agreed to this, and that the sample chat will do. **You see:** where they stop. Fix that first.
 
 ## G. Review
 
-35. In App Store Connect, under the version, paste name, subtitle, description and keywords from `store/listing/`, for each language.
-    **You see:** no field with a red mark.
-36. Upload the pictures from `store/screenshots/`. **You see:** them in the order of their numbers.
-37. Fill in **App Privacy** with the table in `store/privacy-label.md`, and the address of the privacy policy. **You see:** the
+37. In App Store Connect, under the version, paste name, subtitle, description and keywords from `store/listing/`, for each language. Two addresses belong there too: **Support URL**, your site's address with `/legal/support.en.html` behind it, and **Privacy
+    Policy URL**, the same with `/legal/privacy.en.html` (`es` and `ja` for the other languages). **You see:** no field with a red mark, and both pages open in a browser.
+38. Upload the pictures from `store/screenshots/`. **You see:** them in the order of their numbers.
+39. Fill in **App Privacy** with the table in `store/privacy-label.md`. **You see:** the
     preview says "Data Not Linked to You", and nothing under "Data Used to Track You".
-38. Fill in **Age Rating** as decided in step 25. **You see:** the rating you expected. If not, find the answer that differs.
-39. Paste `store/review-notes.md` into **App Review Information**: the reviewer needs no account and can use
+40. Fill in **Age Rating** as decided in step 26. **You see:** the rating you expected. If not, find the answer that differs.
+41. Paste `store/review-notes.md` into **App Review Information**: the reviewer needs no account and can use
     the sample chat. **You see:** your contact data beside it.
-40. The server has a daily budget. Look at what is left of it (`docs/BACKEND.md`, Costs) and raise it for the days of the review: a
+42. The server has a daily budget. Look at what is left of it (`docs/BACKEND.md`, Costs) and raise it for the days of the review: a
     reviewer who reads "today's budget is used up" may refuse the app. **You see:** the new number after `npm run deploy`.
-41. Choose the build, choose **Manually release this version**, and press **Submit for Review**. **You see:** "Waiting for Review".
-42. If it is refused, read the reason, answer in the same window, and fix what is right about it. Being refused once is normal.
+43. Choose the build, choose **Manually release this version**, and press **Submit for Review**. **You see:** "Waiting for Review".
+44. If it is refused, read the reason, answer in the same window, and fix what is right about it. Being refused once is normal.
     **You see:** "Pending Developer Release" in the end.
-43. Press **Release This Version**. **You see:** RUMU in the App Store within a day.
+45. Press **Release This Version**. **You see:** RUMU in the App Store within a day.
 
 ## H. Every later version
 
-44. Raise `CURRENT_PROJECT_VERSION` in `Rumu.xcconfig` by one, always, and `MARKETING_VERSION` when people should notice.
+46. Raise `CURRENT_PROJECT_VERSION` in `Rumu.xcconfig` by one, always, and `MARKETING_VERSION` when people should notice.
     **You see:** both numbers in the Organizer after the next archive.
-45. Repeat step 12, then 29 to 31. **You see:** the new build in TestFlight. The web app inside is only as new as your last `npm run sync`.
-46. If the server's address changes, ship a new version: the address is built into the app, and an old app keeps the old one.
+47. Repeat steps 30 to 33. **You see:** the new build in TestFlight. The web app inside is only as new as your last `npm run sync`.
+48. If the server's address changes, ship a new version: the address is built into the app, and an old app keeps the old one.
     **You see:** the drafts still work in the version from the store before you switch the old server off.
 
 ## What is known, and what is not
