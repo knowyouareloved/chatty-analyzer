@@ -24,6 +24,8 @@ export type RunState =
   | { state: 'done'; record: NarrativeRecord };
 
 export interface StartOptions {
+  /** Who "you" are in the chat now: if that changes meanwhile, in any tab, nothing is kept. */
+  me: string | null;
   /** Whether the names in the request are the real ones (kept with the agreement). */
   sendNames: boolean;
   /** Keep the agreement for this chat, so the same request can be sent again without asking. */
@@ -82,7 +84,7 @@ export function createRunner({ narrator, storage, check = checkNarrative, now = 
     };
     try {
       if (options.remember) {
-        await storage.saveConsent({ chatId, agreedAt: now(), sendNames: options.sendNames, request: body });
+        await storage.saveConsent({ chatId, agreedAt: now(), sendNames: options.sendNames, request: body }, options.me);
       }
       if (stop.signal.aborted) throw new NarratorStopped();
       set(chatId, { state: 'sending', step: 'write' });
@@ -107,7 +109,7 @@ export function createRunner({ narrator, storage, check = checkNarrative, now = 
       };
       if (stop.signal.aborted) throw new NarratorStopped();
       try {
-        await storage.saveNarrative(record);
+        await storage.saveNarrative(record, options.me);
       } catch (error) {
         // The chat was deleted meanwhile: there is nothing to say and nowhere to say it.
         set(chatId, error instanceof ChatMissing ? IDLE : { state: 'failed', code: 'not_saved', at: now() });

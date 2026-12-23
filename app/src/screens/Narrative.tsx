@@ -145,7 +145,7 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
       const request = agreed ? await prepareRequest(services, chat, lang, agreed.sendNames) : null;
       // Only the very text that was agreed to may go again without asking.
       if (agreed && request && consentCovers(agreed, requestText(request))) {
-        void runner.start(chat.id, request, { sendNames: agreed.sendNames, remember: true });
+        void runner.start(chat.id, request, { me: chat.me, sendNames: agreed.sendNames, remember: true });
       } else {
         runner.clear(chat.id);
         navigate({ name: 'consent', chatId: chat.id });

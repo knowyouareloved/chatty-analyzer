@@ -1,6 +1,6 @@
-import { buildNarrativeRequest, type Message, type Narrative, type NarrativeRequest, type Stats } from '../core';
+import { buildNarrativeRequest, type Message, type Narrative, type NarrativeRequest, type ReplyOption, type ReplyRequest, type Stats } from '../core';
 import { pack } from '../engine/compact';
-import type { ChatRecord, NarrativeRecord } from './records';
+import type { ChatRecord, NarrativeRecord, ReplyRecord } from './records';
 
 // Shared by the storage tests. Synthetic data only.
 
@@ -120,6 +120,63 @@ export function narrativeRecord(chatId: string, over: Partial<NarrativeRecord> =
     request: requestFixture(),
     model: 'test-model',
     createdAt: 1_700_000_100_000,
+    ...over,
+  };
+}
+
+/** A reply request with something in every part a preview can show. */
+export function replyRequestFixture(over: Partial<ReplyRequest> = {}): ReplyRequest {
+  return {
+    v: 1,
+    lang: 'en',
+    replyLang: 'en',
+    vibe: 'usual',
+    incoming: { text: 'are you free on friday?' },
+    before: [{ sender: 'you', text: 'long week', id: 'm40', iso: '2025-02-01T20:00:00' }],
+    note: 'i work until 9 on friday',
+    care: [],
+    style: {
+      messages: 412,
+      length: { low: 4, median: 21, high: 80 },
+      emoji: { share: 0.12, top: ['😂', '🍝'] },
+      capitals: 0.08,
+      ending: { none: 0.8, period: 0.02, question: 0.12, exclamation: 0.04, other: 0.02 },
+      laugh: { share: 0.1, top: 'haha' },
+      openers: ['ok', 'wait'],
+      phrases: ['no way', 'on my way'],
+      langs: { en: 1, es: 0, ja: 0 },
+      formality: null,
+    },
+    them: { messages: 500, length: { low: 3, median: 18, high: 70 }, emoji: 0.3, replyMedianMin: 12, langs: { en: 1, es: 0, ja: 0 } },
+    moments: [
+      { id: 'm12', iso: '2025-01-12T18:30:00', them: 'free tomorrow?', you: 'yes after 7. pasta?', backMin: 4 },
+      { id: 'm25', iso: '2025-01-20T19:00:00', them: 'movie on sunday?', you: 'which one. call me on [phone]', backMin: null },
+    ],
+    evidence: [{ id: 'e:fast-after-question', claim: 'fast-after-question', n: 41, of: 60, low: 0.56, high: 0.79, rest: { n: 30, of: 80 }, minutes: 10 }],
+    slang: { date: '2026-12', entries: [{ term: 'bet', meaning: 'yes, agreed' }] },
+    ...over,
+  };
+}
+
+export function replyOptions(): ReplyOption[] {
+  return [
+    { text: 'friday works, but i work until 9. late pasta?', why: 'It answers the question and says when.', basis: [{ kind: 'note' }, { kind: 'moment', id: 'm12' }] },
+    { text: 'wait yes. after 9 though', why: 'Short, the way you write.', basis: [{ kind: 'style', fact: 'length' }] },
+    { text: 'i am, once work lets me go. what did you have in mind?', why: 'It hands the plan to them.', basis: [{ kind: 'evidence', id: 'e:fast-after-question' }] },
+  ];
+}
+
+export function replyRecord(id: string, over: Partial<ReplyRecord> = {}): ReplyRecord {
+  return {
+    id,
+    chatId: null,
+    me: null,
+    createdAt: 1_700_000_200_000,
+    request: replyRequestFixture(),
+    options: replyOptions(),
+    rejected: [],
+    model: 'test-model',
+    feedback: [],
     ...over,
   };
 }

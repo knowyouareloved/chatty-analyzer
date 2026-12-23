@@ -110,14 +110,15 @@ describe('which one is you', () => {
       },
     });
     const services = testServices({ narrator });
-    const chat = (await importAndStore(services, { kind: 'text', name: 'a.txt', text: CHAT_TEXT }))!;
+    const imported = (await importAndStore(services, { kind: 'text', name: 'a.txt', text: CHAT_TEXT }))!;
+    const chat = (await services.storage.updateChat(imported.id, { me: 'Maya Ortiz', meAnswered: true }))!;
     const grab: { runner: Runner | null } = { runner: null };
     function Grab() {
       grab.runner = useRunner();
       return null;
     }
-    const { container } = renderScreen(<><Grab /><Who chat={{ ...chat, me: 'Maya Ortiz', meAnswered: true }} /></>, { services });
-    const run = grab.runner!.start(chat.id, requestFixture(), { sendNames: false, remember: true });
+    const { container } = renderScreen(<><Grab /><Who chat={chat} /></>, { services });
+    const run = grab.runner!.start(chat.id, requestFixture(), { me: 'Maya Ortiz', sendNames: false, remember: true });
     await settle();
     click(container.querySelectorAll('.choice')[1]!); // Leo Brandt
     submit(container);

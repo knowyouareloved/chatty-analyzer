@@ -1,4 +1,18 @@
-import type { ChatSource, DateOrder, Narrative, NarrativeRequest, Participant, Rejection, SafetyFlag, Stats } from '../core';
+import type {
+  ChatSource,
+  DateOrder,
+  Narrative,
+  NarrativeRequest,
+  Participant,
+  Rejection,
+  ReplyFeedback,
+  ReplyOption,
+  ReplyPart,
+  ReplyRejection,
+  ReplyRequest,
+  SafetyFlag,
+  Stats,
+} from '../core';
 import type { CompactMessages } from '../engine/compact';
 
 /** What the chats list shows; small enough to load all of them at once. */
@@ -72,6 +86,34 @@ export interface NarrativeRecord {
   /** The model name the backend reported. */
   model: string;
   createdAt: number;
+}
+
+/**
+ * "Next time, send without showing this first", for one chat. Unlike a ConsentRecord it cannot
+ * hold the text, because every new message makes a new request; it holds which KINDS of part
+ * the user left switched on when they agreed. A request with any other kind is not covered.
+ */
+export interface ReplyConsentRecord {
+  chatId: string;
+  agreedAt: number;
+  parts: ReplyPart[];
+}
+
+/** One set of replies as shown: only what passed the check on this device. */
+export interface ReplyRecord {
+  id: string;
+  /** The chat it was asked from, or null for a message from no stored chat. */
+  chatId: string | null;
+  /** Who "you" were when it was asked. */
+  me: string | null;
+  createdAt: number;
+  /** What was sent to get it, exactly: what every basis points into. */
+  request: ReplyRequest;
+  options: ReplyOption[];
+  rejected: ReplyRejection[];
+  model: string;
+  /** "Sounds like me" / "Not me". Read by rankReplies on this device, sent nowhere. */
+  feedback: ReplyFeedback[];
 }
 
 export type Language = 'en' | 'es' | 'ja';

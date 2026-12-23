@@ -126,7 +126,7 @@ describe('written report: while it is being written', () => {
       write: (_body, signal) => new Promise<NarratorReply>((_r, reject) => signal!.addEventListener('abort', () => reject(new NarratorStopped()))),
     });
     const { container, request } = await show({ narrator });
-    void runner!.start('one', request, { sendNames: false, remember: true });
+    void runner!.start('one', request, { me: 'Leo Brandt', sendNames: false, remember: true });
     await until(() => state(container) === 'sending' && container.querySelector('[data-state="current"]')?.textContent === 'Waiting for the text', 'the waiting step');
     expect(container.querySelector('h1')!.textContent).toBe('Writing your report');
     expect(Array.from(container.querySelectorAll('.steps li')).map((li) => [li.textContent, li.getAttribute('data-state')])).toEqual([
@@ -147,7 +147,7 @@ describe('written report: while it is being written', () => {
 
   it('shows the report as soon as it has passed the check', async () => {
     const { container, request, services } = await show();
-    await runner!.start('one', request, { sendNames: false, remember: true });
+    await runner!.start('one', request, { me: 'Leo Brandt', sendNames: false, remember: true });
     await settle();
     expect(state(container)).toBe('done');
     expect(container.querySelector('h1')!.textContent).toBe('A short chat that opens warmly.');
@@ -163,7 +163,7 @@ describe('written report: when it does not work', () => {
       },
     });
     const view = await show({ narrator, consent });
-    await runner!.start('one', view.request, { sendNames: false, remember: true });
+    await runner!.start('one', view.request, { me: 'Leo Brandt', sendNames: false, remember: true });
     await settle();
     return view;
   }
@@ -201,7 +201,7 @@ describe('written report: when it does not work', () => {
       },
     });
     const { container, request } = await show({ narrator, consent: true });
-    await runner!.start('one', request, { sendNames: false, remember: true });
+    await runner!.start('one', request, { me: 'Leo Brandt', sendNames: false, remember: true });
     await settle();
     expect(container.querySelector('[role="alert"] strong')!.textContent).toBe('The connection was lost.');
     click(container.querySelector('[data-narrative] button.btn'));
@@ -224,7 +224,7 @@ describe('written report: when it does not work', () => {
       },
     });
     const { container, request } = await show({ narrator, record: true });
-    await runner!.start('one', request, { sendNames: false, remember: true });
+    await runner!.start('one', request, { me: 'Leo Brandt', sendNames: false, remember: true });
     await settle();
     expect(container.querySelector('.prose')).toBeNull();
     // The failure is not headed by the headline of the report it failed to replace.
@@ -241,7 +241,7 @@ describe('written report: when it does not work', () => {
     const empty = narrativeFixture();
     empty.sections = [{ id: 'summary', paragraphs: [{ text: 'Invented.', claims: [] }] }];
     const { container, request } = await show({ narrator: testNarrator({ write: async () => ({ narrative: empty, model: 'm' }) }), consent: true });
-    await runner!.start('one', request, { sendNames: false, remember: true });
+    await runner!.start('one', request, { me: 'Leo Brandt', sendNames: false, remember: true });
     await settle();
     expect(container.querySelector('[role="alert"] strong')!.textContent).toBe('Nothing in the report could be backed up.');
     expect(container.textContent).not.toContain('Invented.');

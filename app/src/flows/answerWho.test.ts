@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CHAT_TEXT, standInCore } from '../engine/stand-in-core.test-util';
 import { testEngine, testServices } from '../test/app';
-import { chatRecord, compact, narrativeRecord } from '../storage/fixtures.test-util';
+import { chatRecord, compact, narrativeRecord, replyRecord } from '../storage/fixtures.test-util';
 import { answerWho, ChatGone } from './answerWho';
 import { importAndStore } from './importChat';
 
@@ -78,5 +78,21 @@ describe('answerWho', () => {
     expect(await services.storage.getNarrative('one')).toBeDefined();
     await answerWho(services, chat, 'Maya Ortiz');
     expect(await services.storage.getNarrative('one')).toBeUndefined();
+  });
+
+  it('drops the replies and the standing agreement when "you" changes, and keeps them when it does not', async () => {
+    const services = testServices();
+    const imported = (await importAndStore(services, text))!;
+    let chat = await answerWho(services, imported, 'Maya Ortiz');
+    const keep = async () => {
+      await services.storage.saveReply(replyRecord('r', { chatId: chat.id, me: chat.me }));
+      await services.storage.saveReplyConsent({ chatId: chat.id, agreedAt: 1, parts: ['style'] }, chat.me);
+    };
+    await keep();
+    chat = await answerWho(services, chat, 'Maya Ortiz');
+    expect(await services.storage.listReplies(chat.id)).toHaveLength(1);
+    chat = await answerWho(services, chat, 'Leo Brandt');
+    expect(await services.storage.listReplies(chat.id)).toEqual([]);
+    expect(await services.storage.getReplyConsent(chat.id)).toBeUndefined();
   });
 });

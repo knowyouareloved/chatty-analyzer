@@ -45,7 +45,7 @@ function harness(write: (body: string, signal?: AbortSignal) => Promise<Narrator
 }
 
 const good = async (): Promise<NarratorReply> => ({ narrative: narrativeFixture(), model: 'm-1' });
-const agreed = { sendNames: false, remember: true };
+const agreed = { me: 'Leo Brandt', sendNames: false, remember: true };
 
 describe('runner', () => {
   it('is idle for a chat nothing was asked for', () => {
@@ -69,7 +69,7 @@ describe('runner', () => {
 
   it('does not keep the agreement when the user chose "just this once"', async () => {
     const h = harness(good);
-    await h.runner.start('one', requestFixture(), { sendNames: false, remember: false });
+    await h.runner.start('one', requestFixture(), { me: 'Leo Brandt', sendNames: false, remember: false });
     expect(h.consents).toEqual([]);
     expect(h.bodies).toHaveLength(1);
   });

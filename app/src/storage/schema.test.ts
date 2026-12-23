@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import { Connection } from './connection';
-import { chatRecord } from './fixtures.test-util';
+import { chatRecord, narrativeRecord } from './fixtures.test-util';
 import { openDatabase, requestToPromise } from './idb';
 import { ALL_STORES, DB_VERSION, MIGRATIONS, STORES, upgrade } from './schema';
 
@@ -30,7 +30,31 @@ describe('schema migrations', () => {
     const v3 = await databaseAt(new IDBFactory(), 'v3', 3);
     expect(Array.from(v3.objectStoreNames)).toContain('narratives');
     v3.close();
-    expect(DB_VERSION).toBe(3);
+  });
+
+  it('adds the two reply stores in version 4, and keeps what version 3 held', async () => {
+    const factory = new IDBFactory();
+    const v3 = await databaseAt(factory, 'rumu', 3);
+    expect(Array.from(v3.objectStoreNames)).not.toContain('replies');
+    const tx = v3.transaction(['chats', 'narratives', 'consents'], 'readwrite');
+    tx.objectStore('chats').put(chatRecord('kept'));
+    tx.objectStore('narratives').put(narrativeRecord('kept'));
+    tx.objectStore('consents').put({ chatId: 'kept', agreedAt: 1, sendNames: false, request: '{}' });
+    await new Promise<void>((done) => (tx.oncomplete = () => done()));
+    v3.close();
+    const c = new Connection(factory);
+    const all = await c.run(ALL_STORES, 'readonly', async (t) => ({
+      names: Array.from(t.db.objectStoreNames),
+      index: t.objectStore('replies').indexNames.contains('chatId'),
+      narrative: await requestToPromise(t.objectStore('narratives').get('kept')),
+      consent: await requestToPromise(t.objectStore('consents').get('kept')),
+    }));
+    expect(all.names).toEqual(expect.arrayContaining(['replies', 'replyConsents']));
+    expect(all.index).toBe(true);
+    expect(all.narrative).toEqual(narrativeRecord('kept'));
+    expect(all.consent).toBeDefined();
+    expect(DB_VERSION).toBe(4);
+    await c.close();
   });
 
   it('upgrades a section-1 database in place and keeps what was stored', async () => {
@@ -56,6 +80,6 @@ describe('schema migrations', () => {
     const made: string[] = [];
     const db = { createObjectStore: (name: string) => (made.push(name), { createIndex: () => undefined }) } as unknown as IDBDatabase;
     upgrade(db, 1, {} as IDBTransaction);
-    expect(made).toEqual(['consents', 'narratives']);
+    expect(made).toEqual(['consents', 'narratives', 'replies', 'replyConsents']);
   });
 });

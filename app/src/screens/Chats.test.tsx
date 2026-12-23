@@ -80,8 +80,8 @@ describe('chats screen, with chats', () => {
     const view = renderScreen(<><Grab /><Chats /></>, { services, chats: [answered('one'), answered('two')] });
     const request = (who: string) => ({ ...requestFixture(), names: { you: 'You', them: who } });
     const runs = [
-      grab.runner!.start('one', request('first'), { sendNames: false, remember: true }),
-      grab.runner!.start('two', request('second'), { sendNames: false, remember: true }),
+      grab.runner!.start('one', request('first'), { me: 'Leo Brandt', sendNames: false, remember: true }),
+      grab.runner!.start('two', request('second'), { me: 'Leo Brandt', sendNames: false, remember: true }),
     ];
     await settle();
     click(view.container.querySelector('.chat-item__delete'));

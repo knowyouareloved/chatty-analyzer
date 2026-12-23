@@ -216,7 +216,7 @@ describe('settings: while a report is being written', () => {
     await services.storage.saveChat(chat, compact());
     const grab: { runner: Runner | null } = { runner: null };
     const view = renderScreen(<><Grab into={grab} /><Gate /></>, { services, chats: [chat] });
-    const run = grab.runner!.start('one', requestFixture(), { sendNames: false, remember: true });
+    const run = grab.runner!.start('one', requestFixture(), { me: 'Leo Brandt', sendNames: false, remember: true });
     await settle();
     expect(grab.runner!.get('one').state).toBe('sending');
     click(view.container.querySelector('[data-open]'));

@@ -18,6 +18,11 @@ export const STORES = {
   consents: 'consents',
   /** Per chat: the written report that passed the check, keyed by chat id. */
   narratives: 'narratives',
+  /** Replies that were asked for, shown and kept: what was sent, what came back, the thumbs.
+   *  Keyed by an id of its own; `chatId` is null for a message that belongs to no stored chat. */
+  replies: 'replies',
+  /** Per chat: the agreement to send parts of it for replies without showing them each time. */
+  replyConsents: 'replyConsents',
 } as const;
 
 export type StoreName = (typeof STORES)[keyof typeof STORES];
@@ -41,6 +46,12 @@ export const MIGRATIONS: readonly Migration[] = [
   // 2 -> 3: keep the written report with its chat.
   (db) => {
     db.createObjectStore(STORES.narratives, { keyPath: 'chatId' });
+  },
+  // 3 -> 4: the reply helper (section 3). A record without a chat is simply not in the index.
+  (db) => {
+    const replies = db.createObjectStore(STORES.replies, { keyPath: 'id' });
+    replies.createIndex('chatId', 'chatId');
+    db.createObjectStore(STORES.replyConsents, { keyPath: 'chatId' });
   },
 ];
 
