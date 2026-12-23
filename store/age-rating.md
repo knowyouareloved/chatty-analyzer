@@ -15,7 +15,7 @@ If so, "17+" no longer exists as a store rating. RUMU's own age box says 17.
 | Gambling, contests, loot boxes | No | None. The word "gambling" appears only on the safety card |
 | Violence, horror | None | The app's own content has none. A person's own chat may; the safety card then shows topics and counts, never the words |
 | Profanity or crude humour | Infrequent or mild | The app writes none, but it shows a person's own messages back to them. The drafts follow their style |
-| Sexual content or nudity | None | Drafts with sexual content are refused: `core/src/reply-check.ts`, reason `tactic`; tested in `core/tests/` |
+| Sexual content or nudity | None | The model is told to write none, and drafts that plainly contain it are refused: `core/src/reply-check.ts`, reason `tactic`. Subtle cases can pass: measured in `eval/README.md` |
 | Mature or suggestive themes | Infrequent or mild | The app is about texting someone one likes, and its safety card names consent, sexual health and crisis: `core/src/safety.ts` |
 | Alcohol, tobacco or drug use or references | Infrequent or mild | Named on the safety card and by the stop reason "not sober" |
 | Medical or wellness information | Infrequent | One sentence that points to a crisis line. No advice |

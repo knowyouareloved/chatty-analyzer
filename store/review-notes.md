@@ -16,7 +16,7 @@ HOW TO SEE EVERYTHING IN THREE MINUTES
 6. Settings has the agreements, a copy of the data, and "Delete everything".
 
 ARTIFICIAL INTELLIGENCE
-Drafts, written reports and reading a screenshot use a model made by Anthropic, reached through our own server. The app names Anthropic on the screen where the user agrees, shows the data, and lets parts be left out. The server does not store the request or the answer. The answer is checked on the device: a draft that uses pressure, sexual content, private data or invented facts is not shown.
+Drafts, written reports and reading a screenshot use a model made by Anthropic, reached through our own server. The app names Anthropic on the screen where the user agrees, shows the data, and lets parts be left out. The server does not store the request or the answer. The model is told not to use pressure, sexual content, private data or invented facts, and a check on the device removes drafts that plainly do. The check does not catch every subtle case.
 
 THE OTHER PERSON IN A CHAT
 Users can only open files they exported themselves. Nothing is scraped and no messaging service is accessed. By default names are replaced by "You" and "Them", and phone numbers, e-mail addresses, links and @names by marks, before anything is sent.
