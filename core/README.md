@@ -90,8 +90,12 @@ a fixture and fix the parser.
 - **WhatsApp with the year first** (`src/whatsapp-ymd.ts`), as phones set to Japanese and some
   others write it. Read only when such lines outnumber the usual ones, so every other export gives
   what it gave before; the Python reference finds no message in such a file (a `divergence:` test).
+- **WhatsApp with "a. m." or with dots in the date** (`src/whatsapp-forms.ts`): `13/1/24, 10:05 a. m. - Ana: …`,
+  as phones in Mexico and other places with a 12-hour clock write it, and `13.01.24, 10:05 - …`. The
+  start of the line is put into the usual form first, under the same condition: only when such lines
+  outnumber the usual ones.
 
-All three were written from what is known of the formats, and their fixtures are invented. The
+All of them were written from what is known of the formats, and their fixtures are invented. The
 tests feed them half files, wrong types and nonsense: strange entries are left out and counted
 (`linesUnparsed`), nothing throws. The first real export of each kind is worth more than all of it.
 
@@ -100,10 +104,13 @@ tests feed them half files, wrong types and nonsense: strange entries are left o
 `mergeChats` never drops a stored message: an export can be shorter than the one before. A message
 is the same when writer, words and minute are the same, as often as it is there. Deletions are taken
 over, and so are edits that WhatsApp marks; without a mark, two texts are two messages, so a message
-edited in Telegram stays in both versions. Exports carry the clock of the phone that wrote them, so
+edited in Telegram stays in both versions. The app's own lines (a photo, a call, a deletion) are
+compared by what they stand for, because their words change with the phone, its language and the
+choice "with media". Exports carry the clock of the phone that wrote them, so
 after a move to another time zone every old message is some hours off: at least five messages with
 the same uncommon words must agree on the shift, and then the newer export is read on the stored
-clock (`clockShift`). A stored chat that was read
+clock (`clockShift`). A chat too short for that takes the shift that brings at least three messages,
+and half of what both exports cover, together. A stored chat that was read
 with day and month mixed up (possible only while no day is after the twelfth) is put right when the
 newer export proves the order (`datesTurned`). Whether it is the same chat is for the caller to ask: compare the people.
 
