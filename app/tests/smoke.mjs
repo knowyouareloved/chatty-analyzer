@@ -15,7 +15,8 @@
 //   - with no backend configured, the written report says so and nothing is ever sent.
 // Then it builds the app once more WITH a backend configured (backend/dev-server.mjs, started
 // here on a free port) and runs the consent and narrative flow against it: see narrative.mjs
-// for what that proves. RUMU_SMOKE_NARRATIVE=0 skips that second half.
+// for what that proves, and the reply helper: see replies.mjs. RUMU_SMOKE_NARRATIVE=0 skips that
+// second half; RUMU_SMOKE_ONLY=replies (or narrative) runs only that part of it.
 //
 // Playwright is not a dependency of the app. It is looked up at $PLAYWRIGHT_PATH, then
 // /opt/npm-tools/node_modules/playwright, then as an installed package. If it cannot be found
@@ -27,6 +28,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Failure as NarrativeFailure, runNarrative } from './narrative.mjs';
+import { Failure as RepliesFailure, MESSAGE, runReplies } from './replies.mjs';
 import { loadPlaywright } from './playwright.mjs';
 import { serve } from './serve.mjs';
 
@@ -40,6 +42,7 @@ const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 const DIST = here('../dist');
 /** The second build, with a backend configured. Under node_modules so git never sees it. */
 const DIST_NARRATOR = here('../node_modules/.rumu-smoke-narrator');
+const ONLY = process.env.RUMU_SMOKE_ONLY ?? '';
 const NARRATIVE = process.env.RUMU_SMOKE_NARRATIVE !== '0';
 const SAMPLE = here('../../reference/examples/sample_chat.txt');
 const ME = 'Leo Brandt';
@@ -92,6 +95,8 @@ async function expectedFromCore() {
     return {
       // Exactly what the app must send for this chat when the user agrees with the defaults.
       requestJson: JSON.stringify(core.buildNarrativeRequest(messages, stats, { me: ME, lang: 'en', sendNames: false })),
+      // The same for a reply to MESSAGE, with everything left switched on.
+      replyJson: JSON.stringify(core.prepareReply({ messages, me: ME }, { incoming: MESSAGE, vibe: 'usual', lang: 'en', now: Date.now() - new Date().getTimezoneOffset() * 60_000 }).request),
       textSplit: `${stats.totals.text.B ?? 0}/${stats.totals.text.A ?? 0}`,
       startsSplit: `${stats.totals.initiations.B ?? 0}/${stats.totals.initiations.A ?? 0}`,
       ledgerTop: `${ledger[0]}/${ledger[1]}`,
@@ -369,7 +374,7 @@ try {
       failed++;
       continue;
     }
-    for (const viewport of VIEWPORTS) {
+    for (const viewport of ONLY ? [] : VIEWPORTS) {
       for (const blockWorker of [false, true]) {
         const label = `${name.padEnd(8)} ${viewport.name.padEnd(8)} ${blockWorker ? 'worker blocked' : 'worker'}`;
         const started = Date.now();
@@ -390,7 +395,7 @@ try {
 }
 
 // ---------------------------------------------------------------- with a narrator backend
-if (NARRATIVE && failed === 0 && ran > 0) {
+if (NARRATIVE && failed === 0 && (ran > 0 || ONLY)) {
   const { rmSync } = await import('node:fs');
   // The static server first (its origin is what the backend allows), then the backend (its
   // origin is what the app is built to talk to), then the build.
@@ -413,17 +418,25 @@ if (NARRATIVE && failed === 0 && ran > 0) {
       } catch {
         continue; // already reported above
       }
+      const size = (viewport) => ({ width: viewport.width, height: viewport.height });
+      const parts = {
+        narrative: ['consent and narrative', (viewport) => runNarrative(browser, { app, dev, expected: narrated, viewport: size(viewport) })],
+        replies: ['replies', (viewport) => runReplies(browser, { app, dev, expected, viewport: size(viewport), engineName: name })],
+      };
       for (const viewport of VIEWPORTS) {
-        const label = `${name.padEnd(8)} ${viewport.name.padEnd(8)} consent and narrative`;
-        const started = Date.now();
-        ran++;
-        dev.setMode('ok');
-        try {
-          const counts = await runNarrative(browser, { app, dev, expected: narrated, viewport: { width: viewport.width, height: viewport.height } });
-          console.log(`ok       ${label}  ${Date.now() - started} ms  (${counts.posts} POSTs, one per agreement or retry; ${counts.health} health checks)`);
-        } catch (error) {
-          failed++;
-          console.error(`FAILED   ${label}\n         ${error instanceof NarrativeFailure ? error.message : (error?.stack ?? error)}`);
+        for (const [part, [what, start]] of Object.entries(parts)) {
+          if (ONLY && ONLY !== part) continue;
+          const label = `${name.padEnd(8)} ${viewport.name.padEnd(8)} ${what}`;
+          const started = Date.now();
+          ran++;
+          dev.setMode('ok');
+          try {
+            const counts = await start(viewport);
+            console.log(`ok       ${label}  ${Date.now() - started} ms  (${counts.posts} POSTs, one per press; ${counts.health} health checks)`);
+          } catch (error) {
+            failed++;
+            console.error(`FAILED   ${label}\n         ${error instanceof NarrativeFailure || error instanceof RepliesFailure ? error.message : (error?.stack ?? error)}`);
+          }
         }
       }
       await browser.close();
