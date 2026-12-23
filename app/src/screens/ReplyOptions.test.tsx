@@ -242,6 +242,15 @@ describe('the stop coach', () => {
     expect(c.textContent).toContain(t('reply.stop.silence.asof', { date: '1 Feb 2025' }));
   });
 
+  it('never says "0 days ago" or "1 days ago"', () => {
+    const say = (reason: 'silence' | 'fading', days: number): string =>
+      renderScreen(<StopCoach by="device" situation={{ stop: true, reason, where: 'chat', count: { n: 3, days }, care: [] }} />).container.textContent ?? '';
+    expect(say('silence', 0)).toContain(t('reply.stop.silence.body.same', { n: '3' }));
+    expect(say('silence', 1)).toContain(t('reply.stop.silence.body.day', { n: '3' }));
+    expect(say('fading', 1)).toContain(t('reply.stop.fading.body.day', { n: '3' }));
+    for (const days of [0, 1]) expect(say('silence', days)).not.toMatch(/[01] days/);
+  });
+
   it.each(MODEL_STOPS)('%s from the model: says that an AI judged it, after the text was sent', async (reason) => {
     const s = await open({ answer: async () => ({ replies: { v: 1, lang: 'en', stop: reason, options: replyOptions() }, model: 'm' }) });
     expect(s.container.querySelector(`[data-stop="${reason}"][data-stop-by="model"]`)).not.toBeNull();

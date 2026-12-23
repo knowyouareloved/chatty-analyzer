@@ -25,9 +25,11 @@ export function StopCoach(props: StopProps) {
 
   let body = t(words.body);
   if (count && reason === 'silence') {
-    body = count.n === 1 ? t('reply.stop.silence.body.one', { days: f.int(count.days) }) : t('reply.stop.silence.body', { n: f.int(count.n), days: f.int(count.days) });
+    // "0 days ago" and "1 days ago" are not how anybody says it.
+    const key = count.n === 1 ? 'reply.stop.silence.body.one' : count.days === 0 ? 'reply.stop.silence.body.same' : count.days === 1 ? 'reply.stop.silence.body.day' : 'reply.stop.silence.body';
+    body = t(key, { n: f.int(count.n), days: f.int(count.days) });
   } else if (count && reason === 'fading') {
-    body = t('reply.stop.fading.body', { n: f.int(count.n), days: f.int(count.days) });
+    body = t(count.days <= 1 ? 'reply.stop.fading.body.day' : 'reply.stop.fading.body', { n: f.int(count.n), days: f.int(count.days) });
   }
 
   const quoted = situation?.words && reason !== 'crisis' && reason !== 'danger' ? situation.words : null;
