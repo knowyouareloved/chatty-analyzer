@@ -21,7 +21,7 @@
 import { EMOJI, EXCLAMATION, foldQuote, LAUGHTER, LOOKALIKE, quotedSpans, unsafe } from './check';
 import { detectLang, unknownWords, wordsOf } from './language';
 import { hasLinkOrAddress, MASK_PATTERN, maskPrivate } from './mask';
-import { foldForSearch, piecesOf } from './moments';
+import { foldForSearch, GLUE_WORDS, piecesOf } from './moments';
 import { extractNumbers } from './numbers';
 import { cpLength } from './py';
 import { EVIDENCE_COMPARISONS, MODEL_STOPS, REPLY_OPTIONS, STYLE_FACTS, type Evidence, type ModelStop, type ReplyBasis, type ReplyCheckResult, type ReplyLang, type ReplyOption, type ReplyRejection, type ReplyRejectReason, type ReplyRequest, type SentStyle, type StyleFact } from './reply-types';
@@ -67,12 +67,10 @@ function contextOf(request: ReplyRequest): Context {
   };
 }
 
-const GLUE = new Set(`the a an and or but to of in on at for with from is are am was were be been it its this that these those i im me my you your u ur we us our they them he she his her so if not no do did does dont just now then too very really have has had will would can could ill id ive got get go going
-el la los las un una unos unas y o pero a de del en con por para es son era fue ser estar esta este esto ese eso yo tu te me se mi lo le que si no ya muy mas tan he ha voy va estoy hay como cuando`.split(/\s+/));
 /** The words that carry meaning, folded; for Japanese the character runs. */
 function contentWords(text: string): string[] {
   if (JAPANESE.test(text)) return piecesOf(text);
-  return (foldForSearch(text).match(/[\p{L}\p{N}]+/gu) ?? []).filter((w) => w.length >= 3 && !GLUE.has(w));
+  return (foldForSearch(text).match(/[\p{L}\p{N}]+/gu) ?? []).filter((w) => w.length >= 3 && !GLUE_WORDS.has(w));
 }
 
 // ---- Basis -----------------------------------------------------------------------------------

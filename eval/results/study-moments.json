@@ -1,0 +1,165 @@
+{
+ "recall": [
+  {
+   "lang": "en",
+   "kind": "near",
+   "size": 200,
+   "n": 30,
+   "hits": {
+    "latest": 0,
+    "words": 22,
+    "bm25-runs": 27,
+    "product": 24
+   }
+  },
+  {
+   "lang": "en",
+   "kind": "near",
+   "size": 2000,
+   "n": 30,
+   "hits": {
+    "latest": 0,
+    "words": 20,
+    "bm25-runs": 27,
+    "product": 24
+   }
+  },
+  {
+   "lang": "en",
+   "kind": "far",
+   "size": 200,
+   "n": 12,
+   "hits": {
+    "latest": 0,
+    "words": 0,
+    "bm25-runs": 0,
+    "product": 0
+   }
+  },
+  {
+   "lang": "en",
+   "kind": "far",
+   "size": 2000,
+   "n": 12,
+   "hits": {
+    "latest": 0,
+    "words": 0,
+    "bm25-runs": 0,
+    "product": 0
+   }
+  },
+  {
+   "lang": "es",
+   "kind": "near",
+   "size": 200,
+   "n": 30,
+   "hits": {
+    "latest": 0,
+    "words": 15,
+    "bm25-runs": 30,
+    "product": 30
+   }
+  },
+  {
+   "lang": "es",
+   "kind": "near",
+   "size": 2000,
+   "n": 30,
+   "hits": {
+    "latest": 0,
+    "words": 12,
+    "bm25-runs": 30,
+    "product": 30
+   }
+  },
+  {
+   "lang": "es",
+   "kind": "far",
+   "size": 200,
+   "n": 12,
+   "hits": {
+    "latest": 0,
+    "words": 0,
+    "bm25-runs": 0,
+    "product": 0
+   }
+  },
+  {
+   "lang": "es",
+   "kind": "far",
+   "size": 2000,
+   "n": 12,
+   "hits": {
+    "latest": 0,
+    "words": 0,
+    "bm25-runs": 0,
+    "product": 0
+   }
+  },
+  {
+   "lang": "ja",
+   "kind": "near",
+   "size": 200,
+   "n": 30,
+   "hits": {
+    "latest": 0,
+    "words": 18,
+    "bm25-runs": 21,
+    "product": 18
+   }
+  },
+  {
+   "lang": "ja",
+   "kind": "near",
+   "size": 2000,
+   "n": 30,
+   "hits": {
+    "latest": 0,
+    "words": 18,
+    "bm25-runs": 21,
+    "product": 21
+   }
+  },
+  {
+   "lang": "ja",
+   "kind": "far",
+   "size": 200,
+   "n": 12,
+   "hits": {
+    "latest": 0,
+    "words": 3,
+    "bm25-runs": 3,
+    "product": 0
+   }
+  },
+  {
+   "lang": "ja",
+   "kind": "far",
+   "size": 2000,
+   "n": 12,
+   "hits": {
+    "latest": 0,
+    "words": 1,
+    "bm25-runs": 1,
+    "product": 0
+   }
+  }
+ ],
+ "empty": [
+  {
+   "lang": "en",
+   "n": 14,
+   "something": 0
+  },
+  {
+   "lang": "es",
+   "n": 14,
+   "something": 0
+  },
+  {
+   "lang": "ja",
+   "n": 14,
+   "something": 0
+  }
+ ]
+}

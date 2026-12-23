@@ -67,9 +67,10 @@ describe('the pieces', () => {
     expect(foldForSearch('u ok')).toBe('you ok');
     expect(foldForSearch('constructor toString')).toBe('constructor tostring');
   });
-  it('are words and runs of characters', () => {
-    expect(piecesOf('coffee')).toEqual(['coffee ', 'coff', 'offe', 'ffee']);
-    expect(piecesOf('映画館')).toEqual(['映画', '画館', '映画館']);
+  it('are words, and pairs of characters in Japanese', () => {
+    expect(piecesOf('Coffee, now?')).toEqual(['coffee', 'now']);
+    expect(piecesOf('映画館')).toEqual(['映画', '画館']);
+    expect(piecesOf('目')).toEqual(['目']);
     expect(piecesOf('')).toEqual([]);
   });
   it('rank a text above the others for itself', () => {

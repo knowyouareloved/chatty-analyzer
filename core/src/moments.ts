@@ -2,10 +2,11 @@
 // message, with what the reader answered. All on the device: no service, no embeddings.
 //
 // Each of their turns that got an answer is a document; the incoming message is the query.
-// The score is BM25 (rare pieces count more, repeats and long texts count less) over runs of
-// characters inside words, which survives misspelling, endings and Japanese, where words have
-// no edges. Which method finds a planted moment how often is measured in eval/README.md,
-// "Similar moments".
+// The score is BM25 (rare words count more, repeats and long texts count less) over whole
+// words, and over pairs of characters in Japanese. In eval/README.md, "Similar moments", it
+// finds far more than the latest exchanges or plain word overlap, and about as much as matching
+// parts of words, which costs more. It knows words, not meanings: "i got promoted" does not
+// find "they made me team lead".
 import { turnsOf, type Turn } from './evidence';
 import type { Message } from './model';
 import { cpSlice } from './py';
@@ -33,28 +34,39 @@ export function foldForSearch(text: string): string {
     .replace(/(\p{Script=Latin})\1{2,}/gu, '$1').replace(/[ーｰ〜～]{2,}/g, 'ー').replace(/[a-z]+/g, (w) => (Object.hasOwn(SHORT, w) ? (SHORT[w] as string) : w));
 }
 
+/** Words that hold sentences together, folded. Two texts that share only these share nothing. */
+export const GLUE_WORDS: ReadonlySet<string> = new Set(`the a an and or but to of in on at for with from is are am was were be been it its this that these those i im me my you your u ur we us our they them
+he she his her so if not no do did does dont just now then too very really have has had will would can could ill id ive got get go going el la los las
+un una unos unas y o pero de del en con por para es son era fue ser estar esta este esto ese eso yo tu te se mi lo le que si ya muy mas tan ha voy va
+estoy hay como cuando what who when where why how much many any some all more also there here back up down out off about again still never always only
+one bien mal donde quien cual porque todo nada algo mucho otra otro vez aqui ahi alli tambien eres somos fui haces hace estas thing things want like
+know think make made see look say said tell`.split(/\s+/));
+
 const JAPANESE = /[\u3040-\u30ff\u3400-\u9fff]/;
-/** The pieces two texts are compared by: whole words and runs of four characters for scripts
- *  with spaces, runs of two and three for Japanese. */
+/** The pieces two texts are compared by: whole words, and for Japanese, where words have no
+ *  edges, every two characters in a row (a lone character by itself). */
 export function piecesOf(text: string): string[] {
   const out: string[] = [];
   for (const word of foldForSearch(text).match(/[\p{L}\p{N}ー]+/gu) ?? []) {
-    const chars = [...word];
-    if (JAPANESE.test(word)) {
-      if (chars.length === 1) out.push(word);
-      for (const n of [2, 3]) for (let i = 0; i + n <= chars.length; i++) out.push(chars.slice(i, i + n).join(''));
+    if (!JAPANESE.test(word)) {
+      out.push(word);
       continue;
     }
-    out.push(`${word} `);
-    for (let i = 0; i + 4 <= chars.length; i++) out.push(chars.slice(i, i + 4).join(''));
+    const chars = [...word];
+    if (chars.length === 1) out.push(word);
+    for (let i = 0; i + 2 <= chars.length; i++) out.push(chars.slice(i, i + 2).join(''));
   }
   return out;
 }
 
 const K1 = 1.2;
 const B = 0.6;
-/** Share of the best score the query could get. Under this, "similar" would be a lie. */
-export const MOMENT_MIN_SCORE = 0.22;
+/** When a moment is alike enough to be called similar: it shares a word that is rare in this
+ *  chat (its weight at least this share of the weight of a word said once) and a tenth of the
+ *  message's weight; or it is most of the message. Under that, "similar" would be a lie. */
+const RARE = 0.6;
+const SOME = 0.1;
+const MOST = 0.6;
 
 interface Doc {
   their: Turn;
@@ -63,11 +75,15 @@ interface Doc {
   them: string;
 }
 
-/** BM25 of every document for a query, as a share of what the query scores against itself. */
+/** A piece that can make two texts alike by itself: no grammar, and in Japanese something with
+ *  a kanji or katakana in it (pairs of hiragana are mostly endings). */
+const telling = (piece: string): boolean => (JAPANESE.test(piece) ? /[\u30a1-\u30ff\u3400-\u9fff]/.test(piece) : piece.length > 1 && !GLUE_WORDS.has(piece));
+
+/** BM25 of every text for a query; 0 for a text that is not alike enough. */
 export function rankTexts(query: string, texts: readonly string[]): number[] {
   const wanted = new Map<string, number>();
   for (const p of piecesOf(query)) if (!wanted.has(p)) wanted.set(p, wanted.size);
-  if (wanted.size === 0) return texts.map(() => 0);
+  if (wanted.size === 0 || texts.length === 0) return texts.map(() => 0);
   const df = new Array<number>(wanted.size).fill(0);
   let total = 0;
   const hits: { counts: Map<number, number>; size: number }[] = [];
@@ -83,13 +99,23 @@ export function rankTexts(query: string, texts: readonly string[]): number[] {
     hits.push({ counts, size: pieces.length });
   }
   const n = texts.length;
-  const mean = total / Math.max(1, n) || 1;
-  const idf = df.map((d) => Math.log(1 + (n - d + 0.5) / (d + 0.5)));
-  const best = idf.reduce((a, b) => a + b, 0) || 1;
+  const mean = total / n || 1;
+  const weight = df.map((d) => Math.log(1 + (n - d + 0.5) / (d + 0.5)));
+  const whole = weight.reduce((a, b) => a + b, 0);
+  const once = Math.log(1 + (n - 0.5) / 1.5);
+  const tells = [...wanted.keys()].map(telling);
   return hits.map(({ counts, size }) => {
-    let s = 0;
-    for (const [at, tf] of counts) s += (idf[at] as number) * ((tf * (K1 + 1)) / (tf + K1 * (1 - B + (B * size) / mean)));
-    return s / (best * (K1 + 1)) * 2.2;
+    let score = 0;
+    let matched = 0;
+    let rarest = 0;
+    for (const [at, tf] of counts) {
+      const v = weight[at] as number;
+      matched += v;
+      if (tells[at]) rarest = Math.max(rarest, v);
+      score += v * ((tf * (K1 + 1)) / (tf + K1 * (1 - B + (B * size) / mean)));
+    }
+    const alike = (rarest >= RARE * once && matched >= SOME * whole) || matched >= MOST * whole;
+    return alike && matched > 0 ? score : 0;
   });
 }
 
@@ -122,7 +148,7 @@ export function findSimilarMoments(messages: readonly Message[], incoming: strin
   }
   if (docs.length === 0 || max === 0) return [];
   const scores = rankTexts(incoming, docs.map((d) => d.them));
-  const order = scores.map((s, i) => [s, i] as const).filter(([s]) => s >= MOMENT_MIN_SCORE).sort((x, y) => y[0] - x[0] || y[1] - x[1]);
+  const order = scores.map((s, i) => [s, i] as const).filter(([s]) => s > 0).sort((x, y) => y[0] - x[0] || y[1] - x[1]);
 
   const out: { at: number; moment: Moment }[] = [];
   const said = new Set<string>();
