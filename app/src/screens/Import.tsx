@@ -9,6 +9,7 @@ import { Field } from '../ui/Field';
 import { FilePicker } from '../ui/FilePicker';
 import { Icon } from '../ui/Icon';
 import { APP_NAMES, CHAT_FILES } from './exports';
+import { useShared } from '../native/shared';
 import { useImporter } from './useImporter';
 
 /**
@@ -20,6 +21,8 @@ export function Import() {
   const { t } = useI18n();
   const session = useSession();
   const importer = useImporter();
+  // A file that another app shared into RUMU: as if it had been picked here.
+  useShared('file', importer.file);
   const [mode, setMode] = useState<'pick' | 'paste'>('pick');
   const [pasted, setPasted] = useState('');
 

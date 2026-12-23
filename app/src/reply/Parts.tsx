@@ -141,7 +141,7 @@ export function MomentView({ moment, name, children }: { moment: Moment; name: s
       <Message sender="them" themName={name} when={when} text={moment.them} />
       <Message sender="you" themName={name} when="" text={moment.you} />
       <p className="small muted" data-back={moment.backMin ?? 'none'}>
-        {back ? t('reply.send.moment.back', { time: `${back.value} ${back.unit}` }) : t('reply.send.moment.noback')}
+        {moment.backMin === 0 ? t('reply.send.moment.back.now') : back ? t('reply.send.moment.back', { time: `${back.value} ${back.unit}` }) : t('reply.send.moment.noback')}
       </p>
       {children}
     </div>

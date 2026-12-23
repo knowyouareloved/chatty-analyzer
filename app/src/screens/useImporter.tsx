@@ -131,6 +131,7 @@ export function useImporter(): Importer {
     if (name === 'overview') await session.setSetting('lastChatId', chatId);
     await session.refreshChats();
     finish();
+    services.shell.tap('success');
     navigate({ name, chatId });
   }
 
