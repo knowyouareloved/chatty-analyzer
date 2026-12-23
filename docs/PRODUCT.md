@@ -1083,7 +1083,7 @@ from what the app meant to send. A rejected draft is counted, never shown.
 | `reply.options.sent.see` | See exactly | Ver exactamente | 内容を見る |
 | `reply.options.withheld` | {n} drafts were held back because they broke a rule. | {n} borradores no se muestran porque incumplían una regla. | ルールに合わなかったため、{n}つを表示していません。 |
 | `reply.options.withheld.one` | 1 draft was held back because it broke a rule. | 1 borrador no se muestra porque incumplía una regla. | ルールに合わなかったため、1つを表示していません。 |
-| `reply.options.why` | Why they were held back | Por qué no se muestran | 表示していない理由 |
+| `reply.options.why` | Why | Por qué | 理由 |
 | `reply.options.again` | Try again | Probar otra vez | もう一度考える |
 | `reply.options.again.meta` | Same message, three new drafts. Change the tone if you like. | El mismo mensaje, tres borradores nuevos. Cambia el tono si quieres. | 同じメッセージに、新しい下書きを3つ。感じを変えることもできます。 |
 | `reply.options.own` | None of these? Write your own. You know them better than RUMU does. | ¿No te convence ninguno? Escribe el tuyo. Conoces a esa persona mejor que RUMU. | しっくりこなければ、自分の言葉で。相手のことは、RUMUよりあなたのほうがよく知っています。 |
