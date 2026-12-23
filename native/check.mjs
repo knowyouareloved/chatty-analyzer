@@ -89,6 +89,8 @@ check(app.buildPhases.some((id) => objects[id].isa === 'PBXCopyFilesBuildPhase' 
 const xcconfig = Object.fromEntries([...read(`${IOS}/Rumu.xcconfig`).matchAll(/^([A-Z_]+) =[ \t]*(.*)$/gm)].map((m) => [m[1], m[2].trim()]));
 check(/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(xcconfig.RUMU_APP_ID ?? ''), 'Rumu.xcconfig: RUMU_APP_ID is not an app id');
 check(/^\d+(\.\d+){0,2}$/.test(xcconfig.MARKETING_VERSION ?? ''), 'Rumu.xcconfig: MARKETING_VERSION is not a version');
+const { version } = JSON.parse(read('../app/package.json'));
+check(`${xcconfig.MARKETING_VERSION}.0.0`.split('.').slice(0, 3).join('.') === version, `Rumu.xcconfig: MARKETING_VERSION is ${xcconfig.MARKETING_VERSION}, and the app calls itself ${version} on its settings screen (app/package.json)`);
 check(/^[1-9]\d*$/.test(xcconfig.CURRENT_PROJECT_VERSION ?? ''), 'Rumu.xcconfig: CURRENT_PROJECT_VERSION is not a whole number');
 check(/^([A-Z0-9]{10})?$/.test(xcconfig.DEVELOPMENT_TEAM ?? '-'), 'Rumu.xcconfig: DEVELOPMENT_TEAM is empty or ten letters and digits');
 const capacitor = JSON.parse(read('capacitor.config.json'));

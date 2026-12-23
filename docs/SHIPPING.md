@@ -149,7 +149,8 @@ GitHub can build the app on one of its Macs and send you a picture of its first 
 
 ## H. Every later version
 
-46. Raise `CURRENT_PROJECT_VERSION` in `Rumu.xcconfig` by one, always, and `MARKETING_VERSION` when people should notice.
+46. Raise `CURRENT_PROJECT_VERSION` in `Rumu.xcconfig` by one, always, and `MARKETING_VERSION` when people should notice, together
+    with `version` in `app/package.json`, which the settings screen shows (`npm run check` holds them together).
     **You see:** both numbers in the Organizer after the next archive.
 47. Repeat steps 30 to 33. **You see:** the new build in TestFlight. The web app inside is only as new as your last `npm run sync`.
 48. If the server's address changes, ship a new version: the address is built into the app, and an old app keeps the old one.
