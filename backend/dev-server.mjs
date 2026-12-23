@@ -10,8 +10,8 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { FAULTS, narrateWith, UNCAUGHT } from './dev/faults.mjs';
 import { corsHeaders, preflightHeaders } from './src/cors.ts';
+import { ENDPOINTS, jobAt, JOBS } from './src/endpoints.ts';
 import { ApiError, STATUS } from './src/errors.ts';
-import { LIMITS, validateRequest } from './src/validate.ts';
 
 const ERROR_MODES = /** @type {import('./src/errors.ts').ErrorCode[]} */ (Object.keys(STATUS));
 
@@ -42,17 +42,17 @@ function errorFor(mode) {
   return new ApiError(code, `The dev server was asked to answer ${code}.`, { retryAfterS: /** @type {Record<string, number>} */ (retry)[code] });
 }
 
-/** @param {import('node:http').IncomingMessage} req @returns {Promise<unknown>} */
-async function readJson(req) {
+/** @param {import('node:http').IncomingMessage} req @param {number} maxBytes @returns {Promise<unknown>} */
+async function readJson(req, maxBytes) {
   /** @type {Buffer[]} */
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
     // Read to the end even when it is too large, so that the client gets the answer.
-    if (size <= LIMITS.bodyBytes) chunks.push(chunk);
+    if (size <= maxBytes) chunks.push(chunk);
   }
-  if (size > LIMITS.bodyBytes) throw new ApiError('too_large', `The body is larger than ${LIMITS.bodyBytes} bytes.`);
+  if (size > maxBytes) throw new ApiError('too_large', `The body is larger than ${maxBytes} bytes.`);
   try {
     return JSON.parse(Buffer.concat(chunks).toString('utf8'));
   } catch {
@@ -101,20 +101,21 @@ export async function startDevServer({ port = 0, mode = 'ok', allowOrigin, slowM
       if (now === 'down') throw new ApiError('upstream_failed', 'The dev server is playing dead.', { status: 503 });
       if (url.pathname === '/v1/health') {
         if (req.method !== 'GET') throw new ApiError('bad_request', 'Use GET here.', { status: 405 });
-        return json(200, { ok: true, v: 1 });
+        return json(200, { ok: true, v: 1, features: Object.fromEntries(JOBS.map((job) => [job, true])) });
       }
-      if (url.pathname !== '/v1/narrative') throw new ApiError('bad_request', 'There is nothing at this address.', { status: 404 });
+      const job = jobAt(url.pathname);
+      if (!job) throw new ApiError('bad_request', 'There is nothing at this address.', { status: 404 });
       if (req.method !== 'POST') throw new ApiError('bad_request', 'Use POST here.', { status: 405 });
       if (!/^application\/json\s*(;|$)/i.test(req.headers['content-type'] ?? '')) throw new ApiError('bad_request', 'Send application/json.', { status: 415 });
-      const raw = await readJson(req);
-      const request = validateRequest(raw);
+      const endpoint = ENDPOINTS[job];
+      const request = /** @type {import('./src/contract.ts').NarrativeRequest} */ (endpoint.validate(await readJson(req, endpoint.bodyBytes)));
       const failure = errorFor(now);
       if (failure) throw failure;
       if (now === 'drop') return res.destroy();
       if (now === 'slow') await new Promise((resolve) => setTimeout(resolve, slowMs));
       const narrative = narrateWith(request, now);
       const usage = { input_tokens: Math.ceil(JSON.stringify(request).length / 4), output_tokens: Math.ceil(JSON.stringify(narrative).length / 4) };
-      const body = { v: 1, narrative, model: 'fake-narrator', usage };
+      const body = { v: 1, [endpoint.key]: narrative, model: 'fake-narrator', usage };
       if (now !== 'malformed') return json(200, body);
       const text = JSON.stringify(body);
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', ...cors });

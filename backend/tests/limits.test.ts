@@ -4,6 +4,7 @@ import { HARD_MAX_CHARS, HARD_MAX_EXCERPTS, EXCERPT_MAX_CHARS } from '@rumu/core
 import { expect, it } from 'vitest';
 import { readConfig } from '../src/config.ts';
 import { worstCost } from '../src/cost.ts';
+import { PREPARE } from '../src/jobs.ts';
 import { buildModelCall } from '../src/upstream.ts';
 import { LIMITS } from '../src/validate.ts';
 import { CHATS, requestFor } from './helpers/chats.ts';
@@ -23,7 +24,7 @@ it("accepts the core's hardest limits", () => {
 it('a normal request fits several times into the default daily budget', () => {
   const config = readConfig(settings());
   for (const chat of CHATS) {
-    const worst = worstCost(buildModelCall(requestFor(chat, 'ja'), config), config);
+    const worst = worstCost(buildModelCall(PREPARE.narrative(requestFor(chat, 'ja')).question, config.jobs.narrative.maxOutputTokens, config), config);
     expect(worst * 4, chat).toBeLessThan(config.budgetMicroUsd);
   }
 });

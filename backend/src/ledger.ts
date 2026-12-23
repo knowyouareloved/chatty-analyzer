@@ -2,12 +2,15 @@
 // client asked. One Durable Object holds it, because its storage is consistent: two requests
 // at the same moment cannot both take the last of the budget, which a KV counter would allow.
 //
-// Storage, all of it: "day" { date, salt, spent } · "c:<hash>" { hour, inHour, inDay } ·
+// Storage, all of it: "day" { date, salt, spent } · "c:<hash>" { hour, inHour, inDay } per job ·
 // "r:<random id>" the amount set aside for a call that has not reported back.
 // Everything is deleted when the UTC day ends, by an alarm if nobody asks.
 import { clientHash } from './client.ts';
+import type { JobName } from './endpoints.ts';
 
 export interface AdmitRequest {
+  /** What is asked for. Each job has its own count per client; the budget is one for all. */
+  job: JobName;
   /** From networkOf(). Hashed here, never stored. */
   network: string;
   perHour: number;
@@ -21,7 +24,8 @@ export type AdmitAnswer =
   | { ok: false; reason: 'rate_limited' | 'budget_exhausted'; retryAfterS: number };
 
 interface Day { date: string; salt: string; spent: number }
-interface Client { hour: number; inHour: number; inDay: number }
+type Counts = Partial<Record<JobName, number>>;
+interface Client { hour: number; inHour: Counts; inDay: Counts }
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -39,7 +43,7 @@ export class LedgerBook {
     this.now = now;
   }
 
-  /** May this client ask for a narrative now? When the answer is yes, the request is counted
+  /** May this client ask for this now? When the answer is yes, the request is counted
    *  and the most it can cost is taken from today's budget until settle() says what it did. */
   admit(ask: AdmitRequest): Promise<AdmitAnswer> {
     return this.oneAtATime(async () => {
@@ -47,15 +51,17 @@ export class LedgerBook {
       const day = await this.today(now);
       const key = `c:${await clientHash(ask.network, day.salt)}`;
       const hour = Math.floor(now / HOUR_MS);
-      const seen = (await this.storage.get<Client>(key)) ?? { hour, inHour: 0, inDay: 0 };
-      const inHour = seen.hour === hour ? seen.inHour : 0;
-      if (seen.inDay >= ask.perDay) return { ok: false, reason: 'rate_limited', retryAfterS: secondsLeft(now, DAY_MS) };
+      const seen = (await this.storage.get<Client>(key)) ?? { hour, inHour: {}, inDay: {} };
+      const hourly = seen.hour === hour ? seen.inHour : {};
+      const inHour = hourly[ask.job] ?? 0;
+      const inDay = seen.inDay[ask.job] ?? 0;
+      if (inDay >= ask.perDay) return { ok: false, reason: 'rate_limited', retryAfterS: secondsLeft(now, DAY_MS) };
       if (inHour >= ask.perHour) return { ok: false, reason: 'rate_limited', retryAfterS: secondsLeft(now, HOUR_MS) };
       if (!(day.spent + ask.worst <= ask.budget)) return { ok: false, reason: 'budget_exhausted', retryAfterS: secondsLeft(now, DAY_MS) };
       const id = crypto.randomUUID();
       await this.storage.put<Day>('day', { ...day, spent: day.spent + ask.worst });
       await this.storage.put(`r:${id}`, ask.worst);
-      await this.storage.put<Client>(key, { hour, inHour: inHour + 1, inDay: seen.inDay + 1 });
+      await this.storage.put<Client>(key, { hour, inHour: { ...hourly, [ask.job]: inHour + 1 }, inDay: { ...seen.inDay, [ask.job]: inDay + 1 } });
       return { ok: true, id };
     });
   }

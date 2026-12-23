@@ -13,7 +13,7 @@ beforeEach(() => {
   book = new LedgerBook(storage.asStorage(), () => now);
 });
 const limits = { perHour: 2, perDay: 3, worst: 0, budget: 0 };
-const admit = (network = '203.0.113.7', change = {}) => book.admit({ network, ...limits, ...change });
+const admit = (network = '203.0.113.7', change = {}) => book.admit({ job: 'narrative', network, ...limits, ...change });
 
 describe('ledger: how often a client may ask', () => {
   it('stops a client at its hourly limit and says when to come back', async () => {
@@ -56,7 +56,7 @@ describe('ledger: the daily spend cap', () => {
   const money = { perHour: 100, perDay: 100, worst: 40, budget: 100 };
   const spent = () => (storage.data.get('day') as { spent: number }).spent;
   const ask = async (change = {}) => {
-    const a = await book.admit({ network: 'n', ...money, ...change });
+    const a = await book.admit({ job: 'narrative', network: 'n', ...money, ...change });
     return a.ok ? a.id : a;
   };
 
@@ -132,7 +132,7 @@ describe('ledger: forgetting', () => {
 });
 
 describe('ledger: as a Durable Object', () => {
-  const ask = { network: 'n', perHour: 5, perDay: 5, worst: 10, budget: 15 };
+  const ask = { job: 'narrative' as const, network: 'n', perHour: 5, perDay: 5, worst: 10, budget: 15 };
 
   it('is one object for every request, reached through fetch', async () => {
     const { namespace, objects, storage: s } = fakeLedger();

@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { readConfig } from '../src/config.ts';
 import { buildNarratorPrompt } from '../src/core.ts';
 import { ApiError } from '../src/errors.ts';
+import { PREPARE } from '../src/jobs.ts';
 import { buildModelCall, callModel, readModelMessage } from '../src/upstream.ts';
 import { modelMessage } from './helpers/model.ts';
 import { settings } from './helpers/env.ts';
 import { sampleRequest } from './helpers/request.ts';
 
 describe('buildModelCall', () => {
-  const call = buildModelCall(sampleRequest(), readConfig(settings({ MODEL: 'some-model', MODEL_API_VERSION: '2030-01-01', MAX_OUTPUT_TOKENS: '900' })));
+  const call = buildModelCall(PREPARE.narrative(sampleRequest()).question, 900, readConfig(settings({ MODEL: 'some-model', MODEL_API_VERSION: '2030-01-01' })));
   const body = JSON.parse(call.body);
 
   it('goes to one fixed address, with the key in a header and the version from the settings', () => {
@@ -36,7 +37,7 @@ describe('readModelMessage', () => {
 
   it('takes the JSON out of the text, whatever other blocks come with it', () => {
     const m = modelMessage({ content: [{ type: 'thinking', thinking: 'hm', signature: 's' }, { type: 'text', text: '{"v":1,' }, { type: 'text', text: '"x":2}' }] });
-    expect(readModelMessage(m)).toEqual({ answer: { narrative: { v: 1, x: 2 }, model: 'the-model' }, usage: { input_tokens: 3000, output_tokens: 2000 } });
+    expect(readModelMessage(m)).toEqual({ answer: { json: { v: 1, x: 2 }, model: 'the-model' }, usage: { input_tokens: 3000, output_tokens: 2000 } });
   });
 
   it('tells a refusal from a failure, and still reports what each used', () => {
@@ -61,7 +62,7 @@ describe('readModelMessage', () => {
 });
 
 describe('callModel', () => {
-  const modelCall = buildModelCall(sampleRequest(), readConfig(settings()));
+  const modelCall = buildModelCall(PREPARE.narrative(sampleRequest()).question, 900, readConfig(settings()));
   const run = (fetcher: (url: string, init: RequestInit) => Promise<Response>, timeoutMs = 1000) => callModel(modelCall, timeoutMs, fetcher as typeof fetch);
 
   it('posts once, and refuses to be redirected', async () => {

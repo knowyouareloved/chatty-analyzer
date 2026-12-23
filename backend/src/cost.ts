@@ -12,5 +12,5 @@ export const costOf = (usage: Usage, { priceIn, priceOut }: Prices): number =>
 /** What a call may cost at most, set aside before it is made. The output is limited by
  *  max_tokens. The input is estimated high, at one token for every two bytes sent; if a text
  *  ever beats that, the real usage is what gets counted afterwards. */
-export const worstCost = (call: ModelCall, config: Prices & Pick<Config, 'maxOutputTokens'>): number =>
-  costOf({ input_tokens: Math.ceil(new TextEncoder().encode(call.body).length / 2), output_tokens: config.maxOutputTokens }, config);
+export const worstCost = (call: Pick<ModelCall, 'body' | 'maxOutputTokens'>, prices: Prices): number =>
+  costOf({ input_tokens: Math.ceil(new TextEncoder().encode(call.body).length / 2), output_tokens: call.maxOutputTokens }, prices);

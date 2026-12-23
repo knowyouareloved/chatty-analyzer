@@ -15,7 +15,7 @@ describe('cost', () => {
   });
 
   it('sets aside the whole output limit and a high guess for the input, in bytes', () => {
-    const call = { url: '', headers: {}, body: '日本' }; // 6 bytes
-    expect(worstCost(call, { ...prices, maxOutputTokens: 100 })).toBe(3 * 2 + 100 * 10);
+    const call = { body: '日本', maxOutputTokens: 100 }; // 6 bytes
+    expect(worstCost(call, prices)).toBe(3 * 2 + 100 * 10);
   });
 });

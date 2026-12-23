@@ -26,7 +26,7 @@ async function call({ path = '/v1/narrative', method = 'POST', origin = APP, bod
 describe('routes', () => {
   it('says it is ready', async () => {
     const r = await call({ path: '/v1/health', method: 'GET', origin: null });
-    expect([r.status, r.json]).toEqual([200, { ok: true, v: 1 }]);
+    expect([r.status, r.json]).toEqual([200, { ok: true, v: 1, features: { narrative: true } }]);
   });
 
   it('answers a valid request in the shape of the contract', async () => {
@@ -104,7 +104,7 @@ describe('a backend that cannot write', () => {
   it.each([
     ['switched off', { NARRATIVE: 'off' }, 503, 'upstream_failed'],
     ['without a key', { ANTHROPIC_API_KEY: '' }, 503, 'upstream_failed'],
-    ['with a mistyped limit', { CLIENT_PER_HOUR: 'many' }, 503, 'upstream_failed'],
+    ['with a mistyped limit', { NARRATIVE_PER_HOUR: 'many' }, 503, 'upstream_failed'],
     ['without prices', { PRICE_INPUT_USD_PER_MTOK: '' }, 503, 'budget_exhausted'],
   ])('%s: says so in the health check and calls nobody', async (_name, change, status, code) => {
     const env = settings(change);
@@ -120,9 +120,9 @@ describe('a backend that cannot write', () => {
   });
 
   it('tells the owner which setting is missing, in the log, by the name of the variable', async () => {
-    const env = settings({ ANTHROPIC_API_KEY: '', CLIENT_PER_HOUR: 'many', PRICE_OUTPUT_USD_PER_MTOK: 'cheap' });
+    const env = settings({ ANTHROPIC_API_KEY: '', NARRATIVE_PER_HOUR: 'many', PRICE_OUTPUT_USD_PER_MTOK: 'cheap' });
     const r = await call({ path: '/v1/health', method: 'GET', env });
-    expect(r.log).toEqual([{ route: 'health', status: 503, code: 'upstream_failed', duration_ms: 5, settings: ['ANTHROPIC_API_KEY', 'CLIENT_PER_HOUR', 'PRICE_OUTPUT_USD_PER_MTOK'] }]);
+    expect(r.log).toEqual([{ route: 'health', status: 503, code: 'upstream_failed', duration_ms: 5, settings: ['ANTHROPIC_API_KEY', 'NARRATIVE_PER_HOUR', 'PRICE_OUTPUT_USD_PER_MTOK'] }]);
     expect((await call({ path: '/v1/health', method: 'GET', ledger: false })).log[0]?.settings).toEqual(['LEDGER']);
     // The value of a setting is never part of it, only the name.
     expect(JSON.stringify(r.log)).not.toMatch(/many|cheap/);

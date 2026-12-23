@@ -19,7 +19,7 @@ const answer = async (r: Response | Promise<Response>) => { const res = await r;
 
 describe('dev server: routes', () => {
   it('says it is there', async () => {
-    expect(await answer(fetch(`${dev.origin}/v1/health`))).toEqual({ status: 200, body: { ok: true, v: 1 } });
+    expect(await answer(fetch(`${dev.origin}/v1/health`))).toEqual({ status: 200, body: { ok: true, v: 1, features: { narrative: true } } });
   });
 
   it('answers with a true narrative in the shape of the contract', async () => {

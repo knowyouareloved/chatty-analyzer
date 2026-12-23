@@ -5,9 +5,8 @@ import { APP, settings } from './helpers/env.ts';
 describe('readConfig', () => {
   it('needs only origins, a key and prices; the rest has careful defaults', () => {
     expect(readConfig(settings())).toEqual({
-      enabled: true, origins: [APP], apiKey: 'test-key', model: 'claude-sonnet-5-6', apiVersion: '2026-10-21',
-      maxOutputTokens: 12000, timeoutMs: 120000, priceIn: 2, priceOut: 10, budgetMicroUsd: 1_000_000,
-      perHour: 5, perDay: 15, missing: [], unpriced: [],
+      jobs: { narrative: { enabled: true, maxOutputTokens: 12000, timeoutMs: 120000, perHour: 5, perDay: 15 } }, origins: [APP], apiKey: 'test-key', model: 'claude-sonnet-5-6', apiVersion: '2026-10-21',
+      priceIn: 2, priceOut: 10, budgetMicroUsd: 1_000_000, missing: [], unpriced: [],
     });
   });
 
@@ -22,12 +21,13 @@ describe('readConfig', () => {
   });
 
   it('reads zero as zero: no budget, no requests', () => {
-    const c = readConfig(settings({ DAILY_BUDGET_USD: '0', CLIENT_PER_HOUR: '0' }));
-    expect([c.budgetMicroUsd, c.perHour, c.missing, c.unpriced]).toEqual([0, 0, [], []]);
+    const c = readConfig(settings({ DAILY_BUDGET_USD: '0', NARRATIVE_PER_HOUR: '0' }));
+    expect([c.budgetMicroUsd, c.jobs.narrative.perHour, c.missing, c.unpriced]).toEqual([0, 0, [], []]);
   });
 
-  it('can be switched off, and treats a mistyped limit as missing instead of unlimited', () => {
-    expect(readConfig(settings({ NARRATIVE: 'OFF' })).enabled).toBe(false);
-    expect(readConfig(settings({ CLIENT_PER_DAY: 'lots' })).missing).toEqual(['CLIENT_PER_DAY']);
+  it('switches a job off by any word but "on", and treats a mistyped limit as missing instead of unlimited', () => {
+    for (const word of ['off', 'OFF', 'of', 'false', '0']) expect(readConfig(settings({ NARRATIVE: word })).jobs.narrative.enabled, word).toBe(false);
+    expect(readConfig(settings({ NARRATIVE: ' On ' })).jobs.narrative.enabled).toBe(true);
+    expect(readConfig(settings({ NARRATIVE_PER_DAY: 'lots' })).missing).toEqual(['NARRATIVE_PER_DAY']);
   });
 });

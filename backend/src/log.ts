@@ -1,9 +1,10 @@
 // The only thing the Worker writes to its log: one line per request made of fixed words and
 // numbers. The type has no place for text from outside, and nothing else may call console.
+import type { JobName } from './endpoints.ts';
 import type { ErrorCode } from './errors.ts';
 
 export interface LogLine {
-  route: 'narrative' | 'health' | 'other';
+  route: JobName | 'health' | 'other';
   status: number;
   code: ErrorCode | 'ok';
   duration_ms: number;

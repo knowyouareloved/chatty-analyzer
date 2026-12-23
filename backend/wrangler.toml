@@ -25,21 +25,22 @@ enabled = true
 invocation_logs = false
 
 [vars]
-# "off" stops all narratives; the app then says that the feature is unavailable.
-NARRATIVE = "on"
 # Web origins that may use this backend, separated by commas. Exactly scheme and host: no path,
 # no slash at the end. GitHub Pages serves the app under /rumu/, but its origin has no path.
 ALLOWED_ORIGINS = "https://knowyouareloved.github.io"
 MODEL = "claude-sonnet-5-6"
 MODEL_API_VERSION = "2026-10-21"
-MAX_OUTPUT_TOKENS = "12000"
-UPSTREAM_TIMEOUT_MS = "120000"
 # US dollars per million tokens for MODEL, from the provider's price list. While these are
-# empty the backend refuses every narrative with budget_exhausted.
+# empty the backend refuses everything with budget_exhausted.
 PRICE_INPUT_USD_PER_MTOK = ""
 PRICE_OUTPUT_USD_PER_MTOK = ""
 # The most that may be spent per day (UTC), all users together.
 DAILY_BUDGET_USD = "1"
-# How often one client (one network address) may ask.
-CLIENT_PER_HOUR = "5"
-CLIENT_PER_DAY = "15"
+
+# Each job: "on" or "off" (off: the app says that it is unavailable), the longest answer it may
+# pay for, how long to wait for it, and how often one client (one network address) may ask.
+NARRATIVE = "on"
+NARRATIVE_MAX_OUTPUT_TOKENS = "12000"
+NARRATIVE_TIMEOUT_MS = "120000"
+NARRATIVE_PER_HOUR = "5"
+NARRATIVE_PER_DAY = "15"

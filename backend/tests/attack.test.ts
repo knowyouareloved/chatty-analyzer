@@ -78,7 +78,7 @@ describe('attack: spending without a narrative request', () => {
 
 describe('attack: the limits', () => {
   it('requests that arrive together cannot take more than the hourly allowance', async () => {
-    const b = backend(settings({ CLIENT_PER_HOUR: '3', CLIENT_PER_DAY: '15' }));
+    const b = backend(settings({ NARRATIVE_PER_HOUR: '3', NARRATIVE_PER_DAY: '15' }));
     const answers = await Promise.all(Array.from({ length: 12 }, () => b.send()));
     expect(answers.filter((r) => r.status === 200)).toHaveLength(3);
     expect(answers.filter((r) => r.code === 'rate_limited')).toHaveLength(9);
@@ -96,7 +96,7 @@ describe('attack: the limits', () => {
   });
 
   it('headers a client can write do not change who it is counted as', async () => {
-    const b = backend(settings({ CLIENT_PER_HOUR: '1' }));
+    const b = backend(settings({ NARRATIVE_PER_HOUR: '1' }));
     expect((await b.send()).status).toBe(200);
     const tries: Record<string, string>[] = [{ 'x-forwarded-for': '203.0.113.9' }, { 'x-real-ip': '203.0.113.9' }, { forwarded: 'for=203.0.113.9' }, { 'true-client-ip': '203.0.113.9' }, { 'x-rumu-mode': 'ok' }, { 'user-agent': 'another browser' }];
     for (const headers of tries) {
@@ -105,7 +105,7 @@ describe('attack: the limits', () => {
   });
 
   it('other addresses in the same IPv6 household are the same client; hiding the address frees nobody', async () => {
-    const b = backend(settings({ CLIENT_PER_HOUR: '1' }));
+    const b = backend(settings({ NARRATIVE_PER_HOUR: '1' }));
     expect((await b.send({ ip: '2001:db8:1:2:aaaa::1' })).status).toBe(200);
     expect((await b.send({ ip: '2001:db8:1:2:bbbb::2' })).code).toBe('rate_limited');
     expect((await b.send({ ip: 'not an address' })).status).toBe(200);
@@ -116,7 +116,7 @@ describe('attack: the limits', () => {
     ['a provider that is down', async () => new Response('busy', { status: 529 }), 0],
     ['a provider that refuses the key', async () => new Response('no', { status: 401 }), 0],
   ] as [string, () => Promise<Response>, number][])('%s costs nothing, and still counts as an attempt', async (_name, model, cost) => {
-    const b = backend(settings({ CLIENT_PER_HOUR: '2' }), model);
+    const b = backend(settings({ NARRATIVE_PER_HOUR: '2' }), model);
     expect((await b.send()).code).toBe('upstream_failed');
     expect(await b.spent()).toBe(cost);
     expect((await b.send()).code).toBe('upstream_failed');

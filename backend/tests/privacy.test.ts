@@ -79,7 +79,7 @@ describe('nothing a person wrote is kept', () => {
     ['the body is too large', { body: MARKER.repeat(20_000) }, 413],
     ['the address holds text', { path: `/${MARKER}?q=${MARKER}` }, 404],
     ['the origin is not allowed', { origin: `https://${MARKER}.example` }, 403],
-    ['the client asks too often', { env: { CLIENT_PER_HOUR: '1' }, repeat: 2 }, 429],
+    ['the client asks too often', { env: { NARRATIVE_PER_HOUR: '1' }, repeat: 2 }, 429],
     ['the budget is used up', { env: { DAILY_BUDGET_USD: '0' } }, 503],
     ['our own code fails', { breakHeaders: true }, 500],
   ])('also when %s', async (_name, opts, status) => {
