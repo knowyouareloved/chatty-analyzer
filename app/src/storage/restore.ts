@@ -2,7 +2,7 @@ import type { CompactMessages } from '../engine/compact';
 import type { Connection } from './connection';
 import { requestToPromise } from './idb';
 import type { ChatRecord, NarrativeRecord, ReplyRecord, StatsRecord } from './records';
-import { STORES } from './schema';
+import { STORES, type StoreName } from './schema';
 
 /** A chat as it comes out of a copy of the data. No agreements: those are asked for again. */
 export interface RestoredChat {
@@ -14,30 +14,28 @@ export interface RestoredChat {
   replies: readonly ReplyRecord[];
 }
 
-export function restoreChat(c: Connection, entry: RestoredChat): Promise<boolean> {
+/**
+ * Put back every chat of a copy, and the replies that belong to none, in one transaction: a copy
+ * is back or it is not, and nothing of it can arrive after everything was deleted. Resolves with
+ * the ids of the chats that came back; one that is already stored is left exactly as it is.
+ */
+export function restoreAll(c: Connection, entries: readonly RestoredChat[], loose: readonly ReplyRecord[]): Promise<string[]> {
   const stores = [STORES.chats, STORES.messages, STORES.stats, STORES.narratives, STORES.replies];
   return c.run(stores, 'readwrite', async (tx) => {
-    const { chat, messages, raw, numbers, report, replies } = entry;
-    const there = await requestToPromise<IDBValidKey | undefined>(tx.objectStore(STORES.chats).getKey(chat.id));
-    if (there !== undefined) return false;
-    tx.objectStore(STORES.chats).put(chat);
-    tx.objectStore(STORES.messages).put(raw === undefined ? { chatId: chat.id, messages } : { chatId: chat.id, messages, raw });
-    tx.objectStore(STORES.stats).put(numbers);
-    if (report) tx.objectStore(STORES.narratives).put(report);
-    for (const reply of replies) tx.objectStore(STORES.replies).put(reply);
-    return true;
-  });
-}
-
-export function restoreReplies(c: Connection, records: readonly ReplyRecord[]): Promise<number> {
-  return c.run(STORES.replies, 'readwrite', async (tx) => {
-    const store = tx.objectStore(STORES.replies);
-    let added = 0;
-    for (const record of records) {
-      if ((await requestToPromise<IDBValidKey | undefined>(store.getKey(record.id))) !== undefined) continue;
-      store.put(record);
-      added++;
+    const there = async (store: StoreName, id: string) => (await requestToPromise<IDBValidKey | undefined>(tx.objectStore(store).getKey(id))) !== undefined;
+    const back: string[] = [];
+    const replies = [...loose];
+    for (const entry of entries) {
+      const { chat, messages, raw, numbers, report } = entry;
+      if (await there(STORES.chats, chat.id)) continue;
+      tx.objectStore(STORES.chats).put(chat);
+      tx.objectStore(STORES.messages).put(raw === undefined ? { chatId: chat.id, messages } : { chatId: chat.id, messages, raw });
+      tx.objectStore(STORES.stats).put(numbers);
+      if (report) tx.objectStore(STORES.narratives).put(report);
+      replies.push(...entry.replies);
+      back.push(chat.id);
     }
-    return added;
+    for (const reply of replies) if (!(await there(STORES.replies, reply.id))) tx.objectStore(STORES.replies).put(reply);
+    return back;
   });
 }

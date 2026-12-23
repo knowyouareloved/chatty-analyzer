@@ -22,9 +22,9 @@ import {
   setReplyCopied,
   setReplyFeedback,
 } from './replies';
-import { restoreChat, restoreReplies, type RestoredChat } from './restore';
+import { restoreAll, type RestoredChat } from './restore';
 import { getSettings, setSetting } from './settings';
-import { getStats, saveStats } from './stats';
+import { getStats, saveStatsForChat } from './stats';
 
 export { ChatMissing, StorageUnavailable } from './connection';
 export type { ChatUpdate } from './chats';
@@ -39,13 +39,14 @@ export type { ChatRecord, ConsentRecord, Language, NarrativeRecord, ReplyConsent
 export interface Storage {
   listChats(): Promise<ChatRecord[]>;
   getChat(id: string): Promise<ChatRecord | undefined>;
-  saveChat(chat: ChatRecord, messages: CompactMessages, raw?: string): Promise<void>;
+  saveChat(chat: ChatRecord, messages: CompactMessages, raw?: string, numbers?: StatsRecord): Promise<void>;
   updateChat(id: string, patch: Partial<Omit<ChatRecord, 'id'>>): Promise<ChatRecord | undefined>;
   /** Put a chat merged with a newer export in the place of the stored one, in one transaction.
    *  Rejects with ChatMissing when the stored chat is no longer the one it was merged from. */
   replaceChat(from: ChatRecord, update: ChatUpdate): Promise<void>;
   getMessages(chatId: string): Promise<CompactMessages | undefined>;
   getRawText(chatId: string): Promise<string | undefined>;
+  /** Rejects with ChatMissing when the chat is gone, or "you" is somebody else in it by now. */
   saveStats(record: StatsRecord): Promise<void>;
   getStats(chatId: string): Promise<StatsRecord | undefined>;
   /** The agreement to send a chat's request to the narrator, if the user gave one. */
@@ -80,11 +81,9 @@ export interface Storage {
   deleteReplyConsent(chatId: string): Promise<void>;
   /** Every reply kept for a chat, and its standing agreement. */
   deleteChatReplies(chatId: string): Promise<void>;
-  /** Put back a chat from a copy, with what was made from it, in one transaction. False when a
-   *  chat with this id is already stored: that one is left exactly as it is. */
-  restoreChat(entry: RestoredChat): Promise<boolean>;
-  /** Put back replies that belong to no chat. Resolves with how many were not there yet. */
-  restoreReplies(records: readonly ReplyRecord[]): Promise<number>;
+  /** Put back the chats of a copy, with what was made from them, and the replies that belong to no
+   *  chat: all in one transaction. Resolves with the ids of the chats that were not here yet. */
+  restoreAll(entries: readonly RestoredChat[], loose: readonly ReplyRecord[]): Promise<string[]>;
   getSettings(): Promise<Settings>;
   setSetting<K extends keyof Settings>(name: K, value: Settings[K]): Promise<void>;
   deleteChat(chatId: string): Promise<void>;
@@ -137,12 +136,12 @@ export function createStorage(factory: IDBFactory = globalThis.indexedDB, option
   return {
     listChats: () => listChats(c),
     getChat: (id) => getChat(c, id),
-    saveChat: (chat, messages, raw) => then(chat.id, 'changed', saveChat(c, chat, messages, raw)),
+    saveChat: (chat, messages, raw, numbers) => then(chat.id, 'changed', saveChat(c, chat, messages, raw, numbers)),
     updateChat: (id, patch) => updateChat(c, id, patch),
     replaceChat: (from, update) => then(from.id, 'changed', replaceChat(c, from, update)),
     getMessages: (chatId) => getMessages(c, chatId),
     getRawText: (chatId) => getRawText(c, chatId),
-    saveStats: (record) => saveStats(c, record),
+    saveStats: (record) => saveStatsForChat(c, record),
     getStats: (chatId) => getStats(c, chatId),
     getConsent: (chatId) => getConsent(c, chatId),
     listConsents: () => listConsents(c),
@@ -165,8 +164,7 @@ export function createStorage(factory: IDBFactory = globalThis.indexedDB, option
     listReplyConsents: () => listReplyConsents(c),
     deleteReplyConsent: (chatId) => then(chatId, 'agreement', deleteReplyConsent(c, chatId)),
     deleteChatReplies: (chatId) => deleteChatReplies(c, chatId),
-    restoreChat: (entry) => restoreChat(c, entry),
-    restoreReplies: (records) => restoreReplies(c, records),
+    restoreAll: (entries, loose) => restoreAll(c, entries, loose),
     getSettings: () => getSettings(c),
     setSetting: (name, value) => setSetting(c, name, value),
     deleteChat: (chatId) => then(chatId, 'deleted', deleteChat(c, chatId)),

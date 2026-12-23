@@ -34,8 +34,9 @@ const withChat =
   (over = {}) =>
   async (s: ReturnType<typeof testServices>) => {
     await confirmed(s);
-    await s.storage.saveChat(chatRecord('one', { me: 'Leo Brandt', meAnswered: true, ...over }), compact());
-    await s.storage.saveStats({ chatId: 'one', me: 'Leo Brandt', stats: statsFixture(), flags: [], computedAt: 1 });
+    const chat = chatRecord('one', { me: 'Leo Brandt', meAnswered: true, ...over });
+    await s.storage.saveChat(chat, compact());
+    await s.storage.saveStats({ chatId: 'one', me: chat.me, stats: statsFixture(), flags: [], computedAt: 1 });
   };
 
 const h1 = (c: HTMLElement) => c.querySelector('h1')?.textContent;
@@ -218,8 +219,8 @@ describe('two tabs', () => {
     const { container, there } = await twoTabs('#/chat/one');
     expect(h1(container)).toBe('You and Maya Ortiz');
     const chat = (await there.getChat('one'))!;
-    await there.saveStats({ chatId: 'one', me: 'Maya Ortiz', stats: statsFixture('Leo Brandt', 'Maya Ortiz'), flags: [], computedAt: 2 });
-    await act(() => there.saveChat({ ...chat, me: 'Maya Ortiz' }, compact()));
+    const numbers = { chatId: 'one', me: 'Maya Ortiz', stats: statsFixture('Leo Brandt', 'Maya Ortiz'), flags: [], computedAt: 2 };
+    await act(() => there.saveChat({ ...chat, me: 'Maya Ortiz' }, compact(), undefined, numbers));
     await settle(4);
     expect(h1(container)).toBe('You and Leo Brandt');
   });

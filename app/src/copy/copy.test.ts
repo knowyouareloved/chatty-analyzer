@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { IDBFactory } from 'fake-indexeddb';
+import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Message } from '../core';
@@ -76,7 +76,7 @@ describe('a copy of my data', () => {
     expect(counted(b.stats!)).toEqual(counted(a.stats!));
     expect(b.narratives).toEqual(a.narratives);
     expect(b.replies).toEqual(a.replies);
-    expect(result.open).toBe((await from.storage.getSettings()).lastChatId);
+    expect(result!.open).toBe((await from.storage.getSettings()).lastChatId);
     expect((await to.storage.getSettings()).language).toBe('ja');
   }, 30_000);
 
@@ -100,6 +100,25 @@ describe('a copy of my data', () => {
     await restoreCopy(to, new Blob([JSON.stringify(file)]));
     expect(await to.storage.listChats()).toHaveLength(2);
     expect(await to.storage.getSettings()).toEqual({ language: 'ja' });
+  }, 30_000);
+
+  it('is all or nothing: cancelled while it is read, or no room for the last chat, nothing of it is here', async () => {
+    const file = await makeCopy(await lived());
+    const to = device();
+    expect(await restoreCopy(to, file.blob, { cancelled: () => true })).toBeNull();
+    // The last thing that is written does not fit.
+    const real = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, value: unknown, ...rest) {
+      if (this.name === 'replies') throw new DOMException('full', 'QuotaExceededError');
+      return real.call(this, value, ...rest);
+    };
+    try {
+      await expect(restoreCopy(to, file.blob)).rejects.toMatchObject({ name: 'SaveFailure' });
+    } finally {
+      IDBObjectStore.prototype.put = real;
+    }
+    const left = await everything(to.factory);
+    for (const name of ALL_STORES) expect(left[name], name).toEqual([]);
   }, 30_000);
 
   it('leaves what is already here alone, however often it is read', async () => {

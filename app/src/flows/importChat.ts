@@ -90,11 +90,9 @@ export function chatRecordFrom(
 export async function storeRead(services: Services, result: ImportResult, options: { fileName: string; sample?: boolean }): Promise<ChatRecord> {
   const chat = chatRecordFrom(result, { id: newId(), fileName: options.fileName, sample: options.sample ?? false, importedAt: Date.now() });
   try {
-    await services.storage.saveChat(chat, result.messages, result.text);
-    await services.storage.saveStats({ chatId: chat.id, me: null, stats: result.stats, flags: result.flags, computedAt: Date.now() });
+    const numbers = { chatId: chat.id, me: null, stats: result.stats, flags: result.flags, computedAt: Date.now() };
+    await services.storage.saveChat(chat, result.messages, result.text, numbers);
   } catch (error) {
-    // Do not leave half a chat behind.
-    await services.storage.deleteChat(chat.id).catch(() => undefined);
     throw new SaveFailure(error);
   }
   // Best effort: ask the browser not to evict what the user just imported.

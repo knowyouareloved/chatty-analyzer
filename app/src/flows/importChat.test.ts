@@ -1,3 +1,4 @@
+import { IDBObjectStore } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
 import { textsOf } from '../engine/compact';
 import { EngineFailure, MAX_INPUT_BYTES, MAX_ZIP_BYTES } from '../engine/protocol';
@@ -62,8 +63,16 @@ describe('importAndStore', () => {
 
   it('leaves no half-stored chat behind when saving fails', async () => {
     const services = testServices();
-    services.storage.saveStats = vi.fn(() => Promise.reject(new DOMException('full', 'QuotaExceededError')));
-    await expect(importAndStore(services, text)).rejects.toBeInstanceOf(SaveFailure);
+    const real = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, value: unknown, ...rest) {
+      if (this.name === 'stats') throw new DOMException('full', 'QuotaExceededError');
+      return real.call(this, value, ...rest);
+    };
+    try {
+      await expect(importAndStore(services, text)).rejects.toBeInstanceOf(SaveFailure);
+    } finally {
+      IDBObjectStore.prototype.put = real;
+    }
     expect(await services.storage.listChats()).toEqual([]);
   });
 });

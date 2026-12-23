@@ -191,7 +191,8 @@ export function useImporter(): Importer {
 
   function restore(file: File) {
     void work(file.name, async (cancelled) => {
-      const result = await restoreCopy(services, file);
+      const result = await restoreCopy(services, file, { cancelled });
+      if (!result) return;
       await session.refreshChats();
       if (result.open && !session.settings.lastChatId) await session.setSetting('lastChatId', result.open);
       if (!cancelled()) setStage({ at: 'restored', result });

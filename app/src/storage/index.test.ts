@@ -2,7 +2,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { textsOf } from '../engine/compact';
 import { describe, expect, it } from 'vitest';
 import { chatRecord, compact, narrativeRecord, statsFixture } from './fixtures.test-util';
-import { ChatMissing, createStorage } from './index';
+import { ChatMissing, createStorage, StorageUnavailable } from './index';
 
 describe('storage facade', () => {
   it('walks the life of a chat: import, answer, compute, reopen, delete', async () => {
@@ -37,12 +37,31 @@ describe('storage facade', () => {
     expect(told).toBe(0);
     await otherTab.deleteEverything();
     expect(told).toBe(1);
-    // This tab's own delete-everything is not "elsewhere".
-    await here.saveChat(chatRecord('two'), compact());
+    // It is about to reload. Work that was still going on in it (a long import, a copy read back)
+    // puts nothing into the emptied database, and does not make a new one either.
+    await expect(here.saveChat(chatRecord('two'), compact())).rejects.toBeInstanceOf(StorageUnavailable);
     await otherTab.close();
-    await here.deleteEverything();
+    expect((await factory.databases()).map((d) => d.name)).toEqual([]);
+    // A tab's own delete-everything is not "elsewhere": it goes on from empty.
+    const next = createStorage(factory, { onChangedElsewhere: () => told++ });
+    await next.saveChat(chatRecord('two'), compact());
+    await next.deleteEverything();
+    await next.saveChat(chatRecord('three'), compact());
     expect(told).toBe(1);
-    await here.close();
+    await next.close();
+  });
+
+  it('keeps no numbers without their chat: they hold its words', async () => {
+    const s = createStorage(new IDBFactory());
+    const numbers = (me: string | null) => ({ chatId: 'one', me, stats: statsFixture(), flags: [], computedAt: 1 });
+    await s.saveChat(chatRecord('one', { me: 'Leo Brandt', meAnswered: true }), compact());
+    // Counted before "which one is you" was changed.
+    await expect(s.saveStats(numbers('Maya Ortiz'))).rejects.toBeInstanceOf(ChatMissing);
+    await s.saveStats(numbers('Leo Brandt'));
+    await s.deleteChat('one');
+    await expect(s.saveStats(numbers('Leo Brandt'))).rejects.toBeInstanceOf(ChatMissing);
+    expect(await s.getStats('one')).toBeUndefined();
+    await s.close();
   });
 
   it('answers false, not an error, when the browser cannot promise persistence', async () => {

@@ -20,10 +20,12 @@ export class ChatMissing extends Error {
 
 /**
  * A lazily opened connection to RUMU's database. It reopens itself after it has been closed
- * (by `close()`, by delete-everything, or because another tab upgraded the schema).
+ * (by `close()` or by this tab's own delete-everything), but not after another tab took it away.
  */
 export class Connection {
   private opening: Promise<IDBDatabase> | null = null;
+  /** Another tab deleted everything or runs a newer version, and this page is about to start again. */
+  private over = false;
 
   constructor(
     private readonly factory: IDBFactory,
@@ -33,11 +35,16 @@ export class Connection {
   ) {}
 
   private open(): Promise<IDBDatabase> {
+    // A page goes on for a moment after it was told to reload. What it still wanted to write is
+    // part of what was deleted, and opening the database would make a new one for it.
+    if (this.over) return Promise.reject(new StorageUnavailable('changed in another tab'));
     this.opening ??= openDatabase(this.factory, this.name, DB_VERSION, {
       upgrade,
       onVersionChange: () => {
         this.opening = null;
-        this.onChangedElsewhere?.();
+        if (!this.onChangedElsewhere) return;
+        this.over = true;
+        this.onChangedElsewhere();
       },
     }).catch((error: unknown) => {
       this.opening = null;
