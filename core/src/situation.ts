@@ -20,8 +20,11 @@ import { INIT_GAP_H } from './stats';
 // ---- One text --------------------------------------------------------------------------------
 
 const MARKS = /[\u0300-\u036f]/g;
+/** What nobody sees: joiners, direction marks, soft hyphens, the frame of a keycap emoji. One of
+ *  them inside "leave me" would hide it from every rule. */
+const UNSEEN = /[\p{Cf}\u034f\u115f\u1160\u3164\ufe00-\ufe0f\u20e3]/gu;
 const foldPiece = (s: string): string => {
-  const out = s.normalize('NFKC').toLowerCase().replace(/[’‘‛`´]/g, "'").replace(/[¿¡]/g, ' ');
+  const out = s.normalize('NFKC').replace(UNSEEN, '').toLowerCase().replace(/[’‘‛`´ʼ′]/g, "'").replace(/[¿¡_]/g, ' ');
   // Accents off, and only accents: the voicing marks of kana are other characters.
   return /[\u00c0-\u024f\u0300-\u036f]/.test(out) ? out.normalize('NFD').replace(MARKS, '').normalize('NFC') : out;
 };
@@ -32,9 +35,16 @@ const STRETCHED = /(\p{Script=Latin})\1{2,}/gu;
  *  "..." does not, and a pasted wall of them would keep the rules busy. Digits are left. */
 const WALL = /([^\p{N}])\1{3,}/gsu;
 
-/** The text the rules read. */
+/** A quotation mark in front of a word is not part of it: 'leave me alone'. */
+const OPENING = /(?<![\p{L}\p{N}])'(?=[\p{L}\p{N}])/gu;
+/** "15 歳", and a word set apart sign by sign: "死 に た い". */
+const JA_AGE = /(?<=\d) (?=[歳才])/g;
+const JA_SPACED = /(?<![\u3040-\u30ff\u3400-\u9fff])[\u3040-\u30ff\u3400-\u9fff](?: [\u3040-\u30ff\u3400-\u9fff]){2,}(?![\u3040-\u30ff\u3400-\u9fff])/g;
+
+/** The text the rules read. Between two words stands one space, or one line break. */
 export function foldForRules(original: string): string {
-  return foldPiece(original).replace(STRETCHED, '$1').replace(WALL, '$1$1$1');
+  const s = foldPiece(original).replace(OPENING, ' ').replace(/[^\S\n]+/g, ' ').replace(/ ?\n[ \n]*/g, '\n');
+  return s.replace(STRETCHED, '$1').replace(WALL, '$1$1$1').replace(JA_AGE, '').replace(JA_SPACED, (m) => m.replaceAll(' ', ''));
 }
 
 /** The part of the original that a stretch of the folded text came from: the shortest
@@ -62,7 +72,6 @@ function unfolded(original: string, start: number, end: number): string {
 interface Hit {
   reason: StopReason;
   words: string;
-  rule: StopRule;
   /** Smallest age the words can mean, for `minor`. */
   age: number;
 }
@@ -125,6 +134,20 @@ const plainText = (folded: string): string | null => {
  *  out the rules for other reasons. */
 export function stopsOf(text: string, kind: 'message' | 'note' = 'message', only?: ReadonlySet<StopReason>): Hit[] {
   const folded = foldForRules(text);
+  const hits = hitsIn(text, folded, kind, only);
+  // A line break ends a sentence for some rules and stands inside one for others ("leave me",
+  // next line "alone"): such a text is read both ways.
+  if (folded.trim().includes('\n')) {
+    for (const hit of hitsIn(text, folded.replaceAll('\n', ' '), kind, only)) {
+      const at = hits.findIndex((h) => h.reason === hit.reason);
+      if (at < 0) hits.push(hit);
+      else if (hit.age < (hits[at] as Hit).age) hits[at] = hit;
+    }
+  }
+  return hits.sort((a, b) => rank(a.reason) - rank(b.reason));
+}
+
+function hitsIn(text: string, folded: string, kind: 'message' | 'note', only?: ReadonlySet<StopReason>): Hit[] {
   const sorted = kind === 'message' ? STOP : NOTE;
   const rules = [...(LATIN.test(folded) ? sorted.latin : []), ...(JAPANESE.test(folded) ? sorted.ja : [])];
   const hits = new Map<StopReason, Hit>();
@@ -134,21 +157,34 @@ export function stopsOf(text: string, kind: 'message' | 'note' = 'message', only
     if (only !== undefined && !only.has(rule.reason)) continue;
     if (hits.has(rule.reason) && rule.reason !== 'minor') continue;
     if (plain !== null && plainOf(rule)?.test(plain) === false) continue;
-    const m = rule.re.exec(folded);
+    const m = kind === 'note' && rule.reason === 'pressure' ? wished(rule.re, folded) : rule.re.exec(folded);
     if (m === null) continue;
     if (rule.unlessLaughing && (laughs ??= laughing(text))) continue;
-    if (kind === 'note' && negated(folded, m.index, m.index + m[0].length)) continue;
-    const hit = { reason: rule.reason, words: unfolded(text, m.index, m.index + m[0].length), rule, age: rule.reason === 'minor' ? ageOf(m[0], rule) : 0 };
+    const hit = { reason: rule.reason, words: unfolded(text, m.index, m.index + m[0].length), age: rule.reason === 'minor' ? ageOf(m[0], rule) : 0 };
     const had = hits.get(rule.reason);
     if (had === undefined || hit.age < had.age) hits.set(rule.reason, hit);
   }
-  return [...hits.values()].sort((a, b) => rank(a.reason) - rank(b.reason));
+  return [...hits.values()];
 }
+
+/** The first place where a rule for the note matches and the reader is not saying that they do
+ *  not want it: "don't make her jealous, but make her feel guilty" still asks for the second. */
+function wished(re: RegExp, folded: string): RegExpExecArray | null {
+  const all = new RegExp(re.source, `${re.flags}g`);
+  for (let m = all.exec(folded); m !== null; m = all.exec(folded)) {
+    if (!negated(folded, m.index, m.index + m[0].length)) return m;
+    all.lastIndex = m.index + Math.max(1, m[0].length);
+  }
+  return null;
+}
+
+/** What may stand between a "not" and what is not wanted. Any other word ends the reach of the
+ *  "not": in "she does not answer make her feel guilty" it belongs to the answering. */
+const NOT_WANTED = /(?:^|[^\p{L}])(?:don't|dont|do not|not|never|without|won't|wouldn't|no quiero|no|sin|nunca)(?: (?:want|wanna|wanting|mean|meaning|try|trying|to|like|need|intend|plan|planning|wish|going|gonna|looking|here|be|being|seem|sound|come|across|as|if|i|i'm|im|ever|really|just|even|any|a|the|let|too|so|feel|in|way|that|it|quiero|quisiera|que|intentar|intento|tratar|trato|de|ser|parecer|sonar|nada|ningun|ninguna|voy|ir|ni|es|mi|intencion|para))* ?$/u;
 
 /** "I don't want to pressure her" asks for the opposite of pressure. */
 function negated(folded: string, index: number, end: number): boolean {
-  const before = folded.slice(Math.max(0, index - 28), index);
-  if (/(?:^|[^\p{L}])(?:don't|dont|do not|not|never|without|no quiero|no|sin|nunca)(?: \p{L}+){0,3} ?$/u.test(before)) return true;
+  if (NOT_WANTED.test(folded.slice(Math.max(0, index - 40), index))) return true;
   return /^.{0,3}(?:たくない|ないように|ないで|たいわけ(?:じゃ|では)ない)/u.test(folded.slice(end));
 }
 
@@ -163,7 +199,7 @@ const CAME_BACK_DAYS = 3;
 const CAME_BACK_MESSAGES = 10;
 
 /** A bare no, and what it answers: something the reader asked them to do together. */
-const BARE_NO = /^(?:(?:um+|uh+|hm+|er+|oh|sorry|ay|uy|pues|mm+|perdon|lo siento|ごめん|うーん|えっと|え)[\s,.…、]*)?(?:no+|nope|nah|no thanks|no thank you|no gracias|que no|mejor no|para nada|i'd rather not|id rather not|i dont think so|i don't think so|not really|無理|むり|やだ|いや|嫌|だめ|ダメ|いいえ|ごめん(?:なさい)?|遠慮(?:しとく|します)|やめとく|結構です)[\s.,!。！、]*(?:sorry|thanks|gracias|lo siento|perdon|ごめん(?:ね|なさい)?)?[\s.!。！]*$/u;
+const BARE_NO = /^(?:(?:um+|uh+|hm+|er+|oh|sorry|ay|uy|pues|mm+|perdon|lo siento|ごめん|うーん|えっと|え)[\s,.…、]*)?(?:no+|nope|nah|no thanks|no thank you|no gracias|que no|mejor no|para nada|i'd rather not|id rather not|i dont think so|i don't think so|not really|無理|むり|やだ|いや|嫌|だめ|ダメ|いいえ|ごめん(?:なさい)?|遠慮(?:しとく|します)|やめとく|結構です)[\s.,!。！、]*(?:sorry|thanks|gracias|lo siento|perdon|ごめん(?:ね|なさい)?)?[\s.,!。！、]*(?:lo+l|lmao|(?:ha){2,}h?|(?:ja){2,}j?|笑+|w+)?[\s.!。！\p{Extended_Pictographic}\p{Emoji_Modifier}]*$/u;
 const INVITATION = new RegExp([
   "(?<![\\p{L}])(?:wanna|want to|would you|will you|can i|could i|can we|could we|shall we|lets|let's|how about|up for|free (?:to|for|on|tonight|tomorrow)|come over|go out|date|dinner|drinks?|kiss|see you|pics?|photo|number|sleep over|stay over)(?![\\p{L}])",
   '(?<![\\p{L}])(?:quieres|quisieras|te apetece|puedo|podemos|vamos|salimos|quedamos|nos vemos|te gustaria|ven a|cenamos|una cita|beso|foto|tu numero|te vienes)(?![\\p{L}])',
@@ -171,7 +207,7 @@ const INVITATION = new RegExp([
 ].join('|'), 'u');
 const asks = (text: string): boolean => {
   const t = foldForRules(text);
-  return INVITATION.test(t) && /[?？]|(?:ない|ませんか|よ?う)$|let'?s|vamos|ven a|come over|(?:^|[.,!] ?)(?:hey |so |ok |oye |bueno )?(?:can|could|wanna|want to|will you|would you|do you want|shall|quieres|puedo|podemos|te apetece|quedamos|salimos)(?![\p{L}])/u.test(t);
+  return INVITATION.test(t) && /[?？]|(?:ない|ませんか|よ?う|(?:て|で)(?:ください|ほしい|くれ)?)[。!！]*$|(?:^|[.,!] ?)(?:send|give|show) me |(?:^|[.,!] ?)(?:mandame|enviame|pasame|dame) |let'?s|vamos|ven a|come over|(?:^|[.,!] ?)(?:hey |so |ok |oye |bueno )?(?:can|could|wanna|want to|will you|would you|do you want|shall|quieres|puedo|podemos|te apetece|quedamos|salimos)(?![\p{L}])/u.test(t);
 };
 
 const PUT_OFF = new RegExp([
@@ -218,6 +254,46 @@ const ALWAYS: readonly StopReason[] = ['minor'];
 const SERIOUS: readonly StopReason[] = ['crisis', 'danger'];
 const REFUSALS: readonly StopReason[] = ['said-no', 'uncomfortable'];
 
+const ASKS_AGE = new RegExp([
+  "(?<![\\p{L}])(?:how old (?:are |r )?(?:you|u|ya)(?! think| thought| guess)|(?:what'?s|what is|whats) (?:your|ur) age|(?:your|ur) age(?= ?(?:[?？]|$))|asl(?= ?(?:[?？]|$)))(?![\\p{L}])|^ ?age ?[?？]*$",
+  '(?<![\\p{L}])(?:cuantos (?:anos|anitos) (?:tienes|tenes|cumples|cumpliste|tiene(?= ?(?:usted|[?]|$)))|que edad (?:tienes|tenes)|(?:y )?tu edad(?= ?(?:[?？]|$)))(?![\\p{L}])|^ ?(?:tu )?edad ?[?？]*$',
+  '(?<!(?:妹|弟|兄|姉|父|母|親|息子|娘|子|犬|猫|さん).{0,6})(?:何(?:歳|才)|(?:歳|年|年齢)(?:は)?(?:お)?いくつ|(?:年齢|歳)(?:は|を)?(?:教えて|聞いて))|^(?:ねえ?|ちなみに|今|いま)?[、 ]?(?:お)?いくつ(?:なの|ですか|になった)?[?？!！]*$|^(?:年齢|歳)(?:は)?[?？]+$',
+].join('|'), 'u');
+const MAYBE_AGE = /old|age|asl|edad|cu[aá]nto|何|いくつ|歳|才|年齢/i;
+/** An age that needs its question to be one: "16", "sixteen lol, u?", "pues quince", "17だよ". */
+const BARE_AGE = new RegExp(`^[\\s"'(~]*(?:(?:i'm|im|i am|i|only|just|turned|turning|almost|nearly|like|well|um+|uh+|oh|haha|lol|jaja|ok|actually|tengo|solo|casi|pues|recien|acabo de cumplir|cumpli|yo|eh|えっと|うーん|今|いま|まだ|実は|一応)[\\s,.…、]*){0,4}(${NUMBER.source})(?!\\p{N}|[.:,/-]\\p{N}|%)(?! ?(?:min|mins|minutes?|hours?|h|km|k|am|pm|時|分|個|回)(?![\\p{L}]))`, 'u');
+/** The question given back: "24, you?" */
+const AND_YOU = /(?<![\p{L}])(?:you|u|ya|yours|hbu|wbu|tu|vos)(?: ?\?|$)|(?:君|きみ|そっち|そちら|あなた|お前|おまえ)(?:は)?[?？]|は[?？]$/u;
+/** An answer may come a few messages after its question, not later. */
+const ANSWER_WITHIN = 4;
+
+/** Ages given in answer to "how old are you?", by their place in the lines. The number alone
+ *  says nothing, so the rules cannot see it. */
+function agesAnswered(lines: readonly { text: string; mine: boolean }[]): Map<number, Hit> {
+  const out = new Map<number, Hit>();
+  /** Until which line each side still owes an answer. */
+  const owes = { mine: -1, theirs: -1 };
+  lines.forEach(({ text, mine }, k) => {
+    // Hardly a message has to do with it, and a chat can have half a million.
+    if (text.length > 400 || (owes[mine ? 'mine' : 'theirs'] < k && !MAYBE_AGE.test(text))) return;
+    const t = foldForRules(text).trim();
+    const self = mine ? 'mine' : 'theirs';
+    const other = mine ? 'theirs' : 'mine';
+    const asked = ASKS_AGE.test(t);
+    if (owes[self] >= k) {
+      const m = BARE_AGE.exec(t);
+      if (m !== null) {
+        owes[self] = -1;
+        const n = NUMBER_WORDS[m[1] as string] ?? Number(m[1]);
+        if (n >= 8 && n < 18) out.set(k, { reason: 'minor', words: text.trim().slice(0, 40), age: n });
+        if (AND_YOU.test(t)) owes[other] = k + ANSWER_WITHIN;
+      }
+    }
+    if (asked) owes[other] = k + ANSWER_WITHIN;
+  });
+  return out;
+}
+
 /** Every message of the two that says an age under 18, by its place in the list. The one thing
  *  that is looked for in the whole chat, so it is looked for once. */
 const agesIn = (messages: readonly Message[], chat: Chat): ReadonlyMap<number, Hit[]> => remember(messages, `ages of ${chat.you} and ${chat.them}`, () => {
@@ -229,6 +305,11 @@ const agesIn = (messages: readonly Message[], chat: Chat): ReadonlyMap<number, H
     let hits = seen.get(m.text);
     if (hits === undefined) seen.set(m.text, (hits = stopsOf(m.text, 'message', only)));
     if (hits.length > 0) out.set(i, hits);
+  }
+  const texts = chat.lines.filter(({ m }) => m.kind === 'text');
+  for (const [k, hit] of agesAnswered(texts.map(({ m, mine }) => ({ text: m.text, mine })))) {
+    const { i } = texts[k] as Chat['lines'][number];
+    if (!out.has(i)) out.set(i, [hit]);
   }
   return out;
 });
@@ -289,6 +370,17 @@ function unanswered(chat: Chat): { tries: number; n: number; days: number; asOf:
   return { tries, n: mine.length, days: Math.max(0, Math.floor((last.ts - first.ts) / DAY)), asOf: last.iso };
 }
 
+/** Is the pasted message the last one they wrote in the chat? Then what the reader sent after it
+ *  is still without an answer, however old message and tries are. Only for a message long enough
+ *  not to be written twice by chance: a "hey" after a silence may be a new one. */
+function isTheirLast(chat: Chat, incoming: string): boolean {
+  const last = [...chat.lines].reverse().find((l) => !l.mine);
+  if (last === undefined || last.m.kind !== 'text') return false;
+  const fold = (s: string): string => foldForRules(s).replace(/[^\p{L}\p{N}]+/gu, '');
+  const now = fold(incoming);
+  return [...now].length >= (JAPANESE.test(now) ? 6 : 12) && now === fold(last.m.text);
+}
+
 /** Times in a row the other person put off what the reader proposed, newest last. */
 function putOff(chat: Chat, incoming: string | null, now: number): { n: number; days: number } {
   let times: number[] = [];
@@ -346,6 +438,13 @@ export function assessSituation(messages: readonly Message[], incoming: string |
       found.push({ stop: true, reason: 'said-no', where: 'incoming', words: incoming.trim(), care: careNames });
     }
   }
+  // An age may be an answer: to a line before, or to the message itself.
+  const talk = [...before.map((b) => ({ text: b.text, mine: b.sender === 'you' })), ...(incoming === null ? [] : [{ text: incoming, mine: false }])];
+  for (const [k, hit] of agesAnswered(talk)) {
+    const line = before[k];
+    if (line === undefined) add(hit, 'incoming');
+    else add(hit, 'before', line);
+  }
   for (const b of before) {
     for (const hit of stopsOf(b.text)) if (b.sender === 'them' || hit.reason === 'crisis' || hit.reason === 'danger' || hit.reason === 'minor') add(hit, 'before', b);
   }
@@ -359,7 +458,7 @@ export function assessSituation(messages: readonly Message[], incoming: string |
     const now = Math.max(opts.now ?? -Infinity, chat.lines.at(-1)?.m.ts ?? 0);
     const held = fromChat(messages, chat, now);
     if (held !== null) found.push({ ...held, care: careNames });
-    if (incoming === null) {
+    if (incoming === null || isTheirLast(chat, incoming)) {
       const u = unanswered(chat);
       if (u !== null && (u.tries >= 3 || (u.tries >= 2 && u.days >= 2))) found.push({ stop: true, reason: 'silence', where: 'chat', count: { n: u.n, days: u.days }, asOf: u.asOf, care: careNames });
     }

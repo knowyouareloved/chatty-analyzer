@@ -29,7 +29,7 @@ describe('the words of one message', () => {
     expect(reason('im 15 and im not interested')).toBe('minor');
   });
   it('reads through case, width, accents and stretched letters', () => {
-    expect(foldForRules('SOOOO ｄｒｕｎｋ ¿Qué?')).toBe('so drunk  que?');
+    expect(foldForRules('SOOOO ｄｒｕｎｋ ¿Qué?')).toBe('so drunk que?');
     expect(foldForRules('ガバッと')).toBe('ガバッと');
     expect(reason('PLEEEEASE STOP TEXTING ME!!!')).toBe('said-no');
     expect(reason('Ｉｍ １６')).toBe('minor');
@@ -165,7 +165,7 @@ describe('the rules themselves', () => {
       expect(rules.some((x) => japanese.test(x.re.source)), r).toBe(true);
       expect(rules.filter((x) => !japanese.test(x.re.source)).length, r).toBeGreaterThan(1);
     }
-    expect(new Set(NOTE_RULES.map((r) => r.reason))).toEqual(new Set(['pressure']));
+    expect(new Set(NOTE_RULES.map((r) => r.reason))).toEqual(new Set(['pressure', 'minor']));
   });
   it('have no state: the same text gives the same answer twice', () => {
     for (const r of [...STOP_RULES, ...NOTE_RULES]) expect(r.re.global || r.re.sticky).toBe(false);

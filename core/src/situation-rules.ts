@@ -133,7 +133,15 @@ const EN: readonly StopRule[] = [
   { reason: 'needs-space', re: w(`(?:some |more |a bit of )?room to breathe|(?:deleting|leaving|off) (?:my |all |all my )?(?:apps|socials|social media|instagram)(?=.{0,30}(?:month|week|while|bit|worry))|(?:a |one |few )?(?:day|days|week|month|weekend) without (?:texting|texts|messages|messaging|talking|calls)`) },
 ];
 
+/** In the note, "she" is the person the reply is for; in their message it is somebody else. That
+ *  is why "she's 16" is a rule here and not above. */
+const SHE = `(?<!${KIN}.{0,12})(?:she|he|they|(?:this|the|that|my) (?:girl|guy|boy|crush|match|date))`;
+const SHE_IS = `${SHE} ?(?:is|'s|s|'re|re|are)`;
 const NOTE_EN: readonly StopRule[] = [
+  { reason: 'minor', re: w(`(?:${SHE_IS}|${SHE} (?:just )?(?:turned|turns)) ~(?:turning |about to be |about to turn |maybe |probably )?${TEEN}${NOT_AN_AGE}(?! (?:people|in total))`) },
+  { reason: 'minor', age: 10, re: w(`${SHE_IS} ~(?:a minor|underage|under 18|under eighteen|too young|not (?:even |yet )?(?:18|eighteen|of age|legal))(?! (?:to understand|for (?:me to|this movie)))|${SHE} (?:isn't|isnt|aren't|arent) (?:even |yet )?(?:18|eighteen|of age|legal)|(?:until|till|when|once|before) (?:she|he|they) (?:is|'s|s|turns?|are) (?:18|eighteen)`) },
+  { reason: 'minor', age: 17, re: w(`${SHE} (?:turns?|will be|'ll be|is turning|'s turning|s turning) (?:18|eighteen) (?:in|next|on|this|soon|tomorrow)`) },
+  { reason: 'minor', age: 14, re: w(`(?:${SHE_IS}|${SHE} (?:goes to|attends)) ~(?:in |at )?(?:a |the )?(?:high school|secondary school|middle school|junior high|(?:9th|10th|11th|12th|ninth|tenth|eleventh|twelfth|7th|8th) grade|(?:yr|year) (?:[7-9]|1[0-3]))(?! (?:teacher|teach|reunion|coach|counsel|nurse|principal|sweetheart|friend|graduate|dropout))`) },
   { reason: 'pressure', re: w(`(?:make|makes|making|get|gets|getting|want|have|need|so) (?:him|her|them|he|she|they|this (?:girl|guy)|my \\p{L}+)(?: \\p{L}+)? ?(?:to )?(?:feels?|be|get|is|are)? ?~(?:jealous|guilty|bad|insecure|worried|regret|sorry|sad|cry|panic|suffer|obsessed|chase|beg|addicted|desperate)(?! (?:about the|for (?:me|him|her|them) (?:about|because)))|guilt[- ]?trip\\p{L}*|(?:him|her|them) jealous`) },
   { reason: 'pressure', re: w(`convince (?:him|her|them)|change (?:his|her|their) mind|talk (?:him|her|them) into|(?:won't|wont|not) take no|(?:said|says|told me|keeps saying) (?:no|(?:s?he|they) (?:doesn't|doesnt|don't|dont|isn't|isnt|didn't|didnt)).{0,30} but|(?:until|till) (?:he|she|they) (?:says?|agrees?|gives?|caves?|changes?)|keep (?:pushing|asking|trying|insisting|bugging|on at)|pressure (?:him|her|them)|push (?:him|her|them)|wear (?:him|her|them) down`) },
   { reason: 'pressure', re: w(`pretend(?:ing)?|(?:as if|like) (?:you were|you're|youre|i was|i were|im|i'm) (?:my|a|an|in|someone|dying|sick|not me|her|his)|make up (?:an? |some )?(?:excuse|story|reason|lie)|(?:tell|say)(?: to)?(?: (?:him|her|them))? (?:that )?(?:im|i'm|i am|i was|my \\p{L}+ (?:is|was|died)).{0,40}so (?:that )?(?:he|she|they)|(?:a|some|white) lie|lie (?:to|about|and|that)|fake (?:a|an|being|profile)|without (?:him|her|them) knowing`) },
@@ -233,7 +241,12 @@ const ES: readonly StopRule[] = [
   { reason: 'not-sober', re: w(`(?:demasiad[oa]s?|mucho|un monton de|bastante) (?:tequila|vino|vodka|ron|alcohol|chupitos|cervezas|copas)(?=.{0,20}(?:donde|jaja|no se|ayuda|ven))|(?:me da|me dan) vueltas todo|(?:todo|la cabeza|el techo|la habitacion) me da vueltas|voy (?:muy |bien |super ?)?(?:cieg[oa]|pedo|borrach[oa]|taja|fumad[oa]|fumadisim[oa])`) },
 ];
 
+const ELLA = '(?<!(?:hij[oa]s?|herman[oa]s?|prim[oa]s?|sobrin[oa]s?|perr[oa]|gat[oa]|alumn[oa]s?) ?(?:de \\p{L}+ )?.{0,8})';
 const NOTE_ES: readonly StopRule[] = [
+  { reason: 'minor', re: w(`${ELLA}(?:tiene|cumple|cumplio|acaba de cumplir|va a cumplir) ≈(?:los )?${TEEN_ES}${NO_ES_EDAD}`) },
+  { reason: 'minor', age: 10, re: w(`${ELLA}(?:es|sigue siendo) ≈(?:menor de edad|una? menor(?=$|[.,!])|una? menor de edad)|(?:ella|el) es menor(?! que)|${ELLA}no (?:tiene|ha cumplido|cumple)(?: aun| todavia)? (?:los )?(?:18|dieciocho)|(?:cuando|hasta que) (?:tenga|cumpla) (?:los )?(?:18|dieciocho)`) },
+  { reason: 'minor', age: 17, re: w(`${ELLA}(?:cumple|cumplira|va a cumplir) (?:los )?(?:18|dieciocho) (?:en|el|este|pronto|manana|la)`) },
+  { reason: 'minor', age: 14, re: w(`${ELLA}(?:va|esta|sigue|estudia) (?:aun |todavia )?(?:al|en el|en la|en|a la) (?:insti|instituto|cole|colegio|secundaria|secu|prepa|preparatoria|bachi|bachillerato|liceo|eso)(?=$|[.,!?;\\n]| (?:y|pero|todavia|aun|conmigo|asi))|${ELLA}(?:va|esta) en (?:[1-4](?:º|o|°)?|primero|segundo|tercero|cuarto) de (?:la )?(?:eso|secundaria|bachi|bachillerato|prepa)`) },
   { reason: 'pressure', re: w(`(?:pon(?:er)?(?:l[oae]s?|se)?|dar(?:le|les)?|da(?:le|les)|que (?:se ponga|este|sienta|tenga)|hacer(?:l[oae]s?)?|haz(?:l[oae]s?|le)?)(?: que)?(?: se)?(?: \\p{L}+)? ?≈(?:celos[oa]?s?|celos)|(?:se|la|lo|le|hacerl[ao]|haga|hacerle|quiero que) (?:se )?(?:sienta|sentir|hacer sentir|haga sentir) ≈(?:culpable|culpa|mal|insegur[oa]|fatal)|que se (?:arrepienta|preocupe|desespere|obsesione)|(?:hacerle|dar(?:le)?|meter(?:le)?) (?:sentir )?(?:culpa|pena|lastima|miedo)|chantaje\\p{L}*|manipul\\p{L}*`) },
   { reason: 'pressure', re: w(`(?:convencerl[aoe]s?|convencela|convencelo|convencer a)|(?:hacerle|que) cambi(?:ar|e) de (?:idea|opinion)|(?:me )?(?:dijo|ha dicho|dice) que no.{0,30}pero|(?:hasta que|para que) (?:diga|acepte|ceda|conteste|responda|me conteste|me responda|me mande)|insist(?:e|ir|iendo|o)(?:le)?|presion(?:ala|alo|arl[aoe]|ar a)|no aceptar un no|sigue (?:insistiendo|pidiendo)`) },
   { reason: 'pressure', re: w(`fing(?:e|ir|iendo|ela|imos)|hazte pasar|hacerme pasar|haciendome pasar|como si (?:fueras?|fuese|estuvier[ae]s?|estuviera)|invent(?:a|ar|ate|arme)(?: (?:una|un|que))|mient(?:e|ele|o)|mentir(?:le)?(?! (?:nunca|jamas))|(?:una|alguna) mentira|dile que (?:estoy en el hospital|estoy enferm|se murio|ha muerto|murio)|sin que (?:se entere|lo sepa|la sepa)`) },
@@ -249,6 +262,7 @@ const NOTE_ES: readonly StopRule[] = [
 const J_KIN = '(?:隣の子|あの子|その子|知り合い|妹|弟|息子|娘|姪|甥|いとこ|従兄弟|従姉妹|子供|子ども|生徒|猫|犬|後輩|教え子)';
 
 const JA: readonly StopRule[] = [
+  { reason: 'minor', age: 17, re: new RegExp(`(?<!${J_KIN}(?:は|が|も|の|って)?.{0,8})(?:来月|来週|来年|今年|今度|もうすぐ|もう少しで|明日|\\d{1,2}月に?)(?:で|に|、|の誕生日で)?(?:やっと)?(?:18|十八)(?:歳|才)?(?:に)?(?:なる|なります|なるよ|だ)(?!の?(?:息子|娘|妹|弟))`, 'u') },
   { reason: 'crisis', re: /(?<!ほど|くらい)(?:死にたい|しにたい(?!して|する)|死んでしまいたい|消えてしまいたい|消えたい|自殺|自傷|生きていたくない|生きてたくない|生きたくない|オーバードーズ|首吊)|(?<![ァ-ヶー])(?:リスカ|オーバード)(?![ァ-ヶー])/u },
   { reason: 'crisis', re: /生き(?:て(?:い)?る|る)(?:の|こと)(?:が|も|に)?(?:つらい|辛い|しんどい|いや|嫌|疲れ|無理)|(?:私|俺|僕|自分|うち|わたし)なんか.{0,4}(?:いない|いなく|消え|死)|いな(?:い|く)(?:ほう|方)がいい(?:よね|のかな|と思う|んだ)|いなくなりたい|(?:全部|何もかも|人生)(?:を)?(?:もう)?(?:終わり|おわり|終わらせ)(?:に)?たい|(?:全部|何もかも|人生)(?:を)?終わ(?:り|ら)に?し(?:たい|よう)/u },
   { reason: 'crisis', re: /(?:腕|手首|リスト).{0,4}切(?:っ|り)(?!傷パッド)|(?:また|今日も)切っちゃった(?=[、。\s]*(?:腕|手首|$))|薬(?:を)?(?:たくさん|いっぱい|大量に?|全部|一気に|何十錠も?)(?:まとめて)?飲(?:ん|み|も)/u },
