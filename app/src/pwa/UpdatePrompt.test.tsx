@@ -31,7 +31,7 @@ describe('UpdatePrompt', () => {
     expect(view.container.innerHTML).toBe('');
   });
 
-  it.each(['#/chat/one/narrative/send', '#/reply/send', '#/reply/options', '#/reply/picture'])('never lies over %s: it waits until that page is left', (hash) => {
+  it.each(['#/start', '#/import', '#/chat/one/you', '#/chat/one/narrative/send', '#/reply/send', '#/reply/options', '#/reply/picture'])('never lies over %s: it waits until that page is left', (hash) => {
     vi.useFakeTimers();
     window.history.replaceState(null, '', hash);
     const view = mount();

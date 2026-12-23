@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
-import { useRoute } from '../router';
+import { useRoute, type Route } from '../router';
 import { registerServiceWorker, type PwaEvents } from './register';
 
 type Notice = { kind: 'offline' } | { kind: 'update'; apply: () => void } | null;
@@ -10,6 +10,24 @@ type Notice = { kind: 'offline' } | { kind: 'update'; apply: () => void } | null
 interface UpdatePromptProps {
   /** Starts the service worker; replaced in tests. */
   register?: (events: PwaEvents) => unknown;
+  /** The age question is on the screen, whatever the address says. */
+  held?: boolean;
+}
+
+/** The screens with the navigation at their foot and nothing pressing on them. */
+export function hasRoom(route: Route): boolean {
+  switch (route.name) {
+    case 'home':
+    case 'overview':
+    case 'report':
+    case 'chats':
+    case 'settings':
+      return true;
+    case 'reply':
+      return route.step === 'write';
+    default:
+      return false;
+  }
 }
 
 /**
@@ -17,7 +35,7 @@ interface UpdatePromptProps {
  * ready. Both are neutral status banners (PRODUCT.md 6.8), never a dialog; the new version is
  * only switched to when the user presses Reload.
  */
-export function UpdatePrompt({ register = registerServiceWorker }: UpdatePromptProps) {
+export function UpdatePrompt({ register = registerServiceWorker, held = false }: UpdatePromptProps) {
   const { t } = useI18n();
   const [notice, setNotice] = useState<Notice>(null);
 
@@ -29,10 +47,11 @@ export function UpdatePrompt({ register = registerServiceWorker }: UpdatePromptP
   }, [register]);
 
   // "Works offline" is good to know once; it steps aside after a few seconds.
-  // Held back while someone reads what would be sent, or why there is no draft: nothing may
-  // lie over those pages, however short.
-  const route = useRoute();
-  const quiet = route.name === 'consent' || (route.name === 'reply' && route.step !== 'write');
+  // Shown above the navigation, and only on the screens that have one: elsewhere there is a
+  // button at the foot of the page, or something to be read before agreeing, and nothing may
+  // lie over those. It waits for the next screen where it is in nobody's way.
+  const room = hasRoom(useRoute());
+  const quiet = held || !room;
   useEffect(() => {
     if (notice?.kind !== 'offline' || quiet) return;
     const timer = setTimeout(() => setNotice((current) => (current?.kind === 'offline' ? null : current)), 6000);
