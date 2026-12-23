@@ -9,7 +9,7 @@ function show(merged: Partial<Known['merged']>) {
   const known = {
     stored: chatRecord('one', { me: 'Leo Brandt', meAnswered: true }),
     read: {} as Known['read'],
-    merged: { messages: pack(sampleMessages), participants: [], stats: statsFixture(), flags: [], added: 1200, already: 3, changed: 0, clockShift: 0, datesTurned: false, ...merged },
+    merged: { messages: pack(sampleMessages), participants: [], stats: statsFixture(), flags: [], added: 1200, already: 3, changed: 0, clockShift: 0, ...merged },
   } satisfies Known;
   const nothing = () => undefined;
   return renderScreen(<KnownChat known={known} busy={false} onUpdate={nothing} onKeep={nothing} onCancel={nothing} />).container.textContent!;
