@@ -90,7 +90,7 @@ export function Overview({ chat }: { chat: ChatRecord }) {
   const heading = t('overview.heading', { name });
 
   return (
-    <Page title={t('overview.heading', { name: isolate(name) })} nav="overview" wide>
+    <Page title={t('nav.overview')} about={name} nav="overview" wide>
       <div className="stack" style={{ '--gap': 'var(--space-5)' } as React.CSSProperties}>
         <div className="page-head">
           <h1>{heading}</h1>

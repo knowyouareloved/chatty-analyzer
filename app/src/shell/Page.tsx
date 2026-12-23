@@ -10,8 +10,12 @@ import { Wordmark } from './Wordmark';
 export type NavKey = 'overview' | 'reply' | 'chats' | 'settings';
 
 interface PageProps {
-  /** Becomes the document title ("Settings · RUMU") so tabs and screen readers name the screen. */
+  /** Becomes the document title ("Settings · RUMU") so tabs and screen readers name the screen.
+   *  Never a name or a word from a chat: browsers write titles into their history, some send that
+   *  history to an account, and "Delete everything" cannot reach either. */
   title: string;
+  /** Whose chat this screen shows, once that is known. Goes into no title. */
+  about?: string;
   /** Shows the bottom navigation with this item current. Steps of the import flow have none. */
   nav?: NavKey;
   /** A back arrow in the top bar instead of the wordmark, leading here. */
@@ -26,7 +30,7 @@ interface PageProps {
  * On arriving at a screen, focus moves to its <h1> so keyboard and screen-reader users start
  * at the top of the new content instead of where the old screen left them.
  */
-export function Page({ title, nav, back, wide, children }: PageProps) {
+export function Page({ title, about, nav, back, wide, children }: PageProps) {
   const { t } = useI18n();
   const main = useRef<HTMLElement>(null);
 
@@ -40,9 +44,9 @@ export function Page({ title, nav, back, wide, children }: PageProps) {
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-    // Keyed on the title: a screen that first shows a loading state gets its heading (and a
-    // new title) a moment later, and focus has to land there too.
-  }, [title]);
+    // Keyed on what the screen shows: one that first shows a loading state gets its heading a
+    // moment later, and focus has to land there too.
+  }, [title, about]);
 
   const items: NavItem[] = [
     { key: 'overview', href: routeHref({ name: 'home' }), label: t('nav.overview'), icon: 'overview' },

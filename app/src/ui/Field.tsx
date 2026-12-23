@@ -27,6 +27,9 @@ export function Field({ label, value, onChange, multiline, words, hint, error, p
     disabled,
     'aria-invalid': error ? (true as const) : undefined,
     'aria-describedby': error || hint ? noteId : undefined,
+    // Browsers keep what is typed: in a form history that offers it again later, and in the file
+    // they restore tabs from. Both outlive "Delete everything". This asks them not to.
+    autoComplete: 'off',
     onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.currentTarget.value),
   };
   return (

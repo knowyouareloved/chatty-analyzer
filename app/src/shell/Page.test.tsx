@@ -29,7 +29,7 @@ describe('Page', () => {
     function Late() {
       const [ready, setReady] = useState(false);
       return ready ? (
-        <Page title="You and Maya">
+        <Page title="Overview" about="Maya">
           <h1>You and Maya</h1>
         </Page>
       ) : (
@@ -41,6 +41,7 @@ describe('Page', () => {
     const view = renderScreen(<Late />);
     click(view.container.querySelector('main button'));
     expect(document.activeElement).toBe(view.container.querySelector('h1'));
+    expect(document.title).toBe('Overview · RUMU');
   });
 
   it('shows the navigation with the current item only when asked', () => {

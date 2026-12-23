@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { THEM } from '../charts/series';
 import { useI18n, type Key } from '../i18n';
-import { isolate } from '../overview/chatNames';
 import { REPORT_PARTS, routeHref, type ReportPart, type Route } from '../router';
 import { Page } from '../shell/Page';
 import { SampleNote } from '../shell/SampleNote';
@@ -101,7 +100,7 @@ export function ReportPage({ chat, part, children }: ReportPageProps) {
   const name = record.stats.people[THEM];
   const flagged = record.flags.some((flag) => flag.count > 0);
   return (
-    <Page title={`${title} · ${t('overview.heading', { name: isolate(name) })}`} nav="overview" back={back} wide>
+    <Page title={title} about={name} nav="overview" back={back} wide>
       <div className="stack" style={{ '--gap': 'var(--space-5)' } as React.CSSProperties}>
         <div className="page-head">
           <p className="mono muted">{t('overview.heading', { name })}</p>

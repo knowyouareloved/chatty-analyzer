@@ -30,7 +30,9 @@ describe('overview', () => {
     const { container } = await show();
     expect(container.querySelector('h1')!.textContent).toBe('You and Maya Ortiz');
     expect(container.querySelector('.page-head p')!.textContent).toBe('10 Jan 2025 – 11 Jan 2025');
-    expect(document.title).toBe('You and \u2068Maya Ortiz\u2069 · RUMU');
+    // The browser's history keeps titles: no name in one.
+    expect(document.title).toBe('Overview · RUMU');
+    expect(document.activeElement).toBe(container.querySelector('h1'));
   });
 
   it('shows one date when the whole chat happened on one day', async () => {

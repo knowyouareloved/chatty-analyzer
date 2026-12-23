@@ -7,7 +7,7 @@ import { useRunner, useRunState } from '../narrator/RunnerContext';
 import { requestText, type FailureCode, type RunState } from '../narrator/runner';
 import { useAvailability, type Availability } from '../narrator/useAvailability';
 import { DAY_WORDS, useWait, waitWords } from '../narrator/useWait';
-import { chatTitle, isolate } from '../overview/chatNames';
+import { chatTitle } from '../overview/chatNames';
 import { navigate, routeHref, type Route } from '../router';
 import { useServices } from '../services';
 import { InlineNote } from '../shell/Promise';
@@ -191,7 +191,7 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
     run.state === 'sending' ? t('narr.sending.title') : showing && !record.headlineDropped && record.narrative.headline ? record.narrative.headline : t('narr.title');
 
   return (
-    <Page title={`${t('narr.title')} · ${t('overview.heading', { name: isolate(name) })}`} nav="overview" back={back}>
+    <Page title={t('narr.title')} about={name} nav="overview" back={back}>
       <div className="stack" style={{ '--gap': 'var(--space-5)' } as React.CSSProperties} data-narrative={showing ? 'done' : run.state === 'idle' || run.state === 'done' ? availability : run.state}>
         <div className="page-head">
           <p className="mono muted">{showing ? t('narr.made', { date: f.date(new Date(record.createdAt).toISOString()) }) : who}</p>

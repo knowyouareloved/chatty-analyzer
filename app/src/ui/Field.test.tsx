@@ -24,6 +24,11 @@ describe('Field', () => {
     expect(input.hasAttribute('aria-invalid')).toBe(false);
   });
 
+  it.each([false, true])('asks the browser to remember nothing of it (multiline: %s)', (multiline) => {
+    const { container } = render(<Field label="Note" value="" onChange={() => undefined} multiline={multiline} />);
+    expect(container.querySelector('.field__input')!.getAttribute('autocomplete')).toBe('off');
+  });
+
   it('reports what is typed', () => {
     const onChange = vi.fn();
     const { container } = render(<Field label="Name" value="" onChange={onChange} />);
