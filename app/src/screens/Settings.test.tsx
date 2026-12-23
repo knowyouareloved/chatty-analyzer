@@ -1,9 +1,10 @@
 import pkg from '../../package.json';
-import { useState } from 'react';
+import { act, useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRunner } from '../narrator/RunnerContext';
 import type { Runner } from '../narrator/runner';
 import { chatRecord, compact, narrativeFixture, narrativeRecord, replyRecord, requestFixture, statsFixture } from '../storage/fixtures.test-util';
+import { createShell } from '../native/shell';
 import { renderScreen, testNarrator, testServices } from '../test/app';
 import { asked, scene, THEM } from '../reply/scene.test-util';
 import { click, settle, until } from '../test/render';
@@ -131,7 +132,53 @@ describe('settings: delete everything', () => {
     expect(await services.storage.getStats('one')).toBeUndefined();
     expect(await services.storage.getSettings()).toEqual({});
     expect(reset).toHaveBeenCalledTimes(1);
+    expect(reset).toHaveBeenCalledWith(undefined);
     expect(window.location.hash).toBe('#/');
+  });
+
+  /** Inside the iPhone app, with a phone that answers `clear` like this. */
+  const inShell = (clear: () => Promise<unknown>) =>
+    createShell({ isNativePlatform: () => true, nativePromise: async (_plugin, method) => (method === 'clear' ? clear() : {}), addListener: () => ({ remove: async () => undefined }) });
+
+  it.each([
+    ['refuses', () => Promise.reject(new Error('the folder is locked'))],
+    ['never answers', () => new Promise(() => undefined)],
+  ])('deletes all the rest when the phone %s to delete what was shared, and does not call it done', async (_how, clear) => {
+    const { services, chat } = await seeded();
+    services.shell = inShell(clear);
+    const view = renderScreen(<Settings />, { services, chats: [chat] });
+    const reset = vi.spyOn(view.session, 'reset');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      click(dangerRow(view.container));
+      click(doomDialog(view.container).querySelectorAll('button')[1]!);
+      await act(() => vi.advanceTimersByTimeAsync(6_000));
+    } finally {
+      vi.useRealTimers();
+    }
+    await until(() => reset.mock.calls.length > 0, 'the end of it');
+    expect(await services.storage.listChats()).toEqual([]);
+    expect(await services.storage.getMessages('one')).toBeUndefined();
+    expect(await services.storage.getSettings()).toEqual({});
+    expect(reset).toHaveBeenCalledWith('shared');
+    expect(window.location.hash).toBe('#/');
+  });
+
+  it('deletes what was shared although the chats could not be, and says that they could not', async () => {
+    const { services, chat } = await seeded();
+    const clear = vi.fn(async () => ({}));
+    services.shell = inShell(clear);
+    services.storage.deleteEverything = async () => {
+      throw new Error('blocked');
+    };
+    const view = renderScreen(<Settings />, { services, chats: [chat] });
+    const reset = vi.spyOn(view.session, 'reset');
+    click(dangerRow(view.container));
+    click(doomDialog(view.container).querySelectorAll('button')[1]!);
+    await settle(8);
+    expect(clear).toHaveBeenCalledTimes(1);
+    expect(reset).not.toHaveBeenCalled();
+    expect(view.container.querySelector('.banner--bad')!.textContent).toBe(en['settings.delete.fail']);
   });
 
   it('says so, and keeps the user here, when deleting fails', async () => {

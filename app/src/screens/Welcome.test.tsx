@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { renderScreen, testServices } from '../test/app';
 import { click, settle } from '../test/render';
 import { Welcome } from './Welcome';
-import { en, es } from '../i18n/copy.generated';
+import { en, es, ja } from '../i18n/copy.generated';
 
 beforeEach(() => {
   window.history.replaceState(null, '', '#/');
@@ -70,8 +70,19 @@ describe('first run', () => {
   });
 
   it('confirms a delete-everything that just happened', () => {
-    const { container } = renderScreen(<Welcome />, { justDeleted: true });
+    const { container } = renderScreen(<Welcome />, { justDeleted: 'everything' });
     expect(container.querySelector('.banner--good')!.textContent).toBe('Everything was deleted.');
+  });
+
+  it('never says that when something is left: it says what, and how to get rid of it', () => {
+    for (const lang of ['en', 'es', 'ja'] as const) {
+      const words = { en, es, ja }[lang];
+      const { container } = renderScreen(<Welcome />, { justDeleted: 'all but shared', lang });
+      expect(container.textContent).not.toContain(words['settings.delete.done']);
+      const said = container.querySelector('.banner--bad')!.textContent!;
+      expect(said).toContain(words['settings.delete.left.title']);
+      expect(said).toContain(words['settings.delete.left.body']);
+    }
   });
 
   it('says so when the device cannot keep the answer, instead of doing nothing', async () => {

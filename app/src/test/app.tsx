@@ -40,7 +40,7 @@ export interface ScreenOptions {
   services?: Services;
   settings?: Settings;
   chats?: readonly ChatRecord[];
-  justDeleted?: boolean;
+  justDeleted?: Session['justDeleted'];
 }
 
 export interface RenderedScreen extends Rendered {

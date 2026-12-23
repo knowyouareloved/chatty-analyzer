@@ -248,7 +248,7 @@ what is already there stays. The test is export, empty device, read back, compar
 **31. The iOS app is the web app in a shell without plugins.**
 Capacitor's web view loads the built files from the app itself. One Swift class of our own does five small things: hand over what was shared, forget it, forget everything, save a file, a light tap.
 No plugin, because each would be code with access to the chats that nobody here has read. The share extension copies one item into a folder
-that only it and the app can open; it does not read it and has no code that could send it. Chats are kept out of phone backups.
+that only it and the app can open; it does not read it and has no code that could send it. "Delete everything" empties that folder too; if the phone refuses, everything else is deleted all the same and the app says what is left. Chats are kept out of phone backups.
 
 **32. RUMU is for people aged 18 and over, and the same line holds everywhere.**
 The age box, the coach, the prompts, the store rating. Whoever confirmed the lower age of earlier versions is asked once more; the confirmation is stored with the age that was confirmed.

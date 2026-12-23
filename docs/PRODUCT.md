@@ -298,6 +298,8 @@ a `.dialog`; focus starts on the keep button; the destructive button is `.btn--d
 | `settings.delete.yes` | Delete everything | Borrar todo | すべて削除 |
 | `settings.delete.no` | Keep my chats | Conservar mis chats | 残しておく |
 | `settings.delete.done` | Everything was deleted. | Se borró todo. | すべて削除しました。 |
+| `settings.delete.left.title` | Your chats were deleted. What was shared into RUMU was not. | Tus chats se borraron. Lo que se compartió con RUMU, no. | トークは削除しました。RUMUに共有されたものは、まだ残っています。 |
+| `settings.delete.left.body` | A file, picture or text from another app is still waiting on this phone and could not be deleted. Open RUMU again and throw it away when RUMU offers it. If that does not work either, delete the app: it goes with it. | Un archivo, una imagen o un texto de otra app sigue esperando en este teléfono y no se pudo borrar. Vuelve a abrir RUMU y descártalo cuando te lo ofrezca. Si tampoco funciona, elimina la app: desaparecerá con ella. | ほかのアプリから共有されたファイル、画像、またはテキストが、このスマホに残っていて、削除できませんでした。RUMUを開き直し、表示されたら「破棄する」を選んでください。それでも消えないときは、アプリを削除すると一緒に消えます。 |
 | `settings.delete.fail` | That could not be deleted. Close other RUMU tabs and try again. | No se pudo borrar. Cierra las demás pestañas de RUMU e inténtalo de nuevo. | 削除できませんでした。ほかのタブでRUMUを開いている場合は閉じて、もう一度お試しください。 |
 | `settings.about` | About | Acerca de | このアプリについて |
 | `settings.version` | Version {v} | Versión {v} | バージョン {v} |

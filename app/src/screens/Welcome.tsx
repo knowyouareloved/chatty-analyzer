@@ -50,7 +50,12 @@ export function Welcome() {
   return (
     <Page title={t('first.headline')}>
       <div className="stack" style={{ '--gap': 'var(--space-5)' } as React.CSSProperties}>
-        {session.justDeleted && <Banner tone="good" title={t('settings.delete.done')} />}
+        {session.justDeleted === 'everything' && <Banner tone="good" title={t('settings.delete.done')} />}
+        {session.justDeleted === 'all but shared' && (
+          <Banner tone="bad" title={t('settings.delete.left.title')}>
+            {t('settings.delete.left.body')}
+          </Banner>
+        )}
         <div className="stack stack--tight">
           <h1 className="display">{t('first.headline')}</h1>
           <p className="lead muted">{t('first.lead')}</p>

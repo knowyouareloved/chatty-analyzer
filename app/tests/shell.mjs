@@ -8,7 +8,8 @@
 //     from the inbox once they are through, and send nothing by themselves;
 //   - no service worker inside the app;
 //   - "save a copy" hands the whole file over; closing the sheet is not called a success;
-//   - "delete everything" empties the inbox first, and says so when that fails;
+//   - "delete everything" empties the inbox too; when that fails all the rest is deleted, and the
+//     page says what is left and how to get rid of it;
 //   - with a notch and a home bar, nothing one can read or press lies under them.
 
 import { readFileSync } from 'node:fs';
@@ -223,14 +224,31 @@ export async function runShell(browser, { app, dev, viewport, shots }) {
       await page.locator('button.row--danger').click();
       await page.locator('dialog[open] .btn--danger').click();
     };
+    // The phone keeps what was shared: all the rest goes, and the page says what is left.
     await wipe();
+    await at('input[name="age"]');
     await at('main .banner--bad');
+    same(await page.locator('main .banner--good').count(), 0, '"everything was deleted" although something is left');
+    check(/shared into RUMU was not/.test(await page.locator('main .banner--bad').textContent()), 'what is left is not said');
+    await clear('first run, something left');
+    await page.reload();
+    await at('input[name="age"]');
+    await page.locator('input[name="age"]').check();
+    await page.locator('button[type="submit"]').click();
+    // As the page said: RUMU offers it again, and it can be thrown away.
+    await at('[data-shared="file"]');
     await page.goto(app.url + '#/chats');
-    same(await page.locator('.chat-item').count(), 1, 'chats after "delete everything" failed');
+    await at('.empty');
+    same(await page.locator('.chat-item').count(), 0, 'chats after "delete everything", with a locked inbox');
+    await page.locator('[data-shared] .answer button').first().click();
+    await page.waitForFunction(() => !document.querySelector('[data-shared="file"]'));
+    same(inbox.length, 0, 'items in the inbox after it was thrown away');
+    // And when nothing stands in the way, nothing is left.
+    put('l2', 'file', 'left.zip', 'application/zip', Buffer.from('no'));
     clears = true;
     await settings();
     await wipe();
-    await at('input[name="age"]');
+    await at('main .banner--good');
     same(inbox.length, 0, 'items left in the inbox after "delete everything"');
 
     same(posts, [], 'POSTs in all of this');

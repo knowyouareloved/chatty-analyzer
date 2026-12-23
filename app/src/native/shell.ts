@@ -37,7 +37,8 @@ export interface Shell {
   /** The item was stored or refused: delete it. Call it after that, not before, so that
    *  a crash in between loses nothing. */
   done(id: string): Promise<void>;
-  /** Deletes everything that waits; for "delete everything". Rejects when it could not. */
+  /** Deletes everything that waits; for "delete everything". Rejects when it could not:
+   *  then the rest is deleted all the same, and the person is told what is left. */
   clear(): Promise<void>;
   /** Offers a file of text through the system's share sheet: a download link does nothing in
    *  an app's web view. 'failed' in a browser. */

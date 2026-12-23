@@ -207,7 +207,7 @@ Tick these in step 22.
 - [ ] Swipe from the left edge goes back one screen and never out of the app.
 - [ ] Nothing is hidden behind the notch, the home bar or the keyboard, also when the phone lies on its side.
 - [ ] In the app switcher RUMU shows its mark, not a chat.
-- [ ] Settings → Delete everything: also something that was shared and not yet opened is gone.
+- [ ] Settings → Delete everything: also something that was shared and not yet opened is gone. (If the phone refuses that, RUMU deletes the rest and says what is left.)
 - [ ] Chats are not in the backup: Settings → your name → iCloud → Manage Account Storage → Backups → this phone; RUMU should be tiny or missing.
 - [ ] A light tap when a draft is copied and when a chat is ready, and none on the stop screen.
 - [ ] Chats survive low storage. iOS may clear a web view's data when the phone is full; RUMU asks it not to, and whether

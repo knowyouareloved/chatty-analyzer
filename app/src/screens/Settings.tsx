@@ -17,6 +17,15 @@ import { Icon } from '../ui/Icon';
 import { SegmentedChoice } from '../ui/SegmentedChoice';
 import { Sheet } from '../ui/Sheet';
 
+/** The phone may take this long to delete what was shared; after that it counts as not deleted. */
+const SHELL_PATIENCE_MS = 5_000;
+function withinReason(work: Promise<void>): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('the shell did not answer')), SHELL_PATIENCE_MS);
+    work.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
 /** Settings (PRODUCT.md 6.7 and 8.15): the promise again, language, the agreements given for
  *  written reports (each can be taken back), and the one destructive action. */
 export function Settings() {
@@ -78,12 +87,13 @@ export function Settings() {
       // and put part of a chat back.
       runner?.forget();
       desk.wipe();
-      // What another app shared and nobody opened yet is part of everything.
-      await shell.clear();
-      await storage.deleteEverything();
+      // What another app shared and nobody opened yet is part of everything. It lies elsewhere:
+      // neither keeps the other from being deleted, and what is left is said.
+      const [stored, shared] = await Promise.allSettled([storage.deleteEverything(), withinReason(shell.clear())]);
+      if (stored.status === 'rejected') throw stored.reason;
       engine.forget();
-      session.reset();
-      // Back to the very beginning; the first-run screen confirms that everything is gone.
+      session.reset(shared.status === 'rejected' ? 'shared' : undefined);
+      // Back to the very beginning; the first-run screen says what is gone and what is not.
       navigate({ name: 'home' }, { replace: true });
     } catch {
       setFailed(true);

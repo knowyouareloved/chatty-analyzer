@@ -13,10 +13,11 @@ export interface Session {
   setSetting<K extends keyof Settings>(name: K, value: Settings[K]): Promise<void>;
   /** Re-read the chat list after an import, an update or a delete. */
   refreshChats(): Promise<readonly ChatRecord[]>;
-  /** Forget everything in memory after delete-everything has emptied storage. */
-  reset(): void;
-  /** True right after delete-everything, so the next screen can confirm it happened. */
-  justDeleted: boolean;
+  /** Forget everything in memory after delete-everything has emptied storage. `left`: what other
+   *  apps shared into RUMU could not be deleted, and is still on the phone. */
+  reset(left?: 'shared'): void;
+  /** Set right after delete-everything, so that the next screen can say what happened. */
+  justDeleted: false | 'everything' | 'all but shared';
 }
 
 export type Boot =
@@ -38,7 +39,7 @@ export function useBoot(): Boot {
   const { storage } = useServices();
   const [loaded, setLoaded] = useState<{ settings: Settings; chats: readonly ChatRecord[] } | null>(null);
   const [failed, setFailed] = useState(false);
-  const [justDeleted, setJustDeleted] = useState(false);
+  const [justDeleted, setJustDeleted] = useState<Session['justDeleted']>(false);
 
   useEffect(() => {
     let alive = true;
@@ -85,10 +86,10 @@ export function useBoot(): Boot {
     return chats;
   }, [storage]);
 
-  const reset = useCallback(() => {
+  const reset = useCallback<Session['reset']>((left) => {
     flushSync(() => {
       setLoaded({ settings: {}, chats: [] });
-      setJustDeleted(true);
+      setJustDeleted(left === 'shared' ? 'all but shared' : 'everything');
     });
   }, []);
 

@@ -68,7 +68,7 @@ describe('session', () => {
     await services.storage.saveChat(chatRecord('one'), compact());
     await session().refreshChats();
     session().reset();
-    expect(view.container.textContent).toBe('en|||true');
+    expect(view.container.textContent).toBe('en|||everything');
     await session().setSetting('ageConfirmed', { age: 18, at: 9 });
     expect(view.container.textContent).toBe('en||9|false');
     await act(async () => undefined);
