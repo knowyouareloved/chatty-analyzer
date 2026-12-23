@@ -1,0 +1,83 @@
+# Builds the iOS app for the simulator on GitHub's Mac, starts it and takes a picture of the
+# first screen. Only by hand: Actions -> native -> Run workflow. A Mac's minutes cost more than
+# Linux ones (verify in Settings -> Billing), so it never runs on a push.
+#
+# It needs no Apple account and signs nothing. What it cannot show: anything that needs signing
+# (the folder shared with the share extension, TestFlight) and anything that needs a real phone.
+# It was written without a Mac and had not run once when it was committed.
+name: native
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    name: Build for the simulator, start it, take a picture
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      # Capacitor's tool wants Node 24. The app and the core run on it as well.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            native/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: native
+      - name: The checks that need no Mac
+        run: node native/check.mjs
+      - name: The inbox between extension and app, run on its own
+        run: |
+          swiftc -parse-as-library -o "$RUNNER_TEMP/inbox" native/ios/App/Shared/Inbox.swift native/tests/inbox.swift
+          "$RUNNER_TEMP/inbox"
+      - name: Build the web app and copy it in
+        run: npm run sync
+        working-directory: native
+        env:
+          VITE_RUMU_API: ${{ vars.VITE_RUMU_API }}
+      - name: Versions
+        run: xcodebuild -version && swift --version
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project native/ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/build" \
+            CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/build.log" | grep -E '^(/|error|warning|\*\*)' || { tail -60 "$RUNNER_TEMP/build.log"; exit 1; }
+      - name: Start it and take a picture
+        run: |
+          app="$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/App.app"
+          test -d "$app/PlugIns/Share.appex"
+          phone=$(xcrun simctl list devices available --json | node -e '
+            const { devices } = JSON.parse(require("fs").readFileSync(0, "utf8"));
+            const phones = Object.entries(devices).filter(([os]) => os.includes("iOS")).flatMap(([, list]) => list).filter((d) => d.name.startsWith("iPhone"));
+            console.log(phones.at(-1).udid);')
+          xcrun simctl boot "$phone"
+          xcrun simctl bootstatus "$phone" -b
+          xcrun simctl install "$phone" "$app"
+          id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+          xcrun simctl launch "$phone" "$id"
+          sleep 20
+          xcrun simctl io "$phone" screenshot "$RUNNER_TEMP/first-screen.png"
+          # Still running, not only started.
+          xcrun simctl spawn "$phone" launchctl list | grep "$id"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native
+          path: |
+            ${{ runner.temp }}/first-screen.png
+            ${{ runner.temp }}/build.log
+          retention-days: 14
