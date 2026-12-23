@@ -6,9 +6,9 @@ describe('readConfig', () => {
   it('needs only origins, a key and prices; the rest has careful defaults', () => {
     expect(readConfig(settings())).toEqual({
       jobs: {
-        narrative: { enabled: true, maxOutputTokens: 12000, timeoutMs: 120000, perHour: 5, perDay: 15, tooSmall: null },
-        replies: { enabled: true, maxOutputTokens: 4000, timeoutMs: 60000, perHour: 40, perDay: 80, tooSmall: null },
-        screenshot: { enabled: true, maxOutputTokens: 4000, timeoutMs: 60000, perHour: 15, perDay: 30, tooSmall: null },
+        narrative: { enabled: true, maxOutputTokens: 12000, timeoutMs: 120000, effort: '', perHour: 5, perDay: 15, tooSmall: null },
+        replies: { enabled: true, maxOutputTokens: 4000, timeoutMs: 60000, effort: '', perHour: 40, perDay: 80, tooSmall: null },
+        screenshot: { enabled: true, maxOutputTokens: 4000, timeoutMs: 60000, effort: '', perHour: 15, perDay: 30, tooSmall: null },
       },
       origins: [APP], apiKey: 'test-key', model: 'claude-sonnet-5-6', apiVersion: '2026-10-21',
       priceIn: 2, priceOut: 10, budgetMicroUsd: 1_000_000, clientBudgetMicroUsd: 400_000, missing: [], unpriced: [],
@@ -43,5 +43,6 @@ describe('readConfig', () => {
     for (const word of ['off', 'OFF', 'of', 'false', '0']) expect(readConfig(settings({ NARRATIVE: word })).jobs.narrative.enabled, word).toBe(false);
     expect(readConfig(settings({ NARRATIVE: ' On ' })).jobs.narrative.enabled).toBe(true);
     expect(readConfig(settings({ NARRATIVE_PER_DAY: 'lots' })).missing).toEqual(['NARRATIVE_PER_DAY']);
+    expect(readConfig(settings({ REPLIES_EFFORT: 'a little' })).missing).toEqual(['REPLIES_EFFORT']);
   });
 });

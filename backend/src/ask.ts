@@ -30,8 +30,8 @@ const noBudget = (retryAfterS?: number) =>
   new ApiError('budget_exhausted', "Today's budget is used up.", retryAfterS === undefined ? {} : { retryAfterS });
 
 export async function ask(job: JobName, question: Question, { config, ledger, fetcher, address, facts }: AskContext): Promise<Answer> {
-  const { maxOutputTokens, timeoutMs, perHour, perDay } = config.jobs[job];
-  const call = buildModelCall(question, maxOutputTokens, config);
+  const { timeoutMs, perHour, perDay } = config.jobs[job];
+  const call = buildModelCall(question, config.jobs[job], config);
   const worst = costOf(call.atMost, config);
 
   const admitted = await ledger

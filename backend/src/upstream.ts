@@ -3,7 +3,7 @@
 // The request and answer shapes were read from the type definitions of the provider's own
 // package (@anthropic-ai/sdk 1.24.0, December 2026), not tried against the live service: see
 // "Verify on the first deploy" in docs/BACKEND.md.
-import type { Config } from './config.ts';
+import type { Config, JobConfig } from './config.ts';
 import { inputAtMost } from './cost.ts';
 import { ApiError } from './errors.ts';
 import { toProviderSchema } from './schema.ts';
@@ -30,14 +30,14 @@ export interface ModelCall {
 }
 
 /** The HTTP request that puts one question to the model. */
-export function buildModelCall({ system, content, image, schema }: Question, maxOutputTokens: number, config: Pick<Config, 'model' | 'apiKey' | 'apiVersion'>): ModelCall {
+export function buildModelCall({ system, content, image, schema }: Question, { maxOutputTokens, effort }: Pick<JobConfig, 'maxOutputTokens' | 'effort'>, config: Pick<Config, 'model' | 'apiKey' | 'apiVersion'>): ModelCall {
   const picture = image && { type: 'image', source: { type: 'base64', media_type: image.type, data: image.data } };
   const body = JSON.stringify({
     model: config.model,
     max_tokens: maxOutputTokens,
     system,
     messages: [{ role: 'user', content: picture ? [picture, { type: 'text', text: content }] : content }],
-    output_config: { format: { type: 'json_schema', schema: toProviderSchema(schema) } },
+    output_config: { format: { type: 'json_schema', schema: toProviderSchema(schema) }, ...(effort ? { effort } : {}) },
   });
   return {
     url: MODEL_URL,

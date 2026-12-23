@@ -41,21 +41,25 @@ DAILY_BUDGET_USD = "1"
 CLIENT_DAILY_USD = "0.40"
 
 # Each job: "on" or "off" (off: the app says that it is unavailable), the longest answer it may
-# pay for, how long to wait for it, and how often one client (one network address) may ask.
+# pay for, how long to wait for it, how much the model may think first ("" leaves it to the model,
+# "low" is the least), and how often one client (one network address) may ask.
 NARRATIVE = "on"
 NARRATIVE_MAX_OUTPUT_TOKENS = "12000"
 NARRATIVE_TIMEOUT_MS = "120000"
+NARRATIVE_EFFORT = ""
 NARRATIVE_PER_HOUR = "5"
 NARRATIVE_PER_DAY = "15"
 
 REPLIES = "on"
 REPLIES_MAX_OUTPUT_TOKENS = "4000"
 REPLIES_TIMEOUT_MS = "60000"
+REPLIES_EFFORT = ""
 REPLIES_PER_HOUR = "40"
 REPLIES_PER_DAY = "80"
 
 SCREENSHOT = "on"
 SCREENSHOT_MAX_OUTPUT_TOKENS = "4000"
 SCREENSHOT_TIMEOUT_MS = "60000"
+SCREENSHOT_EFFORT = ""
 SCREENSHOT_PER_HOUR = "15"
 SCREENSHOT_PER_DAY = "30"

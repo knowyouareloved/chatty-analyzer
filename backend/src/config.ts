@@ -4,7 +4,10 @@ import { parseOrigins } from './cors.ts';
 import { JOBS, type JobName } from './endpoints.ts';
 
 /** What can be set for each job, after its name: NARRATIVE_PER_HOUR and so on. */
-type JobLimit = 'MAX_OUTPUT_TOKENS' | 'TIMEOUT_MS' | 'PER_HOUR' | 'PER_DAY';
+type JobLimit = 'MAX_OUTPUT_TOKENS' | 'TIMEOUT_MS' | 'PER_HOUR' | 'PER_DAY' | 'EFFORT';
+/** How much the model may think before it writes, which is paid for like writing. Empty leaves
+ *  it to the model. The words are the provider's. */
+export const EFFORTS = ['', 'low', 'medium', 'high', 'xhigh', 'max'] as const;
 /** NARRATIVE itself is "on" or "off": a job is switched off without a new deploy of the app. */
 type JobSettings = { [K in Uppercase<JobName> | `${Uppercase<JobName>}_${JobLimit}`]?: string };
 
@@ -28,6 +31,7 @@ export interface JobConfig {
   enabled: boolean;
   maxOutputTokens: number;
   timeoutMs: number;
+  effort: (typeof EFFORTS)[number];
   /** How often one client may ask. */
   perHour: number;
   perDay: number;
@@ -62,16 +66,19 @@ export const DEFAULTS = {
   NARRATIVE: 'on',
   NARRATIVE_MAX_OUTPUT_TOKENS: '12000',
   NARRATIVE_TIMEOUT_MS: '120000',
+  NARRATIVE_EFFORT: '',
   NARRATIVE_PER_HOUR: '5',
   NARRATIVE_PER_DAY: '15',
   REPLIES: 'on',
   REPLIES_MAX_OUTPUT_TOKENS: '4000',
   REPLIES_TIMEOUT_MS: '60000',
+  REPLIES_EFFORT: '',
   REPLIES_PER_HOUR: '40',
   REPLIES_PER_DAY: '80',
   SCREENSHOT: 'on',
   SCREENSHOT_MAX_OUTPUT_TOKENS: '4000',
   SCREENSHOT_TIMEOUT_MS: '60000',
+  SCREENSHOT_EFFORT: '',
   SCREENSHOT_PER_HOUR: '15',
   SCREENSHOT_PER_DAY: '30',
 } as const satisfies Settings;
@@ -101,7 +108,9 @@ export function readConfig(env: Settings): Config {
   const clientBudgetMicroUsd = microUsd('CLIENT_DAILY_USD');
   const job = (name: JobName): JobConfig => {
     const NAME = name.toUpperCase() as Uppercase<JobName>;
-    const limit = (what: JobLimit, min: number) => Math.floor(number(`${NAME}_${what}`, min, missing));
+    const effort = EFFORTS.find((word) => word === value(`${NAME}_EFFORT`));
+    if (effort === undefined) missing.push(`${NAME}_EFFORT`);
+    const limit = (what: Exclude<JobLimit, 'EFFORT'>, min: number) => Math.floor(number(`${NAME}_${what}`, min, missing));
     const maxOutputTokens = limit('MAX_OUTPUT_TOKENS', 1);
     const longest = maxOutputTokens * priceOut;
     return {
@@ -109,6 +118,7 @@ export function readConfig(env: Settings): Config {
       enabled: value(NAME).toLowerCase() === 'on',
       maxOutputTokens,
       timeoutMs: limit('TIMEOUT_MS', 1),
+      effort: effort ?? '',
       perHour: limit('PER_HOUR', 0),
       perDay: limit('PER_DAY', 0),
       tooSmall: longest > budgetMicroUsd ? 'DAILY_BUDGET_USD' : longest > clientBudgetMicroUsd ? 'CLIENT_DAILY_USD' : null,

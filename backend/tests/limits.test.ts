@@ -26,7 +26,7 @@ it("accepts the core's hardest limits", () => {
 
 const config = readConfig(settings());
 /** The money set aside for one request. */
-const worst = (job: JobName, body: unknown) => costOf(buildModelCall(PREPARE[job](body).question, config.jobs[job].maxOutputTokens, config).atMost, config);
+const worst = (job: JobName, body: unknown) => costOf(buildModelCall(PREPARE[job](body).question, config.jobs[job], config).atMost, config);
 
 it('a normal request fits several times into the default daily budget', () => {
   for (const chat of CHATS) expect(worst('narrative', requestFor(chat, 'ja')) * 4, chat).toBeLessThan(config.budgetMicroUsd);
