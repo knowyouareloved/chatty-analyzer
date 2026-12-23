@@ -15,7 +15,7 @@ request for a limited time under its own terms. So the honest answer is **yes**,
 | --- | --- | --- | --- | --- | --- |
 | Emails or text messages | yes | App functionality | no | no | Messages from a chat in a report or reply request: `core/src/request.ts`, `core/src/reply-types.ts` |
 | Photos or videos | yes | App functionality | no | no | One screenshot, when the person sends it: `backend/src/` route `/v1/read-screenshot`; hidden data removed in `app/src/reply/picture.ts` |
-| Other user content | yes | App functionality | no | no | The note one adds, counts from the chat |
+| Other user content | yes | App functionality | no | no | The note one adds, counts from the chat, short phrases the person uses often: `core/src/style.ts` |
 | Name | yes | App functionality | no | no | Only when somebody chooses real names for the written report; and names can stand inside messages |
 | Sensitive info | decide | App functionality | no | no | A chat can contain it. RUMU does not ask for it. Apple says free text does not have to be declared by everything a person might type (verify); declaring it is the cautious choice |
 | Other usage data | yes | App functionality (limits) | no | no | A daily count per network address, stored as a code with a salt that is deleted each day: `backend/src/ledger.ts`, `backend/tests/ledger.test.ts` |

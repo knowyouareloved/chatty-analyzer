@@ -14,7 +14,7 @@ const privacy = {
         'Nothing is sent on its own. Three requests exist, each started by you:',
         [
           'Written report: the language, two names (“You” and “Them” unless you choose the real ones), counts and dates from the chat, and at most 60 of its messages, all shown to you first.',
-          'Reply drafts: the message you want to answer and, unless you switch them off, a short note of yours, the lines just before, counts about how the two of you write, up to three earlier moments, and counts about replies. The page before sending shows all of it. You can choose to skip that page for one chat; you can still open it and take the choice back in Settings.',
+          'Reply drafts: the message you want to answer and, unless you switch them off, a short note of yours, the lines just before, how you write (counts, and a few words and short phrases you use often), counts about how the other person writes, up to three earlier moments, counts about replies, and drafts you have already seen. If there is a serious topic near the message, the name of the topic goes along and cannot be switched off. The page before sending shows all of it. You can choose to skip that page for one chat; you can still open it and take the choice back in Settings.',
           'Reading a screenshot: the one picture you chose, trimmed as you left it and without its hidden data. You agree for each picture.',
         ],
         'Phone numbers, e-mail addresses, links and account names (such as @names) in the text are replaced by marks before sending. The replacement can miss one, and names inside messages are not replaced. Nothing in a picture is covered. That is why you see everything first.',
@@ -49,7 +49,7 @@ const privacy = {
         'Nada se envía por su cuenta. Existen tres peticiones, y las tres las empiezas tú:',
         [
           'Informe escrito: el idioma, dos nombres («You» y «Them», salvo que elijas los reales), recuentos y fechas del chat y, como máximo, 60 de sus mensajes. Lo ves todo antes.',
-          'Borradores de respuesta: el mensaje al que quieres responder y, si no lo quitas, una nota corta tuya, lo que había justo antes, recuentos sobre cómo escribís, hasta tres momentos anteriores y recuentos sobre las respuestas. La página previa al envío lo enseña todo. Puedes elegir saltarte esa página en un chat; siempre puedes abrirla y cambiar de idea en Ajustes.',
+          'Borradores de respuesta: el mensaje al que quieres responder y, si no lo quitas, una nota corta tuya, lo que había justo antes, cómo escribes (recuentos y algunas palabras y frases cortas que usas a menudo), recuentos sobre cómo escribe la otra persona, hasta tres momentos anteriores, recuentos sobre las respuestas y los borradores que ya has visto. Si hay un tema serio cerca del mensaje, se envía también el nombre del tema, y eso no se puede quitar. La página previa al envío lo enseña todo. Puedes elegir saltarte esa página en un chat; siempre puedes abrirla y cambiar de idea en Ajustes.',
           'Leer una captura: la imagen que has elegido, recortada como la has dejado y sin sus datos ocultos. Das tu permiso para cada imagen.',
         ],
         'Los teléfonos, correos, enlaces y nombres de cuenta (como los @nombres) del texto se sustituyen por marcas antes de enviar. Puede escaparse alguno, y los nombres escritos dentro de los mensajes no se sustituyen. En una imagen no se tapa nada. Por eso lo ves todo antes.',
@@ -84,7 +84,7 @@ const privacy = {
         '自動で送るものはありません。次の3つだけが、あなたの操作で送られます。',
         [
           '文章のレポート：言語、2つの名前（実名を選ばないかぎり「You」と「Them」）、トークの件数と日付、最大60件のメッセージ。すべて送る前に表示します。',
-          '返信の下書き：返信したいメッセージと、外さないかぎり、あなたの短いメモ、直前のやりとり、2人の書き方の集計、以前の場面（最大3つ）、返信についての集計。送る前のページですべて確認できます。トークごとに、このページを省略することもできます。その場合もページはいつでも開くことができ、設定から元に戻せます。',
+          '返信の下書き：返信したいメッセージと、外さないかぎり、あなたの短いメモ、直前のやりとり、あなたの書き方（集計と、よく使う言葉や短い言い回し）、相手の書き方の集計、以前の場面（最大3つ）、返信についての集計、すでに見た下書き。メッセージの近くに深刻な話題があるときは、その話題の名前も送り、これは外せません。送る前のページですべて確認できます。トークごとに、このページを省略することもできます。その場合もページはいつでも開くことができ、設定から元に戻せます。',
           'スクリーンショットの読みとり：選んだ画像1枚。切りとったあとの状態で、隠れた情報を取り除いて送ります。画像ごとに同意が必要です。',
         ],
         '文章の中の電話番号、メールアドレス、リンク、アカウント名（@で始まる名前など）は、送る前に記号に置きかえます。見落とすことがあり、メッセージの中に書かれた名前は置きかえません。画像の中は何も隠しません。だから、送る前にすべてを表示しています。',
