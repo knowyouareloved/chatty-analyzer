@@ -298,7 +298,7 @@ a `.dialog`; focus starts on the keep button; the destructive button is `.btn--d
 | `settings.delete.yes` | Delete everything | Borrar todo | すべて削除 |
 | `settings.delete.no` | Keep my chats | Conservar mis chats | 残しておく |
 | `settings.delete.done` | Everything was deleted. | Se borró todo. | すべて削除しました。 |
-| `settings.delete.fail` | Could not delete everything. Close other RUMU tabs and try again. | No se pudo borrar todo. Cierra las demás pestañas de RUMU e inténtalo de nuevo. | 削除できませんでした。ほかのタブでRUMUを開いている場合は閉じて、もう一度お試しください。 |
+| `settings.delete.fail` | That could not be deleted. Close other RUMU tabs and try again. | No se pudo borrar. Cierra las demás pestañas de RUMU e inténtalo de nuevo. | 削除できませんでした。ほかのタブでRUMUを開いている場合は閉じて、もう一度お試しください。 |
 | `settings.about` | About | Acerca de | このアプリについて |
 | `settings.version` | Version {v} | Versión {v} | バージョン {v} |
 | `settings.age` | For ages 18 and over | A partir de 18 años | 18歳以上対象 |
@@ -682,7 +682,7 @@ where trying again can help (not for `too_large`, `refused` or `origin_not_allow
 | `narr.err.nothing_left.title` | Nothing in the report could be backed up. | Nada de lo que decía el informe se pudo respaldar. | 裏づけのとれた内容がありませんでした。 |
 | `narr.err.nothing_left.body` | Every paragraph failed the check against your chat, so RUMU shows none of them. Try again for a new one. | Ningún párrafo superó la comprobación con tu chat, así que RUMU no muestra ninguno. Inténtalo de nuevo para obtener otro. | どの段落もトークの内容と一致しなかったため、表示していません。もう一度試すと、新しい文章が作られます。 |
 | `narr.err.not_saved.title` | The report could not be saved on this device. | El informe no se pudo guardar en este dispositivo. | レポートをこの端末に保存できませんでした。 |
-| `narr.err.not_saved.body` | It passed the check, but there was no room to keep it. Free up some space, or delete a chat you no longer need, then try again. | Superó la comprobación, pero no había sitio para guardarlo. Libera espacio o borra un chat que ya no necesites, y vuelve a intentarlo. | 確認は済みましたが、保存する空きがありませんでした。空き容量を増やすか、不要なトークを削除してから、もう一度お試しください。 |
+| `narr.err.not_saved.body` | There was no room to keep it. Free up some space, or delete a chat you no longer need, then try again. | No había sitio para guardarlo. Libera espacio o borra un chat que ya no necesites, y vuelve a intentarlo. | 保存する空きがありませんでした。空き容量を増やすか、不要なトークを削除してから、もう一度お試しください。 |
 | `narr.err.retry` | Try again | Intentar de nuevo | もう一度試す |
 | `narr.err.retry_in` | You can try again in {n} minutes. | Puedes intentarlo de nuevo en {n} minutos. | {n}分後に、もう一度試せます。 |
 | `narr.err.retry_in.one` | You can try again in 1 minute. | Puedes intentarlo de nuevo en 1 minuto. | 1分後に、もう一度試せます。 |

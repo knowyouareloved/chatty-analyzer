@@ -10,6 +10,7 @@ import { useServices } from '../services';
 import { useSession } from '../session';
 import { Page } from '../shell/Page';
 import type { ReplyRecord } from '../storage';
+import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { Sheet } from '../ui/Sheet';
@@ -24,6 +25,7 @@ export function HistoryItem({ id }: { id: string }) {
   const [record, setRecord] = useState<ReplyRecord | null | undefined>(undefined);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -63,6 +65,8 @@ export function HistoryItem({ id }: { id: string }) {
       await storage.deleteReply(id);
       desk.drop(id);
       navigate({ name: 'history' }, { replace: true });
+    } catch {
+      setFailed(true);
     } finally {
       setBusy(false);
       setAsking(false);
@@ -74,8 +78,9 @@ export function HistoryItem({ id }: { id: string }) {
       <div className="stack" style={{ '--gap': 'var(--space-5)' } as React.CSSProperties} data-history-item={id}>
         <div className="page-head">
           <h1>{title}</h1>
-          <p className="muted">{t('history.seen', { date: f.date(new Date(record.createdAt).toISOString()) })}</p>
+          <p className="muted">{t('history.seen', { date: f.day(record.createdAt) })}</p>
         </div>
+        {failed && <Banner tone="bad" title={t('settings.delete.fail')} />}
         <Message sender="them" themName={name} when="" text={record.request.incoming.text} />
         <p className="small muted">{t('reply.options.miss')}</p>
         <ol className="stack drafts" role="list">

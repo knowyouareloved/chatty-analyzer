@@ -112,6 +112,7 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
   const [asking, setAsking] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleted, setDeleted] = useState(false);
+  const [undeleted, setUndeleted] = useState(false);
   const [retrying, setRetrying] = useState(false);
 
   useEffect(() => {
@@ -167,6 +168,8 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
       runner?.clear(chat.id);
       setStored({ state: 'loaded', record: null });
       setDeleted(true);
+    } catch {
+      setUndeleted(true);
     } finally {
       setDeleting(false);
       setAsking(false);
@@ -194,7 +197,7 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
     <Page title={t('narr.title')} about={name} nav="overview" back={back}>
       <div className="stack" style={{ '--gap': 'var(--space-5)' } as React.CSSProperties} data-narrative={showing ? 'done' : run.state === 'idle' || run.state === 'done' ? availability : run.state}>
         <div className="page-head">
-          <p className="mono muted">{showing ? t('narr.made', { date: f.date(new Date(record.createdAt).toISOString()) }) : who}</p>
+          <p className="mono muted">{showing ? t('narr.made', { date: f.day(record.createdAt) }) : who}</p>
           <h1 lang={showing && heading === record.narrative.headline ? record.narrative.lang : undefined}>{heading}</h1>
         </div>
 
@@ -210,6 +213,7 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
 
         {showing && (
           <>
+            {undeleted && <Banner tone="bad" title={t('settings.delete.fail')} />}
             {since > 0 && <p className="small muted num">{since === 1 ? t('merge.report.one') : t('merge.report', { n: f.int(since) })}</p>}
             <Written record={record} themName={name} />
             <div className="answer">

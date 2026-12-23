@@ -177,7 +177,7 @@ export function Settings() {
                         <span className="row__body">
                           <span className="row__title">{chat ? chatTitle(chat) : record.chatId}</span>
                           <span className="row__meta">
-                            {t('settings.consent.on', { date: f.date(new Date(record.agreedAt).toISOString()) })}
+                            {t('settings.consent.on', { date: f.day(record.agreedAt) })}
                           </span>
                         </span>
                         <button className="btn btn--small" type="button" aria-haspopup="dialog" onClick={() => setRevoking(record)}>
@@ -282,6 +282,7 @@ function ReplyAgreements() {
   const desk = useDesk();
   const [list, setList] = useState<readonly ReplyConsentRecord[] | null>(null);
   const [done, setDone] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -301,7 +302,12 @@ function ReplyAgreements() {
   async function takeBack(chatId: string) {
     // Replies this agreement sent for may still be on their way: abandoned, and not kept.
     desk.forget(chatId);
-    await storage.deleteReplyConsent(chatId);
+    setFailed(false);
+    try {
+      await storage.deleteReplyConsent(chatId);
+    } catch {
+      return setFailed(true);
+    }
     setList((all) => (all ?? []).filter((c) => c.chatId !== chatId));
     setDone(true);
   }
@@ -312,6 +318,7 @@ function ReplyAgreements() {
         {t('settings.reply.title')}
       </h2>
       {done && <Banner tone="good" title={t('settings.reply.revoke.done')} />}
+      {failed && <Banner tone="bad" title={t('settings.delete.fail')} />}
       {list !== null &&
         (list.length === 0 ? (
           <p className="small muted">{t('settings.reply.none')}</p>
@@ -325,7 +332,7 @@ function ReplyAgreements() {
                   <div className="row">
                     <span className="row__body">
                       <span className="row__title">{title}</span>
-                      <span className="row__meta">{t('settings.reply.on', { date: f.date(new Date(record.agreedAt).toISOString()) })}</span>
+                      <span className="row__meta">{t('settings.reply.on', { date: f.day(record.agreedAt) })}</span>
                     </span>
                     <button className="btn btn--small" type="button" aria-label={`${t('settings.reply.revoke')}: ${title}`} onClick={() => void takeBack(record.chatId)}>
                       {t('settings.reply.revoke')}
@@ -346,6 +353,7 @@ function Voice() {
   const { storage } = useServices();
   const [n, setN] = useState<number | null>(null);
   const [done, setDone] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -359,7 +367,12 @@ function Voice() {
   }, [storage]);
 
   async function forget() {
-    await storage.clearFeedback();
+    setFailed(false);
+    try {
+      await storage.clearFeedback();
+    } catch {
+      return setFailed(true);
+    }
     setN(0);
     setDone(true);
   }
@@ -370,6 +383,7 @@ function Voice() {
         {t('settings.voice.title')}
       </h2>
       {done && <Banner tone="good" title={t('settings.voice.done')} />}
+      {failed && <Banner tone="bad" title={t('settings.delete.fail')} />}
       {n === 0 && !done && <p className="small muted">{t('settings.voice.none')}</p>}
       {n !== null && n > 0 && (
         <>

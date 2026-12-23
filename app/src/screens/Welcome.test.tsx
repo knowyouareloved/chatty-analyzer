@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { renderScreen } from '../test/app';
+import { renderScreen, testServices } from '../test/app';
 import { click, settle } from '../test/render';
 import { Welcome } from './Welcome';
 import { en, es } from '../i18n/copy.generated';
@@ -72,5 +72,18 @@ describe('first run', () => {
   it('confirms a delete-everything that just happened', () => {
     const { container } = renderScreen(<Welcome />, { justDeleted: true });
     expect(container.querySelector('.banner--good')!.textContent).toBe('Everything was deleted.');
+  });
+
+  it('says so when the device cannot keep the answer, instead of doing nothing', async () => {
+    const services = testServices();
+    services.storage.setSetting = async () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+    const { container } = renderScreen(<Welcome />, { services });
+    click(container.querySelector('input[type="checkbox"]'));
+    click(container.querySelector('button[type="submit"]'));
+    await settle();
+    expect(container.querySelector('[role="alert"]')!.textContent).toContain(en['err.storage.title']);
+    expect(window.location.hash).toBe('#/');
   });
 });

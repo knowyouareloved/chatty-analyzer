@@ -19,6 +19,7 @@ export function Welcome() {
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
   /** Chats from an earlier version, whose owner confirmed a younger age. None of them is
    *  shown, by name or by number, until the question is answered. */
   const before = session.chats.length > 0;
@@ -34,10 +35,13 @@ export function Welcome() {
       return;
     }
     setSaving(true);
+    setFailed(false);
     try {
       await session.setSetting('ageConfirmed', { age: MIN_AGE, at: Date.now() });
       // Someone who was here before stays at the address they came to; it opens now.
       if (!before) navigate({ name: 'start' }, { replace: true });
+    } catch {
+      setFailed(true);
     } finally {
       setSaving(false);
     }
@@ -80,6 +84,11 @@ export function Welcome() {
           <p className="field__error" id={errorId} role="alert">
             {t('age.error')}
           </p>
+        )}
+        {failed && (
+          <Banner tone="bad" title={t('err.storage.title')}>
+            {t('err.storage.body')}
+          </Banner>
         )}
         <Button variant="primary" block type="submit" busy={saving}>
           {t('first.start')}

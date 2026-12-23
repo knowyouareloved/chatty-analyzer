@@ -67,7 +67,7 @@ export function ReportList({ chatId }: { chatId: string }) {
             <span className="row__body">
               <span className="row__title row__title--wrap">{t('narr.title')}</span>
               <span className="row__meta">
-                {madeAt === null ? t('narr.pitch') : t('narr.made', { date: f.date(new Date(madeAt).toISOString()) })}
+                {madeAt === null ? t('narr.pitch') : t('narr.made', { date: f.day(madeAt) })}
               </span>
             </span>
             <span className="row__trail">

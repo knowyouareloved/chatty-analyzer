@@ -122,7 +122,7 @@ export function History() {
             )}
             <ul className="list">
               {shown.map((item) => {
-                const date = f.date(new Date(item.at).toISOString());
+                const date = f.day(item.at);
                 const reply = item.kind === 'reply';
                 const href = reply ? routeHref({ name: 'history-item', id: item.record.id }) : routeHref({ name: 'narrative', chatId: item.record.chatId });
                 return (

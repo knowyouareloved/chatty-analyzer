@@ -142,7 +142,7 @@ describe('settings: delete everything', () => {
     click(doomDialog(view.container).querySelectorAll('button')[1]!);
     await settle(8);
     expect(view.container.querySelector('.banner--bad')!.textContent).toBe(
-      'Could not delete everything. Close other RUMU tabs and try again.',
+      'That could not be deleted. Close other RUMU tabs and try again.',
     );
     expect(window.location.hash).toBe('#/settings');
     expect(doomDialog(view.container).open).toBe(false);

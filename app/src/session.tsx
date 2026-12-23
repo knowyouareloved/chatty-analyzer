@@ -56,7 +56,13 @@ export function useBoot(): Boot {
 
   const setSetting = useCallback<Session['setSetting']>(
     async (name, value) => {
-      await storage.setSetting(name, value);
+      try {
+        await storage.setSetting(name, value);
+      } catch (error) {
+        // The language, or which chat was open last, on a full device: it holds until the app is
+        // closed. The age is a promise and has to be written down.
+        if (name === 'ageConfirmed') throw error;
+      }
       // Rendered before the promise resolves: a caller that navigates right after awaiting
       // this must find the new state on the next screen, not the one from before.
       flushSync(() => {
