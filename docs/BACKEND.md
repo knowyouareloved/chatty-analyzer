@@ -45,8 +45,8 @@ Every refusal is `{ error: { code, message, retry_after_s?, scope? } }`:
 | `too_large` | 413 | Over the size of the route, or a limit inside it (`src/validate.ts`, `REPLY_LIMITS` in the core, `src/image.ts`) |
 | `refused` | 422 | The model declined |
 | `rate_limited` | 429 | This client asked too often; `scope` says whether its hour or its day is used up, `retry_after_s` when to come back |
-| `upstream_failed` | 502, also 500, 503 | The provider failed, was busy, took too long or did not finish; or the backend, or this job, is off or not set up |
-| `budget_exhausted` | 503 | The daily spend cap is reached, no prices are set, or the ledger cannot be reached |
+| `upstream_failed` | 502, also 500, 503 | The provider failed, was busy, took too long or did not finish; too many calls are running for what is left of the budget (`retry_after_s: 15`); or the backend, or this job, is off or not set up |
+| `budget_exhausted` | 503 | The daily spend cap is reached by what was really spent, no prices are set, or the ledger cannot be reached |
 
 The code, in `backend/src/`:
 
@@ -118,7 +118,9 @@ Two settings hold the bill, and both fail closed.
 
 1. Before a call, the most it can cost is set aside: the job's `…_MAX_OUTPUT_TOKENS` at the output price,
    plus, at the input price, one token for every two bytes of text and one for every 500 pixels of a picture. If that does not fit in
-   what is left of today, the answer is `budget_exhausted` and nobody is called.
+   what is left of today, nobody is called. If the money is really gone the answer is
+   `budget_exhausted` until midnight; if it is only set aside for calls still running, it is
+   `upstream_failed` with "try again in 15 seconds", because most of it comes back.
 2. After it, the real cost (the provider's own token counts times your prices) replaces that.
 3. If the answer never came (time limit, broken line), the provider may still charge, so the
    worst case stays counted. If the provider refused with an error status, nothing is counted.

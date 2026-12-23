@@ -2,8 +2,10 @@
 // client asked. One Durable Object holds it, because its storage is consistent: two requests
 // at the same moment cannot both take the last of the budget, which a KV counter would allow.
 //
-// Storage, all of it: "day" { date, salt, spent } · "c:<hash>" { hour, inHour, inDay, spent } ·
+// Storage, all of it: "day" { date, salt, spent, held } ·
+// "c:<hash>" { hour, inHour, inDay, spent, held } ·
 // "r:<random id>" { client, amount } set aside for a call that has not reported back.
+// `spent` is what counts against a limit; `held` is the part of it that is only set aside.
 // Everything is deleted when the UTC day ends, by an alarm if nobody asks.
 import { clientHash } from './client.ts';
 import type { JobName } from './endpoints.ts';
@@ -25,15 +27,23 @@ export interface AdmitRequest {
 export type AdmitAnswer =
   | { ok: true; id: string }
   | { ok: false; reason: 'rate_limited'; scope: Scope; retryAfterS: number }
-  | { ok: false; reason: 'budget_exhausted'; retryAfterS: number };
+  | { ok: false; reason: 'budget_exhausted'; retryAfterS: number }
+  /** There is money, but it is set aside for calls that are still running. */
+  | { ok: false; reason: 'busy'; retryAfterS: number };
 
-interface Day { date: string; salt: string; spent: number }
+interface Money { spent: number; held: number }
+interface Day extends Money { date: string; salt: string }
 type Counts = Partial<Record<JobName, number>>;
-interface Client { hour: number; inHour: Counts; inDay: Counts; spent: number }
+interface Client extends Money { hour: number; inHour: Counts; inDay: Counts }
 interface SetAside { client: string; amount: number }
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
+/** When to try again while others' calls are still running: most take a few seconds. */
+const BUSY_S = 15;
+
+const hold = ({ spent, held }: Money, amount: number): Money => ({ spent: spent + amount, held: held + amount });
+const release = ({ spent, held }: Money, amount: number, cost: number): Money => ({ spent: spent - amount + cost, held: held - amount });
 
 /** The parts of a Durable Object's storage that are used. */
 export type LedgerStorage = Pick<DurableObjectStorage, 'get' | 'put' | 'delete' | 'deleteAll' | 'setAlarm'>;
@@ -56,19 +66,21 @@ export class LedgerBook {
       const day = await this.today(now);
       const key = `c:${await clientHash(ask.network, day.salt)}`;
       const hour = Math.floor(now / HOUR_MS);
-      const seen = (await this.storage.get<Client>(key)) ?? { hour, inHour: {}, inDay: {}, spent: 0 };
+      const seen = (await this.storage.get<Client>(key)) ?? { hour, inHour: {}, inDay: {}, spent: 0, held: 0 };
       const hourly = seen.hour === hour ? seen.inHour : {};
       const inHour = hourly[ask.job] ?? 0;
       const inDay = seen.inDay[ask.job] ?? 0;
       if (inDay >= ask.perDay) return { ok: false, reason: 'rate_limited', scope: 'day', retryAfterS: secondsLeft(now, DAY_MS) };
       if (inHour >= ask.perHour) return { ok: false, reason: 'rate_limited', scope: 'hour', retryAfterS: secondsLeft(now, HOUR_MS) };
-      // Written as "not within", so that a broken number refuses instead of allowing.
-      if (!(seen.spent + ask.worst <= ask.clientBudget)) return { ok: false, reason: 'rate_limited', scope: 'day', retryAfterS: secondsLeft(now, DAY_MS) };
-      if (!(day.spent + ask.worst <= ask.budget)) return { ok: false, reason: 'budget_exhausted', retryAfterS: secondsLeft(now, DAY_MS) };
+      // A broken number makes this false, and so refuses instead of allowing.
+      const fits = (used: number, limit: number) => used + ask.worst <= limit;
+      if (!fits(seen.spent - seen.held, ask.clientBudget)) return { ok: false, reason: 'rate_limited', scope: 'day', retryAfterS: secondsLeft(now, DAY_MS) };
+      if (!fits(day.spent - day.held, ask.budget)) return { ok: false, reason: 'budget_exhausted', retryAfterS: secondsLeft(now, DAY_MS) };
+      if (!fits(seen.spent, ask.clientBudget) || !fits(day.spent, ask.budget)) return { ok: false, reason: 'busy', retryAfterS: BUSY_S };
       const id = crypto.randomUUID();
-      await this.storage.put<Day>('day', { ...day, spent: day.spent + ask.worst });
+      await this.storage.put<Day>('day', { ...day, ...hold(day, ask.worst) });
       await this.storage.put<SetAside>(`r:${id}`, { client: key, amount: ask.worst });
-      await this.storage.put<Client>(key, { hour, inHour: { ...hourly, [ask.job]: inHour + 1 }, inDay: { ...seen.inDay, [ask.job]: inDay + 1 }, spent: seen.spent + ask.worst });
+      await this.storage.put<Client>(key, { hour, inHour: { ...hourly, [ask.job]: inHour + 1 }, inDay: { ...seen.inDay, [ask.job]: inDay + 1 }, ...hold(seen, ask.worst) });
       return { ok: true, id };
     });
   }
@@ -81,11 +93,10 @@ export class LedgerBook {
       const day = await this.today(this.now());
       const setAside = await this.storage.get<SetAside>(`r:${id}`);
       if (!setAside) return;
-      const change = cost - setAside.amount;
       const client = await this.storage.get<Client>(setAside.client);
       await this.storage.delete(`r:${id}`);
-      await this.storage.put<Day>('day', { ...day, spent: day.spent + change });
-      if (client) await this.storage.put<Client>(setAside.client, { ...client, spent: client.spent + change });
+      await this.storage.put<Day>('day', { ...day, ...release(day, setAside.amount, cost) });
+      if (client) await this.storage.put<Client>(setAside.client, { ...client, ...release(client, setAside.amount, cost) });
     });
   }
 
@@ -96,7 +107,7 @@ export class LedgerBook {
     const known = await this.storage.get<Day>('day');
     if (known?.date === date) return known;
     await this.storage.deleteAll();
-    const day: Day = { date, salt: crypto.randomUUID(), spent: 0 };
+    const day: Day = { date, salt: crypto.randomUUID(), spent: 0, held: 0 };
     await this.storage.put('day', day);
     // After deleteAll, which may also remove an alarm.
     await this.storage.setAlarm((Math.floor(now / DAY_MS) + 1) * DAY_MS);

@@ -94,12 +94,13 @@ describe('two thousand requests at once', () => {
   it.each([1, 2])('stay inside the day and inside each share, and the books match the bill (seed %i)', async (seed) => {
     const r = await run({ seed, requests: 2000, clients: 40, env: { DAILY_BUDGET_USD: '5' } });
     // Everybody got an answer, and it was one of the agreed ones.
-    expect(new Set(r.statuses)).toEqual(new Set([200, 429, 502, 503]));
+    expect([200, 429, 502, 503]).toEqual(expect.arrayContaining([...new Set(r.statuses)]));
     expect(r.calls).toBeGreaterThan(50);
     expect(r.calls).toBe(r.log.filter((l) => l.upstream_status !== undefined).length);
     // Nothing is left set aside, and what we counted is the bill plus the calls whose answer
     // was lost, which are counted at their worst.
     expect(r.open).toBe(0);
+    expect(r.storage.data.get('day')).toMatchObject({ held: 0 });
     const counted = r.log.reduce((sum, l) => sum + (l.cost_micro_usd ?? 0), 0);
     expect(r.spent).toBe(counted);
     expect(r.spent).toBeGreaterThanOrEqual(r.bill.get('2026-12-22') ?? 0);
@@ -108,8 +109,8 @@ describe('two thousand requests at once', () => {
   it('one client alone cannot empty the day', async () => {
     const r = await run({ seed: 4, requests: 400, clients: 1 });
     expect(r.spent).toBeLessThanOrEqual(r.config.clientBudgetMicroUsd);
-    expect(r.statuses).not.toContain(503);
-    expect(r.statuses.filter((s) => s === 429).length).toBeGreaterThan(300);
+    // Nobody was told that the day is over for everybody.
+    expect(r.log.map((l) => l.code)).not.toContain('budget_exhausted');
   }, 60_000);
 
   it('midnight in the middle: each day keeps to its own budget', async () => {

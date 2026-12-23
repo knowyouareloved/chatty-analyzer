@@ -69,12 +69,20 @@ describe('ledger: the daily spend cap', () => {
   });
 
   it('refuses a call that could go over the cap, until midnight UTC', async () => {
-    await ask();
-    await ask();
+    for (const id of [await ask(), await ask()]) await book.settle(id as string, 40);
     expect(await ask()).toEqual({ ok: false, reason: 'budget_exhausted', retryAfterS: 13.75 * 3600 });
     expect(await ask({ worst: 20 })).toEqual(expect.any(String));
     now += 24 * 3_600_000;
     expect(await ask()).toEqual(expect.any(String));
+  });
+
+  it('says "busy" while the money is only set aside, because most of it comes back', async () => {
+    const first = (await ask()) as string;
+    await ask();
+    expect(await ask()).toEqual({ ok: false, reason: 'busy', retryAfterS: 15 });
+    await book.settle(first, 3);
+    expect(await ask()).toEqual(expect.any(String));
+    expect(storage.data.get('day')).toMatchObject({ spent: 83, held: 80 });
   });
 
   it('does not let requests that arrive together share the same money', async () => {
@@ -120,8 +128,7 @@ describe("ledger: one client's part of the day", () => {
   const spentBy = () => [...storage.data].filter(([k]) => k.startsWith('c:')).map(([, v]) => (v as { spent: number }).spent).sort((a, b) => a - b);
 
   it('stops the one who took it, until midnight UTC, and nobody else', async () => {
-    await ask('a');
-    await ask('a');
+    for (const a of [await ask('a'), await ask('a')]) if (a.ok) await book.settle(a.id, 40);
     expect(await ask('a')).toEqual({ ok: false, reason: 'rate_limited', scope: 'day', retryAfterS: 13.75 * 3600 });
     expect(await ask('b')).toMatchObject({ ok: true });
     now += 24 * 3_600_000;
@@ -172,7 +179,7 @@ describe('ledger: as a Durable Object', () => {
     const client = new LedgerClient(namespace);
     const first = await client.admit(ask);
     expect(first).toEqual({ ok: true, id: expect.any(String) });
-    expect(await client.admit(ask)).toMatchObject({ ok: false, reason: 'budget_exhausted' });
+    expect(await client.admit(ask)).toMatchObject({ ok: false, reason: 'busy' });
     if (first.ok) await client.settle(first.id, 3);
     expect(s.data.get('day')).toMatchObject({ spent: 3 });
     expect([...objects.keys()]).toEqual(['ledger']);

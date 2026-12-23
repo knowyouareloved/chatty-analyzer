@@ -114,7 +114,8 @@ describe('attack: the limits', () => {
     const b = backend(settings({ DAILY_BUDGET_USD: '0.30' }));
     const answers = await Promise.all(Array.from({ length: 20 }, (_, i) => b.send({ ip: `203.0.113.${i}` })));
     expect(answers.filter((r) => r.status === 200)).toHaveLength(2);
-    expect(answers.filter((r) => r.code === 'budget_exhausted')).toHaveLength(18);
+    // The others are told to come back in a moment, not tomorrow: most of this money comes back.
+    expect(answers.filter((r) => r.code === 'upstream_failed' && r.text.includes('retry_after_s":15'))).toHaveLength(18);
     expect(b.fetcher).toHaveBeenCalledTimes(2);
   });
 
@@ -131,7 +132,7 @@ describe('attack: the limits', () => {
     const answers = await Promise.all(Array.from({ length: 40 }, (_, i) => b.send({ path, body: JSON.stringify(body()), ip: `203.0.113.${i}` })));
     const served = answers.filter((r) => r.status === 200).length;
     expect(served).toBeGreaterThan(0);
-    expect(answers.filter((r) => r.code === 'budget_exhausted')).toHaveLength(40 - served);
+    expect(answers.filter((r) => r.code === 'upstream_failed')).toHaveLength(40 - served);
     expect(b.fetcher).toHaveBeenCalledTimes(served);
     expect(await b.spent()).toBe(served * 26_000);
   });

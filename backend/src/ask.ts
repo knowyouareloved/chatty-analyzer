@@ -43,6 +43,7 @@ export async function ask(job: JobName, question: Question, { config, ledger, fe
     });
   if (!admitted.ok) {
     if (admitted.reason === 'budget_exhausted') throw noBudget(admitted.retryAfterS);
+    if (admitted.reason === 'busy') throw new ApiError('upstream_failed', 'Many people are asking right now.', { status: 503, retryAfterS: admitted.retryAfterS });
     throw new ApiError('rate_limited', 'You have asked for this several times already.', { retryAfterS: admitted.retryAfterS, scope: admitted.scope });
   }
 
