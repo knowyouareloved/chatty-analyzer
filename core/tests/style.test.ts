@@ -69,6 +69,14 @@ describe('buildStyleProfile', () => {
     expect(p.phrases).toContain('see u soon');
     expect(JSON.stringify(p)).not.toMatch(/maya|sofia|drunk|example|さくら/i);
   });
+  it('knows a name in its other forms, and names in kana, which no dictionary has', () => {
+    const say = (...lines: string[]) => lines.flatMap((line) => times(9, line));
+    const p = buildStyleProfile([...by('Leonardo Brandt', say('mayita ven ya', 'oye mayaaa espera', 'soy leo otra vez', 'Dr. Robles dice hola', 'pues nada nuevo')), ...by('Maya Ortíz', ['hi'])], 'Leonardo Brandt');
+    expect(p.phrases.join(' ')).toMatch(/pues nada nuevo/);
+    expect(JSON.stringify([p.phrases, p.openers])).not.toMatch(/maya|mayi|leo|robles/i);
+    const j = buildStyleProfile([...by('ひろ', say('まや、おはよう', 'マヤ起きてる', '山田さん元気', 'ひろだよ', 'たくさん食べた', 'ちゃんと寝てね')), ...by('まや', ['hi'])], 'ひろ');
+    expect(j.phrases.sort()).toEqual(['たくさん食べた', 'ちゃんと寝てね']);
+  });
   it('describes the two people of the sample chat', () => {
     const { messages } = sample();
     const leo = buildStyleProfile(messages, 'Leo Brandt');

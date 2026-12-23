@@ -5,7 +5,7 @@
 //
 // What these counts can and cannot tell about a writer was measured: eval/README.md, "Style".
 import { Counter } from './counter';
-import { detectLang, wordsOf } from './language';
+import { detectLang } from './language';
 import { maskPrivate, MASK_PATTERN } from './mask';
 import type { Message } from './model';
 import { cpLength, pyRound } from './py';
@@ -96,12 +96,36 @@ const PHRASE_JA_MAX = 14;
 const PHRASE_MIN_COUNT = 3;
 const LONG_MESSAGE = 600;
 
+/** One spelling for a name however it is typed: accents, stretched letters ("mayaaa"), katakana. */
+const plainName = (text: string): string => text.normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/(.)\1+/gu, '$1');
+
+/** Says whether a phrase has a name of one of the two in it: whole, short ("leo" for Leonardo), as a
+ *  Spanish diminutive ("mayita"), or anywhere in a Japanese one; or somebody else's with さん, ちゃん or 君. */
+function namesIn(names: Iterable<string>): (phrase: string) => boolean {
+  const pieces = [...new Set([...names].flatMap((n) => plainName(n).split(/[^\p{L}\p{N}]+/u)))].filter((p) => cpLength(p) > 1 || /\p{Script=Han}/u.test(p));
+  const japanese = pieces.filter((p) => /[\u3040-\u30ff\u3400-\u9fff]/.test(p));
+  const spaced = pieces.filter((p) => !japanese.includes(p));
+  const small = spaced.map((p) => p.replace(/[aeiou]$/, '')).filter((p) => p.length > 1);
+  const called = (word: string): boolean => {
+    const w = plainName(word.replace(/['’]s?$/, ''));
+    return spaced.some((p) => w === p || (w.length > 2 && p.startsWith(w) && !GLUE.has(word)))
+      || small.some((p) => w.startsWith(p) && /^[aeiou]?(?:c?it|il)[aoe]s?$/.test(w.slice(p.length)));
+  };
+  return (phrase) => {
+    if (/(?<!たく)さん|ちゃん(?!と)|(?<=[\p{Script=Han}\p{Script=Katakana}ー])(?:くん|君|先輩|先生)/u.test(phrase)) return true;
+    const whole = plainName(phrase);
+    return japanese.some((p) => whole.includes(p)) || phrase.split(' ').some(called);
+  };
+}
+
 /** Phrases used again and again. In languages with spaces: two to four words. In Japanese,
  *  where a phrase has no edges, whole short messages. */
-function phrasesOf(texts: readonly string[], blocked: (phrase: string) => boolean): string[] {
+function phrasesOf(texts: readonly string[], capitals: number, blocked: (phrase: string) => boolean): string[] {
   const counts = new Counter();
   // A word the writer capitalises in the middle of a message is most likely a name: a person,
-  // a school, a town. A phrase with one is left out.
+  // a school, a town. A phrase with one is left out. At the start it says so only of somebody who
+  // begins messages in lower case.
   const seen = new Counter();
   const capital = new Counter();
   for (const text of texts) {
@@ -117,7 +141,7 @@ function phrasesOf(texts: readonly string[], blocked: (phrase: string) => boolea
     for (const part of clean.split(/[^\p{L}\p{N}'’\s]+/u)) {
       const raw = part.trim().split(/\s+/).filter(Boolean);
       raw.forEach((w, i) => {
-        if (i === 0) return;
+        if (i === 0 && capitals >= 0.3) return;
         seen.add(w.toLowerCase());
         if (w !== w.toLowerCase() && w !== w.toUpperCase()) capital.add(w.toLowerCase());
       });
@@ -156,10 +180,8 @@ export function buildStyleProfile(messages: readonly Message[], who: string): St
     if (texts.length < STYLE_MAX_MESSAGES && m.kind === 'text' && m.sender === who && m.text.trim() !== '') texts.push(m.text);
   }
   texts.reverse();
-  const nameWords = new Set([...names].flatMap((n) => wordsOf(n)).filter((w) => cpLength(w) > 1));
-  const japaneseNames = [...nameWords].filter((w) => /[\u3040-\u30ff\u3400-\u9fff]/.test(w));
-  const blocked = (phrase: string): boolean =>
-    !visible(phrase) || maskPrivate(phrase) !== phrase || flagsOfText(phrase).length > 0 || phrase.split(' ').some((w) => nameWords.has(w)) || japaneseNames.some((n) => phrase.includes(n));
+  const named = namesIn(names);
+  const blocked = (phrase: string): boolean => !visible(phrase) || maskPrivate(phrase) !== phrase || flagsOfText(phrase).length > 0 || named(phrase);
 
   const n = texts.length;
   const lengths = texts.map(cpLength).sort((x, y) => x - y);
@@ -218,7 +240,7 @@ export function buildStyleProfile(messages: readonly Message[], who: string): St
     },
     laugh: { share: share(laughing, n), top: laughs.mostCommon(1)[0]?.[0] ?? null },
     openers: openers.mostCommon().filter(([w, c]) => c >= openerMin && !blocked(w) && laughOf(w) === null).slice(0, REPLY_LIMITS.openers).map(([w]) => w),
-    phrases: phrasesOf(texts, blocked),
+    phrases: phrasesOf(texts, share(capitals, cased), blocked),
     langs: { en: share(langs.en, told), es: share(langs.es, told), ja: share(langs.ja, told) },
     formality: japanese === 0 ? null : share(polite, japanese),
   };
