@@ -132,6 +132,12 @@ export function Draft({ option, record, name, number, onRecord }: DraftProps) {
           ))}
         </ul>
       </details>
+      {record.copied.includes(option.text) && copied === 'no' && (
+        <p className="pressed-by">
+          <Icon name="check" />
+          {t('history.copied')}
+        </p>
+      )}
       <div className="draft__actions">
         <Button small onClick={() => void copy()}>
           <Icon name={copied === 'yes' ? 'check' : 'copy'} />

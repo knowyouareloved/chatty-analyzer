@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { REPLY_LIMITS, STYLE_FACTS, type Evidence, type Moment, type ReplyPart, type ReplyRequest, type SentStyle, type SentThem, type StyleFact } from '../core';
-import { LANGUAGE_NAMES, useI18n, type I18n } from '../i18n';
+import { useI18n, type I18n } from '../i18n';
 import { Message } from '../narrative/Message';
 import { splitMasks } from '../narrative/masks';
 import { Icon } from '../ui/Icon';
@@ -50,7 +50,7 @@ function languages(langs: SentStyle['langs'], { f }: I18n): string {
       .map((code, i) => ({ code, n: whole[i]! }))
       .filter(({ n }) => n > 0)
       .sort((a, b) => b.n - a.n)
-      .map(({ code, n }) => `${LANGUAGE_NAMES[code]} ${f.percent(n / 100)}`),
+      .map(({ code, n }) => `${f.language(code)} ${f.percent(n / 100)}`),
   );
 }
 
@@ -275,9 +275,9 @@ export function RequestParts({ request, name, out, onOut }: RequestPartsProps) {
 
       <p className="small muted" data-part="settings">
         {t('reply.send.settings', {
-          lang: LANGUAGE_NAMES[request.replyLang],
+          lang: f.language(request.replyLang),
           vibe: t(vibeWords(request.vibe, style !== undefined).title),
-          why: LANGUAGE_NAMES[request.lang],
+          why: f.language(request.lang),
         })}
       </p>
     </>

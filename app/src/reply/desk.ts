@@ -103,8 +103,6 @@ export interface Desk {
   send(chat: ChatRecord | null, agreement: Agreement): Promise<void>;
   /** The user pressed stop. */
   stop(): void;
-  /** Show a kept set again (from the history). */
-  open(record: ReplyRecord): void;
   /** The thumb changed: the set on the screen shows it. */
   update(record: ReplyRecord): void;
   /**
@@ -304,15 +302,6 @@ export function createDesk({ narrator, storage, engine, check = checkReplies, ra
 
     stop: () => running?.stop.abort(),
 
-    open(record) {
-      abandon();
-      version++;
-      set({
-        draft: { ...EMPTY_DRAFT, chatId: record.chatId, picked: true, text: record.request.incoming.text, note: record.request.note ?? '', vibe: record.request.vibe },
-        request: null,
-        answer: { state: 'done', record, kept: true },
-      });
-    },
     update(record) {
       if (state.answer.state === 'done' && state.answer.record.id === record.id) set({ answer: { ...state.answer, record } });
     },

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { REPLY_LIMITS, VIBES, type ReplyRequest } from '../core';
+import { REPLY_LIMITS, VIBES } from '../core';
 import { useI18n, type Key } from '../i18n';
 import { Message } from '../narrative/Message';
 import { useWait, waitWords } from '../narrator/useWait';
@@ -9,8 +9,8 @@ import { useDesk, useDeskState } from '../reply/DeskContext';
 import type { Answer } from '../reply/desk';
 import { Draft } from '../reply/Draft';
 import { Local } from '../reply/Local';
-import { RawRequest, RequestParts } from '../reply/Parts';
 import { sameContent } from '../reply/parts';
+import { Sent } from '../reply/Sent';
 import { StopCoach } from '../reply/StopCoach';
 import { failureWords, REJECT_WORDS, vibeWords } from '../reply/words';
 import { navigate, type Route } from '../router';
@@ -78,6 +78,9 @@ export function ReplyOptions() {
   const chat = session.chats.find((c) => c.id === draft.chatId) ?? null;
   const name = chat ? chatTitle(chat) : t('common.them');
   const sent = answer.state === 'done' ? answer.record.request : 'request' in answer ? answer.request : null;
+
+  // Their message, to read the rest next to: as it was sent, or as it was pasted.
+  const theirs = sent ? sent.incoming.text : answer.state === 'local' && !answer.silence ? draft.text : '';
 
   /** One more request for the same message: a new one with the tone chosen now. It goes without
    *  another preview only when its content is what was agreed to a moment ago. */
@@ -174,9 +177,9 @@ export function ReplyOptions() {
           {answer.state === 'local' && <p className="muted">{answer.silence ? t('reply.quiet.body') : t('reply.local.lead')}</p>}
         </div>
 
-        {sent && (
+        {theirs && (
           <div data-to>
-            <Message sender="them" themName={name} when="" text={sent.incoming.text} />
+            <Message sender="them" themName={name} when="" text={theirs} />
           </div>
         )}
 
@@ -247,22 +250,3 @@ export function ReplyOptions() {
     </Page>
   );
 }
-
-/** What went, from the stored request itself: one line, and all of it behind "See exactly". */
-export function Sent({ request, name }: { request: ReplyRequest; name: string }) {
-  const { t, f } = useI18n();
-  const n = request.moments?.length ?? 0;
-  return (
-    <details className="rests sent" data-sent-moments={n}>
-      <summary>
-        <span className="sent__what">{n === 0 ? t('reply.options.sent.none') : n === 1 ? t('reply.options.sent.one') : t('reply.options.sent', { n: f.int(n) })}</span> {t('reply.options.sent.see')}
-        <Icon name="chevron" />
-      </summary>
-      <div className="stack">
-        <RequestParts request={request} name={name} />
-        <RawRequest request={request} />
-      </div>
-    </details>
-  );
-}
-
