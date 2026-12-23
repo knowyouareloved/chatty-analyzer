@@ -29,3 +29,4 @@ export { checkReading, visibleText, READING_LIMITS } from './reading';
 export { SLANG, SLANG_DATE } from './slang';
 export { buildEvidence } from './evidence';
 export { assessSituation, type SituationOptions } from './situation';
+export { findSimilarMoments, type MomentOptions } from './moments';
