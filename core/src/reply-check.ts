@@ -19,7 +19,7 @@
 //   duplicate  not the same as an earlier option or a draft already seen
 // What this cannot guarantee is written down in core/README.md.
 import { EMOJI, EXCLAMATION, foldQuote, LAUGHTER, LOOKALIKE, quotedSpans, unsafe } from './check';
-import { detectLang, hasSomeOf, unknownWords, wordsOf } from './language';
+import { detectLang, hasSomeOf, langSigns, unknownWords, wordsOf } from './language';
 import { hasLinkOrAddress, MASK_PATTERN, maskPrivate } from './mask';
 import { foldForSearch, GLUE_WORDS, piecesOf } from './moments';
 import { extractNumbers } from './numbers';
@@ -141,8 +141,15 @@ function readBasis(raw: unknown, text: string, ctx: Context): ReplyBasis | 'shap
 // ---- Language --------------------------------------------------------------------------------
 
 function wrongLanguage(text: string, lang: ReplyLang, style?: SentStyle): boolean {
-  const got = detectLang(text);
-  if (got === lang) return false;
+  const signs = langSigns(text);
+  const got = signs?.lang ?? null;
+  if (got === lang) {
+    // One accent or one short word is no proof: "keine zeit dafür" is not Spanish. An address is
+    // no word at all, and has its own rule.
+    if (lang === 'ja' || (signs as { signs: number }).signs > 1) return false;
+    const { unknown, total } = unknownWords(maskPrivate(text).replace(MASK_PATTERN, ' '));
+    return total >= 4 && unknown / total > 0.8;
+  }
   // Somebody who writes two languages mixes them in one message, and a draft may too. A draft
   // that is all in the other one is not what was asked for.
   if (got !== null) return !(style !== undefined && style.langs[got] >= 0.2 && hasSomeOf(text, lang));

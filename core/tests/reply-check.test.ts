@@ -114,6 +114,9 @@ describe('language', () => {
     expect(one('неплохо')).toBe('language');
     expect(inEs('better than i thought, thanks')).toBe('language');
     expect(inJa('better than i thought')).toBe('language');
+    expect(inEs('ich habe heute leider keine zeit dafür')).toBe('language'); // the ü is no Spanish
+    expect(inEs('hoje não consigo, falamos amanhã então')).toBe('language');
+    expect(inEs('uf, menuda aventura aeropuertos incluidos, ¿no?')).not.toBe('language');
     expect(inJa('ok')).toBe('ok');
   });
   it('allows two languages in one draft when the reader writes both, never the other one alone', () => {
