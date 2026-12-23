@@ -9,7 +9,7 @@ anywhere, in the store or on a page.
 ## Checked by a machine, on every screen and state
 
 `node app/tests/smoke.mjs` runs these with the rest of the browser test. `RUMU_SMOKE_ONLY=access`
-runs them alone. The list of screens and states is `app/tests/tour.mjs`: 54 of them, errors, empty
+runs them alone. The list of screens and states is `app/tests/tour.mjs`: 62 of them, errors, empty
 screens, open dialogs and a service that is down included. A new state belongs on that list.
 
 | What | How | Where |
