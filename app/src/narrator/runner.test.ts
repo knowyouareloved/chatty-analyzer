@@ -58,7 +58,7 @@ describe('runner', () => {
     await h.runner.start('one', request, agreed);
     expect(h.order).toEqual(['consent', 'POST']);
     expect(h.bodies).toEqual([requestText(request)]);
-    expect(h.consents).toEqual([{ chatId: 'one', agreedAt: 1234, sendNames: false, request: requestText(request) }]);
+    expect(h.consents).toEqual([{ chatId: 'one', agreedAt: 1234, sendNames: false, request: requestText(request), to: 'https://api.example #1' }]);
     expect(h.seen.map((s) => (s.state === 'sending' ? s.step : s.state))).toEqual(['send', 'write', 'check', 'done']);
     const state = h.runner.get('one');
     expect(state.state).toBe('done');

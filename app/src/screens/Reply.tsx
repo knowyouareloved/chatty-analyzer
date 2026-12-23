@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { REPLY_LIMITS, STYLE_MIN_MESSAGES, VIBES, type Vibe } from '../core';
 import { useI18n, type Key } from '../i18n';
 import { Message } from '../narrative/Message';
+import { sentTo } from '../narrator/client';
 import { useAvailability, type Availability } from '../narrator/useAvailability';
 import { chatTitle, initial } from '../overview/chatNames';
 import { useDesk, useDeskState } from '../reply/DeskContext';
@@ -67,7 +68,7 @@ function useOwnMessages(chat: ChatRecord | null): number | null {
 export function Reply() {
   const { t, f, lang } = useI18n();
   const session = useSession();
-  const { storage } = useServices();
+  const { storage, narrator } = useServices();
   const desk = useDesk();
   const { draft, answer } = useDeskState();
   const { availability, check } = useAvailability('replies', true);
@@ -100,12 +101,12 @@ export function Reply() {
     let current = true;
     setSkips(false);
     if (known) {
-      void storage.getReplyConsent(known.id).then((record) => current && setSkips(record !== undefined), () => undefined);
+      void storage.getReplyConsent(known.id).then((record) => current && setSkips(narrator !== null && record?.to === sentTo(narrator)), () => undefined);
     }
     return () => {
       current = false;
     };
-  }, [storage, known]);
+  }, [storage, narrator, known]);
 
   const [earlier, setEarlier] = useState(false);
   useEffect(() => {

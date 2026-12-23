@@ -52,8 +52,10 @@ describe('stored consent', () => {
 
 describe('consentCovers', () => {
   it('covers only the very text that was agreed to', () => {
-    expect(consentCovers(consent('one'), '{"v":1}')).toBe(true);
-    expect(consentCovers(consent('one'), '{"v":1 }')).toBe(false);
-    expect(consentCovers(undefined, '{"v":1}')).toBe(false);
+    expect(consentCovers(consent('one', { to: 'a' }), '{"v":1}', 'a')).toBe(true);
+    expect(consentCovers(consent('one', { to: 'a' }), '{"v":1}', 'b')).toBe(false);
+    expect(consentCovers(consent('one'), '{"v":1}', 'a')).toBe(false);
+    expect(consentCovers(consent('one', { to: 'a' }), '{"v":1 }', 'a')).toBe(false);
+    expect(consentCovers(undefined, '{"v":1}', 'a')).toBe(false);
   });
 });

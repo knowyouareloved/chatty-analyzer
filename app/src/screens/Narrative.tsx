@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { prepareRequest } from '../flows/narrativeRequest';
 import { useI18n, type Key } from '../i18n';
 import { Written } from '../narrative/Written';
+import { sentTo } from '../narrator/client';
 import { useRunner, useRunState } from '../narrator/RunnerContext';
 import { requestText, type FailureCode, type RunState } from '../narrator/runner';
 import { useAvailability, type Availability } from '../narrator/useAvailability';
@@ -145,7 +146,7 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
       const agreed = await storage.getConsent(chat.id);
       const request = agreed ? await prepareRequest(services, chat, lang, agreed.sendNames) : null;
       // Only the very text that was agreed to may go again without asking.
-      if (agreed && request && consentCovers(agreed, requestText(request))) {
+      if (narrator && agreed && request && consentCovers(agreed, requestText(request), sentTo(narrator))) {
         void runner.start(chat.id, request, { me: chat.me, sendNames: agreed.sendNames, remember: true });
       } else {
         runner.clear(chat.id);

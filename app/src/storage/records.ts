@@ -72,6 +72,8 @@ export interface ConsentRecord {
   sendNames: boolean;
   /** The request exactly as previewed: the JSON text that was (or would be) the POST body. */
   request: string;
+  /** For whom it was given (narrator/client.ts, sentTo). Without it, it covers nothing. */
+  to?: string;
 }
 
 /** A written report as stored with its chat: only what passed the check on this device. */
@@ -99,6 +101,8 @@ export interface ReplyConsentRecord {
   chatId: string;
   agreedAt: number;
   parts: ReplyPart[];
+  /** For whom it was given, as in ConsentRecord. */
+  to?: string;
 }
 
 /** One set of replies as shown: only what passed the check on this device. */

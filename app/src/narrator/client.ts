@@ -9,6 +9,14 @@
 //
 // No cookies, no referrer, no cache, no retries: one press of "agree" is one POST.
 
+/**
+ * Who gets to read what is sent, as a number: 1 is the RUMU server and, through it, Anthropic.
+ * Whoever changes that raises it, together with the privacy policy. Every agreement is kept with
+ * it and with the server's address, and covers no other: the page before sending comes back.
+ */
+export const READERS = 1;
+export const sentTo = ({ origin }: Pick<Narrator, 'origin'>): string => `${origin} #${READERS}`;
+
 /** The backend's error codes (the section-2 contract), and the ones that arise on the device. */
 export const SERVER_ERROR_CODES = [
   'bad_request',

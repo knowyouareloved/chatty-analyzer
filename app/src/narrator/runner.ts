@@ -1,6 +1,6 @@
 import { checkNarrative, type NarrativeRequest, type Rejection } from '../core';
 import { ChatMissing, type NarrativeRecord, type Storage } from '../storage';
-import { failureOf, NarratorError, NarratorStopped, type Narrator, type NarratorErrorCode } from './client';
+import { failureOf, NarratorError, NarratorStopped, sentTo, type Narrator, type NarratorErrorCode } from './client';
 
 // What happens after the user agrees: one request, checked on this device, stored with the
 // chat. The work belongs to the app, not to a screen, so leaving the screen does not lose it
@@ -84,7 +84,7 @@ export function createRunner({ narrator, storage, check = checkNarrative, now = 
     };
     try {
       if (options.remember) {
-        await storage.saveConsent({ chatId, agreedAt: now(), sendNames: options.sendNames, request: body }, options.me);
+        await storage.saveConsent({ chatId, agreedAt: now(), sendNames: options.sendNames, request: body, to: sentTo(narrator) }, options.me);
       }
       if (stop.signal.aborted) throw new NarratorStopped();
       set(chatId, { state: 'sending', step: 'write' });

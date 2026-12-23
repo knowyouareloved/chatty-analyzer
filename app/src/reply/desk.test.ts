@@ -9,6 +9,7 @@ import { createDesk, wallClock, type Agreement, type LookOptions } from './desk'
 import { replyText } from './parts';
 
 const ME = 'Leo Brandt';
+const TO = 'https://api.example #1';
 const chat = chatRecord('one', { me: ME, meAnswered: true });
 const other = chatRecord('two', { me: ME, meAnswered: true });
 const never = async () => {
@@ -88,21 +89,32 @@ describe('look: what happens next is decided on the device, and sends nothing', 
   it('shows the request first when nothing was agreed, and goes on when it was', async () => {
     const h = await harness();
     expect(await h.desk.look(chat, look)).toBe('preview');
-    await h.storage.saveReplyConsent({ chatId: 'one', agreedAt: 1, parts: ['before', 'style', 'them', 'moments', 'evidence', 'slang'] }, ME);
+    await h.storage.saveReplyConsent({ chatId: 'one', agreedAt: 1, to: TO, parts: ['before', 'style', 'them', 'moments', 'evidence', 'slang'] }, ME);
     expect(await h.desk.look(chat, look)).toBe('send');
     expect(await h.desk.look(chat, { ...look, show: true })).toBe('preview');
     expect(h.bodies).toEqual([]);
   });
 
+  it('is asked again when somebody else would read it, or nobody knows who it was agreed for', async () => {
+    const parts: ReplyPart[] = ['before', 'style', 'them', 'moments', 'evidence', 'slang'];
+    for (const to of ['https://api.example #0', 'https://other.example #1', undefined]) {
+      const h = await harness();
+      await h.storage.saveReplyConsent({ chatId: 'one', agreedAt: 1, parts, ...(to ? { to } : {}) }, ME);
+      expect(await h.desk.look(chat, look), String(to)).toBe('preview');
+      await h.desk.send(chat, { kind: 'standing' });
+      expect(h.bodies, String(to)).toEqual([]);
+    }
+  });
+
   it('leaves out the kinds of part that were off when it was agreed', async () => {
     const h = await harness();
-    await h.storage.saveReplyConsent({ chatId: 'one', agreedAt: 1, parts: ['style'] }, ME);
+    await h.storage.saveReplyConsent({ chatId: 'one', agreedAt: 1, to: TO, parts: ['style'] }, ME);
     expect(await h.desk.look(chat, look)).toBe('send');
     expect(Object.keys(JSON.parse(replyText(h.desk.chosen()!)) as object).sort()).toEqual(['care', 'incoming', 'lang', 'replyLang', 'style', 'v', 'vibe']);
   });
 
   it('brings the preview back for a serious topic, whatever was agreed', async () => {
-    const all = { chatId: 'one', agreedAt: 1, parts: ['before', 'style', 'them', 'moments', 'evidence', 'slang'] as const };
+    const all = { chatId: 'one', agreedAt: 1, to: TO, parts: ['before', 'style', 'them', 'moments', 'evidence', 'slang'] as const };
     const care = await harness({ prepare: () => ready({ care: ['substances'] }) });
     await care.storage.saveReplyConsent({ ...all, parts: [...all.parts] }, ME);
     expect(await care.desk.look(chat, look)).toBe('preview');
@@ -186,12 +198,12 @@ describe('send: one press, one request, and only what is on the screen', () => {
     await h.desk.look(chat, look);
     h.desk.leaveOut({ parts: ['evidence'], moments: [] });
     await h.desk.send(chat, { kind: 'seen', remember: true });
-    expect(await h.storage.getReplyConsent('one')).toEqual({ chatId: 'one', agreedAt: 1_000, parts: ['before', 'style', 'them', 'moments', 'slang'] });
+    expect(await h.storage.getReplyConsent('one')).toEqual({ chatId: 'one', agreedAt: 1_000, to: TO, parts: ['before', 'style', 'them', 'moments', 'slang'] });
   });
 
   it('does not send on a standing agreement that was taken back a moment ago in another tab', async () => {
     const h = await harness();
-    await h.storage.saveReplyConsent({ chatId: 'one', agreedAt: 1, parts: ['before', 'style', 'them', 'moments', 'evidence', 'slang'] }, ME);
+    await h.storage.saveReplyConsent({ chatId: 'one', agreedAt: 1, to: TO, parts: ['before', 'style', 'them', 'moments', 'evidence', 'slang'] }, ME);
     expect(await h.desk.look(chat, look)).toBe('send');
     await h.storage.deleteReplyConsent('one');
     await h.desk.send(chat, { kind: 'standing' });
@@ -235,7 +247,7 @@ describe('a part that comes with the new tone', () => {
 
 describe('when the device is not sure', () => {
   const unsure = () => harness({ prepare: () => ({ ...ready(), situation: { stop: false, care: [], doubt: true } as PreparedReply['situation'] }) });
-  const all = { chatId: 'one', agreedAt: 1, parts: ['before', 'style', 'them', 'moments', 'evidence', 'slang'] as ReplyPart[] };
+  const all = { chatId: 'one', agreedAt: 1, to: TO, parts: ['before', 'style', 'them', 'moments', 'evidence', 'slang'] as ReplyPart[] };
 
   it('asks on the preview, which comes back even under a standing agreement', async () => {
     const h = await unsure();

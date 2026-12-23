@@ -43,8 +43,8 @@ export function deleteConsent(c: Connection, chatId: string): Promise<void> {
 
 /**
  * Does a stored agreement cover what would be sent now? Only when the text is the very same:
- * agreeing to one request is not agreeing to a different one.
+ * agreeing to one request is not agreeing to a different one, nor to another reader.
  */
-export function consentCovers(record: ConsentRecord | undefined, requestJson: string): boolean {
-  return record !== undefined && record.request === requestJson;
+export function consentCovers(record: ConsentRecord | undefined, requestJson: string, to: string): boolean {
+  return record !== undefined && record.request === requestJson && record.to === to;
 }

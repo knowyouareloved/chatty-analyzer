@@ -12,7 +12,7 @@ import {
 } from '../core';
 import { ChatGone } from '../flows/answerWho';
 import { prepareChatReply } from '../flows/replyRequest';
-import { failureOf, NarratorError, NarratorStopped, type Narrator, type NarratorErrorCode } from '../narrator/client';
+import { failureOf, NarratorError, NarratorStopped, sentTo, type Narrator, type NarratorErrorCode } from '../narrator/client';
 import { ChatMissing, newId, type ChatRecord, type ReplyRecord, type Storage } from '../storage';
 import type { Engine } from '../engine/client';
 import { createHeld } from './held';
@@ -186,12 +186,12 @@ export function createDesk({ narrator, storage, engine, now = Date.now }: DeskDe
     };
     try {
       if (chat && agreement.kind === 'seen' && agreement.remember) {
-        await storage.saveReplyConsent({ chatId: chat.id, agreedAt: now(), parts: agreedParts(request) }, chat.me);
+        await storage.saveReplyConsent({ chatId: chat.id, agreedAt: now(), parts: agreedParts(request), to: sentTo(narrator) }, chat.me);
       }
       if (agreement.kind === 'standing') {
         // It may have been taken back a moment ago, in another tab.
         const standing = chat ? await storage.getReplyConsent(chat.id) : undefined;
-        if (!standing || beyond(request, standing.parts).length > 0) {
+        if (!standing || standing.to !== sentTo(narrator) || beyond(request, standing.parts).length > 0) {
           show({ state: 'none' });
           return;
         }
@@ -320,7 +320,7 @@ export function createDesk({ narrator, storage, engine, now = Date.now }: DeskDe
       const chosenOut = state.draft.out;
       /** Kinds of part that were not in what was agreed to stay out. */
       const without = (parts: readonly ReplyPart[]): Out => ({ ...chosenOut, parts: [...new Set([...chosenOut.parts, ...parts])] });
-      if (agreed) {
+      if (agreed && narrator && agreed.to === sentTo(narrator)) {
         const out = without(beyond(request, agreed.parts));
         set({ request, out });
         return doubt || needsAnotherLook(takeOut(request, out)) ? 'preview' : 'send';

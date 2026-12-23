@@ -26,7 +26,7 @@ async function show(options: { narrator?: TestNarrator | null; record?: boolean;
   await services.storage.saveStats({ chatId: 'one', me: 'Leo Brandt', stats: statsFixture(), flags: [], computedAt: 1 });
   if (options.record) await services.storage.saveNarrative(narrativeRecord('one', { createdAt: Date.UTC(2026, 2, 2, 12) }));
   const request = await prepareRequest(services, chat, options.lang ?? 'en', false);
-  if (options.consent) await services.storage.saveConsent({ chatId: 'one', agreedAt: 1, sendNames: false, request: requestText(request) });
+  if (options.consent) await services.storage.saveConsent({ chatId: 'one', agreedAt: 1, sendNames: false, request: requestText(request), to: 'https://api.rumu.example #1' });
   const view = renderScreen(
     <>
       <Grab />

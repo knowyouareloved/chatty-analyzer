@@ -109,10 +109,10 @@ describe('where the button leads, without having sent anything', () => {
 
   it('straight to the replies under a standing agreement, with "see what is sent" one press away', async () => {
     const s = await scene(<Reply />);
-    await act(() => s.services.storage.saveReplyConsent({ chatId: 'one', agreedAt: 1, parts: ['before', 'style', 'them', 'moments', 'evidence', 'slang'] }, 'Leo Brandt'));
+    await act(() => s.services.storage.saveReplyConsent({ chatId: 'one', agreedAt: 1, to: 'https://api.rumu.example #1', parts: ['before', 'style', 'them', 'moments', 'evidence', 'slang'] }, 'Leo Brandt'));
     s.unmount();
     const again = await scene(<Reply />);
-    await act(() => again.services.storage.saveReplyConsent({ chatId: 'one', agreedAt: 1, parts: ['before', 'style', 'them', 'moments', 'evidence', 'slang'] }, 'Leo Brandt'));
+    await act(() => again.services.storage.saveReplyConsent({ chatId: 'one', agreedAt: 1, to: 'https://api.rumu.example #1', parts: ['before', 'style', 'them', 'moments', 'evidence', 'slang'] }, 'Leo Brandt'));
     type(message(again.container), MESSAGE);
     submit(again.container);
     await settle();
