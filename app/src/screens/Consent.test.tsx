@@ -1,3 +1,4 @@
+import { en } from '../i18n/copy.generated';
 import { act } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Message as ChatMessage } from '../core';
@@ -132,7 +133,7 @@ describe('consent screen', () => {
     // A name written inside a message is NOT rewritten: the user sees and approves it as it is.
     expect(container.querySelector('[data-excerpt="m4"] .msg__text')!.textContent).toBe('ok Maya. write me at [email]');
     expect(container.querySelector('.inline-note')!.textContent).toBe(
-      'Phone numbers, e-mail addresses and links are replaced with [phone], [email] and [link] before anything is sent. RUMU can miss one, so read through before you agree.',
+      `${en['consent.masked']} ${en['consent.masked.miss']}`,
     );
     expect(container.textContent).not.toContain('612 345 678');
     expect(container.textContent).not.toContain('photos.example');

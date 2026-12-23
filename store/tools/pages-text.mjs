@@ -17,7 +17,7 @@ const privacy = {
           'Reply drafts: the message you want to answer and, unless you switch them off, a short note of yours, the lines just before, counts about how the two of you write, up to three earlier moments, and counts about replies. The page before sending shows all of it. You can choose to skip that page for one chat; you can still open it and take the choice back in Settings.',
           'Reading a screenshot: the one picture you chose, trimmed as you left it and without its hidden data. You agree for each picture.',
         ],
-        'Phone numbers, e-mail addresses, links and @names in the text are replaced by marks before sending. The replacement can miss one, and names inside messages are not replaced. Nothing in a picture is covered. That is why you see everything first.',
+        'Phone numbers, e-mail addresses, links and account names (such as @names) in the text are replaced by marks before sending. The replacement can miss one, and names inside messages are not replaced. Nothing in a picture is covered. That is why you see everything first.',
         'Before it offers these features, the app asks the server whether they are available. That question contains nothing about you or your chats.',
       ] },
       { h: 'Where it goes', body: [
@@ -52,7 +52,7 @@ const privacy = {
           'Borradores de respuesta: el mensaje al que quieres responder y, si no lo quitas, una nota corta tuya, lo que había justo antes, recuentos sobre cómo escribís, hasta tres momentos anteriores y recuentos sobre las respuestas. La página previa al envío lo enseña todo. Puedes elegir saltarte esa página en un chat; siempre puedes abrirla y cambiar de idea en Ajustes.',
           'Leer una captura: la imagen que has elegido, recortada como la has dejado y sin sus datos ocultos. Das tu permiso para cada imagen.',
         ],
-        'Los teléfonos, correos, enlaces y @nombres del texto se sustituyen por marcas antes de enviar. Puede escaparse alguno, y los nombres escritos dentro de los mensajes no se sustituyen. En una imagen no se tapa nada. Por eso lo ves todo antes.',
+        'Los teléfonos, correos, enlaces y nombres de cuenta (como los @nombres) del texto se sustituyen por marcas antes de enviar. Puede escaparse alguno, y los nombres escritos dentro de los mensajes no se sustituyen. En una imagen no se tapa nada. Por eso lo ves todo antes.',
         'Antes de ofrecerte estas funciones, la app pregunta al servidor si están disponibles. Esa pregunta no contiene nada sobre ti ni sobre tus chats.',
       ] },
       { h: 'Adónde va', body: [
@@ -87,7 +87,7 @@ const privacy = {
           '返信の下書き：返信したいメッセージと、外さないかぎり、あなたの短いメモ、直前のやりとり、2人の書き方の集計、以前の場面（最大3つ）、返信についての集計。送る前のページですべて確認できます。トークごとに、このページを省略することもできます。その場合もページはいつでも開くことができ、設定から元に戻せます。',
           'スクリーンショットの読みとり：選んだ画像1枚。切りとったあとの状態で、隠れた情報を取り除いて送ります。画像ごとに同意が必要です。',
         ],
-        '文章の中の電話番号、メールアドレス、リンク、@で始まる名前は、送る前に記号に置きかえます。見落とすことがあり、メッセージの中に書かれた名前は置きかえません。画像の中は何も隠しません。だから、送る前にすべてを表示しています。',
+        '文章の中の電話番号、メールアドレス、リンク、アカウント名（@で始まる名前など）は、送る前に記号に置きかえます。見落とすことがあり、メッセージの中に書かれた名前は置きかえません。画像の中は何も隠しません。だから、送る前にすべてを表示しています。',
         'これらの機能を表示する前に、アプリは利用できるかどうかをサーバーに確認します。この確認には、あなたやトークの情報は含まれません。',
       ] },
       { h: '送り先', body: [

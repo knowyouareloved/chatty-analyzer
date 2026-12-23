@@ -604,7 +604,7 @@ messages, other names, another language), show this screen again before sending.
 
 `consent.item.stats.meta` is a list of what `SentStats` holds (`core/src/sent.ts`) and must stay
 exact: when a key is added to or removed from what is sent, this row changes in the same commit.
-The three marks in `consent.masked` are the core's `MASK_TOKENS`, the same in every language.
+The four marks in `consent.masked` are the core's `MASK_TOKENS`, the same in every language.
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
@@ -633,7 +633,7 @@ The three marks in `consent.masked` are the core's `MASK_TOKENS`, the same in ev
 | `consent.why.pivot` | From a month when things changed | De un mes en que algo cambió | 変化が大きかった月 |
 | `consent.why.long` | One of the longest | De los más largos | 特に長いもの |
 | `consent.why.recent` | One of the latest | De los más recientes | 最近のもの |
-| `consent.masked` | Phone numbers, e-mail addresses and links are replaced with [phone], [email] and [link] before anything is sent. | Los teléfonos, correos y enlaces se sustituyen por [phone], [email] y [link] antes de enviar nada. | 電話番号、メールアドレス、リンクは、[phone]、[email]、[link] に置きかえてから送ります。 |
+| `consent.masked` | Phone numbers, e-mail addresses, links and account names are replaced with [phone], [email], [link] and [handle] before anything is sent. | Los teléfonos, correos, enlaces y nombres de cuenta se sustituyen por [phone], [email], [link] y [handle] antes de enviar nada. | 電話番号、メールアドレス、リンク、アカウント名は、[phone]、[email]、[link]、[handle] に置きかえてから送ります。 |
 | `consent.masked.miss` | RUMU can miss one, so read through before you agree. | A RUMU se le puede escapar alguno, así que léelo antes de aceptar. | 見落とすこともあるので、同意する前にひととおり読んでください。 |
 | `consent.other` | {name} has not agreed to this. If you think they would mind, do not send it. | {name} no ha dado su permiso para esto. Si crees que le molestaría, no lo envíes. | {name}は、このことに同意していません。嫌がるかもしれないと思ったら、送らないでください。 |
 | `consent.remember` | This covers this chat only. You can take it back in Settings. | Esto vale solo para este chat. Puedes retirarlo en Ajustes. | 同意はこのトークだけのものです。設定からいつでも取り消せます。 |
