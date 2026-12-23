@@ -191,6 +191,8 @@ export interface MergeResult extends AnalyzeResult {
   changed: number;
   /** Minutes the newer export's clock was ahead (after a move to another time zone). */
   clockShift: number;
+  /** Day and month of the stored chat had been mixed up, and are right now. */
+  datesTurned?: true;
 }
 
 export interface WriteCopyResult {

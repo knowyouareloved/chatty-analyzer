@@ -115,7 +115,7 @@ async function inTheOrderOf(services: Services, stored: ChatRecord, { input, pic
 }
 
 /** True when the new export holds nothing that the stored chat lacks: there is nothing to ask. */
-export const nothingNew = ({ merged }: Known): boolean => merged.already > 0 && merged.added === 0 && merged.changed === 0;
+export const nothingNew = ({ merged }: Known): boolean => merged.already > 0 && merged.added === 0 && merged.changed === 0 && !merged.datesTurned;
 
 /** Store a chat that was read as a chat of its own. */
 export const keepRead = (services: Services, { input, result }: Read): Promise<ChatRecord> => storeRead(services, result, { fileName: input.name });
@@ -131,6 +131,8 @@ export async function updateKnown(services: Services, { read, stored, merged }: 
     ...stored,
     fileName: read.input.name,
     source: read.result.source,
+    // The newer export proved that the dates had been read the wrong way round.
+    ...(merged.datesTurned ? { dateOrder: read.result.dateOrder } : {}),
     linesRead: read.result.linesRead,
     linesUnparsed: read.result.linesUnparsed,
     participants,
