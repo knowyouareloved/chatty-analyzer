@@ -1004,6 +1004,8 @@ touches one, and when the stop coach is in doubt. With no chat, the preview is s
 | `reply.send.moments` | Earlier moments like this one | Momentos parecidos de antes | 以前の似た場面 |
 | `reply.send.moments.meta` | Found on this device. Take out any you like. | Encontrados en este dispositivo. Quita los que quieras. | この端末の中で見つけました。1つずつ外せます。 |
 | `reply.send.moment` | Send this moment, {date} | Enviar este momento, {date} | この場面を送る（{date}） |
+| `reply.send.moment.back` | They wrote again after {time}. | Volvió a escribir {time} después. | 相手は{time}後にまた書いています。 |
+| `reply.send.moment.noback` | They did not write again within a day. | No volvió a escribir en un día. | 相手は1日以内には書いていません。 |
 | `reply.send.evidence` | What the chat shows | Lo que muestra el chat | トークからわかること |
 | `reply.send.slang` | Current expressions | Expresiones actuales | 最近の言いまわし |
 | `reply.send.slang.meta` | A short list from {date} that comes with RUMU. The same for everyone, nothing about you. | Una lista corta de {date} que viene con RUMU. Es igual para todo el mundo y no dice nada de ti. | RUMUに入っている短いリストです（{date}）。だれにでも同じもので、あなたの情報は含みません。 |
@@ -1026,6 +1028,7 @@ share. Percentages are whole numbers of the messages counted.
 | `reply.style.emoji.none` | No emoji | Sin emojis | 絵文字は使いません |
 | `reply.style.capitals` | {n}% start with a capital letter | El {n} % empieza con mayúscula | 大文字で始まるのは{n}% |
 | `reply.style.ending` | {n}% end without a full stop or any other mark | El {n} % termina sin punto ni ningún otro signo | 「。」などの記号をつけずに終わるのは{n}% |
+| `reply.style.ending.marks` | Endings: {a}% full stop, {b}% question mark, {c}% exclamation mark, {d}% other | Finales: {a} % punto, {b} % interrogación, {c} % exclamación, {d} % otros | 終わり方：句点{a}%、疑問符{b}%、感嘆符{c}%、その他{d}% |
 | `reply.style.laugh` | Laughter in {n}%, mostly “{word}” | Risas en el {n} %, sobre todo “{word}” | 笑いが入るのは{n}%、いちばん多いのは「{word}」 |
 | `reply.style.laugh.none` | No written laughter | Sin risas escritas | 「笑」などは使いません |
 | `reply.style.opener` | Often starts with: {list} | A menudo empieza con: {list} | よくある書き出し：{list} |
@@ -1058,8 +1061,8 @@ round to the same percentage.
 ### 9.6 Three drafts
 
 Their message on top, then the drafts in the order of the device. Each: the text, why, what it rests on
-(closed), copy, and the two voice buttons. `reply.options.sent` is built from the stored request, not
-from what the app meant to send. A rejected draft is counted, never shown.
+(closed), copy, and the two voice buttons. `reply.went` names every kind of
+part in the stored request, with its own numbers: a line that says less than was sent is worse than none. A rejected draft is counted, never shown.
 
 | Key | English | Español | 日本語 |
 | --- | --- | --- | --- |
@@ -1082,6 +1085,19 @@ from what the app meant to send. A rejected draft is counted, never shown.
 | `reply.options.sent.one` | Sent: their message and 1 earlier moment. | Enviado: su mensaje y 1 momento anterior. | 送ったもの：相手のメッセージと、以前の場面1つ。 |
 | `reply.options.sent.none` | Sent: their message, and no earlier ones. | Enviado: su mensaje, y ninguno anterior. | 送ったもの：相手のメッセージだけです。以前のものは含みません。 |
 | `reply.options.sent.see` | See exactly | Ver exactamente | 内容を見る |
+| `reply.went` | Sent: {list}. | Enviado: {list}. | 送ったもの：{list}。 |
+| `reply.went.message` | their message | su mensaje | 相手のメッセージ |
+| `reply.went.note` | what you added | lo que añadiste | あなたが書き加えたこと |
+| `reply.went.before` | {n} lines just before it | {n} líneas justo anteriores | その直前の{n}行 |
+| `reply.went.before.one` | 1 line just before it | 1 línea justo anterior | その直前の1行 |
+| `reply.went.moments` | {n} earlier moments | {n} momentos anteriores | 以前の場面{n}つ |
+| `reply.went.moments.one` | 1 earlier moment | 1 momento anterior | 以前の場面1つ |
+| `reply.went.style` | how you write | cómo escribes | あなたの書き方 |
+| `reply.went.them` | how they write | cómo escribe la otra persona | 相手の書き方 |
+| `reply.went.evidence` | counts from this chat | recuentos de este chat | このトークの集計 |
+| `reply.went.slang` | a list of current expressions | una lista de expresiones actuales | 最近の言いまわしのリスト |
+| `reply.went.avoid` | drafts you had already seen | borradores que ya habías visto | すでに見た下書き |
+| `reply.went.care` | the serious topics nearby | los temas serios cercanos | 近くにある大切に扱いたいテーマ |
 | `reply.options.withheld` | {n} drafts were held back because they broke a rule. | {n} borradores no se muestran porque incumplían una regla. | ルールに合わなかったため、{n}つを表示していません。 |
 | `reply.options.withheld.one` | 1 draft was held back because it broke a rule. | 1 borrador no se muestra porque incumplía una regla. | ルールに合わなかったため、1つを表示していません。 |
 | `reply.options.why` | Why | Por qué | 理由 |
