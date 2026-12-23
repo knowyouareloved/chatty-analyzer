@@ -30,6 +30,8 @@ export function Field({ label, value, onChange, multiline, words, hint, error, p
     // Browsers keep what is typed: in a form history that offers it again later, and in the file
     // they restore tabs from. Both outlive "Delete everything". This asks them not to.
     autoComplete: 'off',
+    // Some browsers check spelling on a server.
+    spellCheck: false,
     onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.currentTarget.value),
   };
   return (
@@ -38,7 +40,7 @@ export function Field({ label, value, onChange, multiline, words, hint, error, p
         {label}
       </label>
       {multiline ? (
-        <textarea {...common} rows={rows} spellCheck={false} autoCapitalize="off" autoCorrect="off" />
+        <textarea {...common} rows={rows} autoCapitalize="off" autoCorrect="off" />
       ) : (
         <input {...common} type="text" />
       )}

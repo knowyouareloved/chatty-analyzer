@@ -27,6 +27,7 @@ describe('Field', () => {
   it.each([false, true])('asks the browser to remember nothing of it (multiline: %s)', (multiline) => {
     const { container } = render(<Field label="Note" value="" onChange={() => undefined} multiline={multiline} />);
     expect(container.querySelector('.field__input')!.getAttribute('autocomplete')).toBe('off');
+    expect(container.querySelector('.field__input')!.getAttribute('spellcheck')).toBe('false');
   });
 
   it('reports what is typed', () => {

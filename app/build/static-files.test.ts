@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CONTENT_SECURITY_POLICY, contentSecurityPolicy, MANIFEST, narratorOriginFor, renderServiceWorker, shellList } from './static-files';
@@ -67,6 +67,14 @@ describe('content security policy of the built page', () => {
     expect(directives['worker-src']).toEqual(["'self'"]);
     expect(directives['object-src']).toEqual(["'none'"]);
     expect(CONTENT_SECURITY_POLICY).not.toContain('unsafe-eval');
+  });
+});
+
+describe('the page itself', () => {
+  it('asks browsers not to translate it, which would send the chat on it to a server', () => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    expect(html).toContain('<html lang="en" translate="no">');
+    expect(html).toContain('<meta name="google" content="notranslate" />');
   });
 });
 

@@ -111,14 +111,24 @@ export function ReplyPicture() {
     if (file) await take(file);
   }
 
+  /** The picture that was chosen last: an earlier one that takes longer to open changes nothing. */
+  const latest = useRef<Blob | null>(null);
+
   async function take(file: Blob) {
+    // Another one takes the place of the first, also of one that is just being read (the share sheet
+    // can hand one over at any time): its answer must not turn up under this one.
+    latest.current = file;
+    request.current?.abort();
+    request.current = null;
     try {
       const next = await decodePicture(file);
+      if (latest.current !== file) return next.close();
       setTrim({ top: 0, bottom: 0 });
       setWritten(null);
       setDecoded(next);
       setStage({ at: 'show' });
     } catch {
+      if (latest.current !== file) return;
       setDecoded(null);
       setWritten(null);
       setStage({ at: 'pick', problem: 'bad' });
@@ -148,6 +158,7 @@ export function ReplyPicture() {
       setError(null);
       setStage({ at: 'check' });
     } catch (problem) {
+      if (request.current !== stop) return;
       if (problem instanceof NarratorStopped || stop.signal.aborted) setStage({ at: 'show', stopped: true });
       else if (problem instanceof NarratorError) {
         setStage({ at: 'show', failed: { when: Date.now(), ...failureOf(problem) } });

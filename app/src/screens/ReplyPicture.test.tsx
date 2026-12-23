@@ -2,7 +2,9 @@ import { act } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NarratorError } from '../narrator/client';
 import { scene, type } from '../reply/scene.test-util';
-import { testNarrator, words } from '../test/app';
+import { SharedProvider } from '../native/shared';
+import { createShell, type SharedItem, type Shell } from '../native/shell';
+import { renderScreen, testNarrator, testServices, words } from '../test/app';
 import { click, settle } from '../test/render';
 import { draftFrom, ReplyPicture, type Row } from './ReplyPicture';
 
@@ -87,6 +89,39 @@ describe('a picture before it is sent', () => {
     expect(signal!.aborted).toBe(false);
     s.unmount();
     expect(signal!.aborted).toBe(true);
+  });
+
+  it('gives way to another one that is shared into the app meanwhile, and its late answer goes nowhere', async () => {
+    const file = (name: string) => new File(['x'], name, { type: 'image/png' });
+    let arrive: () => void = () => undefined;
+    const waiting: SharedItem[] = [];
+    const shell: Shell = { ...createShell(undefined), native: true, inbox: async () => [...waiting], onInbox: (call) => ((arrive = call), () => undefined) };
+    let answer!: (value: { reading: unknown }) => void;
+    let signal: AbortSignal | undefined;
+    const narrator = testNarrator({ readScreenshot: (_body, given) => ((signal = given), new Promise((resolve) => (answer = resolve))) });
+    const view = renderScreen(
+      <SharedProvider>
+        <ReplyPicture />
+      </SharedProvider>,
+      { services: testServices({ narrator, shell }), settings: { ageConfirmed: { age: 18, at: 1 } } },
+    );
+    await settle();
+    await pick(view.container);
+    await agree(view.container);
+    waiting.push({ id: 'b', kind: 'image', name: 'b.png', bytes: 1, at: '', open: async () => file('b.png') });
+    act(() => arrive());
+    await settle();
+    click([...view.container.querySelectorAll('button')].find((b) => b.textContent === t('native.inbox.open'))!);
+    await settle(4);
+    await pause();
+    expect(signal!.aborted).toBe(true);
+    expect(view.container.querySelector('[data-picture="show"]')).not.toBeNull();
+    await act(async () => answer(await reading(['them', 'from the first picture'])()));
+    await settle();
+    expect(view.container.querySelector('[data-picture="show"]')).not.toBeNull();
+    // And the second can be sent, which the first one's request used to hold up.
+    await agree(view.container);
+    expect(narrator.pictures).toHaveLength(2);
   });
 
   it('comes back after an error, with the reason', async () => {
