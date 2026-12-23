@@ -186,6 +186,7 @@ Tick these in step 22.
       the server's log for `origin_not_allowed`: the page must call itself `capacitor://localhost`.
 - [ ] WhatsApp → a chat → Export Chat → RUMU in the share sheet → "Ready" → open RUMU: it offers the file. The same with LINE,
       and with media included.
+- [ ] A WhatsApp export with media, larger than 64 MB (up to 256 MB is taken): it is read, or refused with a sentence, and RUMU does not close.
 - [ ] A screenshot from Photos → share → RUMU. Several at once are refused with a sentence.
 - [ ] Share something and do not open RUMU for more than a day: it is gone when you do.
 - [ ] Choose a file, choose a picture, and "Take Photo": iOS asks for the camera with our sentence, and nothing crashes.

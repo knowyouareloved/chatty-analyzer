@@ -145,8 +145,9 @@ const called = [...new Set([...page.matchAll(/\bcall\('(\w+)'/g)].map((m) => m[1
 check(same(called, [...declared].sort()), `The page calls ${called} and the app answers ${declared}`);
 for (const event of [...plugin.matchAll(/notifyListeners\("(\w+)"/g)].map((m) => m[1])) check(page.includes(`addListener(PLUGIN, '${event}'`), `The page does not listen to "${event}"`);
 check(page.includes(`PLUGIN = '${/jsName = "(\w+)"/.exec(plugin)?.[1]}'`), 'The page calls the plugin by another name');
-const limit = /largest = (\d+) \* 1024 \* 1024/.exec(swift('Shared'))?.[1];
-check(limit && read('../app/src/engine/protocol.ts').includes(`MAX_INPUT_BYTES = ${limit} * 1024 * 1024`), 'Inbox: another size limit than the app has');
+const limits = /"zip" \? (\d+) \* 1024 \* 1024 : (\d+) \* 1024 \* 1024/.exec(swift('Shared'));
+const protocol = read('../app/src/engine/protocol.ts');
+check(limits && protocol.includes(`MAX_ZIP_BYTES = ${limits[1]} * 1024 * 1024`) && protocol.includes(`MAX_INPUT_BYTES = ${limits[2]} * 1024 * 1024`), 'Inbox: other size limits than the app has');
 const asked = [...swift('Share').matchAll(/NSLocalizedString\("([\w.]+)"/g)].map((m) => m[1]);
 
 // ---- Words, pictures, privacy ------------------------------------------------------------------

@@ -66,7 +66,9 @@ function readItem(value: unknown, load: typeof fetch): SharedItem | null {
       // An address of the page's own origin, answered by the shell from the phone's disk.
       const response = await load(url);
       if (!response.ok) throw new Error('the shared item is gone');
-      return new File([await response.arrayBuffer()], name, { type: response.headers.get('content-type') ?? '' });
+      // A Blob, not its bytes: an export can be 256 MB, and the worker reads it by itself.
+      const blob = await response.blob();
+      return new File([blob], name, { type: blob.type });
     },
   };
 }

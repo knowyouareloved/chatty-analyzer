@@ -23,8 +23,11 @@ struct Inbox {
     /// What the app has not taken by then is deleted, the next time either side runs: iOS
     /// gives a closed app no moment to do it in.
     static let keptFor: TimeInterval = 24 * 60 * 60
-    /// The app's own limit for a file (MAX_INPUT_BYTES in app/src/engine/protocol.ts): more would be refused there.
-    static let largest = 64 * 1024 * 1024
+    /// The app's own limits, for a zip and for anything else (app/src/engine/protocol.ts):
+    /// more would be refused there.
+    static func largest(_ name: String) -> Int {
+        (name as NSString).pathExtension.lowercased() == "zip" ? 256 * 1024 * 1024 : 64 * 1024 * 1024
+    }
     private static let unfinished = "unfinished-"
 
     let folder: URL

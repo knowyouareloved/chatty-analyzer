@@ -37,7 +37,7 @@ final class ShareViewController: UIViewController {
                 // The file is deleted when this block ends, so it is copied inside it.
                 guard let file, let inbox = Inbox.shared else { return say(NSLocalizedString("share.failed", comment: "")) }
                 let bytes = (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-                guard bytes <= Inbox.largest else { return say(NSLocalizedString("share.big", comment: "")) }
+                guard bytes <= Inbox.largest(file.lastPathComponent) else { return say(NSLocalizedString("share.big", comment: "")) }
                 do {
                     try inbox.add(isLooseText ? .text : kind, name: file.lastPathComponent, copying: file)
                     say(NSLocalizedString("share.ready", comment: ""))

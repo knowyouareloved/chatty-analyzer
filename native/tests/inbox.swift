@@ -28,6 +28,8 @@ struct InboxTest {
             check((try? Data(contentsOf: inbox.url(of: item))) == Data("hello".utf8), "the content is whole")
         }
 
+        check(Inbox.largest("Chat.ZIP") > Inbox.largest("chat.txt"), "a zip may be larger than a text")
+
         // Half an item, as after a crash while copying, is not shown, and does not stay for ever.
         let half = inbox.folder.appendingPathComponent("unfinished-\(Int(noon.timeIntervalSince1970))-\(UUID().uuidString)")
         try files.createDirectory(at: half, withIntermediateDirectories: true)

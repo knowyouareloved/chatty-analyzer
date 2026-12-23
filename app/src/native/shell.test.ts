@@ -27,7 +27,7 @@ function phone(answers: Record<string, unknown> = {}) {
 
 describe('inside the iOS shell', () => {
   it('lists what was shared and reads it as a file with its own name', async () => {
-    const load = vi.fn(async () => new Response('zip', { headers: { 'content-type': 'application/zip' } }));
+    const load = vi.fn(async () => ({ ok: true, blob: async () => new Blob(['zip'], { type: 'application/zip' }) }));
     const { bridge } = phone({ inbox: { items: [item] } });
     const [shared] = await createShell(bridge, load as unknown as typeof fetch).inbox();
     expect(shared).toMatchObject({ id: '0B9A', kind: 'file', name: item.name, bytes: 3 });
