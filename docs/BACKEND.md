@@ -144,9 +144,9 @@ languages and measures them. This is what it found:
 <!-- cost table: npm run cost -w backend -- --write -->
 | One use | Measured on | Text sent, bytes (median, most) | Input tokens, low to high | Output tokens, low / high / limit |
 | --- | --- | --- | --- | --- |
-| narrative | 12 requests | 19,798, 21,833 | 4,950 to 7,950 | 500 / 6,000 / 12,000 |
+| narrative | 12 requests | 19,873, 21,953 | 5,000 to 7,950 | 500 / 6,000 / 12,000 |
 | replies, no chat | 9 requests | 8,613, 9,849 | 2,200 to 3,450 | 200 / 2,000 / 4,000 |
-| replies, with a chat | 27 requests | 9,493, 10,766 | 2,400 to 3,800 | 200 / 2,000 / 4,000 |
+| replies, with a chat | 27 requests | 9,493, 10,765 | 2,400 to 3,800 | 200 / 2,000 / 4,000 |
 | screenshot | 1 request | 2,037, 2,037 | 2,050 to 2,350 | 50 / 2,000 / 4,000 |
 <!-- end -->
 
