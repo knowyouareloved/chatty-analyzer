@@ -65,7 +65,8 @@ export function failureWords(failure: { code: ReplyFailure; scope?: 'hour' | 'da
   return failure.scope === 'day' ? DAY_WORDS : FAILURE_WORDS[failure.code];
 }
 
-/** The words for each safety topic, shared with the safety card. */
+/** The words for each serious topic, shared with the safety card. A test holds this against the
+ *  core's own list: a topic without words here would be sent and not said. */
 export const TOPIC_WORDS: Record<string, Key> = {
   consent: 'safety.flag.consent',
   sexual_health: 'safety.flag.sexual_health',
@@ -73,6 +74,7 @@ export const TOPIC_WORDS: Record<string, Key> = {
   substances: 'safety.flag.substances',
   control: 'safety.flag.control',
   crisis: 'safety.flag.crisis',
+  loss: 'safety.flag.loss',
 };
 
 /** One counted observation as its sentence: both counts, no cause. */

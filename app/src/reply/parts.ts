@@ -1,4 +1,4 @@
-import { flagsOfText, REPLY_PARTS, type ReplyPart, type ReplyRequest } from '../core';
+import { careOf, REPLY_PARTS, type ReplyPart, type ReplyRequest } from '../core';
 
 // Which parts of a reply request go, and whether an earlier agreement covers them. Everything
 // here works on the request object itself: the preview shows it, and it is what is sent.
@@ -56,7 +56,7 @@ export function beyond(request: ReplyRequest, agreed: readonly ReplyPart[]): Rep
 export function needsAnotherLook(request: ReplyRequest): boolean {
   if (request.care && request.care.length > 0) return true;
   const old = [...(request.before ?? []).map((line) => line.text), ...(request.moments ?? []).flatMap((m) => [m.them, m.you])];
-  return old.some((text) => flagsOfText(text).length > 0);
+  return careOf(old).length > 0;
 }
 
 /** The same content asked for again: only the vibe differs, or which replies were already

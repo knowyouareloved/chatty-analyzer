@@ -59,18 +59,25 @@ export function styleLines(style: SentStyle, i18n: I18n, only?: StyleFact): stri
   const { t, f } = i18n;
   const { length, emoji, laugh } = style;
   const langs = languages(style.langs, i18n);
+  const { none, period, question, exclamation, other } = style.ending;
+  const [bare, a, b, c, d] = wholeShares([none, period, question, exclamation, other]).map(f.int);
   const lines: Record<StyleFact, string | null> = {
     length: t('reply.style.length', { n: f.int(length.median), low: f.int(length.low), high: f.int(length.high) }),
     emoji: emoji.share === 0 || emoji.top.length === 0 ? t('reply.style.emoji.none') : t('reply.style.emoji', { n: f.whole(emoji.share), list: emoji.top.join(' ') }),
     capitals: style.capitals === null ? null : t('reply.style.capitals', { n: f.whole(style.capitals) }),
-    ending: t('reply.style.ending', { n: f.whole(style.ending.none) }),
+    ending: t('reply.style.ending', { n: bare! }),
     laugh: laugh.share === 0 || laugh.top === null ? t('reply.style.laugh.none') : t('reply.style.laugh', { n: f.whole(laugh.share), word: laugh.top }),
     opener: style.openers.length === 0 ? null : t('reply.style.opener', { list: f.list(style.openers) }),
     phrase: style.phrases.length === 0 ? null : t('reply.style.phrase', { list: f.list(style.phrases) }),
     lang: langs ? t('reply.style.lang', { list: langs }) : null,
     formality: style.formality === null ? null : t('reply.style.formality', { n: f.whole(style.formality) }),
   };
-  return (only ? [lines[only]] : STYLE_FACTS.map((fact) => lines[fact])).filter((line) => line !== null);
+  if (only) return lines[only] === null ? [] : [lines[only]];
+  return STYLE_FACTS.flatMap((fact) => {
+    const line = lines[fact];
+    if (line === null) return [];
+    return fact === 'ending' && none < 1 ? [line, t('reply.style.ending.marks', { a: a!, b: b!, c: c!, d: d! })] : [line];
+  });
 }
 
 /** How the other person writes: numbers only. */
@@ -124,14 +131,18 @@ export function EvidenceList({ evidence, name }: { evidence: readonly Evidence[]
   );
 }
 
-/** One earlier moment: what they wrote, and what the reader answered. */
+/** One earlier moment: what they wrote, what the reader answered, and when they wrote again. */
 export function MomentView({ moment, name, children }: { moment: Moment; name: string; children?: ReactNode }) {
-  const { f } = useI18n();
+  const { t, f } = useI18n();
+  const back = moment.backMin === null ? null : f.duration(moment.backMin, { min: t('unit.min') });
   const when = f.dateTime(moment.iso);
   return (
     <div className="moment" data-moment={moment.id}>
       <Message sender="them" themName={name} when={when} text={moment.them} />
       <Message sender="you" themName={name} when="" text={moment.you} />
+      <p className="small muted" data-back={moment.backMin ?? 'none'}>
+        {back ? t('reply.send.moment.back', { time: `${back.value} ${back.unit}` }) : t('reply.send.moment.noback')}
+      </p>
       {children}
     </div>
   );

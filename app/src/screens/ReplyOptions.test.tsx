@@ -78,7 +78,7 @@ describe('three drafts', () => {
     const s = await open();
     const sent = s.container.querySelector('[data-sent-moments]')!;
     expect(sent.getAttribute('data-sent-moments')).toBe('2');
-    expect(sent.querySelector('summary')!.textContent).toContain(t('reply.options.sent', { n: '2' }));
+    expect(sent.querySelector('summary')!.textContent).toContain(t('reply.went.moments', { n: '2' }));
     expect(JSON.parse(sent.querySelector('pre.raw')!.textContent!)).toEqual(JSON.parse(s.narrator.replyBodies[0]!));
     // It is a record, not a form: nothing here can be switched.
     expect(sent.querySelector('input')).toBeNull();
