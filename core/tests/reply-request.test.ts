@@ -48,6 +48,42 @@ describe('without a chat', () => {
   });
 });
 
+describe('a private thing across a cut', () => {
+  // Every text that is cut is masked first: slide each kind of private thing over the cut and
+  // nothing of it may be left, whole or half.
+  const SECRETS: [string, RegExp][] = [['+34 612 345 678', /\d/], ['090-1234-5678', /\d/], ['leo.brandt@example.com', /leo|bran|exam|@/], ['https://example.com/leo/brandt', /http|exam|leo|bran/], ['@leo_brandt99', /leo|bran|@|99/]];
+  const pad = (n: number): string => 'rainy weekend '.repeat(100).slice(0, n - 1) + ' ';
+  const slide = (limit: number, make: (text: string) => string[]): void => {
+    for (const [secret, trace] of SECRETS) for (let n = limit - secret.length - 2; n <= limit + 1; n++) for (const out of make(pad(n) + secret)) expect(trace.test(out), `${n}: …${out.slice(-40)}`).toBe(false);
+  };
+  const cutWord = REPLY_LIMITS;
+  it('the message, the note, the lines before, the drafts seen', () => {
+    slide(cutWord.incoming, (t) => [buildReplyRequest(null, input(t))!.incoming.text]);
+    slide(cutWord.note, (t) => [buildReplyRequest(null, input('hey', { note: t }))!.note!]);
+    slide(cutWord.beforeText, (t) => [buildReplyRequest(null, input('hey', { before: [{ sender: 'them', text: t }] }))!.before![0]!.text]);
+    slide(cutWord.avoidText, (t) => [buildReplyRequest(null, input('hey', { avoid: [t] }))!.avoid![0]!]);
+  });
+  it('an earlier moment, theirs and the answer', () => {
+    slide(cutWord.momentText, (t) => {
+      const messages = chat([['2025-01-01T10:00:00', 'Ana', t], ['2025-01-01T10:01:00', 'Leo', t.replace('rainy', 'sunny')], ['2025-01-05T10:00:00', 'Ana', 'ok']]);
+      const p = prepareReply({ messages, me: 'Leo' }, input('another rainy weekend'));
+      const all = [...p.request!.moments!, ...p.local.moments];
+      expect(all).toHaveLength(2);
+      return all.flatMap((m) => [m.them, m.you]);
+    });
+  });
+});
+
+describe('a very long paste', () => {
+  it.each(['.', 'a', 'no ', 'あ', '私は', '@', '1 ', 'he will ', '\u{1f602}', '(', 'a.'])('of "%s" is read in a moment, also when something in it stops', (unit) => {
+    const t = unit.repeat(Math.floor(20_000 / unit.length));
+    const start = performance.now();
+    prepareReply(null, input(t));
+    expect(prepareReply(null, input(`${t} please stop texting me`)).situation).toMatchObject({ stop: true });
+    expect(performance.now() - start).toBeLessThan(1500);
+  });
+});
+
 describe('with a chat', () => {
   it('adds the style, the other person in numbers, moments and counts, inside every limit', () => {
     const r = buildReplyRequest(leo, input('u free later?'))!;

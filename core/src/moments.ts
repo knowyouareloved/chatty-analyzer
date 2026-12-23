@@ -9,7 +9,9 @@
 // find "they made me team lead".
 import { turnsOf, type Turn } from './evidence';
 import type { Message } from './model';
+import { maskPrivate } from './mask';
 import { cpSlice } from './py';
+import { visibleText } from './reading';
 import { REPLY_LIMITS, type Moment } from './reply-types';
 import { flagsOfText } from './safety';
 import { stopsOf } from './situation';
@@ -135,6 +137,10 @@ const textOf = (messages: readonly Message[], t: Turn): string => {
   return parts.join('\n');
 };
 
+/** Masked first and cut afterwards: a number across the cut would lose the end by which it is
+ *  recognised, and its beginning would stay. */
+const excerpt = (text: string): string => cpSlice(maskPrivate(visibleText(text)), REPLY_LIMITS.momentText).trim();
+
 /** A moment about a serious topic is never brought back, whoever wrote it. */
 const serious = (text: string): boolean => flagsOfText(text).length > 0 || stopsOf(text).length > 0;
 
@@ -172,7 +178,7 @@ export function findSimilarMoments(messages: readonly Message[], incoming: strin
     const key = `${foldForSearch(d.them)}\n${foldForSearch(you)}`;
     if (said.has(key)) continue;
     said.add(key);
-    out.push({ at: i, moment: { id: `m${d.their.from}`, iso: (messages[d.their.from] as Message).iso, them: cpSlice(d.them, REPLY_LIMITS.momentText), you: cpSlice(you, REPLY_LIMITS.momentText), backMin: d.back } });
+    out.push({ at: i, moment: { id: `m${d.their.from}`, iso: (messages[d.their.from] as Message).iso, them: excerpt(d.them), you: excerpt(you), backMin: d.back } });
   }
   return out.map((o) => o.moment);
 }

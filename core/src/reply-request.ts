@@ -14,6 +14,7 @@ import { findSimilarMoments, foldForSearch } from './moments';
 import { choosePeople } from './people';
 import { cpSlice } from './py';
 import { visibleText } from './reading';
+import { remember } from './remember';
 import { medianMinutes } from './reply';
 import { REPLY_LIMITS as L, type BeforeLine, type Evidence, type Moment, type ReplyLang, type ReplyRequest, type SentThem, type Situation, type StyleProfile, type Vibe } from './reply-types';
 import { careOf } from './safety';
@@ -55,6 +56,10 @@ export interface PreparedReply {
 
 const HOUR = 3_600_000;
 const clean = (text: string, max: number): string => cpSlice(maskPrivate(visibleText(text)), max).trim();
+
+// Copies, because the preview lets a reader take parts out of what it is given.
+const profileOf = (messages: readonly Message[], name: string): StyleProfile => structuredClone(remember(messages, `style of ${name}`, () => buildStyleProfile(messages, name)));
+const evidenceOf = (chat: ReplyChat): Evidence[] => structuredClone(remember(chat.messages, `evidence for ${chat.me}`, () => buildEvidence(chat.messages, chat.me)));
 
 interface FromChat {
   lines: BeforeLine[];
@@ -155,8 +160,8 @@ function readKnown(chat: ReplyChat | null, input: ReplyInput): Known {
   const own = given.length > 0 || input.incoming === null ? { lines: given, used: new Set<number>() } : linesBefore(chat, input.incoming, input.now);
   return {
     before: own.lines, used: own.used,
-    style: buildStyleProfile(chat.messages, chat.me),
-    them: name === null ? null : { name, profile: buildStyleProfile(chat.messages, name) },
+    style: profileOf(chat.messages, chat.me),
+    them: name === null ? null : { name, profile: profileOf(chat.messages, name) },
   };
 }
 
@@ -176,7 +181,7 @@ function assemble(chat: ReplyChat | null, input: ReplyInput & { incoming: string
     request.style = style;
   }
   if (chat !== null && known.them?.profile.enough) request.them = aboutThem(chat, known.them.name, known.them.profile);
-  const masked = moments.slice(0, L.moments).map((m) => ({ ...m, them: clean(m.them, L.momentText), you: clean(m.you, L.momentText) })).filter((m) => m.them !== '' && m.you !== '');
+  const masked = moments.slice(0, L.moments).filter((m) => m.them !== '' && m.you !== '').map((m) => ({ ...m }));
   if (masked.length > 0) request.moments = masked;
   if (evidence.length > 0) request.evidence = evidence.slice(0, L.evidence).map((e) => ({ ...e }));
   // Slang only where a light tone is wanted, nothing serious is near, and the reader is not
@@ -192,7 +197,7 @@ function assemble(chat: ReplyChat | null, input: ReplyInput & { incoming: string
 export function buildReplyRequest(chat: ReplyChat | null, input: ReplyInput): ReplyRequest | null {
   if (input.incoming === null) return null;
   const known = readKnown(chat, input);
-  const evidence = chat === null ? [] : buildEvidence(chat.messages, chat.me);
+  const evidence = chat === null ? [] : evidenceOf(chat);
   const moments = chat === null ? [] : findSimilarMoments(chat.messages, input.incoming, { me: chat.me, exclude: known.used });
   return assemble(chat, { ...input, incoming: input.incoming }, known, evidence, moments);
 }
@@ -208,7 +213,7 @@ export function prepareReply(chat: ReplyChat | null, input: ReplyInput): Prepare
     ...(input.now === undefined ? {} : { now: input.now }),
   });
   if (situation.stop) return { situation, request: null, local: { style: known.style, evidence: [], moments: [] } };
-  const evidence = chat === null ? [] : buildEvidence(chat.messages, chat.me);
+  const evidence = chat === null ? [] : evidenceOf(chat);
   const moments = chat === null || input.incoming === null ? [] : findSimilarMoments(chat.messages, input.incoming, { me: chat.me, exclude: known.used });
   const request = input.incoming === null ? null : assemble(chat, { ...input, incoming: input.incoming }, known, evidence, moments);
   return { situation, request, local: { style: known.style, evidence, moments } };

@@ -20,10 +20,11 @@ export const MASK_PATTERN = /\[(?:email|link|phone|handle)\]/g;
 // has a phone number in it: a kana or kanji before or after never stops a mask.
 const WORDY = '\\p{Script=Latin}\\p{Script=Cyrillic}\\p{Script=Greek}\\p{N}';
 
-// name@host.tld, with ＠, "(at)" or "[at]" for the sign. The name is Latin letters and digits,
+// name@host.tld, with ＠, "(at)" or "[at]" for the sign. A name has 64 characters at most, by the
+// standard; without that limit a wall of letters would be read once from each of them. The name is Latin letters and digits,
 // and the last label of the host is ASCII letters, so the sentence around an address written
 // inside Japanese text stays: "メールはleo@example.jpです" keeps メールは and です.
-const EMAIL = new RegExp(`[${WORDY}._%+-]+(?:[@＠]|\\s?(?:\\(at\\)|\\[at\\])\\s?)[\\p{L}\\p{N}-]+(?:\\.[\\p{L}\\p{N}-]+)*\\.[A-Za-z]+(?![${WORDY}])`, 'gu');
+const EMAIL = new RegExp(`[${WORDY}._%+-]{1,64}(?:[@＠]|\\s?(?:\\(at\\)|\\[at\\])\\s?)[\\p{L}\\p{N}-]+(?:\\.[\\p{L}\\p{N}-]+)*\\.[A-Za-z]+(?![${WORDY}])`, 'gu');
 
 // Three forms of a link:
 //   1. a scheme or "www.", and everything up to the next space or bracket;
