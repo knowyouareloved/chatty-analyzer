@@ -73,8 +73,18 @@ export function isInstagram(v: unknown): v is Obj {
 // Lines Instagram writes itself in place of a reaction or an attachment, in the languages RUMU
 // speaks. (verify: the exact words were not seen in a real export)
 const IG_REACTION = /^(?:reacted .{1,16} to (?:your|a|their) message|liked a message|le gust[oó] un mensaje|reaccion[oó] (?:con )?.{1,16} a (?:tu|un|su) mensaje|メッセージに「?いいね.{0,10}しました|.{0,16}リアクションしました)\s*[.。]?\s*$/iu;
-const IG_ATTACHMENT = /(?:sent an attachment|envi[oó] un archivo adjunto|sent a (?:photo|video|voice message|reel|post)|添付ファイルを送信しました|写真を送信しました)\s*[.。]?\s*$/iu;
-const IG_CALL = /(?:started an? (?:audio|video|voice) (?:call|chat)|(?:audio|video|voice) (?:call|chat) ended|missed (?:an? )?(?:audio|video|voice)? ?(?:call|chat)|(?:inici[oó]|finaliz[oó]) una? (?:videollamada|llamada|videochat)|(?:通話|ビデオチャット)(?:を開始|が終了))/iu;
+// They have to be the whole line, after the name of whoever did it: people write "i missed a call
+// from my mom" and "she sent a photo" themselves, and those are messages.
+const IG_ATTACHMENT = /^(?:sent an? (?:attachment|photo|video|voice message|reel|post)|envi[oó] un archivo adjunto|(?:添付ファイル|写真|動画)を送信しました)\s*[.。]?$/iu;
+const IG_CALL = /^(?:started an? (?:audio|video|voice) (?:call|chat)|(?:audio|video|voice) (?:call|chat) ended|missed (?:(?:an?|your) )?(?:(?:audio|video|voice) )?(?:call|chat)(?: (?:from|with) .{1,60})?|(?:inici[oó]|finaliz[oó]) una? (?:videollamada|llamada|videochat)|(?:通話|ビデオチャット)(?:を開始しました|が終了しました|を開始|が終了))\s*[.。]?$/iu;
+/** The line without the name it begins with ("Ana started a video chat", "You missed a call"). */
+function withoutName(text: string, names: readonly string[]): string {
+  const t = text.trim();
+  for (const name of [...names, 'You', 'Tú', 'あなた']) {
+    if (name !== '' && t.startsWith(name)) return t.slice(name.length).replace(/^(?:さん)?(?:が|は)|^\s+/u, '');
+  }
+  return t;
+}
 const IG_MEDIA = ['photos', 'videos', 'audio_files', 'gifs', 'files', 'sticker', 'share'];
 
 /** One Instagram chat from the parsed files of its folder, in any order. */
@@ -98,12 +108,13 @@ export function readInstagram(files: readonly unknown[], wall: ToWallClock = dev
       const at = num(raw.timestamp_ms);
       if (sender === '' || at === undefined || at < MIN_TS || at > MAX_TS) { unread++; continue; }
       const text = repairText(str(raw.content) ?? '');
+      const line = text.length > 200 ? text : withoutName(text, [sender, ...people]);
       let kind: Kind = 'text';
       let said = text;
       if (raw.is_unsent === true) { kind = 'deleted'; said = ''; }
-      else if (raw.call_duration !== undefined || IG_CALL.test(text)) { kind = 'call'; said = callText(num(raw.call_duration)); }
+      else if (raw.call_duration !== undefined || IG_CALL.test(line)) { kind = 'call'; said = callText(num(raw.call_duration)); }
       else if (IG_REACTION.test(text)) continue; // a reaction is not a message
-      else if (IG_ATTACHMENT.test(text) || (text.trim() === '' && IG_MEDIA.some((k) => raw[k] !== undefined))) kind = 'media';
+      else if (IG_ATTACHMENT.test(line) || (text.trim() === '' && IG_MEDIA.some((k) => raw[k] !== undefined))) kind = 'media';
       else if (text.trim() === '') { unread++; continue; }
       const ts = Math.floor(wall(at) / 1000) * 1000;
       add(sender);

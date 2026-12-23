@@ -166,3 +166,17 @@ describe('any other file', () => {
     expect(c.unread).toBeGreaterThan(5);
   });
 });
+
+describe('Instagram: the app\'s own lines, and people\'s', () => {
+  const read = (content: string) => {
+    const file = { participants: [{ name: 'Ana' }, { name: 'Leo' }], messages: [{ sender_name: 'Ana', timestamp_ms: 1_740_000_000_000, content }] };
+    const m = openExport(new TextEncoder().encode(JSON.stringify(file)), 'message_1.json').parsed?.messages[0];
+    return [m?.kind, m?.text];
+  };
+  it.each(['i missed a call from my mom, all good?', 'sorry i missed your video call', 'she just sent a photo', 'then he started a video chat with everyone', 'missed call?? from who', 'perdona, mi jefa inició una videollamada', 'さっき通話が終了した'])('keeps what somebody wrote: %s', (text) => {
+    expect(read(text)).toEqual(['text', text]);
+  });
+  it.each([['Ana started an audio call', 'call'], ['You missed a video call', 'call'], ['Audio call ended', 'call'], ['Ana missed your call.', 'call'], ['Ana inició una videollamada', 'call'], ['Ana sent an attachment.', 'media'], ['Leo sent a reel.', 'media'], ['Anaさんが写真を送信しました', 'media']])('%s is a %s', (text, kind) => {
+    expect(read(text)[0]).toBe(kind);
+  });
+});
