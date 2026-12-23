@@ -5,6 +5,7 @@ import '../../design/tokens.css';
 import '../../design/base.css';
 import './app.css';
 import { App } from './App';
+import { download } from './copy/save';
 import { startEngine } from './engine';
 import { createNarrator, narratorBase } from './narrator/client';
 import type { Services } from './services';
@@ -28,6 +29,10 @@ const services: Services = {
     const response = await fetch(new URL('sample_chat.txt', document.baseURI));
     if (!response.ok) throw new Error(`sample chat: HTTP ${response.status}`);
     return response.text();
+  },
+  saveFile: async (file) => {
+    download(file);
+    return true;
   },
   narrator: api ? createNarrator(api) : null,
 };

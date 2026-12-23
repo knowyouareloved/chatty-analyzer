@@ -1,4 +1,5 @@
 import type { CoreApi, PreparedReply } from '../core';
+import { COPY_MAX_BYTES, copyChat, readCopy } from '../copy/format';
 import { pack, unpack } from './compact';
 import {
   ANALYZE_STAGES,
@@ -14,8 +15,12 @@ import {
   type ImportResult,
   type PrepareRequest,
   type PrepareResult,
+  type ReadCopyRequest,
+  type ReadCopyResult,
   type ReplyJobRequest,
   type Stage,
+  type WriteCopyRequest,
+  type WriteCopyResult,
 } from './protocol';
 
 // The engine's work, independent of where it runs. The worker calls `handleRequest` from its
@@ -179,6 +184,36 @@ export function runReply(core: CoreApi, request: ReplyJobRequest): PreparedReply
   return core.prepareReply(chat, request.input);
 }
 
+/** One chat's part of the copy, as bytes. The pieces are made one after the other, so a long
+ *  chat never exists as one string. */
+export function runWriteCopy(request: WriteCopyRequest): WriteCopyResult {
+  const utf8 = new TextEncoder();
+  const pieces: Uint8Array<ArrayBuffer>[] = [];
+  for (const piece of copyChat(request.entry, request.first)) pieces.push(utf8.encode(piece));
+  return { pieces };
+}
+
+/** A copy read back. Nothing in the file is trusted: numbers are counted from the messages. */
+export function runReadCopy(core: CoreApi, request: ReadCopyRequest): ReadCopyResult {
+  if (request.bytes.byteLength > COPY_MAX_BYTES) throw new Failure('too-large', `${request.bytes.byteLength} bytes`);
+  try {
+    const { chats, ...rest } = readCopy(new TextDecoder().decode(request.bytes));
+    return {
+      ...rest,
+      chats: chats.map((entry) => {
+        const messages = unpack(entry.messages);
+        return {
+          ...entry,
+          stats: core.computeStats(messages, entry.chat.me ? { me: entry.chat.me } : undefined),
+          flags: core.findSafetyFlags(messages),
+        };
+      }),
+    };
+  } catch (error) {
+    throw new Failure('bad-copy', describe(error));
+  }
+}
+
 /** Run one request to completion, reporting everything through `emit`. Never throws. */
 export async function handleRequest(
   core: CoreApi,
@@ -193,6 +228,10 @@ export async function handleRequest(
       emit({ type: 'analyzed', id: request.id, result: await runAnalyze(core, request, emit, pause) });
     } else if (request.type === 'reply') {
       emit({ type: 'replied', id: request.id, result: runReply(core, request) });
+    } else if (request.type === 'write-copy') {
+      emit({ type: 'copy-written', id: request.id, result: runWriteCopy(request) });
+    } else if (request.type === 'read-copy') {
+      emit({ type: 'copy-read', id: request.id, result: runReadCopy(core, request) });
     } else {
       emit({ type: 'prepared', id: request.id, result: runPrepare(core, request) });
     }

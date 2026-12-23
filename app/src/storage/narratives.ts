@@ -33,3 +33,7 @@ export function saveNarrativeForChat(c: Connection, record: NarrativeRecord, me?
     tx.objectStore(STORES.narratives).put(record);
   });
 }
+
+export function listNarratives(c: Connection): Promise<NarrativeRecord[]> {
+  return c.run(STORES.narratives, 'readonly', (tx) => requestToPromise<NarrativeRecord[]>(tx.objectStore(STORES.narratives).getAll()));
+}

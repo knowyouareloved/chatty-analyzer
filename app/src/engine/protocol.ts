@@ -1,4 +1,5 @@
 import type { ChatSource, DateOrder, NarrativeLang, NarrativeRequest, Participant, PreparedReply, ReplyInput, SafetyFlag, Stats } from '../core';
+import type { CopyChat, ReadCopy } from '../copy/format';
 import type { CompactMessages } from './compact';
 
 // The typed message protocol between the page and the engine worker. The same request and
@@ -49,7 +50,22 @@ export interface ReplyJobRequest {
   input: ReplyInput;
 }
 
-export type EngineRequest = ImportRequest | AnalyzeRequest | PrepareRequest | ReplyJobRequest;
+/** Write one chat's part of "a copy of my data" (see src/copy/format.ts). */
+export interface WriteCopyRequest {
+  type: 'write-copy';
+  id: number;
+  entry: CopyChat;
+  first: boolean;
+}
+
+/** Read a copy back: every part checked, every number counted again. */
+export interface ReadCopyRequest {
+  type: 'read-copy';
+  id: number;
+  bytes: Uint8Array;
+}
+
+export type EngineRequest = ImportRequest | AnalyzeRequest | PrepareRequest | ReplyJobRequest | WriteCopyRequest | ReadCopyRequest;
 
 /** The stages a job goes through, in order. Progress is reported per stage because the core's
  *  functions are single synchronous calls: the bar is honest about steps, not fake percent. */
@@ -87,6 +103,15 @@ export interface PrepareResult {
   request: NarrativeRequest;
 }
 
+export interface WriteCopyResult {
+  /** UTF-8, in order. */
+  pieces: Uint8Array<ArrayBuffer>[];
+}
+
+export interface ReadCopyResult extends Omit<ReadCopy, 'chats'> {
+  chats: (ReadCopy['chats'][number] & AnalyzeResult)[];
+}
+
 /** Why a job failed, as something the UI can explain in the user's language. */
 export type EngineErrorCode =
   | 'unreadable-file' // not a .zip or .txt we can open
@@ -96,6 +121,7 @@ export type EngineErrorCode =
   | 'one-person' // a chat needs two people
   | 'group' // more than two people: RUMU reads chats between two
   | 'too-large' // more than the app accepts in one go
+  | 'bad-copy' // meant to be a copy of RUMU's data, but damaged or from a newer version
   | 'unknown';
 
 export interface EngineError {
@@ -113,6 +139,8 @@ export type EngineEvent =
   | { type: 'analyzed'; id: number; result: AnalyzeResult }
   | { type: 'prepared'; id: number; result: PrepareResult }
   | { type: 'replied'; id: number; result: PreparedReply }
+  | { type: 'copy-written'; id: number; result: WriteCopyResult }
+  | { type: 'copy-read'; id: number; result: ReadCopyResult }
   | { type: 'failed'; id: number; error: EngineError };
 
 export class EngineFailure extends Error {
@@ -130,14 +158,16 @@ export class EngineFailure extends Error {
  *  years of chat; this bound only stops a wrong file (a video, a backup) from freezing a phone. */
 export const MAX_INPUT_BYTES = 64 * 1024 * 1024;
 
+const EVENTS: readonly EngineEvent['type'][] = ['ready', 'progress', 'imported', 'analyzed', 'prepared', 'replied', 'copy-written', 'copy-read', 'failed'];
+const REQUESTS: readonly EngineRequest['type'][] = ['import', 'analyze', 'prepare', 'reply', 'write-copy', 'read-copy'];
+
 export function isEngineEvent(value: unknown): value is EngineEvent {
   if (typeof value !== 'object' || value === null) return false;
-  const t = (value as { type?: unknown }).type;
-  return t === 'ready' || t === 'progress' || t === 'imported' || t === 'analyzed' || t === 'prepared' || t === 'replied' || t === 'failed';
+  return (EVENTS as readonly unknown[]).includes((value as { type?: unknown }).type);
 }
 
 export function isEngineRequest(value: unknown): value is EngineRequest {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as { type?: unknown; id?: unknown };
-  return (v.type === 'import' || v.type === 'analyze' || v.type === 'prepare' || v.type === 'reply') && typeof v.id === 'number';
+  return (REQUESTS as readonly unknown[]).includes(v.type) && typeof v.id === 'number';
 }

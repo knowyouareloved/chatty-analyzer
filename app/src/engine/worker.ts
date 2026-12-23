@@ -10,12 +10,11 @@ import { realCore } from './real-core';
 const scope = self as unknown as DedicatedWorkerGlobalScope;
 
 function post(event: EngineEvent): void {
-  if (event.type === 'imported') {
-    // Hand the big arrays over instead of copying them.
-    scope.postMessage(event, transferables(event.result.messages));
-  } else {
-    scope.postMessage(event);
-  }
+  // Hand the big arrays over instead of copying them.
+  if (event.type === 'imported') scope.postMessage(event, transferables(event.result.messages));
+  else if (event.type === 'copy-written') scope.postMessage(event, event.result.pieces.map((piece) => piece.buffer));
+  else if (event.type === 'copy-read') scope.postMessage(event, event.result.chats.flatMap((entry) => transferables(entry.messages)));
+  else scope.postMessage(event);
 }
 
 scope.addEventListener('message', (message: MessageEvent<unknown>) => {

@@ -1,3 +1,4 @@
+import type { CopyChat } from '../copy/format';
 import type { PreparedReply } from '../core';
 import type { CompactMessages } from './compact';
 import {
@@ -10,8 +11,10 @@ import {
   type ImportResult,
   type PrepareRequest,
   type PrepareResult,
+  type ReadCopyResult,
   type ReplyJobRequest,
   type Stage,
+  type WriteCopyResult,
 } from './protocol';
 
 // The page's side of the engine. It prefers a Web Worker and falls back to running the same
@@ -64,6 +67,10 @@ export interface Engine {
   /** Work out whether to stop, and if not, exactly what would be sent to ask for replies. Sends
    *  nothing. */
   reply(input: Omit<ReplyJobRequest, 'type' | 'id'>): Promise<PreparedReply>;
+  /** One chat's part of a copy of the data, as bytes to put in a file. */
+  writeCopy(entry: CopyChat, first: boolean): Promise<WriteCopyResult>;
+  /** A copy read back and checked. Rejects with 'bad-copy' when it cannot be used. */
+  readCopy(bytes: Uint8Array): Promise<ReadCopyResult>;
   /** Where jobs run right now. Starts as 'worker' when one could be spawned. */
   readonly mode: EngineMode;
   dispose(): void;
@@ -190,6 +197,8 @@ export function createEngine(options: EngineOptions): Engine {
       submit<AnalyzeResult>((id) => ({ type: 'analyze', id, messages, me }), o?.onProgress),
     prepare: (input) => submit<PrepareResult>((id) => ({ type: 'prepare', id, ...input })),
     reply: (input) => submit<PreparedReply>((id) => ({ type: 'reply', id, ...input })),
+    writeCopy: (entry, first) => submit<WriteCopyResult>((id) => ({ type: 'write-copy', id, entry, first })),
+    readCopy: (bytes) => submit<ReadCopyResult>((id) => ({ type: 'read-copy', id, bytes })),
     get mode(): EngineMode {
       return worker ? 'worker' : 'in-process';
     },

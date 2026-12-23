@@ -99,3 +99,21 @@ export function forgetChatReplies(tx: IDBTransaction, chatId: string): Promise<v
 export function deleteChatReplies(c: Connection, chatId: string): Promise<void> {
   return c.run([STORES.replies, STORES.replyConsents], 'readwrite', (tx) => forgetChatReplies(tx, chatId));
 }
+
+/** The whole history: every kept set of replies and every written report. Chats stay. */
+export function clearHistory(c: Connection): Promise<void> {
+  return c.run([STORES.replies, STORES.narratives], 'readwrite', (tx) => {
+    tx.objectStore(STORES.replies).clear();
+    tx.objectStore(STORES.narratives).clear();
+  });
+}
+
+/** Forget every "sounds like me" and "not like me"; the drafts themselves stay. */
+export function clearFeedback(c: Connection): Promise<void> {
+  return c.run(STORES.replies, 'readwrite', async (tx) => {
+    const store = tx.objectStore(STORES.replies);
+    for (const record of await requestToPromise<ReplyRecord[]>(store.getAll())) {
+      if (record.feedback.length > 0) store.put({ ...record, feedback: [] });
+    }
+  });
+}

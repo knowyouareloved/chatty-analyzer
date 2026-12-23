@@ -1,4 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react';
+import type { CopyFile } from './copy/save';
 import type { Engine } from './engine/client';
 import type { Narrator } from './narrator/client';
 import type { Storage } from './storage';
@@ -9,6 +10,8 @@ export interface Services {
   engine: Engine;
   /** Loads the bundled sample chat as text. */
   loadSample: () => Promise<string>;
+  /** Hand a finished file to the user. False when they decided not to keep it. */
+  saveFile: (file: CopyFile) => Promise<boolean>;
   /** The narrator backend, or null when this build has none configured. Null means the
    *  narrative is shown as unavailable and there is nothing that could send a request. */
   narrator: Narrator | null;

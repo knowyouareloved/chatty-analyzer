@@ -4,10 +4,12 @@ import { Connection } from './connection';
 import { deleteConsent, getConsent, listConsents, saveConsentForChat } from './consents';
 import { deleteChat, deleteEverything, type EraseResult } from './erase';
 import { getMessages, getRawText } from './messages';
-import { deleteNarrative, getNarrative, saveNarrativeForChat } from './narratives';
+import { deleteNarrative, getNarrative, listNarratives, saveNarrativeForChat } from './narratives';
 import type { ReplyFeedback } from '../core';
 import type { ChatRecord, ConsentRecord, NarrativeRecord, ReplyConsentRecord, ReplyRecord, Settings, StatsRecord } from './records';
 import {
+  clearFeedback,
+  clearHistory,
   deleteChatReplies,
   deleteReply,
   deleteReplyConsent,
@@ -20,11 +22,13 @@ import {
   setReplyCopied,
   setReplyFeedback,
 } from './replies';
+import { restoreChat, restoreReplies, type RestoredChat } from './restore';
 import { getSettings, setSetting } from './settings';
 import { getStats, saveStats } from './stats';
 
 export { ChatMissing, StorageUnavailable } from './connection';
 export type { EraseResult } from './erase';
+export type { RestoredChat } from './restore';
 export { newId } from './records';
 export { consentCovers } from './consents';
 export type { ChatRecord, ConsentRecord, Language, NarrativeRecord, ReplyConsentRecord, ReplyRecord, Settings, StatsRecord } from './records';
@@ -52,12 +56,17 @@ export interface Storage {
   /** Rejects with ChatMissing, as saveConsent does. */
   saveNarrative(record: NarrativeRecord, me?: string | null): Promise<void>;
   deleteNarrative(chatId: string): Promise<void>;
+  listNarratives(): Promise<NarrativeRecord[]>;
   /** Rejects with ChatMissing when its chat is gone, "you" changed, or everything was deleted. */
   saveReply(record: ReplyRecord): Promise<void>;
   getReply(id: string): Promise<ReplyRecord | undefined>;
   /** Newest first; with a chat id, only that chat's. */
   listReplies(chatId?: string): Promise<ReplyRecord[]>;
   deleteReply(id: string): Promise<void>;
+  /** Every kept set of replies and every written report; the chats stay. */
+  clearHistory(): Promise<void>;
+  /** Every thumb; the drafts stay. */
+  clearFeedback(): Promise<void>;
   setReplyCopied(id: string, text: string): Promise<ReplyRecord | undefined>;
   setReplyFeedback(id: string, text: string, feedback: ReplyFeedback | null): Promise<ReplyRecord | undefined>;
   /** Rejects with ChatMissing, as saveConsent does. */
@@ -67,6 +76,11 @@ export interface Storage {
   deleteReplyConsent(chatId: string): Promise<void>;
   /** Every reply kept for a chat, and its standing agreement. */
   deleteChatReplies(chatId: string): Promise<void>;
+  /** Put back a chat from a copy, with what was made from it, in one transaction. False when a
+   *  chat with this id is already stored: that one is left exactly as it is. */
+  restoreChat(entry: RestoredChat): Promise<boolean>;
+  /** Put back replies that belong to no chat. Resolves with how many were not there yet. */
+  restoreReplies(records: readonly ReplyRecord[]): Promise<number>;
   getSettings(): Promise<Settings>;
   setSetting<K extends keyof Settings>(name: K, value: Settings[K]): Promise<void>;
   deleteChat(chatId: string): Promise<void>;
@@ -132,10 +146,13 @@ export function createStorage(factory: IDBFactory = globalThis.indexedDB, option
     getNarrative: (chatId) => getNarrative(c, chatId),
     saveNarrative: (record, me) => saveNarrativeForChat(c, record, me),
     deleteNarrative: (chatId) => deleteNarrative(c, chatId),
+    listNarratives: () => listNarratives(c),
     saveReply: (record) => saveReply(c, record),
     getReply: (id) => getReply(c, id),
     listReplies: (chatId) => listReplies(c, chatId),
     deleteReply: (id) => deleteReply(c, id),
+    clearHistory: () => clearHistory(c),
+    clearFeedback: () => clearFeedback(c),
     setReplyCopied: (id, text) => setReplyCopied(c, id, text),
     setReplyFeedback: (id, text, feedback) => setReplyFeedback(c, id, text, feedback),
     saveReplyConsent: (record, me) => saveReplyConsent(c, record, me),
@@ -143,6 +160,8 @@ export function createStorage(factory: IDBFactory = globalThis.indexedDB, option
     listReplyConsents: () => listReplyConsents(c),
     deleteReplyConsent: (chatId) => then(chatId, 'agreement', deleteReplyConsent(c, chatId)),
     deleteChatReplies: (chatId) => deleteChatReplies(c, chatId),
+    restoreChat: (entry) => restoreChat(c, entry),
+    restoreReplies: (records) => restoreReplies(c, records),
     getSettings: () => getSettings(c),
     setSetting: (name, value) => setSetting(c, name, value),
     deleteChat: (chatId) => then(chatId, 'deleted', deleteChat(c, chatId)),
