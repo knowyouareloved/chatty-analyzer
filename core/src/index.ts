@@ -14,3 +14,11 @@ export { checkNarrative, CHECK_LIMITS, foldQuote, statAt, sameNumber, personOf }
 export { extractNumbers } from './numbers';
 export { maskPrivate, MASK_EMAIL, MASK_LINK, MASK_PHONE, MASK_TOKENS, MASK_PATTERN } from './mask';
 export { buildSentStats, SENT_MONTHS_MAX, SENT_EMOJI_MAX, SENT_RUNS_MAX, type SentStats } from './sent';
+export {
+  VIBES, STYLE_FACTS, EVIDENCE_COMPARISONS, EVIDENCE_COUNTS, EVIDENCE_KEYS, STOP_REASONS, MODEL_STOPS, REPLY_PARTS, REPLY_LIMITS, REPLY_OPTIONS, REPLY_REJECT_REASONS,
+  type ReplyLang, type Vibe, type StyleFact, type StyleProfile, type SentStyle, type SentThem, type EvidenceKey, type Evidence, type Moment, type BeforeLine, type StopReason, type ModelStop,
+  type Situation, type SlangEntry, type ReplyRequest, type ReplyPart, type ReplyBasis, type ReplyOption, type ReplySet, type ReplyRejectReason, type ReplyRejection, type ReplyCheckResult,
+  type ReplyFeedback, type ScreenshotReading,
+} from './reply-types';
+export { replyJsonSchema, readingJsonSchema } from './reply-schema';
+export { validateReplyRequest, type ReplyRequestCheck } from './reply-validate';
