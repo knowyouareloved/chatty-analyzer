@@ -9,7 +9,7 @@ import { RunnerProvider } from '../narrator/RunnerContext';
 import { ServicesProvider, type Services } from '../services';
 import { SessionProvider, type Session } from '../session';
 import { createStorage, type ChatRecord, type Language, type Settings, type Storage } from '../storage';
-import type { Narrator } from '../narrator/client';
+import type { Features, Narrator } from '../narrator/client';
 import { narrativeFixture } from '../storage/fixtures.test-util';
 import { render, type Rendered } from './render';
 
@@ -77,20 +77,42 @@ export function renderScreen(ui: ReactElement, options: ScreenOptions = {}): Ren
 export const words = (lang: Language = 'en') => makeI18n(lang).t;
 export type { Storage };
 
+/** A backend with every feature switched on. */
+export const EVERYTHING: Features = { narrative: true, replies: true, screenshot: true };
+
 /** A narrator that answers from memory and records what it was asked. */
-export function testNarrator(over: Partial<Narrator> = {}): Narrator & { bodies: string[]; healthChecks: number } {
+export interface TestNarrator extends Narrator {
+  bodies: string[];
+  replyBodies: string[];
+  pictures: string[];
+  healthChecks: number;
+}
+
+export function testNarrator(over: Partial<Narrator> = {}): TestNarrator {
   const narrator = {
     origin: 'https://api.rumu.example',
     bodies: [] as string[],
+    replyBodies: [] as string[],
+    pictures: [] as string[],
     healthChecks: 0,
     health: async () => {
       narrator.healthChecks++;
-      return over.health ? over.health() : true;
+      return over.health ? over.health() : EVERYTHING;
     },
     write: async (body: string, signal?: AbortSignal) => {
       narrator.bodies.push(body);
       if (over.write) return over.write(body, signal);
       return { narrative: narrativeFixture(), model: 'test-model' };
+    },
+    replies: async (body: string, signal?: AbortSignal) => {
+      narrator.replyBodies.push(body);
+      if (over.replies) return over.replies(body, signal);
+      throw new Error('this test did not say what the replies are');
+    },
+    readScreenshot: async (body: string, signal?: AbortSignal) => {
+      narrator.pictures.push(body);
+      if (over.readScreenshot) return over.readScreenshot(body, signal);
+      throw new Error('this test did not say what the picture reads');
     },
   };
   return narrator;

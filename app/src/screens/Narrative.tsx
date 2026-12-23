@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { prepareRequest } from '../flows/narrativeRequest';
 import { useI18n, type Key } from '../i18n';
 import { Written } from '../narrative/Written';
 import { useRunner, useRunState } from '../narrator/RunnerContext';
 import { requestText, type FailureCode, type RunState } from '../narrator/runner';
+import { useAvailability, type Availability } from '../narrator/useAvailability';
+import { useWait } from '../narrator/useWait';
 import { chatTitle, isolate } from '../overview/chatNames';
 import { navigate, routeHref, type Route } from '../router';
 import { useServices } from '../services';
@@ -14,9 +16,6 @@ import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
 import { Progress, Steps, type Step } from '../ui/Progress';
 import { Sheet } from '../ui/Sheet';
-
-/** Why the written report cannot be offered right now, or that it can. */
-export type Availability = 'checking' | 'ready' | 'unset' | 'offline' | 'down';
 
 const OFF_REASON: Record<Exclude<Availability, 'checking' | 'ready'>, Key> = {
   unset: 'narr.off.unset',
@@ -41,62 +40,6 @@ const ERROR_WORDS: Record<FailureCode, { title: Key; body: Key }> = {
 
 /** Trying again cannot help with these: the same request would get the same answer. */
 const NO_RETRY: ReadonlySet<FailureCode> = new Set(['too_large', 'refused', 'origin_not_allowed']);
-
-/** Whole minutes still to wait before trying again, rounded up; 0 when no wait (is left). */
-export function minutesLeft(failedAt: number, retryAfterS: number | undefined, now: number): number {
-  if (!retryAfterS) return 0;
-  const left = failedAt + retryAfterS * 1000 - now;
-  return left > 0 ? Math.ceil(left / 60_000) : 0;
-}
-
-const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
-
-/**
- * Whether the narrator can be asked. This is the only place the health check is made, and
- * only when `enabled`: it runs when this screen is offering to write, never on the overview.
- * The check carries nothing about the chat.
- */
-function useAvailability(enabled: boolean): { availability: Availability; check: () => void } {
-  const { narrator } = useServices();
-  const [availability, setAvailability] = useState<Availability>(narrator ? 'checking' : 'unset');
-  const [round, setRound] = useState(0);
-  const check = useCallback(() => setRound((n) => n + 1), []);
-
-  useEffect(() => {
-    if (!narrator) {
-      setAvailability('unset');
-      return;
-    }
-    if (!enabled) return;
-    if (!online()) {
-      setAvailability('offline');
-      return;
-    }
-    const stop = new AbortController();
-    let alive = true;
-    setAvailability('checking');
-    void narrator.health(stop.signal).then((ok) => {
-      if (alive) setAvailability(ok ? 'ready' : online() ? 'down' : 'offline');
-    });
-    return () => {
-      alive = false;
-      stop.abort();
-    };
-  }, [narrator, enabled, round]);
-
-  // Going offline or coming back changes the answer without anyone pressing "check again".
-  useEffect(() => {
-    if (!narrator || !enabled) return;
-    window.addEventListener('online', check);
-    window.addEventListener('offline', check);
-    return () => {
-      window.removeEventListener('online', check);
-      window.removeEventListener('offline', check);
-    };
-  }, [narrator, enabled, check]);
-
-  return { availability, check };
-}
 
 function Sending({ run, title, onStop }: { run: Extract<RunState, { state: 'sending' }>; title: string; onStop: () => void }) {
   const { t } = useI18n();
@@ -125,13 +68,7 @@ function Sending({ run, title, onStop }: { run: Extract<RunState, { state: 'send
 function Failed({ run, onRetry, busy }: { run: Extract<RunState, { state: 'failed' }>; onRetry: () => void; busy: boolean }) {
   const { t, f } = useI18n();
   const words = ERROR_WORDS[run.code];
-  const [now, setNow] = useState(() => Date.now());
-  const wait = minutesLeft(run.at, run.retryAfterS, now);
-  useEffect(() => {
-    if (wait === 0) return;
-    const timer = setInterval(() => setNow(Date.now()), 5_000);
-    return () => clearInterval(timer);
-  }, [wait]);
+  const wait = useWait(run.at, run.retryAfterS);
   return (
     <>
       <div data-error={run.code}>
@@ -193,7 +130,7 @@ export function Narrative({ chat }: { chat: ChatRecord }) {
   const record = run.state === 'done' ? run.record : stored.state === 'loaded' ? stored.record : null;
   const busy = run.state === 'sending' || run.state === 'failed';
   const offering = stored.state === 'loaded' && !busy && !record;
-  const { availability, check } = useAvailability(offering);
+  const { availability, check } = useAvailability('narrative', offering);
 
   const name = chatTitle(chat);
   const who = t('overview.heading', { name });

@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NarratorError, NarratorStopped, type NarratorReply } from '../narrator/client';
 import { chatRecord, compact, narrativeFixture, narrativeRecord, statsFixture } from '../storage/fixtures.test-util';
-import { renderScreen, testNarrator, testServices } from '../test/app';
+import { EVERYTHING, renderScreen, testNarrator, testServices } from '../test/app';
 import { click, settle, until } from '../test/render';
 import { useRunner } from '../narrator/RunnerContext';
 import { requestText, type Runner } from '../narrator/runner';
 import { prepareRequest } from '../flows/narrativeRequest';
-import { minutesLeft, Narrative } from './Narrative';
+import { minutesLeft } from '../narrator/useWait';
+import { Narrative } from './Narrative';
 import type { Language } from '../storage';
 
 let runner: Runner | null = null;
@@ -97,7 +98,7 @@ describe('written report: not available', () => {
 
   it('says the service is not answering, and that nothing was sent', async () => {
     let up = false;
-    const { container } = await show({ narrator: testNarrator({ health: async () => up }) });
+    const { container } = await show({ narrator: testNarrator({ health: async () => (up ? EVERYTHING : null) }) });
     expect(state(container)).toBe('down');
     expect(container.querySelector('.banner')!.textContent).toContain('The writing service is not answering. Nothing from your chat was sent.');
     expect(container.querySelector('a.btn--primary')).toBeNull();

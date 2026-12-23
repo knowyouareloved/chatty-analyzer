@@ -1,9 +1,11 @@
 // The only code in the app that talks to a server. It is created only when a backend is
 // configured at build time (VITE_RUMU_API); without one there is no object to call, so no
-// request code path can run. It sends exactly two kinds of request and nothing else:
+// request code path can run. It sends exactly four kinds of request and nothing else:
 //
-//   GET  {base}/v1/health      no body, no query, no user data: is the narrator there?
-//   POST {base}/v1/narrative   the JSON text the user was shown on the consent screen
+//   GET  {base}/v1/health            no body, no query, no user data: what can be asked for?
+//   POST {base}/v1/narrative         the JSON text the user was shown on the consent screen
+//   POST {base}/v1/replies           the JSON text the reply preview shows
+//   POST {base}/v1/read-screenshot   the picture the user was shown, as re-encoded on this device
 //
 // No cookies, no referrer, no cache, no retries: one press of "agree" is one POST.
 
@@ -50,19 +52,38 @@ export interface NarratorReply {
   model: string;
 }
 
+export interface RepliesAnswer {
+  /** The model's output, NOT yet checked. Nothing of it may be shown before `checkReplies`. */
+  replies: unknown;
+  model: string;
+}
+
+/** What the running backend can be asked for. The owner can switch each off. */
+export interface Features {
+  narrative: boolean;
+  replies: boolean;
+  screenshot: boolean;
+}
+
 export interface Narrator {
   /** The backend's origin ("https://api.example"), for saying where a request goes. */
   readonly origin: string;
-  /** True when the backend answers its health check. Never throws. */
-  health(signal?: AbortSignal): Promise<boolean>;
+  /** What the backend offers right now, or null when it does not answer. Never throws. */
+  health(signal?: AbortSignal): Promise<Features | null>;
   /** Send the previewed request text as it is and return the unchecked reply. */
   write(requestJson: string, signal?: AbortSignal): Promise<NarratorReply>;
+  /** The same for three replies. */
+  replies(requestJson: string, signal?: AbortSignal): Promise<RepliesAnswer>;
+  /** Send the previewed picture and return what was read in it, unchecked. */
+  readScreenshot(requestJson: string, signal?: AbortSignal): Promise<{ reading: unknown }>;
 }
 
 export const HEALTH_TIMEOUT_MS = 8_000;
 /** The backend gives the model up to 120 s before it answers `upstream_failed`; wait a little longer
  *  than that, so its answer wins over our own timeout. */
 export const WRITE_TIMEOUT_MS = 135_000;
+/** The same for the two short routes, which the backend cuts off after 60 s. */
+export const SHORT_TIMEOUT_MS = 75_000;
 
 /**
  * The configured backend as a base URL without a trailing slash, or null when none is
@@ -138,38 +159,58 @@ async function timed(fetchFn: FetchLike, url: string, init: RequestInit, ms: num
 }
 
 export function createNarrator(base: string, fetchFn: FetchLike = (input, init) => fetch(input, init)): Narrator {
+  /** One POST of a text the user has seen. Resolves with the answer's envelope, whose `key` is
+   *  the model's part; everything that is not such an answer is an error with a code. */
+  async function post(route: string, key: string, requestJson: string, ms: number, signal?: AbortSignal): Promise<{ part: unknown; model: string }> {
+    const { response, body } = await timed(
+      fetchFn,
+      `${base}/v1/${route}`,
+      { ...BARE, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: requestJson },
+      ms,
+      signal,
+    );
+    if (!response.ok) {
+      const error = (body as { error?: { code?: unknown; retry_after_s?: unknown } } | undefined)?.error;
+      if (!isServerCode(error?.code)) throw new NarratorError('unreadable');
+      const retry = error.retry_after_s;
+      throw new NarratorError(error.code, typeof retry === 'number' && retry > 0 ? Math.ceil(retry) : undefined);
+    }
+    const reply = body as Record<string, unknown> | undefined;
+    const part = reply?.[key];
+    if (!reply || reply.v !== 1 || part === undefined || part === null) throw new NarratorError('unreadable');
+    return { part, model: typeof reply.model === 'string' ? reply.model : '' };
+  }
+
   return {
     origin: new URL(base).origin,
 
     async health(signal) {
       try {
         const { response, body } = await timed(fetchFn, `${base}/v1/health`, { ...BARE, method: 'GET' }, HEALTH_TIMEOUT_MS, signal);
-        const answer = body as { ok?: unknown; v?: unknown } | undefined;
-        return response.ok && answer?.ok === true && answer.v === 1;
+        const answer = body as { ok?: unknown; v?: unknown; features?: Partial<Record<keyof Features, unknown>> } | undefined;
+        if (!response.ok || answer?.ok !== true || answer.v !== 1) return null;
+        // A backend from before the reply helper lists no features: it writes reports and
+        // nothing else, so it is never sent a request it cannot answer.
+        const { narrative = true, replies = false, screenshot = false } = answer.features ?? {};
+        return { narrative: narrative === true, replies: replies === true, screenshot: screenshot === true };
       } catch {
-        return false;
+        return null;
       }
     },
 
     async write(requestJson, signal) {
-      const { response, body } = await timed(
-        fetchFn,
-        `${base}/v1/narrative`,
-        { ...BARE, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: requestJson },
-        WRITE_TIMEOUT_MS,
-        signal,
-      );
-      if (!response.ok) {
-        const error = (body as { error?: { code?: unknown; retry_after_s?: unknown } } | undefined)?.error;
-        if (!isServerCode(error?.code)) throw new NarratorError('unreadable');
-        const retry = error.retry_after_s;
-        throw new NarratorError(error.code, typeof retry === 'number' && retry > 0 ? Math.ceil(retry) : undefined);
-      }
-      const reply = body as { v?: unknown; narrative?: unknown; model?: unknown } | undefined;
-      if (!reply || reply.v !== 1 || reply.narrative === undefined || reply.narrative === null) {
-        throw new NarratorError('unreadable');
-      }
-      return { narrative: reply.narrative, model: typeof reply.model === 'string' ? reply.model : '' };
+      const { part, model } = await post('narrative', 'narrative', requestJson, WRITE_TIMEOUT_MS, signal);
+      return { narrative: part, model };
+    },
+
+    async replies(requestJson, signal) {
+      const { part, model } = await post('replies', 'replies', requestJson, SHORT_TIMEOUT_MS, signal);
+      return { replies: part, model };
+    },
+
+    async readScreenshot(requestJson, signal) {
+      const { part } = await post('read-screenshot', 'reading', requestJson, SHORT_TIMEOUT_MS, signal);
+      return { reading: part };
     },
   };
 }

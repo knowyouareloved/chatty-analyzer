@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { createNarrator, NarratorError, narratorBase, NarratorStopped, SERVER_ERROR_CODES, WRITE_TIMEOUT_MS } from './client';
+import { createNarrator, NarratorError, narratorBase, NarratorStopped, SERVER_ERROR_CODES, SHORT_TIMEOUT_MS, WRITE_TIMEOUT_MS } from './client';
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -42,7 +42,7 @@ describe('health', () => {
   it('asks GET /v1/health with no body and nothing that identifies the user', async () => {
     const { calls, fetchFn } = recorder(() => json(200, { ok: true, v: 1 }));
     const narrator = createNarrator('https://api.example', fetchFn);
-    expect(await narrator.health()).toBe(true);
+    expect(await narrator.health()).toEqual({ narrative: true, replies: false, screenshot: false });
     expect(calls).toHaveLength(1);
     expect(calls[0]!.url).toBe('https://api.example/v1/health');
     const { method, body, credentials, referrerPolicy, cache, headers } = calls[0]!.init;
@@ -56,14 +56,21 @@ describe('health', () => {
     });
   });
 
-  it('is false, never an exception, when the backend is down, wrong or unreachable', async () => {
-    expect(await createNarrator('https://a.example', recorder(() => json(503, { error: {} })).fetchFn).health()).toBe(false);
-    expect(await createNarrator('https://a.example', recorder(() => json(200, { ok: false })).fetchFn).health()).toBe(false);
-    expect(await createNarrator('https://a.example', recorder(() => new Response('<html>', { status: 200 })).fetchFn).health()).toBe(false);
+  it('offers what the backend lists, and only a plain true counts', async () => {
+    const ask = (features: unknown) => createNarrator('https://a.example', recorder(() => json(200, { ok: true, v: 1, features })).fetchFn).health();
+    expect(await ask({ narrative: true, replies: true, screenshot: true })).toEqual({ narrative: true, replies: true, screenshot: true });
+    expect(await ask({ narrative: false, replies: true })).toEqual({ narrative: false, replies: true, screenshot: false });
+    expect(await ask({ narrative: 'yes', replies: 1, screenshot: 'no' })).toEqual({ narrative: false, replies: false, screenshot: false });
+  });
+
+  it('is null, never an exception, when the backend is down, wrong or unreachable', async () => {
+    expect(await createNarrator('https://a.example', recorder(() => json(503, { error: {} })).fetchFn).health()).toBeNull();
+    expect(await createNarrator('https://a.example', recorder(() => json(200, { ok: false })).fetchFn).health()).toBeNull();
+    expect(await createNarrator('https://a.example', recorder(() => new Response('<html>', { status: 200 })).fetchFn).health()).toBeNull();
     const failing = async () => {
       throw new TypeError('Failed to fetch');
     };
-    expect(await createNarrator('https://a.example', failing).health()).toBe(false);
+    expect(await createNarrator('https://a.example', failing).health()).toBeNull();
   });
 });
 
@@ -179,5 +186,41 @@ describe('write', () => {
     stop.abort();
     await expect(createNarrator('https://a.example', fetchFn).write(body, stop.signal)).rejects.toBeInstanceOf(NarratorStopped);
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe('replies and readScreenshot', () => {
+  const body = '{"v":1}';
+
+  it('POST the text unchanged to their own routes and return the unchecked part', async () => {
+    const r = recorder(() => json(200, { v: 1, replies: { options: 'anything' }, model: 'm' }));
+    expect(await createNarrator('https://a.example', r.fetchFn).replies(body)).toEqual({ replies: { options: 'anything' }, model: 'm' });
+    const s = recorder(() => json(200, { v: 1, reading: { v: 1, messages: [] }, model: 'm' }));
+    expect(await createNarrator('https://a.example', s.fetchFn).readScreenshot(body)).toEqual({ reading: { v: 1, messages: [] } });
+    expect([...r.calls, ...s.calls].map((c) => [c.init.method, c.url, c.init.body, c.init.credentials, c.init.referrerPolicy])).toEqual([
+      ['POST', 'https://a.example/v1/replies', body, 'omit', 'no-referrer'],
+      ['POST', 'https://a.example/v1/read-screenshot', body, 'omit', 'no-referrer'],
+    ]);
+  });
+
+  it('call an answer of another route unreadable, and pass error codes on', async () => {
+    const wrong = createNarrator('https://a.example', recorder(() => json(200, { v: 1, narrative: {} })).fetchFn);
+    await expect(wrong.replies(body)).rejects.toMatchObject({ code: 'unreadable' });
+    await expect(wrong.readScreenshot(body)).rejects.toMatchObject({ code: 'unreadable' });
+    const busy = createNarrator('https://a.example', recorder(() => json(429, { error: { code: 'rate_limited', retry_after_s: 30 } })).fetchFn);
+    await expect(busy.replies(body)).rejects.toMatchObject({ code: 'rate_limited', retryAfterS: 30 });
+  });
+
+  it('give up sooner than the long report does, also when only the headers came', async () => {
+    vi.useFakeTimers();
+    try {
+      const stalled = async (_url: string, init: RequestInit) =>
+        new Response(new ReadableStream<Uint8Array>({ start(c) { init.signal!.addEventListener('abort', () => c.error(new DOMException('aborted', 'AbortError'))); } }), { status: 200 });
+      const pending = createNarrator('https://a.example', stalled).replies(body).catch((e: unknown) => e);
+      await vi.advanceTimersByTimeAsync(SHORT_TIMEOUT_MS + 1);
+      expect(await Promise.race([pending, Promise.resolve('still waiting')])).toMatchObject({ code: 'timeout' });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
