@@ -17,6 +17,7 @@ import {
   listReplyConsents,
   saveReply,
   saveReplyConsent,
+  setReplyCopied,
   setReplyFeedback,
 } from './replies';
 import { getSettings, setSetting } from './settings';
@@ -57,6 +58,7 @@ export interface Storage {
   /** Newest first; with a chat id, only that chat's. */
   listReplies(chatId?: string): Promise<ReplyRecord[]>;
   deleteReply(id: string): Promise<void>;
+  setReplyCopied(id: string, text: string): Promise<ReplyRecord | undefined>;
   setReplyFeedback(id: string, text: string, feedback: ReplyFeedback | null): Promise<ReplyRecord | undefined>;
   /** Rejects with ChatMissing, as saveConsent does. */
   saveReplyConsent(record: ReplyConsentRecord, me: string | null): Promise<void>;
@@ -71,7 +73,22 @@ export interface Storage {
   deleteEverything(): Promise<EraseResult>;
   /** Ask the browser not to evict our data under storage pressure. Best effort. */
   requestPersistence(): Promise<boolean>;
+  /** Another tab changed something this one may be showing or working on. */
+  onElsewhere(listener: (change: ElsewhereChange) => void): () => void;
   close(): Promise<void>;
+}
+
+/** What another tab did to a chat. `changed`: it was read again, or "you" is someone else.
+ *  `agreement`: an agreement to send parts of it was taken back. */
+export interface ElsewhereChange {
+  chatId: string;
+  what: 'deleted' | 'changed' | 'agreement';
+}
+
+/** The part of a BroadcastChannel used here. */
+export interface Channel {
+  postMessage(message: unknown): void;
+  addEventListener(type: 'message', listener: (event: { data: unknown }) => void): void;
 }
 
 export interface StorageOptions {
@@ -79,14 +96,30 @@ export interface StorageOptions {
    *  memory is no longer what is stored. The app reloads, so a tab never goes on showing
    *  chats that were deleted in another one. */
   onChangedElsewhere?: () => void;
+  /** Reaches RUMU's other tabs. It carries chat ids and nothing from any chat. */
+  channel?: Channel | null;
+}
+
+function isElsewhereChange(value: unknown): value is ElsewhereChange {
+  const v = value as Partial<ElsewhereChange> | null;
+  return typeof v === 'object' && v !== null && typeof v.chatId === 'string' && (v.what === 'deleted' || v.what === 'changed' || v.what === 'agreement');
 }
 
 export function createStorage(factory: IDBFactory = globalThis.indexedDB, options: StorageOptions = {}): Storage {
   const c = new Connection(factory, undefined, options.onChangedElsewhere);
+  const listeners = new Set<(change: ElsewhereChange) => void>();
+  options.channel?.addEventListener('message', ({ data }) => {
+    if (isElsewhereChange(data)) for (const listener of [...listeners]) listener(data);
+  });
+  /** Tell the other tabs, once it is true. */
+  const then = async (chatId: string, what: ElsewhereChange['what'], work: Promise<void>): Promise<void> => {
+    await work;
+    options.channel?.postMessage({ chatId, what } satisfies ElsewhereChange);
+  };
   return {
     listChats: () => listChats(c),
     getChat: (id) => getChat(c, id),
-    saveChat: (chat, messages, raw) => saveChat(c, chat, messages, raw),
+    saveChat: (chat, messages, raw) => then(chat.id, 'changed', saveChat(c, chat, messages, raw)),
     updateChat: (id, patch) => updateChat(c, id, patch),
     getMessages: (chatId) => getMessages(c, chatId),
     getRawText: (chatId) => getRawText(c, chatId),
@@ -95,7 +128,7 @@ export function createStorage(factory: IDBFactory = globalThis.indexedDB, option
     getConsent: (chatId) => getConsent(c, chatId),
     listConsents: () => listConsents(c),
     saveConsent: (record, me) => saveConsentForChat(c, record, me),
-    deleteConsent: (chatId) => deleteConsent(c, chatId),
+    deleteConsent: (chatId) => then(chatId, 'agreement', deleteConsent(c, chatId)),
     getNarrative: (chatId) => getNarrative(c, chatId),
     saveNarrative: (record, me) => saveNarrativeForChat(c, record, me),
     deleteNarrative: (chatId) => deleteNarrative(c, chatId),
@@ -103,17 +136,22 @@ export function createStorage(factory: IDBFactory = globalThis.indexedDB, option
     getReply: (id) => getReply(c, id),
     listReplies: (chatId) => listReplies(c, chatId),
     deleteReply: (id) => deleteReply(c, id),
+    setReplyCopied: (id, text) => setReplyCopied(c, id, text),
     setReplyFeedback: (id, text, feedback) => setReplyFeedback(c, id, text, feedback),
     saveReplyConsent: (record, me) => saveReplyConsent(c, record, me),
     getReplyConsent: (chatId) => getReplyConsent(c, chatId),
     listReplyConsents: () => listReplyConsents(c),
-    deleteReplyConsent: (chatId) => deleteReplyConsent(c, chatId),
+    deleteReplyConsent: (chatId) => then(chatId, 'agreement', deleteReplyConsent(c, chatId)),
     deleteChatReplies: (chatId) => deleteChatReplies(c, chatId),
     getSettings: () => getSettings(c),
     setSetting: (name, value) => setSetting(c, name, value),
-    deleteChat: (chatId) => deleteChat(c, chatId),
+    deleteChat: (chatId) => then(chatId, 'deleted', deleteChat(c, chatId)),
     deleteEverything: () => deleteEverything(c),
     requestPersistence,
+    onElsewhere(listener) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
     close: () => c.close(),
   };
 }

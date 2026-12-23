@@ -114,6 +114,8 @@ export interface ReplyRecord {
   model: string;
   /** "Sounds like me" / "Not me". Read by rankReplies on this device, sent nowhere. */
   feedback: ReplyFeedback[];
+  /** The drafts that were copied, for the history to say so. Stays on this device. */
+  copied: string[];
 }
 
 export type Language = 'en' | 'es' | 'ja';

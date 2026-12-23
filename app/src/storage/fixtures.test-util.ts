@@ -177,6 +177,7 @@ export function replyRecord(id: string, over: Partial<ReplyRecord> = {}): ReplyR
     rejected: [],
     model: 'test-model',
     feedback: [],
+    copied: [],
     ...over,
   };
 }

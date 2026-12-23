@@ -34,6 +34,18 @@ export function deleteReply(c: Connection, id: string): Promise<void> {
   });
 }
 
+/** Remember that a draft was copied. */
+export function setReplyCopied(c: Connection, id: string, text: string): Promise<ReplyRecord | undefined> {
+  return c.run(STORES.replies, 'readwrite', async (tx) => {
+    const store = tx.objectStore(STORES.replies);
+    const record = await requestToPromise<ReplyRecord | undefined>(store.get(id));
+    if (!record) return undefined;
+    const next: ReplyRecord = { ...record, copied: [...record.copied.filter((x) => x !== text), text] };
+    store.put(next);
+    return next;
+  });
+}
+
 /** Set, change or (with null) take back the thumb on one reply of a kept set. */
 export function setReplyFeedback(c: Connection, id: string, text: string, feedback: ReplyFeedback | null): Promise<ReplyRecord | undefined> {
   return c.run(STORES.replies, 'readwrite', async (tx) => {
