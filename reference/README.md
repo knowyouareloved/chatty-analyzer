@@ -40,7 +40,7 @@ pip install -e ".[dev]"
 # 1. Analyze (WhatsApp → chat → ⋮ → More → Export chat → Without media)
 rumu analyze "WhatsApp Chat - Sam.zip" --me "Your Name" --out out/
 
-# 2. Give out/prompt.md + out/stats.json + out/excerpts.md to Claude (or any LLM)
+# 2. Give out/prompt.md + out/stats.json + out/excerpts.md to any LLM
 #    and save its JSON answer as out/narrative.json
 
 # 3. Render
@@ -54,9 +54,9 @@ rumu analyze examples/sample_chat.txt --me "Leo Brandt" --out out/
 rumu render out/stats.json examples/sample_narrative.json -o out/report.html
 ```
 
-### As a Claude skill
+### As an agent skill
 
-`skills/rumu/SKILL.md` packages the whole workflow so Claude can run it end to end: parse, compute, read the excerpts, write the narrative in Juno's voice, render, and check its own claims against the data.
+`skills/rumu/SKILL.md` packages the whole workflow so an AI agent can run it end to end: parse, compute, read the excerpts, write the narrative in Juno's voice, render, and check its own claims against the data.
 
 ## Project layout
 
